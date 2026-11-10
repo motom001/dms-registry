@@ -129,6 +129,7 @@ kuerzel: FR        # optional, only with symbol: at most 3 capital letters at th
 | `message-circle-question-mark` | questions, assistant |
 | `network` | structure, cost centres, account assignment |
 | `receipt-text` | invoices, receipts |
+| `clipboard-check` | compliance, self-checks |
 | `scan-barcode` | separator sheets, barcodes |
 | `scan-text` | text recognition |
 | `wallet` | money, household |

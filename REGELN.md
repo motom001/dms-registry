@@ -130,6 +130,7 @@ kuerzel: FR        # optional, nur mit symbol: höchstens 3 Großbuchstaben unte
 | `message-circle-question-mark` | Fragen, Assistent |
 | `network` | Gliederung, Kostenstellen, Kontierung |
 | `receipt-text` | Rechnungen, Belege |
+| `clipboard-check` | Compliance, Selbstkontrolle |
 | `scan-barcode` | Trennblätter, Barcodes |
 | `scan-text` | Texterkennung |
 | `wallet` | Geld, Haushalt |
