@@ -2294,3 +2294,46 @@ class Ansichtsymbole(unittest.TestCase):
         fehler = pruefen.pruefe_sichtsymbole([{'schluessel': 'a', 'symbol': 'rakete'}, {'schluessel': 'b', 'symbol': 'house'}, {'schluessel': 'c'}])
         self.assertEqual(len(fehler), 1)
         self.assertIn('rakete', fehler[0])
+
+
+class Etappe16(unittest.TestCase):
+    """Archivmodus am Mappentyp und Versionen am Dokumentenregister (Registry #166); Rechte am Typ gibt es nicht."""
+
+    def manifest(self, dms='>=0.287.0'):
+        return {'id': 'pruef', 'dms': dms}
+
+    def typ(self, **x):
+        t = {'schluessel': 'stand', 'name': 'Stand', 'beschreibung': '', 'felder': [{'key': 'ab', 'label': 'Ab', 'typ': 'datum'}, {'key': 'n', 'label': 'N', 'typ': 'text'}],
+             'register': [{'key': 'daten', 'name': 'Daten', 'art': 'felder', 'felder': ['ab', 'n']}]}
+        t.update(x)
+        return t
+
+    def test_gut(self):
+        t = self.typ(archiv={'jahre': 2, 'jahreBeruflich': 10, 'stichtag': 'ab', 'leererStichtag': 'laeuftNicht'})
+        t['register'].append({'key': 'dateien', 'name': 'Dateien', 'art': 'dokumente', 'versionierung': True})
+        self.assertEqual(pruefen.pruefe_etappe16(self.manifest(), [t]), [])
+        self.assertEqual(list(pruefen.inhalt_validator('mappentypen').iter_errors([t])), [])
+
+    def test_rechte_am_typ_gibt_es_nicht(self):
+        f = pruefen.pruefe_etappe16(self.manifest(), [self.typ(rechte={'lesen': 'verwaltung'})])
+        self.assertTrue(any('übernimmt Ablago aus Paketen nicht' in x for x in f), f)
+
+    def test_archiv(self):
+        f = pruefen.pruefe_etappe16(self.manifest(), [self.typ(archiv={'jahre': 10, 'jahreBeruflich': 2, 'stichtag': 'n'})])
+        self.assertTrue(any('Datumsfeld' in x for x in f), f)
+        self.assertTrue(any('jahreBeruflich' in x for x in f), f)
+        f = pruefen.pruefe_etappe16(self.manifest(), [self.typ(archiv={'jahre': 2, 'leererStichtag': 'laeuftNicht'})])
+        self.assertTrue(any('nur mit archiv.stichtag' in x for x in f), f)
+        self.assertTrue(list(pruefen.inhalt_validator('mappentypen').iter_errors([self.typ(archiv={'jahre': 0})])))
+
+    def test_versionierung_nur_dokumente(self):
+        t = self.typ()
+        t['register'][0]['versionierung'] = True
+        self.assertTrue(any('nur bei Dokumentenregistern' in x for x in pruefen.pruefe_etappe16(self.manifest(), [t])))
+
+    def test_version(self):
+        f = pruefen.pruefe_etappe16(self.manifest('>=0.200.0'), [self.typ(archiv={'jahre': 2})])
+        self.assertTrue(any('archiv am Mappentyp kennt Ablago erst ab 0.237.0' in x for x in f), f)
+
+    def test_paket_compliance(self):
+        self.assertEqual(pruefen.pruefe(WURZEL / 'pakete' / 'compliance', None), [])
