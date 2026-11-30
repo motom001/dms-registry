@@ -41,9 +41,9 @@
     # Allgemeines
     - key: taetigkeit
       label: Was wir tun
-      beschriftungen: { en: { label: "What we do", hilfe: "e.g. “Joinery with 6 staff, invoices and quotes are kept in Ablago” or “Household of the Wagner family”" } }
+      beschriftungen: { en: { label: "What we do", hilfe: "e.g. “Joinery with 6 staff, invoices and quotes are kept in Ablago” or “Bookkeeping office with 2 people, receipts are scanned on arrival”" } }
       typ: langtext
-      hilfe: z. B. „Tischlerei mit 6 Mitarbeitenden, Rechnungen und Angebote liegen in Ablago“ oder „Haushalt der Familie Wagner“
+      hilfe: z. B. „Tischlerei mit 6 Mitarbeitenden, Rechnungen und Angebote liegen in Ablago“ oder „Buchhaltungsbüro mit 2 Personen, Belege werden beim Eingang gescannt“
     - key: weitere_programme
       label: Weitere Programme
       beschriftungen: { en: { label: "Other software", hilfe: "Accounting, cash register, online banking – what works together with Ablago" } }
