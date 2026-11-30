@@ -1,5 +1,6 @@
 // Test des gebauten Moduls (code/modul.wasm) mit einer kleinen Nachbildung von Ablago: Importe dms.* und WASI,
-// Ereignis zeitplan.ausgefuehrt, die Schnittstellen aus DMS #1053 (so, wie das Paket sie annimmt), Mappen und Dokumente
+// Ereignis zeitplan.ausgefuehrt, die Schnittstellen aus DMS #1053 wie in Ablago 0.287.0 (paketdaten.routen.ts,
+// vergleich.ts), Mappen und Dokumente
 // wie in API v1, Speicher des Pakets. Eine „Welt“ bleibt zwischen den Läufen erhalten.
 //
 //   node tests/modul_test.mjs
@@ -14,12 +15,14 @@ const sha = (t) => createHash('sha256').update(t).digest('hex');
 
 function neueWelt() {
   return {
-    freigegeben: new Set(),           // Bereiche mit „Konfiguration lesen“
-    nachweiseFrei: false,             // „Nachweise erstellen“ (irgendein Bereich)
-    einrichtung: {                    // daten je Bereich
-      sicherung: { zeitplan: 'täglich 02:00', ziel: ['NAS im Keller'], verschluesselung: true },
-      zugang: { zweifaktor: 'Pflicht', sitzung: '8 Stunden' },
-      allgemeines: { version: '0.230', beruflich: true },
+    freigegeben: new Set(),           // Bereiche mit „Einrichtung lesen“ (angehakt)
+    nachweiseFrei: new Set(),         // Bereiche mit „Nachweise lesen“ (angehakt)
+    version: '0.287.0',
+    einrichtung: {                    // je Bereich: pfad → [kennung, wert]
+      sicherung: { 'sicherung.uhrzeit': ['sicherung.uhrzeit', '02:00'], 'sicherung.ziel:webdav': ['sicherung.ziel', 'nas.example.org'], 'sicherung.verschluesselung': ['sicherung.verschluesselung', true] },
+      zugang: { 'zugang.zweifaktor:admin': ['zugang.zweifaktor', true], 'zugang.anmeldeschutz_meldung': ['zugang.anmeldeschutz_meldung', false] },
+      betrieb: { 'betrieb.automatisierung:a-1': ['betrieb.automatisierung', true] },
+      allgemein: { 'allgemein.beruflich': ['allgemein.beruflich', true] },
     },
     mappen: {}, dokumente: {}, speicher: {}, zaehler: 0,
   };
@@ -36,26 +39,48 @@ function lauf(welt, { datum = '2026-11-10', einstellungen = {}, erstellt = `${da
   const json = (status, x) => roh(status, JSON.stringify(x));
   const id = (p) => `${p}-${++welt.zaehler}`;
   const typen = [{ id: 't-verfahren', schluessel: 'compliance:verfahren' }, { id: 't-konf', schluessel: 'compliance:konfiguration' }, { id: 't-nachw', schluessel: 'compliance:nachweise' }];
-  const einrichtungText = (b) => JSON.stringify({ bereich: b, ablago: '0.230.0', erstellt: `${datum}T04:30:01.000Z`, daten: welt.einrichtung[b] ?? {} });
+  const einrichtung = (b) => {
+    const e = Object.entries({ ...(welt.einrichtung[b] ?? {}), ...(b === 'allgemein' ? { 'allgemein.version': ['allgemein.version', welt.version] } : {}) })
+      .map(([pfad, [kennung, wert]]) => ({ kennung, pfad, bezeichnung: pfad, wert })).sort((x, y) => x.pfad.localeCompare(y.pfad));
+    return { format: 1, art: 'einrichtung', bereich: b, version: welt.version, eintraege: e };
+  };
+  // Wie vergleiche() im Kern: nach Pfad, Art neu/geaendert/entfernt, Satz mit Bezeichnung.
+  const vergleiche = (vorher, nachher) => {
+    const alt = new Map(vorher.map((x) => [x.pfad, x])), neu = new Map(nachher.map((x) => [x.pfad, x]));
+    return [...new Set([...alt.keys(), ...neu.keys()])].sort().flatMap((pfad) => {
+      const a = alt.get(pfad), n = neu.get(pfad);
+      if (a && n && JSON.stringify(a.wert) === JSON.stringify(n.wert)) return [];
+      const x = n ?? a, art = !a ? 'neu' : !n ? 'entfernt' : 'geaendert';
+      return [{ kennung: x.kennung, pfad, bezeichnung: x.bezeichnung, art, vorher: a?.wert ?? null, nachher: n?.wert ?? null,
+        satz: `${x.bezeichnung}: ${JSON.stringify(a?.wert ?? '–')} → ${JSON.stringify(n?.wert ?? '–')}` }];
+    });
+  };
+  const NACHWEIS_BEREICHE = ['belegeingang', 'zugang', 'betrieb', 'sicherung', 'unveraenderbarkeit', 'datenschutz'];
+  const nachweisEintraege = {
+    zugang: [{ kennung: 'zugang.fehlanmeldung', zeit: 'x', daten: { konto: 'lena' } }, { kennung: 'zugang.fehlanmeldung', zeit: 'y', daten: {} },
+      { kennung: 'zugang.benutzer', daten: { konto: 'lena' } }, { kennung: 'zugang.benutzer', daten: { konto: 'jonas' } }],
+    sicherung: Array.from({ length: 30 }, (_, i) => ({ kennung: 'sicherung.lauf', zeit: String(i), daten: { ok: true } })),
+  };
 
   const api = (q, body) => {
     aufrufe.push(`${q.methode} ${q.pfad}`);
     let m;
     if (q.methode === 'GET' && q.pfad === '/typen') return json(200, typen);
-    if ((m = /^\/einrichtung\/([a-z]+)$/.exec(q.pfad)) && q.methode === 'GET') {
-      return welt.freigegeben.has(m[1]) ? roh(200, einrichtungText(m[1])) : json(403, { fehler: `Bereich „${m[1]}“ nicht freigegeben` });
+    if ((m = /^\/paketdaten\/einrichtung\/([a-z]+)$/.exec(q.pfad)) && q.methode === 'GET') {
+      return welt.freigegeben.has(m[1]) ? json(200, einrichtung(m[1])) : json(403, { fehler: `Bereich „${m[1]}“ nicht freigegeben` });
     }
-    if ((m = /^\/einrichtung\/([a-z]+)\/vergleich$/.exec(q.pfad)) && q.methode === 'POST') {
-      // Wie der Kern: ohne Zeitstempel, je geändertem Schlüssel eine Änderung.
-      const v = q.body.vorher.daten ?? {}, n = q.body.nachher.daten ?? {};
-      const aenderungen = [...new Set([...Object.keys(v), ...Object.keys(n)])].filter((k) => JSON.stringify(v[k]) !== JSON.stringify(n[k]))
-        .map((k) => ({ kennung: `${m[1]}.${k}`, vorher: v[k] ?? null, nachher: n[k] ?? null, satz: `${k}: ${JSON.stringify(v[k] ?? '–')} → ${JSON.stringify(n[k] ?? '–')}` }));
-      return json(200, { aenderungen });
+    if ((m = /^\/paketdaten\/einrichtung\/([a-z]+)\/vergleich$/.exec(q.pfad)) && q.methode === 'POST') {
+      if (!welt.freigegeben.has(m[1])) return json(403, { fehler: `Bereich „${m[1]}“ nicht freigegeben` });
+      const jetzt = einrichtung(m[1]);
+      if (Object.keys(q.body).join() !== 'vorher') return json(422, { fehler: 'nur vorher' });
+      const vorher = Array.isArray(q.body.vorher) ? q.body.vorher : (q.body.vorher?.eintraege ?? []);
+      return json(200, { bereich: m[1], version: jetzt.version, aenderungen: vergleiche(vorher, jetzt.eintraege), stand: jetzt });
     }
-    if ((m = /^\/nachweise\?monat=(\d{4}-\d{2})$/.exec(q.pfad))) {
-      if (!welt.nachweiseFrei) return json(403, { fehler: 'Nachweise nicht freigegeben' });
-      return json(200, { monat: m[1], stichtag: `${m[1]}-30`, bereiche: ['sicherung', 'zugang'], benutzer: [{ name: 'Lena' }, { name: 'Jonas' }],
-        zahlen: [{ bereich: 'sicherung', name: 'Sicherungsläufe', wert: 30 }, { bereich: 'zugang', name: 'Fehlanmeldungen', wert: 2 }] });
+    if ((m = /^\/paketdaten\/nachweise\/([a-z]+)\/(\d{4}-\d{2})$/.exec(q.pfad)) && q.methode === 'GET') {
+      if (!NACHWEIS_BEREICHE.includes(m[1])) return json(404, { fehler: 'Bereich unbekannt' });
+      if (!welt.nachweiseFrei.has(m[1])) return json(403, { fehler: `Bereich „${m[1]}“ nicht freigegeben` });
+      if (m[2] >= datum.slice(0, 7) && m[2] > datum.slice(0, 7)) return json(422, { fehler: 'Monat in der Zukunft' });
+      return json(200, { format: 1, art: 'nachweise', bereich: m[1], monat: m[2], stichtag: `${m[2]}-28T23:59:59.999Z`, eintraege: nachweisEintraege[m[1]] ?? [] });
     }
     if ((m = /^\/dokumente\/([^/?]+)\/inhalt$/.exec(q.pfad))) {
       const d = welt.dokumente[m[1]];
@@ -140,7 +165,7 @@ welt.freigegeben = new Set(['sicherung', 'zugang']);
 r = lauf(welt, { art: 'paket.einstellungen_geaendert' });
 let [sid, s] = von(welt, 'Sicherung')[0] ?? [];
 pruefe('Erstlauf: je Bereich eine Monatsmappe', r.code === 0 && konf(welt).length === 2 && s?.werte.zeitraum === '2026-11' && s.werte.status === 'aktuell'
-  && s.werte.aenderung.startsWith('Erster Stand') && s.werte.versionen === 1 && s.werte.ablago_version === '0.230.0', r);
+  && s.werte.aenderung.startsWith('Erster Stand') && s.werte.versionen === 1 && s.werte.ablago_version === '0.287.0', r);
 const dok = s ? welt.dokumente[s.dokumente[0]] : null;
 pruefe('Erstlauf: JSON-Datei mit Prüfwert', dok?.name === 'konfiguration-sicherung-2026-11.json' && s.werte.pruefwert === sha(dok.versionen[0]), r);
 pruefe('Kennung entsteht im Kern (nicht vom Paket gesetzt)', s && !('kennung' in s.werte), r);
@@ -149,70 +174,104 @@ pruefe('Kennung entsteht im Kern (nicht vom Paket gesetzt)', s && !('kennung' in
 r = lauf(welt, { datum: '2026-11-11' });
 pruefe('Unverändert: nichts Neues', r.code === 0 && konf(welt).length === 2 && dok.versionen.length === 1 && r.ergebnis.includes('2 Bereiche unverändert'), r);
 
-// 4. Zeitplan der Sicherung geändert – zählt: neue Version im selben Monat
-welt.einrichtung.sicherung.zeitplan = 'täglich 03:00';
+// 4. Uhrzeit der Sicherung geändert – zählt: neue Version im selben Monat
+welt.einrichtung.sicherung['sicherung.uhrzeit'][1] = '03:00';
 r = lauf(welt, { datum: '2026-11-12' });
 pruefe('Änderung, die zählt: neue Version', r.code === 0 && konf(welt).length === 2 && dok.versionen.length === 2 && s.werte.versionen === 2
-  && s.werte.aenderung.includes('zeitplan') && s.werte.stand_vom === '2026-11-12' && s.werte.pruefwert === sha(dok.versionen[1]), r);
+  && s.werte.aenderung === '• sicherung.uhrzeit: "02:00" → "03:00"' && s.werte.stand_vom === '2026-11-12' && s.werte.pruefwert === sha(dok.versionen[1]), r);
+pruefe('Vergleich mit dem gemerkten Stand', r.aufrufe.includes('POST /paketdaten/einrichtung/sicherung/vergleich') && r.aufrufe.includes(`GET /dokumente/${s.dokumente[0]}/inhalt`), r);
 
-// 5. Sitzungsdauer geändert – zählt nicht (nicht vorausgewählt)
-welt.einrichtung.zugang.sitzung = '4 Stunden';
-const [, z] = von(welt, 'Zugang und Berechtigungen')[0];
+// 5. Ablago-Update nur in der Patch-Stelle: Allgemeines ist nicht freigegeben, die anderen Bereiche bleiben gleich
+welt.version = '0.287.1';
 r = lauf(welt, { datum: '2026-11-13' });
-pruefe('Änderung, die nicht zählt: nichts', r.code === 0 && z.werte.versionen === 1 && welt.dokumente[z.dokumente[0]].versionen.length === 1, r);
-r = lauf(welt, { datum: '2026-11-14', einstellungen: { zaehlt_zugang: ['Sitzungsdauer'] } });
-pruefe('Danach angehakt: zählt beim nächsten echten Unterschied (Grundlage bleibt der letzte Stand)', r.code === 0 && z.werte.versionen === 2 && z.werte.aenderung.includes('sitzung'), r);
+pruefe('Update ohne Änderung in den Bereichen: nichts Neues', r.code === 0 && s.werte.versionen === 2 && r.ergebnis.includes('2 Bereiche unverändert'), r);
 
-// 6. Neuer Monat mit Änderung: neue Mappe, Vormonat abgelöst; Nachweise des Vormonats (noch nicht freigegeben)
-welt.einrichtung.sicherung.ziel = ['NAS im Keller', 'Cloud (example.org)'];
+// 6. Meldung des Anmeldeschutzes geändert – zählt (Anmeldeschutz); dann abgewählt: zählt nicht
+const [, z] = von(welt, 'Zugang und Berechtigungen')[0];
+const alleZugang = ['Zwei-Faktor Pflicht', 'Passkey möglich oder Pflicht', 'WebDAV', 'Schlüssel für die Schnittstelle (Anzahl)', 'Rolle neu oder gelöscht', 'Rechte je Mappentyp', 'Verwaltungsrechte (Anzahl Personen)'];
+welt.einrichtung.zugang['zugang.anmeldeschutz_meldung'][1] = true;
+r = lauf(welt, { datum: '2026-11-14', einstellungen: { zaehlt_zugang: alleZugang } });
+pruefe('Änderung, die nicht zählt: nichts', r.code === 0 && z.werte.versionen === 1 && welt.dokumente[z.dokumente[0]].versionen.length === 1, r);
+r = lauf(welt, { datum: '2026-11-15', einstellungen: {} });
+pruefe('Wieder angehakt, sonst nichts geändert: nichts', r.code === 0 && z.werte.versionen === 1, r);
+welt.einrichtung.zugang['zugang.zweifaktor:admin'][1] = false;
+r = lauf(welt, { datum: '2026-11-16', einstellungen: {} });
+pruefe('Beim nächsten echten Unterschied zählt auch die frühere Änderung (Grundlage bleibt der letzte Stand)', r.code === 0 && z.werte.versionen === 2
+  && z.werte.aenderung === '• zugang.anmeldeschutz_meldung: false → true\n• zugang.zweifaktor:admin: true → false', r);
+
+// 7. Neuer Monat mit Änderung: neue Mappe, Vormonat abgelöst; Nachweise des Vormonats (noch nicht freigegeben)
+welt.einrichtung.sicherung['sicherung.ziel:cloud'] = ['sicherung.ziel', 'cloud.example.org'];
 r = lauf(welt, { datum: '2026-12-01' });
 const neu = von(welt, 'Sicherung').find(([, x]) => x.werte.zeitraum === '2026-12');
 pruefe('Neuer Monat: neue Mappe mit Vorgänger', r.code === 0 && neu && neu[1].werte.vorgaenger === sid && neu[1].werte.status === 'aktuell', r);
 pruefe('Vormonat abgelöst', s.werte.status === 'abgelöst' && s.werte.abgeloest_am === '2026-12-01' && s.werte.nachfolger === neu?.[0], r);
 pruefe('Nachweise ohne Freigabe: keine', !nachw(welt).length, r);
 
-// 7. Nachweise freigegeben – der Lauf holt November nach, der Dezember kommt erst im Januar
-welt.nachweiseFrei = true;
+// 8. Nachweise freigegeben – der Lauf holt November nach, der Dezember kommt erst im Januar
+welt.nachweiseFrei = new Set(['sicherung', 'zugang']);
 r = lauf(welt, { datum: '2026-12-02' });
 let n = nachw(welt);
+const bericht = n[0] ? JSON.parse(welt.dokumente[n[0][1].dokumente[0]]?.versionen[0] ?? '{}') : {};
 pruefe('Nachweise November nachgeholt', r.code === 0 && n.length === 1 && n[0][1].werte.monat === '2026-11' && n[0][1].werte.benutzer === 2
-  && n[0][1].werte.zusammenfassung === 'Zugang und Berechtigungen: Fehlanmeldungen 2\nSicherung: Sicherungsläufe 30'
-  && n[0][1].werte.bereiche === 'Zugang und Berechtigungen, Sicherung' && welt.dokumente[n[0][1].dokumente[0]]?.name === 'nachweise-2026-11.json', r);
+  && n[0][1].werte.stichtag === '2026-11-30'
+  && n[0][1].werte.zusammenfassung === 'Zugang und Berechtigungen: Fehlanmeldungen 2, Benutzer 2\nSicherung: Sicherungsläufe 30'
+  && n[0][1].werte.bereiche === 'Zugang und Berechtigungen, Sicherung' && welt.dokumente[n[0][1].dokumente[0]]?.name === 'nachweise-2026-11.json'
+  && bericht.monat === '2026-11' && bericht.bereiche?.map((x) => x.bereich).join() === 'zugang,sicherung'
+  && n[0][1].werte.pruefwert === sha(welt.dokumente[n[0][1].dokumente[0]].versionen[0]), r);
+pruefe('Nachweise nur für Bereiche mit Nachweisen abgefragt', !r.aufrufe.some((a) => /nachweise\/(allgemein|ablage|betriebspruefung)\//.test(a)), r);
 r = lauf(welt, { datum: '2026-12-03' });
 pruefe('Nachweise nicht doppelt', nachw(welt).length === 1, r);
 r = lauf(welt, { datum: '2027-02-05' });
 n = nachw(welt).map(([, x]) => x.werte.monat).sort();
 pruefe('Verpasste Monate nachgeholt', JSON.stringify(n) === '["2026-11","2026-12","2027-01"]' && r.ergebnis.includes('nachgeholt'), r);
 
-// 8. Auswahl „was zählt“ geändert – zählt im Bereich Allgemeines, sobald er freigegeben ist
+// 9. Auswahl „was zählt“ geändert – zählt im Bereich Allgemeines, sobald er freigegeben ist
 const w2 = neueWelt();
-w2.freigegeben = new Set(['allgemeines']);
+w2.freigegeben = new Set(['allgemein']);
 lauf(w2, {});
-r = lauf(w2, { datum: '2026-11-11', einstellungen: { zaehlt_ablage: ['Hilfetext'] } });
+r = lauf(w2, { datum: '2026-11-11', einstellungen: { zaehlt_betrieb: ['Wartungsmodus'] } });
 const [, allg] = von(w2, 'Allgemeines')[0];
-pruefe('Geänderte Auswahl: neue Version in Allgemeines', r.code === 0 && allg.werte.versionen === 2 && allg.werte.aenderung.includes('Was zählt: neu „Hilfetext“ (Ablage)'), r);
-r = lauf(w2, { datum: '2026-11-12', einstellungen: { zaehlt_ablage: ['Hilfetext'], zaehlt_allgemeines: [] } });
+pruefe('Geänderte Auswahl: neue Version in Allgemeines', r.code === 0 && allg.werte.versionen === 2 && allg.werte.aenderung.includes('Was zählt: neu „Wartungsmodus“ (Betrieb)'), r);
+r = lauf(w2, { datum: '2026-11-12', einstellungen: { zaehlt_betrieb: ['Wartungsmodus'], zaehlt_allgemein: [] } });
 pruefe('Auswahl ohne „Auswahl in diesen Einstellungen“: zählt nicht', allg.werte.versionen === 2, r);
+w2.version = '0.287.3';
+r = lauf(w2, { datum: '2026-11-13', einstellungen: { zaehlt_betrieb: ['Wartungsmodus'], zaehlt_allgemein: [] } });
+pruefe('Patch-Version zählt ohne Haken nicht', allg.werte.versionen === 2, r);
+w2.version = '0.288.0';
+r = lauf(w2, { datum: '2026-11-14', einstellungen: { zaehlt_betrieb: ['Wartungsmodus'] } });
+pruefe('Nebenversion zählt', allg.werte.versionen === 3 && allg.werte.aenderung.includes('allgemein.version: "0.287.0" → "0.288.0"') && allg.werte.ablago_version === '0.288.0', r);
 
-// 9. Speicher verloren und Dokument weg: kein Absturz, neuer Ausgangsstand
+// 10. Automatisierung ausgeschaltet zählt nicht (nicht vorausgewählt), gelöscht schon
+const w4 = neueWelt();
+w4.freigegeben = new Set(['betrieb']);
+lauf(w4, {});
+const [, betr] = von(w4, 'Betrieb')[0];
+w4.einrichtung.betrieb['betrieb.automatisierung:a-1'][1] = false;
+r = lauf(w4, { datum: '2026-11-11' });
+pruefe('Automatisierung aus: zählt nicht', betr.werte.versionen === 1, r);
+delete w4.einrichtung.betrieb['betrieb.automatisierung:a-1'];
+r = lauf(w4, { datum: '2026-11-12' });
+pruefe('Automatisierung gelöscht: zählt', betr.werte.versionen === 2 && betr.werte.aenderung.startsWith('• betrieb.automatisierung:a-1'), r);
+
+// 11. Speicher verloren und Dokument weg: kein Absturz, neuer Ausgangsstand
 const w3 = neueWelt();
 w3.freigegeben = new Set(['sicherung']);
 lauf(w3, {});
 w3.dokumente = {};
-w3.einrichtung.sicherung.zeitplan = 'stündlich';
+w3.einrichtung.sicherung['sicherung.uhrzeit'][1] = '05:00';
 r = lauf(w3, { datum: '2026-11-11' });
 pruefe('Vorheriger Stand nicht lesbar: neuer Ausgangsstand in der Mappe des Monats', r.code === 0 && konf(w3).length === 1
   && konf(w3)[0][1].werte.aenderung.includes('Neuer Ausgangsstand') && konf(w3)[0][1].werte.versionen === 2 && konf(w3)[0][1].dokumente.length === 2, r);
 for (const d of konf(w3)[0][1].dokumente) delete w3.dokumente[d];  // mit der Mappe verschwinden ihre Dokumente
 delete w3.mappen[konf(w3)[0][0]];
-w3.einrichtung.sicherung.zeitplan = 'täglich 01:00';
+w3.einrichtung.sicherung['sicherung.uhrzeit'][1] = '01:00';
 r = lauf(w3, { datum: '2026-11-11' });
 pruefe('Auch die Mappe weg: neue Mappe', r.code === 0 && konf(w3).length === 1 && konf(w3)[0][1].werte.versionen === 1, r);
 w3.speicher = { stand: 'kaputt{' };
 r = lauf(w3, { datum: '2026-11-12' });
 pruefe('Kaputter Speicher: aktuellen Stand wiedergefunden, keine zweite Mappe', r.code === 0 && konf(w3).length === 1 && r.aufrufe.some((a) => a.startsWith('GET /mappen?sicht=typ:t-konf')), r);
 
-// 10. Keine Netzaufrufe, keine fremden Pfade
+// 12. Keine Netzaufrufe, keine fremden Pfade
 pruefe('Nur bekannte Pfade', !r.aufrufe.some((a) => a.includes('unbekannt')), r);
 
 if (fehler) { console.log(`${fehler} Fehler`); process.exit(1); }

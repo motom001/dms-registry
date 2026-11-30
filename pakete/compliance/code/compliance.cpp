@@ -4,10 +4,10 @@
 // Ereignisse: zeitplan.ausgefuehrt (Automatisierung „Konfiguration und Nachweise festhalten“, DMS #1082) und
 // paket.einstellungen_geaendert (Erstlauf, sobald der Admin Bereiche anhakt; geänderte Auswahl „was zählt“).
 //
-// Kern-Schnittstellen aus DMS #1053 (Entwurf – so angenommen, bis Entwicklung sie festlegt):
-//   GET  /einrichtung/{bereich}            → { bereich, ablago, daten: {…} }; 403, wenn der Bereich nicht freigegeben ist
-//   POST /einrichtung/{bereich}/vergleich  { vorher, nachher } → { aenderungen: [{ kennung, vorher, nachher, satz }] }
-//   GET  /nachweise?monat=JJJJ-MM          → { monat, stichtag, bereiche: […], zahlen: [{ bereich, name, wert }], benutzer: […], … }
+// Kern-Schnittstellen aus DMS #1053/#1054 (ab Ablago 0.287.0), nur für Bereiche, die der Admin angehakt hat (sonst 403):
+//   GET  /paketdaten/einrichtung/{bereich}            → { format, art, bereich, version, eintraege: [{ kennung, pfad, bezeichnung, wert }] }
+//   POST /paketdaten/einrichtung/{bereich}/vergleich  { vorher: <gemerkter Stand> } → { aenderungen: [{ kennung, pfad, art, vorher, nachher, satz }], … }
+//   GET  /paketdaten/nachweise/{bereich}/{monat}      → { format, art, bereich, monat, stichtag, eintraege: [{ kennung, zeit?, daten }], weitere? }
 // Gespeichert wird über die API v1 wie bei jedem Paket: POST /mappen, POST /mappen/{id}/dokumente, POST /dokumente/{id}/ersetzen,
 // PUT /mappen/{id}. Im Speicher des Pakets steht je Bereich nur, welche Mappe und welches Dokument der letzte Stand ist.
 #include <cstdint>
@@ -232,10 +232,10 @@ Json wiederfinden(const Bereich &b) {
 }
 
 void bereich_festhalten(const Bereich &b, const Json &einstellungen, const std::string &auswahl_satz, Lauf &l, Json &stand) {
-  Antwort e = api("GET", std::string("/einrichtung/") + b.schluessel);
+  Antwort e = api("GET", std::string("/paketdaten/einrichtung/") + b.schluessel);
   if (e.status == 403 || e.status == 404) { l.gesperrt++; return; }  // nicht freigegeben (bzw. dieser Kern kennt den Bereich nicht)
   if (e.status != 200 || e.json.art != Json::OBJEKT) { log(FEHLER, std::string("Einrichtung ") + b.name + ": HTTP " + std::to_string(e.status)); l.fehler++; return; }
-  const std::string ablago = e.json["ablago"].text();
+  const std::string ablago = e.json["version"].text();
   Json &alle = stand.o["b"];
   if (alle.art != Json::OBJEKT) alle = objekt();
   Json eintrag = alle[b.schluessel];
@@ -253,7 +253,7 @@ void bereich_festhalten(const Bereich &b, const Json &einstellungen, const std::
   if (pw != eintrag["q"].text()) {
     Antwort vorher = api("GET", "/dokumente/" + eintrag["d"].text() + "/inhalt");
     if (vorher.status == 200 && vorher.json.art == Json::OBJEKT) {
-      Antwort v = api("POST", std::string("/einrichtung/") + b.schluessel + "/vergleich", "{\"vorher\":" + vorher.roh + ",\"nachher\":" + e.roh + "}");
+      Antwort v = api("POST", std::string("/paketdaten/einrichtung/") + b.schluessel + "/vergleich", "{\"vorher\":" + vorher.roh + "}");
       if (v.status != 200) { log(FEHLER, std::string("Vergleich ") + b.name + ": HTTP " + std::to_string(v.status)); l.fehler++; return; }
       zaehlen = zaehlende(v.json, auswahl(b, einstellungen));
     } else {
@@ -279,25 +279,38 @@ struct NachweisLauf {
   int fehler = 0;
 };
 
-// Nachweise eines Monats anlegen. true = erledigt (angelegt oder gab es schon), false = später noch einmal.
+// Nachweise eines Monats anlegen: je freigegebenem Bereich ein Abruf, zusammen ein Bericht mit einer JSON-Datei.
+// true = erledigt (angelegt oder gab es schon), false = später noch einmal.
 bool nachweise(const std::string &monat, NachweisLauf &n) {
-  Antwort a = api("GET", "/nachweise?monat=" + monat);
-  if (a.status == 403 || a.status == 404) { n.gesperrt = true; return false; }
-  if (a.status != 200 || a.json.art != Json::OBJEKT) { log(FEHLER, "Nachweise " + monat + ": HTTP " + std::to_string(a.status)); n.fehler++; return false; }
+  std::vector<Json> staende;
+  std::vector<std::string> namen;
+  std::string roh;
+  for (const Bereich &b : bereiche()) {
+    if (!b.nachweise) continue;
+    Antwort a = api("GET", std::string("/paketdaten/nachweise/") + b.schluessel + "/" + monat);
+    if (a.status == 403 || a.status == 404) continue;  // nicht freigegeben
+    if (a.status != 200 || a.json.art != Json::OBJEKT) { log(FEHLER, std::string("Nachweise ") + b.name + " " + monat + ": HTTP " + std::to_string(a.status)); n.fehler++; return false; }
+    staende.push_back(a.json);
+    namen.push_back(b.schluessel);
+    roh += (roh.empty() ? "" : ",") + a.roh;
+  }
+  if (staende.empty()) { n.gesperrt = true; return false; }
+  roh = "{\"format\":1,\"art\":\"nachweise\",\"monat\":" + jsonText(monat) + ",\"bereiche\":[" + roh + "]}";
   std::string typ = typ_id("compliance:nachweise");
   if (typ.empty()) { log(FEHLER, "Mappentyp Nachweise nicht gefunden"); n.fehler++; return false; }
   Json w = objekt();
   w.o["monat"] = txt(monat);
-  w.o["stichtag"] = txt(a.json["stichtag"].text(monatsende(monat).c_str()));
-  w.o["zusammenfassung"] = txt(zusammenfassung(a.json));
-  if (a.json["benutzer"].art == Json::LISTE) w.o["benutzer"] = zahl((double)a.json["benutzer"].l.size());
-  w.o["bereiche"] = txt(bereichsnamen(a.json["bereiche"]));
-  w.o["pruefwert"] = txt(sha256(a.roh));
+  w.o["stichtag"] = txt(monatsende(monat));
+  w.o["zusammenfassung"] = txt(zusammenfassung(staende));
+  int personen = benutzer_zahl(staende);
+  if (personen >= 0) w.o["benutzer"] = zahl((double)personen);
+  w.o["bereiche"] = txt(bereichsnamen(namen));
+  w.o["pruefwert"] = txt(sha256(roh));
   Antwort m = api("POST", "/mappen", "{\"typId\":" + jsonText(typ) + ",\"werte\":" + jsonSchreib(w) + "}");
   if (m.status == 409 || m.status == 422) { log(INFO, "Nachweise " + monat + " gibt es schon"); return true; }  // eindeutiger Monat
   std::string mid = neue_id(m.json);
   if ((m.status != 200 && m.status != 201) || mid.empty()) { log(FEHLER, "Nachweise " + monat + " anlegen: HTTP " + std::to_string(m.status)); n.fehler++; return false; }
-  Antwort d = hochladen("/mappen/" + mid + "/dokumente?register=dateien&name=nachweise-" + monat + ".json&typ=application%2Fjson", a.roh);
+  Antwort d = hochladen("/mappen/" + mid + "/dokumente?register=dateien&name=nachweise-" + monat + ".json&typ=application%2Fjson", roh);
   if (d.status != 200 && d.status != 201) log(FEHLER, "Nachweise " + monat + ": Datei hochladen HTTP " + std::to_string(d.status));
   n.angelegt.push_back(monat);
   return true;
@@ -320,9 +333,9 @@ int verarbeite(const Json &e) {
   const std::string auswahl_jetzt = auswahl_text(einstellungen);
   std::string satz = auswahl_aenderung(stand["a"].text(), auswahl_jetzt);
   // Die geänderte Auswahl zählt nur, wenn „Auswahl in diesen Einstellungen“ selbst angehakt ist.
-  if (!zaehlt(AUSWAHL, auswahl(*bereich("allgemeines"), einstellungen))) satz.clear();
+  if (!zaehlt(AUSWAHL, auswahl(*bereich("allgemein"), einstellungen))) satz.clear();
 
-  for (const Bereich &b : bereiche()) bereich_festhalten(b, einstellungen, b.schluessel == std::string("allgemeines") ? satz : "", l, stand);
+  for (const Bereich &b : bereiche()) bereich_festhalten(b, einstellungen, b.schluessel == std::string("allgemein") ? satz : "", l, stand);
   stand.o["a"] = txt(auswahl_jetzt);
 
   // Nachweise: vom ersten Lauf an Monat für Monat; verpasste holt der nächste Lauf nach (höchstens zwölf).

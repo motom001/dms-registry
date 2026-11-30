@@ -8,22 +8,34 @@ id: compliance
 name: Compliance
 herausgeber: app.ablago
 version: 1.0.0
-beschreibung: "Selbstkontrolle: Verfahrensdokumentation, Datenschutz, Nachweise. Du beschreibst einmal, wie ihr arbeitet; Ablago hält jeden Monat fest, wie es eingerichtet ist und was passiert ist. Konfiguration und Nachweise sehen nur Personen mit Gesamter Verwaltung."
+beschreibung: "Selbstkontrolle: Verfahrensdokumentation, Datenschutz, Nachweise. Du beschreibst einmal, wie ihr arbeitet; Ablago hält jeden Monat fest, wie es eingerichtet ist und was passiert ist. Du entscheidest, welche Bereiche das Paket lesen darf."
 autor:
   name: Thomas Meissner
   github: motom001
 lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: clipboard-check
-# 0.239.0: Zusammengesetzt (DMS #1050); darin Anzeige-Bedingungen (0.228.0), berechnete Felder (0.231.0), „Paket nach
-# Zeitplan ausführen“ (0.233.0) und Archivmodus am Mappentyp (0.237.0, #1051). Noch offen: Konfiguration und Nachweise
-# lesen und Rechte am Mappentyp (DMS #1053, #1054) – bis dahin Entwurf, die Version hebt sich dann noch einmal.
-dms: ">=0.239.0"
+# 0.287.0: Einrichtung und Nachweise lesen (DMS #1053, #1054); darin Zusammengesetzt (0.239.0, #1050), Archivmodus am
+# Mappentyp (0.237.0, #1051), „Paket nach Zeitplan ausführen“ (0.233.0), berechnete Felder (0.231.0) und
+# Anzeige-Bedingungen (0.228.0). 0.305.0: Tipps mit Verweis ins Handbuch (Ablago #1524), Texte je Sprache (0.293.2).
+dms: ">=0.305.0"
+kurzanleitung:
+  de:
+    - Hake in den Einstellungen des Pakets an, welche Bereiche es lesen darf – etwa Sicherung und Datenschutz.
+    - Überleg, wer Konfiguration und Nachweise lesen soll, und stell die Rechte der beiden Mappentypen passend ein.
+    - Beschreibe je Bereich in einer Mappe „Verfahren“ kurz, wie ihr es macht, zum Beispiel wann Papier nach dem Scannen weg darf.
+    - Ab dem nächsten Morgen hält das Paket die Einrichtung je Monat fest; am Monatsanfang kommen die Nachweise des Vormonats.
+  en:
+    - In the package settings, tick which areas it may read – for example Backup and Data protection.
+    - Think about who should read Configuration and Evidence, and set the permissions of both folder types to match.
+    - For each area, describe briefly in a “Procedure” folder how you do it, e.g. when paper may go after scanning.
+    - From the next morning the package records the setup each month; at the start of a month the evidence for the previous month follows.
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
   beispiele: inhalt/beispiele.yaml
   automatisierungen: inhalt/automatisierungen.yaml
+  tipps: inhalt/tipps.yaml
 code:
   sprache: c
   quelle: code/
@@ -34,10 +46,11 @@ code:
     lesen: [konfiguration, nachweise]      # Verfahren liest das Paket nicht – das ist Sache der Menschen
     schreiben: [konfiguration, nachweise]  # legt Monatsmappen an und schreibt nur ihre berechneten Felder
     dokumente: schreiben                   # JSON je Stand, neue Versionen im selben Monat
-    # Welche Bereiche das Paket wirklich bekommt, hakt der Admin in den Paket-Einstellungen an (Vorgabe: nichts) – und
-    # nur, was der hinterlegte Benutzer selbst verwaltet (DMS #1054).
-    einrichtung: [allgemeines, belegeingang, ablage, zugang, betrieb, sicherung, unveraenderbarkeit, datenschutz, betriebspruefung]
-    nachweise: [allgemeines, belegeingang, ablage, zugang, betrieb, sicherung, unveraenderbarkeit, datenschutz, betriebspruefung]
+    # Welche Bereiche das Paket wirklich bekommt, hakt der Admin auf der Seite des Pakets an (Vorgabe: nichts) – und nur,
+    # was er selbst verwaltet; Zugang und alle Nachweise nur mit Gesamter Verwaltung (DMS #1054). Nachweise gibt es
+    # nicht für Allgemeines, Ablage und Betriebsprüfung.
+    einrichtung: [allgemein, belegeingang, ablage, zugang, betrieb, sicherung, unveraenderbarkeit, datenschutz, betriebspruefung]
+    nachweise: [belegeingang, zugang, betrieb, sicherung, unveraenderbarkeit, datenschutz]
   # Kein Netz: Konfiguration und Nachweise verlassen das Haus nie (Sicherheit, DMS #1053).
   netz: []
   einstellungen:
@@ -46,60 +59,60 @@ code:
     - abschnitt: Allgemeines
       hilfe: Was zählt als Änderung? Nur Angehaktes ergibt eine neue Version der Konfiguration.
       felder:
-        - schluessel: zaehlt_allgemeines
+        - schluessel: zaehlt_allgemein
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Ablago-Version (Haupt- und Nebenversion), Patch-Versionen, „beruflich genutzt“, Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
-          standard: [Ablago-Version (Haupt- und Nebenversion), „beruflich genutzt“, Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
+          optionen: [Ablago-Version (Haupt- und Nebenversion), Patch-Versionen, "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
+          standard: [Ablago-Version (Haupt- und Nebenversion), "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
     - abschnitt: Belegeingang und Scannen
       felder:
         - schluessel: zaehlt_belegeingang
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Eingangsweg hinzugefügt oder entfernt, Zielordner bzw. Postfach, Trennblatt- und Barcode-Regeln, Texterkennung an oder aus, Sprachen der Texterkennung, PDF/A an oder aus]
-          standard: [Eingangsweg hinzugefügt oder entfernt, Zielordner bzw. Postfach, Trennblatt- und Barcode-Regeln, Texterkennung an oder aus, PDF/A an oder aus]
+          optionen: ["Postfach neu, entfernt, an oder aus", Server und Anmeldung der Postfächer, Eingangsordner, Volltext an oder aus, Paket für die Texterkennung, PDF/A (zuständiges Paket), Trennblatt und Leerseiten (zuständiges Paket), Nur neue Versionen dieser Pakete]
+          standard: ["Postfach neu, entfernt, an oder aus", Server und Anmeldung der Postfächer, Eingangsordner, Volltext an oder aus, Paket für die Texterkennung, PDF/A (zuständiges Paket), Trennblatt und Leerseiten (zuständiges Paket)]
     - abschnitt: Ablage
       felder:
         - schluessel: zaehlt_ablage
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Mappentyp neu oder gelöscht, "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldtyp, Pflichtfeld, Versionierung, An KI übergeben, Beschriftung, Hilfetext, Titel-Vorlage, Ansichten und Spalten, Erkennung und Wiederfinden]
-          standard: [Mappentyp neu oder gelöscht, "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldtyp, Pflichtfeld, Versionierung, An KI übergeben]
+          optionen: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldart, Pflichtfeld, Versionierung, An KI übergeben]
+          standard: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldart, Pflichtfeld, Versionierung, An KI übergeben]
     - abschnitt: Zugang und Berechtigungen
       felder:
         - schluessel: zaehlt_zugang
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Zwei-Faktor möglich oder Pflicht, Passkey, Anmeldeschutz, WebDAV an oder aus, Schnittstelle an oder aus, Rolle neu oder gelöscht, Rechte-Regeln, Verwaltungsrechte, Sitzungsdauer]
-          standard: [Zwei-Faktor möglich oder Pflicht, Passkey, Anmeldeschutz, WebDAV an oder aus, Schnittstelle an oder aus, Rolle neu oder gelöscht, Rechte-Regeln, Verwaltungsrechte]
+          optionen: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Schlüssel für die Schnittstelle (Anzahl), Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
+          standard: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Schlüssel für die Schnittstelle (Anzahl), Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
     - abschnitt: Betrieb
       felder:
         - schluessel: zaehlt_betrieb
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Paket installiert oder entfernt, Paket-Update, Rechte eines Pakets, Automatisierung neu oder gelöscht, Automatisierung geändert, KI-Assistent an oder aus]
-          standard: [Paket installiert oder entfernt, Paket-Update, Rechte eines Pakets, Automatisierung neu oder gelöscht, KI-Assistent an oder aus]
+          optionen: [Paket installiert oder entfernt, Paket-Update, Rechte eines Pakets, Automatisierung neu oder gelöscht, Automatisierung ein- oder ausgeschaltet, KI-Assistent, Wartungsmodus]
+          standard: [Paket installiert oder entfernt, Paket-Update, Rechte eines Pakets, Automatisierung neu oder gelöscht, KI-Assistent]
     - abschnitt: Sicherung
       felder:
         - schluessel: zaehlt_sicherung
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Zeitplan, Ziel neu oder entfernt, Verschlüsselung, Aufbewahrung der Sicherungen]
-          standard: [Zeitplan, Ziel neu oder entfernt, Verschlüsselung, Aufbewahrung der Sicherungen]
+          optionen: [Zeitplan, Ziel außer Haus, Verschlüsselung, Aufbewahrung der Sicherungen, Probe-Wiederherstellung]
+          standard: [Zeitplan, Ziel außer Haus, Verschlüsselung, Aufbewahrung der Sicherungen, Probe-Wiederherstellung]
     - abschnitt: Unveränderbarkeit
       felder:
         - schluessel: zaehlt_unveraenderbarkeit
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Zeitplan „Alle Dateien prüfen“, Versionierung je Mappentyp]
-          standard: [Zeitplan „Alle Dateien prüfen“, Versionierung je Mappentyp]
+          optionen: [Zeitplan „Alle Dateien prüfen“, Mappentypen im Archivmodus]
+          standard: [Zeitplan „Alle Dateien prüfen“, Mappentypen im Archivmodus]
     - abschnitt: Datenschutz
       felder:
         - schluessel: zaehlt_datenschutz
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Löschkonzept, Frist des Papierkorbs]
-          standard: [Löschkonzept, Frist des Papierkorbs]
+          optionen: [Löschkonzept, Frist des Papierkorbs, "Historie, Löschprotokoll und Auskunft"]
+          standard: [Löschkonzept, Frist des Papierkorbs, "Historie, Löschprotokoll und Auskunft"]
     - abschnitt: Betriebsprüfung
       hilfe: Nur wichtig, wenn Ablago beruflich genutzt wird.
       felder:

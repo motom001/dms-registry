@@ -38,41 +38,69 @@ int main() {
   // Auswahl „was zählt“
   const Bereich &abl = *bereich("ablage");
   auto a = auswahl(abl, j("{}"));
-  pruefe("Ohne Einstellung: Vorauswahl", a.size() == 7 && zaehlt("ablage.feldtyp", a) && !zaehlt("ablage.hilfe", a));
-  a = auswahl(abl, j("{\"zaehlt_ablage\":[\"Hilfetext\",\"gibt es nicht\"]}"));
-  pruefe("Gespeicherte Auswahl gilt", a.size() == 1 && zaehlt("ablage.hilfe", a) && !zaehlt("ablage.feldtyp", a));
+  pruefe("Ohne Einstellung: Vorauswahl", a.size() == 9 && zaehlt("ablage.feldtyp", a) && zaehlt("ablage.frist", a));
+  a = auswahl(*bereich("betrieb"), j("{}"));
+  pruefe("Nicht vorausgewählt zählt nicht", !zaehlt("betrieb.wartung", a) && !zaehlt("betrieb.automatisierung_an", a) && zaehlt("betrieb.automatisierung", a));
+  a = auswahl(abl, j("{\"zaehlt_ablage\":[\"Pflichtfeld\",\"gibt es nicht\"]}"));
+  pruefe("Gespeicherte Auswahl gilt", a.size() == 1 && zaehlt("ablage.pflicht", a) && !zaehlt("ablage.feldtyp", a));
+  a = auswahl(*bereich("sicherung"), j("{\"zaehlt_sicherung\":[\"Zeitplan\"]}"));
+  pruefe("Eine Zeile, mehrere Kennungen", a.size() == 4 && zaehlt("sicherung.uhrzeit", a) && zaehlt("sicherung.haeufigkeit", a));
   a = auswahl(abl, j("{\"zaehlt_ablage\":[]}"));
   pruefe("Leere Auswahl: nichts zählt", a.empty());
   pruefe("Unterkennung zählt mit", zaehlt("ablage.feld.neu", {"ablage.feld"}));
   pruefe("Ähnlicher Anfang zählt nicht", !zaehlt("ablage.feldtyp", {"ablage.feld"}));
 
   std::string vorher = auswahl_text(j("{}"));
-  std::string nachher = auswahl_text(j("{\"zaehlt_zugang\":[\"Sitzungsdauer\"]}"));
+  std::string nachher = auswahl_text(j("{\"zaehlt_betrieb\":[\"Wartungsmodus\"]}"));
   std::string s = auswahl_aenderung(vorher, nachher);
-  pruefe("Auswahl geändert: neu und nicht mehr", s.find("neu „Sitzungsdauer“ (Zugang und Berechtigungen)") != std::string::npos
-                                                  && s.find("nicht mehr „") != std::string::npos && s.find("„Passkey“ (Zugang und Berechtigungen)") != std::string::npos, s);
+  pruefe("Auswahl geändert: neu und nicht mehr", s.find("neu „Wartungsmodus“ (Betrieb)") != std::string::npos
+                                                  && s.find("nicht mehr „") != std::string::npos && s.find("„KI-Assistent“ (Betrieb)") != std::string::npos, s);
   pruefe("Auswahl gleich: kein Satz", auswahl_aenderung(vorher, vorher).empty());
   pruefe("Erster Lauf: kein Satz", auswahl_aenderung("", nachher).empty());
 
+  // Eigene Arten
+  pruefe("Patch-Version", art_kennung(j("{\"kennung\":\"allgemein.version\",\"art\":\"geaendert\",\"vorher\":\"0.287.0\",\"nachher\":\"0.287.4\"}")) == "allgemein.patch");
+  pruefe("Nebenversion", art_kennung(j("{\"kennung\":\"allgemein.version\",\"art\":\"geaendert\",\"vorher\":\"0.287.4\",\"nachher\":\"0.288.0\"}")) == "allgemein.version");
+  pruefe("Nur Paketversion", art_kennung(j("{\"kennung\":\"belegeingang.pdfa\",\"art\":\"geaendert\",\"vorher\":[\"PDF/A 1.2.0\"],\"nachher\":[\"PDF/A 1.3.0\"]}")) == "belegeingang.paketversion");
+  pruefe("Anderes Paket zuständig", art_kennung(j("{\"kennung\":\"belegeingang.pdfa\",\"art\":\"geaendert\",\"vorher\":[\"PDF/A 1.2.0\"],\"nachher\":[]}")) == "belegeingang.pdfa");
+  pruefe("Name ohne Version", ohne_version("Texterkennung 2.4.0") == "Texterkennung" && ohne_version("KI lokal – Ähnlichkeit") == "KI lokal – Ähnlichkeit");
+  pruefe("Feld neu", art_kennung(j("{\"kennung\":\"ablage.pflicht\",\"art\":\"neu\"}")) == "ablage.feld" && art_kennung(j("{\"kennung\":\"ablage.pflicht\",\"art\":\"geaendert\"}")) == "ablage.pflicht");
+  pruefe("Paket-Update", art_kennung(j("{\"kennung\":\"betrieb.paket\",\"art\":\"geaendert\"}")) == "betrieb.paket_update"
+                         && art_kennung(j("{\"kennung\":\"betrieb.paket\",\"art\":\"neu\"}")) == "betrieb.paket"
+                         && art_kennung(j("{\"kennung\":\"betrieb.paket_rechte\",\"art\":\"entfernt\"}")) == "betrieb.paket");
+  pruefe("Automatisierung an/aus", art_kennung(j("{\"kennung\":\"betrieb.automatisierung\",\"art\":\"geaendert\"}")) == "betrieb.automatisierung_an");
+
   // Änderungen
   Json v = j("{\"aenderungen\":["
-             "{\"kennung\":\"sicherung.zeitplan\",\"vorher\":\"02:00\",\"nachher\":\"03:00\",\"satz\":\"Zeitplan: täglich 02:00 → täglich 03:00\"},"
-             "{\"kennung\":\"ablage.hilfe\",\"satz\":\"Hilfetext an „Betrag“ geändert\"},"
-             "{\"kennung\":\"sicherung.ziel.neu\"},"
+             "{\"kennung\":\"sicherung.uhrzeit\",\"pfad\":\"sicherung.uhrzeit\",\"art\":\"geaendert\",\"vorher\":\"02:00\",\"nachher\":\"03:00\",\"satz\":\"Uhrzeit der Sicherung: 02:00 → 03:00\"},"
+             "{\"kennung\":\"sicherung.probe_zeit\",\"pfad\":\"sicherung.probe_zeit\",\"art\":\"geaendert\",\"satz\":\"Probe: 1/03:00 → 2/03:00\"},"
+             "{\"kennung\":\"sicherung.ziel\",\"pfad\":\"sicherung.ziel:webdav\",\"art\":\"neu\"},"
              "{\"satz\":\"ohne Kennung\"}]}");
-  auto z = zaehlende(v, auswahl(*bereich("sicherung"), j("{}")));
-  pruefe("Nur was zählt", z.size() == 2 && z[0].kennung == "sicherung.zeitplan" && z[1].satz == "sicherung.ziel.neu");
-  pruefe("In Worten", als_text(z) == "• Zeitplan: täglich 02:00 → täglich 03:00\n• sicherung.ziel.neu");
+  auto z = zaehlende(v, auswahl(*bereich("sicherung"), j("{\"zaehlt_sicherung\":[\"Zeitplan\",\"Ziel außer Haus\"]}")));
+  pruefe("Nur was zählt", z.size() == 2 && z[0].kennung == "sicherung.uhrzeit" && z[1].satz == "sicherung.ziel");
+  pruefe("In Worten", als_text(z) == "• Uhrzeit der Sicherung: 02:00 → 03:00\n• sicherung.ziel");
+  Json f2 = j("{\"aenderungen\":["
+              "{\"kennung\":\"ablage.feldtyp\",\"pfad\":\"ablage.feldtyp:rechnung/betrag\",\"art\":\"neu\",\"satz\":\"Feldart neu\"},"
+              "{\"kennung\":\"ablage.pflicht\",\"pfad\":\"ablage.pflicht:rechnung/betrag\",\"art\":\"neu\",\"satz\":\"Pflicht neu\"}]}");
+  z = zaehlende(f2, auswahl(abl, j("{}")));
+  pruefe("Neues Feld nur einmal", z.size() == 1 && z[0].kennung == "ablage.feld" && z[0].satz == "Feldart neu");
   std::vector<Aenderung> viele(500, {"ablage.feld", "Feld „Ein recht langer Name für ein Feld“ neu"});
   std::string t = als_text(viele);
   pruefe("Viele Änderungen gekürzt", t.size() <= 4000 && t.find("weitere (siehe JSON-Datei)") != std::string::npos);
 
   // Nachweise
-  Json n = j("{\"zahlen\":[{\"bereich\":\"sicherung\",\"name\":\"Sicherungsläufe\",\"wert\":31},{\"bereich\":\"zugang\",\"name\":\"Fehlanmeldungen\",\"wert\":4},"
-             "{\"bereich\":\"sicherung\",\"name\":\"fehlgeschlagen\",\"wert\":0},{\"bereich\":\"unbekannt\",\"name\":\"x\",\"wert\":1}],"
-             "\"bereiche\":[\"sicherung\",\"zugang\"]}");
-  pruefe("Zusammenfassung in der Reihenfolge der Bereiche", zusammenfassung(n) == "Zugang und Berechtigungen: Fehlanmeldungen 4\nSicherung: Sicherungsläufe 31, fehlgeschlagen 0", zusammenfassung(n));
-  pruefe("Namen der Bereiche", bereichsnamen(n["bereiche"]) == "Zugang und Berechtigungen, Sicherung");
+  std::vector<Json> st = {
+      j("{\"bereich\":\"sicherung\",\"eintraege\":[{\"kennung\":\"sicherung.lauf\",\"daten\":{\"ok\":true}},{\"kennung\":\"sicherung.lauf\",\"daten\":{\"ok\":false}},"
+        "{\"kennung\":\"sicherung.fehlgeschlagen\",\"daten\":{\"anzahl\":3}}]}"),
+      j("{\"bereich\":\"zugang\",\"eintraege\":[{\"kennung\":\"zugang.fehlanmeldung_unbekannt\",\"daten\":{\"anzahl\":0}},{\"kennung\":\"zugang.benutzer\",\"daten\":{}},"
+        "{\"kennung\":\"zugang.benutzer\",\"daten\":{}},{\"kennung\":\"zugang.neu_im_kern\",\"daten\":{}}],\"weitere\":5}"),
+      j("{\"bereich\":\"datenschutz\",\"eintraege\":[]}")};
+  std::string zf = zusammenfassung(st);
+  pruefe("Zusammenfassung in der Reihenfolge der Bereiche",
+         zf == "Zugang und Berechtigungen: Fehlanmeldungen mit unbekanntem Konto 0, Benutzer 2, zugang.neu_im_kern 1, und 5 weitere\n"
+               "Sicherung: Sicherungsläufe 2 (1 nicht in Ordnung), fehlgeschlagen 3\nDatenschutz: nichts", zf);
+  pruefe("Benutzer zum Stichtag", benutzer_zahl(st) == 2 && benutzer_zahl({st[0]}) == -1);
+  pruefe("Namen der Bereiche", bereichsnamen({"sicherung", "zugang"}) == "Zugang und Berechtigungen, Sicherung");
 
   printf("%d ok, %d Fehler\n", ok, fehler);
   return fehler ? 1 : 0;

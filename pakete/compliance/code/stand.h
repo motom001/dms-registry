@@ -59,43 +59,47 @@ inline std::vector<std::string> fehlende_monate(const std::string &zuletzt, cons
 
 // ---- Auswahl „was zählt“ --------------------------------------------------------------------------------------------
 
-// Kennungen der angehakten Zeilen eines Bereichs. Fehlt die Einstellung (noch nie gespeichert), gilt die Vorauswahl;
-// Texte, die es nicht (mehr) gibt, zählen nicht.
+// Ist die Zeile angehakt? Fehlt die Einstellung (noch nie gespeichert), gilt die Vorauswahl; Texte, die es nicht (mehr)
+// gibt, zählen nicht.
+inline bool angehakt(const Bereich &b, const Zaehlt &z, const Json &einstellungen) {
+  const Json &w = einstellungen[(std::string("zaehlt_") + b.schluessel).c_str()];
+  if (w.art != Json::LISTE) return z.vorgabe;
+  for (const Json &x : w.l)
+    if (x.text() == z.text) return true;
+  return false;
+}
+
+// Kennungen der angehakten Zeilen eines Bereichs.
 inline std::vector<std::string> auswahl(const Bereich &b, const Json &einstellungen) {
   std::vector<std::string> r;
-  const Json &w = einstellungen[(std::string("zaehlt_") + b.schluessel).c_str()];
-  for (const Zaehlt &z : b.zaehlt) {
-    bool an = z.vorgabe;
-    if (w.art == Json::LISTE) {
-      an = false;
-      for (const Json &x : w.l)
-        if (x.text() == z.text) an = true;
-    }
-    if (an) r.push_back(z.kennung);
-  }
+  for (const Zaehlt &z : b.zaehlt)
+    if (angehakt(b, z, einstellungen))
+      for (const std::string &k : kennungen(z)) r.push_back(k);
   return r;
 }
 
-// Die ganze Auswahl als ein Text zum Speichern („bereich:kennung“ je Zeile, sortiert).
+// Die ganze Auswahl als ein Text zum Speichern (je angehakter Zeile ihre erste Kennung, sortiert).
 inline std::string auswahl_text(const Json &einstellungen) {
   std::vector<std::string> z;
   for (const Bereich &b : bereiche())
-    for (const std::string &k : auswahl(b, einstellungen)) z.push_back(k);
+    for (const Zaehlt &x : b.zaehlt)
+      if (angehakt(b, x, einstellungen)) z.push_back(kennungen(x).front());
   std::sort(z.begin(), z.end());
   std::string r;
   for (const std::string &k : z) r += k + "\n";
   return r;
 }
 
+// Zeile zu ihrer ersten Kennung.
 inline const Zaehlt *zeile(const std::string &kennung) {
   for (const Bereich &b : bereiche())
     for (const Zaehlt &z : b.zaehlt)
-      if (kennung == z.kennung) return &z;
+      if (kennungen(z).front() == kennung) return &z;
   return nullptr;
 }
 
-// Satz zur geänderten Auswahl, z. B. „Was zählt: neu „Sitzungsdauer“ (Zugang und Berechtigungen); nicht mehr „PDF/A an
-// oder aus“ (Belegeingang und Scannen)“ – leer, wenn gleich oder vorher unbekannt.
+// Satz zur geänderten Auswahl, z. B. „Was zählt: neu „Wartungsmodus“ (Betrieb); nicht mehr „Volltext an oder aus“
+// (Belegeingang und Scannen)“ – leer, wenn gleich oder vorher unbekannt.
 inline std::string auswahl_aenderung(const std::string &vorher, const std::string &nachher) {
   if (vorher.empty() || vorher == nachher) return "";
   auto zeilen = [](const std::string &t) {
@@ -126,12 +130,57 @@ struct Aenderung {
   std::string satz;
 };
 
-// Änderungen aus dem Vergleich des Kerns ({ aenderungen: [{ kennung, vorher, nachher, satz }] }), nur was zählt.
+// „0.287.3“ → „0.287“ (Haupt- und Nebenversion).
+inline std::string haupt_neben(const std::string &v) {
+  size_t a = v.find('.');
+  size_t b = a == std::string::npos ? a : v.find('.', a + 1);
+  return b == std::string::npos ? v : v.substr(0, b);
+}
+
+// „Texterkennung 2.4.0“ → „Texterkennung“ (Name ohne angehängte Version).
+inline std::string ohne_version(const std::string &t) {
+  size_t i = t.rfind(' ');
+  if (i == std::string::npos || i + 1 >= t.size()) return t;
+  for (size_t k = i + 1; k < t.size(); k++)
+    if (!((t[k] >= '0' && t[k] <= '9') || t[k] == '.' || t[k] == '-' || (t[k] >= 'a' && t[k] <= 'z'))) return t;
+  return (t[i + 1] >= '0' && t[i + 1] <= '9') ? t.substr(0, i) : t;
+}
+
+inline std::vector<std::string> namen_ohne_version(const Json &liste) {
+  std::vector<std::string> r;
+  for (const Json &x : liste.l) r.push_back(ohne_version(x.text()));
+  std::sort(r.begin(), r.end());
+  return r;
+}
+
+// Kennung, nach der das Paket eine Änderung des Kerns einordnet (siehe bereiche.h): manche Arten unterscheidet es feiner.
+inline std::string art_kennung(const Json &a) {
+  const std::string k = a["kennung"].text(), art = a["art"].text();
+  const bool neu_weg = art == "neu" || art == "entfernt";
+  if (k == "allgemein.version" && art == "geaendert" && haupt_neben(a["vorher"].text()) == haupt_neben(a["nachher"].text())) return "allgemein.patch";
+  if ((k == "belegeingang.texterkennung_paket" || k == "belegeingang.pdfa" || k == "belegeingang.trennen") && art == "geaendert" &&
+      a["vorher"].art == Json::LISTE && a["nachher"].art == Json::LISTE && namen_ohne_version(a["vorher"]) == namen_ohne_version(a["nachher"]))
+    return "belegeingang.paketversion";
+  if ((k == "ablage.feldtyp" || k == "ablage.pflicht") && neu_weg) return "ablage.feld";
+  if (k == "betrieb.paket" && art == "geaendert") return "betrieb.paket_update";
+  if (k == "betrieb.paket_rechte" && neu_weg) return "betrieb.paket";
+  if (k == "betrieb.automatisierung" && art == "geaendert") return "betrieb.automatisierung_an";
+  return k;
+}
+
+// Änderungen aus dem Vergleich des Kerns ({ aenderungen: [{ kennung, pfad, art, vorher, nachher, satz }] }), nur was
+// zählt. Ein neues oder entferntes Feld meldet der Kern zweimal (Feldart und Pflicht) – davon bleibt eine Zeile.
 inline std::vector<Aenderung> zaehlende(const Json &vergleich, const std::vector<std::string> &auswahl) {
   std::vector<Aenderung> r;
+  std::set<std::string> felder;
   for (const Json &a : vergleich["aenderungen"].l) {
-    std::string k = a["kennung"].text();
+    std::string k = art_kennung(a);
     if (k.empty() || !zaehlt(k, auswahl)) continue;
+    if (k == "ablage.feld") {
+      std::string pfad = a["pfad"].text();
+      std::string feld = pfad.substr(pfad.find(':') == std::string::npos ? 0 : pfad.find(':') + 1);
+      if (!felder.insert(feld).second) continue;
+    }
     std::string s = a["satz"].text();
     r.push_back({k, s.empty() ? k : s});
   }
@@ -155,40 +204,64 @@ inline std::string als_text(const std::vector<Aenderung> &a, size_t hoechstens =
 
 // ---- Nachweise ------------------------------------------------------------------------------------------------------
 
-inline std::string zahl_text(const Json &w) {
-  if (w.art == Json::ZAHL) {
-    char b[32];
-    if (w.z == (double)(long long)w.z) snprintf(b, sizeof b, "%lld", (long long)w.z); else snprintf(b, sizeof b, "%.2f", w.z);
-    return b;
-  }
-  return w.art == Json::TEXT ? w.t : w.art == Json::BOOL ? (w.b ? "ja" : "nein") : "–";
+inline std::string nachweis_name(const std::string &kennung) {
+  for (const NachweisArt &a : nachweis_arten())
+    if (kennung == a.kennung) return a.name;
+  return kennung;
 }
 
-// „Zahlen je Bereich“ aus den Nachweisen des Kerns ({ zahlen: [{ bereich, name, wert }] }), je Bereich eine Zeile in der
-// Reihenfolge der Bereiche: „Sicherung: Sicherungsläufe 31, fehlgeschlagen 0“.
-inline std::string zusammenfassung(const Json &nachweise) {
-  std::map<std::string, std::string> je;
-  for (const Json &z : nachweise["zahlen"].l) {
-    std::string b = z["bereich"].text(), n = z["name"].text();
-    if (b.empty() || n.empty()) continue;
-    std::string &t = je[b];
-    t += (t.empty() ? "" : ", ") + n + " " + zahl_text(z["wert"]);
+// Zahlen eines Bereichs aus seinen Nachweisen ({ bereich, eintraege: [{ kennung, daten }], weitere? }): je Kennung die
+// Anzahl der Einträge – bei Zählungen die Summe von daten.anzahl, bei Läufen mit daten.ok dazu die fehlgeschlagenen.
+// „Sicherungsläufe 31 (1 fehlgeschlagen), Prüfungen 4“.
+inline std::string zahlen(const Json &stand) {
+  std::vector<std::string> reihe;
+  std::map<std::string, long long> anzahl, nicht_ok;
+  for (const Json &e : stand["eintraege"].l) {
+    std::string k = e["kennung"].text();
+    if (k.empty()) continue;
+    if (!anzahl.count(k)) reihe.push_back(k);
+    anzahl[k] += zaehlt_anzahl(k) ? (long long)e["daten"]["anzahl"].zahl(1) : 1;
+    if (e["daten"]["ok"].art == Json::BOOL && !e["daten"]["ok"].b) nicht_ok[k]++;
   }
   std::string r;
-  for (const Bereich &b : bereiche()) {
-    auto i = je.find(b.schluessel);
-    if (i != je.end()) r += std::string(b.name) + ": " + i->second + "\n";
+  for (const std::string &k : reihe) {
+    r += (r.empty() ? "" : ", ") + nachweis_name(k) + " " + std::to_string(anzahl[k]);
+    if (nicht_ok[k]) r += " (" + std::to_string(nicht_ok[k]) + " nicht in Ordnung)";
   }
+  long long w = (long long)stand["weitere"].zahl(0);
+  if (w > 0) r += (r.empty() ? "" : ", ") + std::string("und ") + std::to_string(w) + " weitere";
+  return r.empty() ? "nichts" : r;
+}
+
+// „Zahlen je Bereich“ aus den Nachweisen aller freigegebenen Bereiche, in der Reihenfolge der Bereiche:
+// „Sicherung: Sicherungsläufe 31, Prüfungen 4“.
+inline std::string zusammenfassung(const std::vector<Json> &staende) {
+  std::string r;
+  for (const Bereich &b : bereiche())
+    for (const Json &s : staende)
+      if (s["bereich"].text() == b.schluessel) r += std::string(b.name) + ": " + zahlen(s) + "\n";
   if (!r.empty()) r.pop_back();
   return r.size() > 4000 ? r.substr(0, 3990) + " …" : r;
 }
 
+// Personen zum Stichtag (Einträge zugang.benutzer); -1, wenn der Bereich Zugang nicht dabei ist.
+inline int benutzer_zahl(const std::vector<Json> &staende) {
+  for (const Json &s : staende)
+    if (s["bereich"].text() == "zugang") {
+      int n = 0;
+      for (const Json &e : s["eintraege"].l)
+        if (e["kennung"].text() == "zugang.benutzer") n++;
+      return n;
+    }
+  return -1;
+}
+
 // Namen der enthaltenen Bereiche: „Zugang und Berechtigungen, Sicherung“.
-inline std::string bereichsnamen(const Json &liste) {
+inline std::string bereichsnamen(const std::vector<std::string> &schluessel) {
   std::string r;
   for (const Bereich &b : bereiche())
-    for (const Json &x : liste.l)
-      if (x.text() == b.schluessel) r += (r.empty() ? "" : ", ") + std::string(b.name);
+    for (const std::string &x : schluessel)
+      if (x == b.schluessel) r += (r.empty() ? "" : ", ") + std::string(b.name);
   return r;
 }
 

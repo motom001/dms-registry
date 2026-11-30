@@ -8,9 +8,11 @@
 
 | Mappentyp | wer schreibt | wer liest | wofür |
 | --- | --- | --- | --- |
-| **Verfahren** | Verwaltung | alle | So machen wir es – je Bereich eine Mappe, mit Versionen in der Historie |
-| **Konfiguration** | nur das Paket | Gesamte Verwaltung | So ist Ablago in diesem Monat eingerichtet – je Bereich und Monat eine Mappe, z. B. „Konfiguration · Sicherung · 2026-11“ |
-| **Nachweise** | nur das Paket | Gesamte Verwaltung | Was im Monat passiert ist – ein Bericht je Monat („Nachweise · 2026-10“) |
+| **Verfahren** | ihr | alle | So machen wir es – je Bereich eine Mappe, mit Versionen in der Historie |
+| **Konfiguration** | das Paket (alle Felder berechnet) | wem du es erlaubst | So ist Ablago in diesem Monat eingerichtet – je Bereich und Monat eine Mappe, z. B. „Konfiguration · Sicherung · 2026-11“ |
+| **Nachweise** | das Paket (alle Felder berechnet) | wem du es erlaubst | Was im Monat passiert ist – ein Bericht je Monat („Nachweise · 2026-10“) |
+
+> **Gut zu wissen:** Das Paket gibt keine Rechte vor – wer was lesen darf, entscheidest du. Ablago legt die Mappentypen mit offenen Rechten an. Konfiguration und Nachweise zeigen, wie euer Ablago abgesichert ist, und die Nachweise nennen Benutzer und Fehlanmeldungen. Überleg deshalb nach der Installation, wer sie lesen soll (Schritt 3 unter „Einrichten“); ein Tipp in Ablago erinnert dich daran.
 
 **Bereiche** (in allen drei Typen gleich): Allgemeines, Belegeingang und Scannen, Ablage, Zugang und Berechtigungen, Betrieb, Sicherung, Unveränderbarkeit, Datenschutz, Betriebsprüfung. Was nur im Betrieb gebraucht wird (weitere Programme, ersetzendes Scannen, Betriebsprüfung), zeigt sich nur, wenn Ablago **beruflich genutzt** wird.
 
@@ -30,27 +32,35 @@ Bereich, Monat, Status (aktuell/abgelöst), **Änderung** in Worten, Stand vom, 
 
 ### Nachweise
 
-Monat, Stichtag (Monatsende), Zahlen je Bereich, Benutzer zum Stichtag, enthaltene Bereiche, Prüfwert. Die JSON-Datei enthält die Aufstellung der Benutzer und die Listen der Ereignisse. Fehlanmeldungen stehen darin nur gekürzt, ohne volle Adresse und ohne eingegebene Benutzernamen.
+Monat, Stichtag (Monatsende), Zahlen je Bereich (zum Beispiel „Sicherung: Sicherungsläufe 31, Prüfungen 4“), Benutzer zum Stichtag, enthaltene Bereiche, Prüfwert. Die JSON-Datei enthält die Nachweise jedes freigegebenen Bereichs so, wie Ablago sie liefert: die Aufstellung der Benutzer und die Listen der Ereignisse. Fehlanmeldungen stehen darin nur mit gekürzter Adresse; unbekannte Konten nur als Anzahl.
+
+Nachweise gibt es für Belegeingang und Scannen, Zugang und Berechtigungen, Betrieb, Sicherung, Unveränderbarkeit und Datenschutz. Allgemeines, Ablage und Betriebsprüfung haben nur eine Konfiguration.
 
 ## So arbeitet das Paket
 
 - **Jeden Morgen** (Automatisierung **„Konfiguration und Nachweise festhalten“**, 04:30, gleich eingeschaltet, änderbar unter Automatisierungen) holt das Paket die Einrichtung jedes freigegebenen Bereichs und vergleicht sie mit dem letzten Stand.
-  - Es zählt nur, was in der Liste **„was zählt“** angehakt ist. Ändert sich nur ein Zeitstempel, passiert nichts.
+  - Es zählt nur, was in der Liste **„was zählt“** angehakt ist. Den Vergleich macht Ablago selbst; ohne echte Änderung passiert nichts.
   - Hat sich etwas geändert, das zählt, kommt eine **neue Version** in die Mappe des Monats. Gibt es für diesen Monat noch keine, legt das Paket sie an, und die vorige gilt als abgelöst.
 - **Am ersten Lauf eines Monats** entstehen die **Nachweise des Vormonats**. Verpasste Monate holt der nächste Lauf nach, höchstens zwölf.
-- **Erstlauf:** Sobald du in den Einstellungen Bereiche anhakst, hält das Paket den ersten Stand fest.
+- **Erstlauf:** Der erste Lauf nach dem Anhaken der Bereiche hält den ersten Stand fest – am nächsten Morgen, oder gleich, wenn du „was zählt“ änderst und speicherst.
 - Ändert sich die Auswahl „was zählt“ selbst, ist das eine Änderung im Bereich Allgemeines.
 - **Aufbewahrung** (Vorschlag beim Installieren, am Mappentyp jederzeit änderbar): Verfahren und Konfiguration 2 Jahre, bei beruflicher Nutzung 10 Jahre; Nachweise 2 Jahre. Die Frist eines aktuellen Stands läuft noch nicht, sie beginnt mit „Abgelöst am“ bzw. „Gilt nicht mehr seit“. **Warum 10 Jahre?** So lange sind Buchungsbelege und die Unterlagen, die sie erklären, im Betrieb meist aufzubewahren. Das ist keine Rechtsberatung; frag im Zweifel deine Steuerberatung.
 
 ## Einrichten
 
-1. **Paket-Einstellungen → Bereiche:** je Bereich „Konfiguration lesen“ und „Nachweise erstellen“ anhaken. Vorgabe ist **nichts**. Freigeben kann nur, wer den Bereich selbst verwaltet; Zugang und Nachweise nur mit Gesamter Verwaltung. Am Haken für Nachweise steht: Sie enthalten Benutzer und Fehlanmeldungen.
-2. **Was zählt:** je Bereich aufklappen und prüfen. Vorausgewählt ist ein Vorschlag, zum Beispiel zählen bei *Ablage* neue Felder und Feldtypen, Hilfetexte aber nicht.
-3. **Rechte prüfen:** Konfiguration und Nachweise sind nach der Installation nur für die Gesamte Verwaltung lesbar. Anlegen und ändern kann sie nur das Paket. Passe die Rechte an, wenn bei euch jemand anderes prüft.
+1. **Werkbank → Pakete → Compliance → Einstellungen, Abschnitt „Einrichtung und Nachweise“:** je Bereich „Einrichtung lesen“ und „Nachweise lesen“ anhaken. Vorgabe ist **nichts**. Freigeben kann nur, wer den Bereich selbst verwaltet; Zugang und alle Nachweise nur mit Gesamter Verwaltung. Das Paket liest in deinem Namen: Verlierst du das Verwaltungsrecht, bekommt es den Bereich nicht mehr.
+2. **Was zählt:** in den Einstellungen des Pakets je Bereich prüfen. Vorausgewählt ist ein Vorschlag, zum Beispiel zählen bei *Ablage* neue Felder, Feldarten und Pflichtfelder, bei *Betrieb* das Ein- und Ausschalten einer Automatisierung aber nicht.
+3. **Rechte überlegen:** Wer soll Konfiguration und Nachweise lesen? Wenn nur die Verwaltung: Werkbank → Mappentypen → *Konfiguration* bzw. *Nachweise* → Rechte, Standard ohne „Lesen“ – dann sehen sie nur Administratoren, und mit einer Regel gibst du sie gezielt frei. Ändern kann die Felder ohnehin nur das Paket. Mehr dazu im Handbuch unter Berechtigungen.
 4. **Aufbewahrung** im Assistenten bestätigen.
 5. **Verfahren beschreiben:** je Bereich eine Mappe, kurz und in euren Worten.
 
 Speicherbedarf: geschätzt 5–30 MB im Jahr (JSON je Stand und Monat, ohne PDF).
+
+## Tipps
+
+- *Bereiche freigeben* (für die Verwaltung): Compliance liest nur, was du anhakst – mit Link ins Handbuch.
+- *Rechte der Nachweise* (für die Verwaltung): wer die Nachweise lesen soll – mit Link ins Handbuch, Berechtigungen.
+- *Verfahren beschreiben* (an der Mappe Verfahren): ein paar Sätze reichen.
 
 ## Einstellungen
 
@@ -58,16 +68,16 @@ Speicherbedarf: geschätzt 5–30 MB im Jahr (JSON je Stand und Monat, ohne PDF)
 | --- | --- | --- |
 | Was zählt (je Bereich) | Vorschlag aus Issue #166 | Nur angehakte Änderungsarten ergeben eine neue Version der Konfiguration. |
 
-Die Haken „Konfiguration lesen“ und „Nachweise erstellen“ je Bereich stellt Ablago selbst dar (DMS #1054).
+Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ablago auf der Seite des Pakets dar (DMS #1054).
 
 ## Voraussetzungen
 
-- Ablago ab 0.230.0 (vorläufig): Konfiguration und Nachweise als Daten (DMS #1053), Paket-Recht je Bereich (#1054), Rechte und Archivmodus am Mappentyp aus dem Paket (#1051, Entscheidung 10.11.2026), Zusammengesetzt (#1050), berechnete Felder (#1034), Anzeige-Bedingungen und „beruflich genutzt“ (#1032, #1033), „Paket nach Zeitplan ausführen“ (#1082).
+- Ablago ab 0.305.0 (Tipps mit Verweis ins Handbuch); darin ab 0.287.0 Einrichtung und Nachweise als Daten (DMS #1053), Freigabe je Bereich (#1054), Archivmodus am Mappentyp aus dem Paket (#1051), Zusammengesetzt (#1050), berechnete Felder (#1034), Anzeige-Bedingungen und „beruflich genutzt“ (#1032, #1033), „Paket nach Zeitplan ausführen“ (#1082).
 - Keine anderen Pakete.
 
 ## Rechte und Netzwerkzugriff
 
-- **Konfiguration lesen** und **Nachweise lesen** je Bereich – nur, was der Admin anhakt und der hinterlegte Benutzer selbst verwaltet.
+- **Einrichtung lesen** (alle neun Bereiche) und **Nachweise lesen** (sechs Bereiche) – wirksam nur, was der Admin anhakt und selbst verwaltet.
 - **Mappen lesen, anlegen und ändern:** Konfiguration, Nachweise (nur ihre berechneten Felder). Verfahren liest das Paket nicht.
 - **Dokumente schreiben:** nur die JSON-Dateien in Konfiguration und Nachweisen.
 - **Kein Zugriff auf Netzwerk und Internet.** Konfiguration und Nachweise verlassen das Haus nicht. Passwörter und Geheimnisse gibt Ablago nie heraus (DMS #1055).
@@ -83,10 +93,10 @@ Die Haken „Konfiguration lesen“ und „Nachweise erstellen“ je Bereich ste
 
 | Datei | Inhalt |
 | --- | --- |
-| [`code/bereiche.h`](code/bereiche.h) | Bereiche und Liste „was zählt“: Text in den Einstellungen → Kennung im Vergleich des Kerns |
+| [`code/bereiche.h`](code/bereiche.h) | Bereiche und Liste „was zählt“: Text in den Einstellungen → Kennungen der Einrichtung; Namen der Nachweise |
 | [`code/stand.h`](code/stand.h) | Monate, Auswahl, Änderungen in Worten, Zusammenfassung der Nachweise – ohne Ablago testbar |
 | [`code/sha256.h`](code/sha256.h) | Prüfwert der JSON-Dateien |
 | [`code/compliance.cpp`](code/compliance.cpp) | Ablauf, Lesen und Schreiben über die API, Speicher des Pakets |
 | [`tests/stand_test.cpp`](tests/stand_test.cpp) | läuft nativ in `code/bauen.sh` |
 | [`tests/einstellungen_test.py`](tests/einstellungen_test.py) | Manifest und `bereiche.h` passen zusammen |
-| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago (Schnittstellen aus DMS #1053, wie angenommen) |
+| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago (Schnittstellen aus DMS #1053 wie in Ablago 0.287.0) |

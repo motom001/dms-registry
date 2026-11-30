@@ -1,6 +1,6 @@
 # Ansichten des Pakets Compliance. Schema: schema/inhalt.schema.json
 # „Aktueller Stand“ zeigt je Bereich die neueste Konfiguration; darunter Verfahren, Nachweise und alle Stände.
-# Konfiguration und Nachweise sieht nur, wer sie lesen darf (Gesamte Verwaltung) – die Ansicht zeigt dann nur Verfahren.
+# Konfiguration und Nachweise sieht nur, wer sie lesen darf (Rechte am Mappentyp, README „Einrichten“).
 - schluessel: aktueller_stand
   name: Aktueller Stand
   beschreibung: Je Bereich die neueste Konfiguration
