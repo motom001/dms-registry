@@ -301,8 +301,8 @@
   name: Nachweise
   mehrzahl: Nachweise
   ausPost: false
-  beschreibung: Was in einem Monat passiert ist – Sicherungen, Prüfungen, Anmeldungen, Rechte, Updates und Löschungen, angelegt vom Paket Compliance. Enthält Benutzer und Fehlanmeldungen – gib den Mappentyp nur der Verwaltung frei. Nur lesbar.
-  beschriftungen: { en: { name: "Evidence", mehrzahl: "Evidence", beschreibung: "What happened in a month – backups, checks, sign-ins, permissions, updates and deletions, created by the Compliance package. Contains users and failed sign-ins – share this folder type with administrators only. Read only." } }
+  beschreibung: Was in einem Monat passiert ist – Sicherungen, Prüfungen, Anmeldungen, Rechte, Updates und Löschungen, angelegt vom Paket Compliance. Enthält Benutzer und Fehlanmeldungen. Überleg, wer ihn lesen soll; wenn nur die Verwaltung, stell die Rechte des Mappentyps so ein. Nur lesbar.
+  beschriftungen: { en: { name: "Evidence", mehrzahl: "Evidence", beschreibung: "What happened in a month – backups, checks, sign-ins, permissions, updates and deletions, created by the Compliance package. Contains users and failed sign-ins. Think about who should read it; if only administrators, set the folder type's permissions accordingly. Read only." } }
   titelVorlage: "Nachweise · {monat}"
   archiv: { jahre: 2, stichtag: stichtag }
   felder:

@@ -1,5 +1,5 @@
 {
-  "tipp.bereiche-freigeben": "Compliance liest nur die Bereiche, die du in den Einstellungen des Pakets anhakst. Fang zum Beispiel mit Sicherung und Datenschutz an.",
-  "tipp.nachweise-rechte": "Nachweise nennen Benutzer und Fehlanmeldungen. Überleg, wer sie lesen soll, und stell die Rechte des Mappentyps passend ein.",
+  "tipp.bereiche-freigeben": "Compliance liest nur die Bereiche, die du in den Einstellungen des Pakets anhakst. Am nächsten Morgen steht der erste Stand unter Konfiguration.",
+  "tipp.nachweise-rechte": "Konfiguration und Nachweise zeigen, wer Zwei-Faktor nutzt und wann Anmeldungen fehlschlugen. Überleg, wer sie lesen soll – das Paket schreibt trotzdem weiter.",
   "tipp.verfahren-beschreiben": "Beschreib in ein paar Sätzen, wie ihr es macht. Andere sollen danach arbeiten können."
 }

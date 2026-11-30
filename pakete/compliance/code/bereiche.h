@@ -38,8 +38,8 @@ inline const char *AUSWAHL = "allgemein.auswahl";
 inline const std::vector<Bereich> &bereiche() {
   static const std::vector<Bereich> b = {
       {"allgemein", "Allgemeines", false, {
-           {"Ablago-Version (Haupt- und Nebenversion)", "allgemein.version", true},
-           {"Patch-Versionen", "allgemein.patch", false},
+           {"Neue Ablago-Version", "allgemein.version", true},
+           {"Auch kleine Updates von Ablago (nur Fehlerbehebungen)", "allgemein.patch", false},
            {"„beruflich genutzt“", "allgemein.beruflich", true},
            {"Angaben der eigenen Organisation", "allgemein.organisation allgemein.verantwortlicher allgemein.datenschutzbeauftragter", true},
            {"Auswahl in diesen Einstellungen", "allgemein.auswahl", true}}},
@@ -51,21 +51,21 @@ inline const std::vector<Bereich> &bereiche() {
            {"Paket für die Texterkennung", "belegeingang.texterkennung_paket", true},
            {"PDF/A (zuständiges Paket)", "belegeingang.pdfa", true},
            {"Trennblatt und Leerseiten (zuständiges Paket)", "belegeingang.trennen", true},
-           {"Nur neue Versionen dieser Pakete", "belegeingang.paketversion", false}}},
+           {"Auch reine Updates dieser Pakete", "belegeingang.paketversion", false}}},
       {"ablage", "Ablage", false, {
            {"Mappentyp neu, umbenannt oder gelöscht", "ablage.typ", true},
            {"Archivmodus, Frist, Stichtag", "ablage.archivmodus ablage.frist ablage.stichtag", true},
            {"Feld neu oder entfernt", "ablage.feld", true},
-           {"Feldart", "ablage.feldtyp", true},
+           {"Art eines Feldes", "ablage.feldtyp", true},
            {"Pflichtfeld", "ablage.pflicht", true},
            {"Versionierung", "ablage.versionierung", true},
-           {"An KI übergeben", "ablage.ki", true}}},
+           {"Darf an Dienste im Netz", "ablage.ki", true}}},
       {"zugang", "Zugang und Berechtigungen", true, {
            {"Zwei-Faktor Pflicht", "zugang.zweifaktor", true},
            {"Passkey möglich oder Pflicht", "zugang.passkey zugang.passkey_moeglich", true},
            {"Anmeldeschutz", "zugang.anmeldeschutz zugang.anmeldeschutz_ausnahmen zugang.anmeldeschutz_meldung", true},
            {"WebDAV", "zugang.webdav zugang.webdav_nurlesend", true},
-           {"Schlüssel für die Schnittstelle (Anzahl)", "zugang.schnittstelle", true},
+           {"Anzahl der API-Schlüssel", "zugang.schnittstelle", true},
            {"Rolle neu oder gelöscht", "zugang.rolle", true},
            {"Rechte je Mappentyp", "zugang.grundrechte zugang.regel", true},
            {"Verwaltungsrechte (Anzahl Personen)", "zugang.verwaltung", true}}},

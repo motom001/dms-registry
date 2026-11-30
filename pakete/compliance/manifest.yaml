@@ -24,12 +24,12 @@ kurzanleitung:
     - Hake in den Einstellungen des Pakets an, welche Bereiche es lesen darf – etwa Sicherung und Datenschutz.
     - Überleg, wer Konfiguration und Nachweise lesen soll, und stell die Rechte der beiden Mappentypen passend ein.
     - Beschreibe je Bereich in einer Mappe „Verfahren“ kurz, wie ihr es macht, zum Beispiel wann Papier nach dem Scannen weg darf.
-    - Ab dem nächsten Morgen hält das Paket die Einrichtung je Monat fest; am Monatsanfang kommen die Nachweise des Vormonats.
+    - Ab dem nächsten Morgen hält das Paket die Einrichtung je Monat unter Konfiguration fest; am Monatsanfang kommen die Nachweise des Vormonats.
   en:
     - In the package settings, tick which areas it may read – for example Backup and Data protection.
     - Think about who should read Configuration and Evidence, and set the permissions of both folder types to match.
     - For each area, describe briefly in a “Procedure” folder how you do it, e.g. when paper may go after scanning.
-    - From the next morning the package records the setup each month; at the start of a month the evidence for the previous month follows.
+    - From the next morning the package records the setup each month under Configuration; at the start of a month the evidence for the previous month follows.
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
@@ -62,29 +62,29 @@ code:
         - schluessel: zaehlt_allgemein
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Ablago-Version (Haupt- und Nebenversion), Patch-Versionen, "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
-          standard: [Ablago-Version (Haupt- und Nebenversion), "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
+          optionen: [Neue Ablago-Version, Auch kleine Updates von Ablago (nur Fehlerbehebungen), "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
+          standard: [Neue Ablago-Version, "„beruflich genutzt“", Angaben der eigenen Organisation, Auswahl in diesen Einstellungen]
     - abschnitt: Belegeingang und Scannen
       felder:
         - schluessel: zaehlt_belegeingang
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: ["Postfach neu, entfernt, an oder aus", Server und Anmeldung der Postfächer, Eingangsordner, Volltext an oder aus, Paket für die Texterkennung, PDF/A (zuständiges Paket), Trennblatt und Leerseiten (zuständiges Paket), Nur neue Versionen dieser Pakete]
+          optionen: ["Postfach neu, entfernt, an oder aus", Server und Anmeldung der Postfächer, Eingangsordner, Volltext an oder aus, Paket für die Texterkennung, PDF/A (zuständiges Paket), Trennblatt und Leerseiten (zuständiges Paket), Auch reine Updates dieser Pakete]
           standard: ["Postfach neu, entfernt, an oder aus", Server und Anmeldung der Postfächer, Eingangsordner, Volltext an oder aus, Paket für die Texterkennung, PDF/A (zuständiges Paket), Trennblatt und Leerseiten (zuständiges Paket)]
     - abschnitt: Ablage
       felder:
         - schluessel: zaehlt_ablage
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldart, Pflichtfeld, Versionierung, An KI übergeben]
-          standard: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Feldart, Pflichtfeld, Versionierung, An KI übergeben]
+          optionen: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Art eines Feldes, Pflichtfeld, Versionierung, Darf an Dienste im Netz]
+          standard: ["Mappentyp neu, umbenannt oder gelöscht", "Archivmodus, Frist, Stichtag", Feld neu oder entfernt, Art eines Feldes, Pflichtfeld, Versionierung, Darf an Dienste im Netz]
     - abschnitt: Zugang und Berechtigungen
       felder:
         - schluessel: zaehlt_zugang
           name: Was zählt
           typ: mehrfachauswahl
-          optionen: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Schlüssel für die Schnittstelle (Anzahl), Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
-          standard: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Schlüssel für die Schnittstelle (Anzahl), Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
+          optionen: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Anzahl der API-Schlüssel, Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
+          standard: [Zwei-Faktor Pflicht, Passkey möglich oder Pflicht, Anmeldeschutz, WebDAV, Anzahl der API-Schlüssel, Rolle neu oder gelöscht, Rechte je Mappentyp, Verwaltungsrechte (Anzahl Personen)]
     - abschnitt: Betrieb
       felder:
         - schluessel: zaehlt_betrieb
