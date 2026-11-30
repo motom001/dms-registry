@@ -4,8 +4,8 @@
   werte:
     bereich: Belegeingang und Scannen
     beginn: "2026-11-01"
-    beschreibung: "Post kommt per Scanner im Flur und über das Postfach rechnungen@example.org herein. Lena scannt einmal pro Woche, sonntags."
-    eingangswege: "Scanner im Flur (Eingangsordner), E-Mail-Postfach rechnungen@example.org, Handy-App"
+    beschreibung: "Post kommt per Scanner im Büro und über das Postfach rechnungen@example.org herein. Das Büro scannt jeden Morgen die Post vom Vortag."
+    eingangswege: "Scanner im Büro (Eingangsordner), E-Mail-Postfach rechnungen@example.org, Handy-App"
     kontrolle: "Nach dem Scannen ein kurzer Blick auf jede Seite: vollständig, lesbar, richtig gedreht."
     papier: Papier weg nach einer Frist
     papier_frist: { anzahl: 3, einheit: monate }

@@ -1,6 +1,6 @@
 # Compliance
 
-**Selbstkontrolle: Verfahrensdokumentation, Datenschutz, Nachweise.** Ihr beschreibt einmal, wie ihr arbeitet. Ablago hält jeden Tag fest, wie es eingerichtet ist, und legt jeden Monat die Nachweise an. So bleibt die Dokumentation aktuell, ohne dass jemand Einstellungen abschreibt. Das passt für die Tischlerei Brandt genauso wie für Lena zu Hause, die festhalten will, wie sie scannt und wann Papier weg darf.
+**Selbstkontrolle: Verfahrensdokumentation, Datenschutz, Nachweise.** Ihr beschreibt einmal, wie ihr arbeitet. Ablago hält jeden Tag fest, wie es eingerichtet ist, und legt jeden Monat die Nachweise an. So bleibt die Dokumentation aktuell, ohne dass jemand Einstellungen abschreibt. Gedacht ist es für kleine Betriebe wie die Tischlerei Brandt, in denen sich jemand um die Verwaltung von Ablago kümmert.
 
 > Das Paket **unterstützt** die Dokumentation. Es macht nichts „GoBD-konform“, ist kein Zertifikat und keine Rechts- oder Steuerberatung.
 
