@@ -1,5 +1,5 @@
 {
-  "tipp.bereiche-freigeben": "Compliance only reads the areas you tick in the package settings. Start with Backup and Data protection, for example.",
-  "tipp.nachweise-rechte": "Evidence lists users and failed sign-ins. Think about who should read it and set the permissions of the folder type to match.",
+  "tipp.bereiche-freigeben": "Compliance only reads the areas you tick in the package settings. The first state appears under Configuration the next morning.",
+  "tipp.nachweise-rechte": "Configuration and Evidence show who uses two-factor and when sign-ins failed. Think about who should read them – the package keeps writing anyway.",
   "tipp.verfahren-beschreiben": "Describe in a few sentences how you do it. Others should be able to follow it."
 }

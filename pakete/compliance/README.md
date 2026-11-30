@@ -42,15 +42,15 @@ Nachweise gibt es für Belegeingang und Scannen, Zugang und Berechtigungen, Betr
   - Es zählt nur, was in der Liste **„was zählt“** angehakt ist. Den Vergleich macht Ablago selbst; ohne echte Änderung passiert nichts.
   - Hat sich etwas geändert, das zählt, kommt eine **neue Version** in die Mappe des Monats. Gibt es für diesen Monat noch keine, legt das Paket sie an, und die vorige gilt als abgelöst.
 - **Am ersten Lauf eines Monats** entstehen die **Nachweise des Vormonats**. Verpasste Monate holt der nächste Lauf nach, höchstens zwölf.
-- **Erstlauf:** Der erste Lauf nach dem Anhaken der Bereiche hält den ersten Stand fest – am nächsten Morgen, oder gleich, wenn du „was zählt“ änderst und speicherst.
+- **Erstlauf:** Der erste Lauf nach dem Anhaken der Bereiche hält den ersten Stand fest – am nächsten Morgen, oder gleich, wenn du „was zählt“ änderst und speicherst (das Anhaken der Bereiche allein startet keinen Lauf).
 - Ändert sich die Auswahl „was zählt“ selbst, ist das eine Änderung im Bereich Allgemeines.
-- **Aufbewahrung** (Vorschlag beim Installieren, am Mappentyp jederzeit änderbar): Verfahren und Konfiguration 2 Jahre, bei beruflicher Nutzung 10 Jahre; Nachweise 2 Jahre. Die Frist eines aktuellen Stands läuft noch nicht, sie beginnt mit „Abgelöst am“ bzw. „Gilt nicht mehr seit“. **Warum 10 Jahre?** So lange sind Buchungsbelege und die Unterlagen, die sie erklären, im Betrieb meist aufzubewahren. Das ist keine Rechtsberatung; frag im Zweifel deine Steuerberatung.
+- **Aufbewahrung** (Vorschlag beim Installieren, am Mappentyp jederzeit änderbar): Verfahren und Konfiguration 2 Jahre, bei beruflicher Nutzung 10 Jahre; Nachweise 2 Jahre – sie nennen Konten und Fehlanmeldungen, ein Betrieb kann die Frist am Mappentyp auch kürzer stellen. Die Frist eines aktuellen Stands läuft noch nicht, sie beginnt mit „Abgelöst am“ bzw. „Gilt nicht mehr seit“. **Warum 10 Jahre?** So lange sind Buchungsbelege und die Unterlagen, die sie erklären, im Betrieb meist aufzubewahren. Das ist keine Rechtsberatung; frag im Zweifel deine Steuerberatung.
 
 ## Einrichten
 
 1. **Werkbank → Pakete → Compliance → Einstellungen, Abschnitt „Einrichtung und Nachweise“:** je Bereich „Einrichtung lesen“ und „Nachweise lesen“ anhaken. Vorgabe ist **nichts**. Freigeben kann nur, wer den Bereich selbst verwaltet; Zugang und alle Nachweise nur mit Gesamter Verwaltung. Das Paket liest in deinem Namen: Verlierst du das Verwaltungsrecht, bekommt es den Bereich nicht mehr.
 2. **Was zählt:** in den Einstellungen des Pakets je Bereich prüfen. Vorausgewählt ist ein Vorschlag, zum Beispiel zählen bei *Ablage* neue Felder, Feldarten und Pflichtfelder, bei *Betrieb* das Ein- und Ausschalten einer Automatisierung aber nicht.
-3. **Rechte überlegen:** Wer soll Konfiguration und Nachweise lesen? Wenn nur die Verwaltung: Werkbank → Mappentypen → *Konfiguration* bzw. *Nachweise* → Rechte, Standard ohne „Lesen“ – dann sehen sie nur Administratoren, und mit einer Regel gibst du sie gezielt frei. Ändern kann die Felder ohnehin nur das Paket. Mehr dazu im Handbuch unter Berechtigungen.
+3. **Rechte überlegen:** Wer soll Konfiguration und Nachweise lesen? Wenn nur die Verwaltung: Werkbank → Mappentypen → *Konfiguration* bzw. *Nachweise* → Rechte, in der Zeile **Standard** das **R** (Lesen) ausschalten. Dann sehen sie nur Administratoren; mit einer Regel, z. B. für die Rolle Buchhaltung, gibst du sie gezielt frei. Das Paket schreibt trotzdem weiter. Mehr dazu im Handbuch unter Berechtigungen.
 4. **Aufbewahrung** im Assistenten bestätigen.
 5. **Verfahren beschreiben:** je Bereich eine Mappe, kurz und in euren Worten.
 
@@ -58,17 +58,17 @@ Speicherbedarf: geschätzt 5–30 MB im Jahr (JSON je Stand und Monat, ohne PDF)
 
 ## Tipps
 
-- *Bereiche freigeben* (für die Verwaltung): Compliance liest nur, was du anhakst – mit Link ins Handbuch.
-- *Rechte der Nachweise* (für die Verwaltung): wer die Nachweise lesen soll – mit Link ins Handbuch, Berechtigungen.
+- *Bereiche freigeben* (für die Verwaltung): Compliance liest nur, was du anhakst; am nächsten Morgen steht der erste Stand unter Konfiguration – mit Link ins Handbuch.
+- *Rechte* (für die Verwaltung): wer Konfiguration und Nachweise lesen soll – das Paket schreibt trotzdem weiter; mit Link ins Handbuch, Berechtigungen.
 - *Verfahren beschreiben* (an der Mappe Verfahren): ein paar Sätze reichen.
 
 ## Einstellungen
 
 | Einstellung | Vorgabe | Bedeutung |
 | --- | --- | --- |
-| Was zählt (je Bereich) | Vorschlag aus Issue #166 | Nur angehakte Änderungsarten ergeben eine neue Version der Konfiguration. |
+| Was zählt (je Bereich) | ein Vorschlag, den du je Bereich anpasst | Nur angehakte Änderungsarten ergeben eine neue Version der Konfiguration. |
 
-Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ablago auf der Seite des Pakets dar (DMS #1054).
+Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ablago auf der Seite des Pakets dar.
 
 ## Voraussetzungen
 
@@ -80,7 +80,7 @@ Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ab
 - **Einrichtung lesen** (alle neun Bereiche) und **Nachweise lesen** (sechs Bereiche) – wirksam nur, was der Admin anhakt und selbst verwaltet.
 - **Mappen lesen, anlegen und ändern:** Konfiguration, Nachweise (nur ihre berechneten Felder). Verfahren liest das Paket nicht.
 - **Dokumente schreiben:** nur die JSON-Dateien in Konfiguration und Nachweisen.
-- **Kein Zugriff auf Netzwerk und Internet.** Konfiguration und Nachweise verlassen das Haus nicht. Passwörter und Geheimnisse gibt Ablago nie heraus (DMS #1055).
+- **Kein Zugriff auf Netzwerk und Internet.** Konfiguration und Nachweise verlassen das Haus nicht. Passwörter und Geheimnisse gibt Ablago nie heraus.
 - Reagiert auf: `zeitplan.ausgefuehrt` (Automatisierung), `paket.einstellungen_geaendert`.
 
 ## Noch nicht in diesem Paket

@@ -7,7 +7,6 @@
 - schluessel: nachweise_rechte
   bereich: verwalten
   fuer: verwalten
-  typ: nachweise
   handbuch: admin/berechtigungen/
 - schluessel: verfahren_beschreiben
   typ: verfahren
