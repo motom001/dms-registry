@@ -1,14 +1,16 @@
 # Mappentypen des Pakets Compliance (dms-registry #166). Schema: schema/inhalt.schema.json
-# Verfahren beschreibt der Mensch. Konfiguration und Nachweise legt nur das Paket an (rechte.anlegen: paket,
-# Entscheidung Thomas 10.11.2026 11:28); alle ihre Felder sind berechnet, lesen dürfen sie nur Personen mit Gesamter
-# Verwaltung. Die Bereiche sind dieselben neun Texte wie in code/bereiche.h.
+# Verfahren beschreibt der Mensch. Konfiguration und Nachweise legt das Paket an; alle ihre Felder sind berechnet, ändern
+# kann sie also nur das Paket. Wer sie lesen darf, legt der Admin am Mappentyp fest (Rechte) – Ablago übernimmt Rechte
+# aus Paketen nicht; README und Kurzanleitung sagen es. Die Bereiche sind dieselben neun Texte wie in code/bereiche.h.
 
 - schluessel: verfahren
   name: Verfahren
+  mehrzahl: Verfahren
+  # Kommt nie mit der Post – die Erkennung bietet die drei Typen nicht an.
+  ausPost: false
   beschreibung: So machen wir es – je Bereich eine Mappe, die ihr beschreibt und bei Bedarf ändert. Die Historie hält jede Fassung fest.
-  beschriftungen: { en: { name: "Procedure", beschreibung: "This is how we do it – one folder per area that you describe and change when needed. The history keeps every version." } }
+  beschriftungen: { en: { name: "Procedure", mehrzahl: "Procedures", beschreibung: "This is how we do it – one folder per area that you describe and change when needed. The history keeps every version." } }
   titelVorlage: "Verfahren · {bereich}"
-  rechte: { lesen: alle, aendern: verwaltung, anlegen: verwaltung }
   # Ein Verfahren gilt, bis es durch ein anderes ersetzt ist – erst dann läuft die Frist (DMS #1051).
   archiv: { jahre: 2, jahreBeruflich: 10, stichtag: gilt_nicht_mehr_seit, leererStichtag: laeuftNicht }
   felder:
@@ -27,7 +29,7 @@
       typ: referenz
       ziel: "dms:benutzer"
       mehrfach: true
-    - key: gueltig_ab
+    - key: beginn
       label: Gilt ab
       beschriftungen: { en: { label: "Valid from" } }
       typ: datum
@@ -161,7 +163,7 @@
       name: Verfahren
       beschriftungen: { en: { name: "Procedure" } }
       art: felder
-      felder: [bereich, zustaendig, gueltig_ab, beschreibung, taetigkeit, weitere_programme, eingangswege, scanablauf, kontrolle, papier, papier_frist, ausnahmen, scannen_freigabe,
+      felder: [bereich, zustaendig, beginn, beschreibung, taetigkeit, weitere_programme, eingangswege, scanablauf, kontrolle, papier, papier_frist, ausnahmen, scannen_freigabe,
                ablageregeln, zugangsregeln, updates, kopie_ausser_haus, kopie_wo, probe_wiederherstellung, unveraenderbarkeit, loeschung, auskunft, prueferzugang, datenherausgabe,
                gilt_nicht_mehr_seit, notiz]
       abschnitte:
@@ -186,14 +188,15 @@
       name: Historie
       beschriftungen: { en: { name: "History" } }
       art: protokoll
-  trefferliste: [bereich, zustaendig, gueltig_ab]
+  trefferliste: [bereich, zustaendig, beginn]
 
 - schluessel: konfiguration
   name: Konfiguration
+  mehrzahl: Konfigurationen
+  ausPost: false
   beschreibung: So ist Ablago in diesem Monat eingerichtet – eine Mappe je Bereich und Monat, angelegt vom Paket Compliance. Jede Änderung, die zählt, kommt als neue Version dazu. Nur lesbar.
-  beschriftungen: { en: { name: "Configuration", beschreibung: "This is how Ablago is set up this month – one folder per area and month, created by the Compliance package. Every change that counts is added as a new version. Read only." } }
+  beschriftungen: { en: { name: "Configuration", mehrzahl: "Configurations", beschreibung: "This is how Ablago is set up this month – one folder per area and month, created by the Compliance package. Every change that counts is added as a new version. Read only." } }
   titelVorlage: "Konfiguration · {bereich} · {zeitraum}"
-  rechte: { lesen: verwaltung, aendern: paket, anlegen: paket }
   # Der aktuelle Stand läuft nicht ab; die Frist beginnt mit „Abgelöst am“ (DMS #1051).
   archiv: { jahre: 2, jahreBeruflich: 10, stichtag: abgeloest_am, leererStichtag: laeuftNicht }
   felder:
@@ -296,10 +299,11 @@
 
 - schluessel: nachweise
   name: Nachweise
-  beschreibung: Was in einem Monat passiert ist – Sicherungen, Prüfungen, Anmeldungen, Rechte, Updates und Löschungen, angelegt vom Paket Compliance. Enthält Benutzer und Fehlanmeldungen, deshalb nur für die Gesamte Verwaltung. Nur lesbar.
-  beschriftungen: { en: { name: "Evidence", beschreibung: "What happened in a month – backups, checks, sign-ins, permissions, updates and deletions, created by the Compliance package. Contains users and failed sign-ins, so only for full administration. Read only." } }
+  mehrzahl: Nachweise
+  ausPost: false
+  beschreibung: Was in einem Monat passiert ist – Sicherungen, Prüfungen, Anmeldungen, Rechte, Updates und Löschungen, angelegt vom Paket Compliance. Enthält Benutzer und Fehlanmeldungen – gib den Mappentyp nur der Verwaltung frei. Nur lesbar.
+  beschriftungen: { en: { name: "Evidence", mehrzahl: "Evidence", beschreibung: "What happened in a month – backups, checks, sign-ins, permissions, updates and deletions, created by the Compliance package. Contains users and failed sign-ins – share this folder type with administrators only. Read only." } }
   titelVorlage: "Nachweise · {monat}"
-  rechte: { lesen: verwaltung, aendern: paket, anlegen: paket }
   archiv: { jahre: 2, stichtag: stichtag }
   felder:
     - key: monat

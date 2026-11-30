@@ -14,11 +14,12 @@ PAKET = Path(__file__).resolve().parent.parent
 fehler: list[str] = []
 
 code = (PAKET / 'code' / 'bereiche.h').read_text(encoding='utf-8')
-# {"sicherung", "Sicherung", { {"Zeitplan", "sicherung.zeitplan", true}, … }}
+# {"sicherung", "Sicherung", true, { {"Zeitplan", "sicherung.eingerichtet sicherung.zeitplan …", true}, … }}
 bereiche: dict[str, dict] = {}
-for m in re.finditer(r'\{"([a-z]+)", "([^"]+)", \{(.*?)\}\}(?:,|\n)', code, re.S):
-    zeilen = re.findall(r'\{"([^"]+)", ("[^"]+"|AUSWAHL), (true|false)\}', m.group(3))
-    bereiche[m.group(1)] = {'name': m.group(2), 'zeilen': [(t, k.strip('"'), v == 'true') for t, k, v in zeilen]}
+for m in re.finditer(r'\{"([a-z]+)", "([^"]+)", (true|false), \{(.*?)\}\}(?:,|\n)', code, re.S):
+    zeilen = re.findall(r'\{"([^"]+)", "([^"]+)", (true|false)\}', m.group(4))
+    bereiche[m.group(1)] = {'name': m.group(2), 'nachweise': m.group(3) == 'true',
+                            'zeilen': [(t, k.split(), v == 'true') for t, k, v in zeilen]}
 
 manifest = yaml.safe_load((PAKET / 'manifest.yaml').read_text(encoding='utf-8'))
 felder = {f['schluessel']: f for a in manifest['code']['einstellungen'] for f in a['felder']}
@@ -26,6 +27,9 @@ abschnitte = [a['abschnitt'] for a in manifest['code']['einstellungen']]
 
 if list(bereiche) != manifest['code']['rechte']['einrichtung']:
     fehler.append(f'Bereiche in code/bereiche.h {list(bereiche)} ≠ code.rechte.einrichtung {manifest["code"]["rechte"]["einrichtung"]}')
+mit_nachweisen = [s for s, b in bereiche.items() if b['nachweise']]
+if mit_nachweisen != manifest['code']['rechte']['nachweise']:
+    fehler.append(f'Bereiche mit Nachweisen in code/bereiche.h {mit_nachweisen} ≠ code.rechte.nachweise {manifest["code"]["rechte"]["nachweise"]}')
 if [b['name'] for b in bereiche.values()] != abschnitte:
     fehler.append(f'Namen der Bereiche ≠ Abschnitte der Einstellungen: {[b["name"] for b in bereiche.values()]} / {abschnitte}')
 for s, b in bereiche.items():
@@ -39,9 +43,13 @@ for s, b in bereiche.items():
         fehler.append(f'zaehlt_{s}: optionen im Manifest ≠ code/bereiche.h\n  {f.get("optionen")}\n  {texte}')
     if f.get('standard') != vor:
         fehler.append(f'zaehlt_{s}: standard im Manifest ≠ Vorauswahl in code/bereiche.h\n  {f.get("standard")}\n  {vor}')
-    for _, k, _ in b['zeilen']:
-        if k != 'AUSWAHL' and not k.startswith(s + '.'):
-            fehler.append(f'{s}: Kennung „{k}“ gehört nicht zu diesem Bereich')
+    for _, ks, _ in b['zeilen']:
+        for k in ks:
+            if not k.startswith(s + '.'):
+                fehler.append(f'{s}: Kennung „{k}“ gehört nicht zu diesem Bereich')
+    erste = [ks[0] for _, ks, _ in b['zeilen']]
+    if len(set(erste)) != len(erste):
+        fehler.append(f'{s}: die erste Kennung jeder Zeile muss eindeutig sein (Auswahl wird so gespeichert)')
 
 typen = yaml.safe_load((PAKET / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
 namen = [b['name'] for b in bereiche.values()]

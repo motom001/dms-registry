@@ -2476,29 +2476,18 @@ def pruefe_etappe15(ordner: Path, m: dict, typen: list, vorgaben: list, beispiel
 
 
 def pruefe_etappe16(m: dict, typen: list) -> list[str]:
-    """Bausteine aus Etappe 16 (Registry #166): Archivmodus eines Mappentyps (DMS #1051, ab 0.237.0); Rechte am Typ,
-    Versionen und Konfiguration/Nachweise lesen (DMS #1053/#1054, noch nicht in Ablago). Was im Paket nachprüfbar ist."""
+    """Bausteine aus Etappe 16 (Registry #166), soweit im Paket nachprüfbar: Archivmodus eines Mappentyps (DMS #1051, ab
+    0.237.0) und Versionen am Dokumentenregister. Einrichtung und Nachweise lesen prüft pruefe_code (ab 0.287.0, ohne Netz).
+    Rechte am Mappentyp gibt es im Paketformat nicht – die stellt der Admin nach der Installation ein."""
     fehler: list[str] = []
-    pid = str(m.get('id'))
-    code = m.get('code') if isinstance(m.get('code'), dict) else {}
-    rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
-    schreiben = set(rechte.get('schreiben') or [])
-    benutzt = False  # Bausteine, die es in Ablago noch nicht gibt
     archiv = False
     for t in typen:
         if not isinstance(t, dict):
             continue
         s = t.get('schluessel')
         felder = {f.get('key'): f for f in t.get('felder') or [] if isinstance(f, dict)}
-        r = t.get('rechte')
-        if isinstance(r, dict):
-            benutzt = True
-            if 'paket' in (r.get('aendern'), r.get('anlegen')) and not ({s, f'{pid}:{s}'} & schreiben):
-                fehler.append(f'mappentypen/{s}: rechte „paket“ – das Paket braucht Code mit code.rechte.schreiben auf „{s}“')
-            if r.get('anlegen') == 'paket' and r.get('aendern', 'alle') == 'alle':
-                fehler.append(f'mappentypen/{s}: rechte.anlegen „paket“ mit aendern „alle“ – was nur das Paket anlegt, sollte nicht jeder ändern (aendern: paket oder verwaltung)')
-            if r.get('lesen') == 'verwaltung' and r.get('aendern') == 'alle':
-                fehler.append(f'mappentypen/{s}: rechte – lesen nur Verwaltung, aber ändern alle geht nicht')
+        if 'rechte' in t:
+            fehler.append(f'mappentypen/{s}: rechte am Mappentyp übernimmt Ablago aus Paketen nicht – im README sagen, wie der Admin sie einstellt')
         a = t.get('archiv')
         if isinstance(a, dict):
             archiv = True
@@ -2510,26 +2499,12 @@ def pruefe_etappe16(m: dict, typen: list) -> list[str]:
             if isinstance(a.get('jahreBeruflich'), int) and isinstance(a.get('jahre'), int) and a['jahreBeruflich'] < a['jahre']:
                 fehler.append(f'mappentypen/{s}: archiv.jahreBeruflich kürzer als jahre – beruflich gilt meist länger')
         for reg in t.get('register') or []:
-            if isinstance(reg, dict) and reg.get('versionierung'):
-                benutzt = True
-                if reg.get('art') != 'dokumente':
-                    fehler.append(f'mappentypen/{s}/register/{reg.get("key")}: versionierung nur bei Dokumentenregistern')
-    if rechte.get('einrichtung') or rechte.get('nachweise'):
-        benutzt = True
-        # Sicherheit (DMS #1053): Konfiguration und Nachweise sind eine Landkarte der Sicherheit – nie in Pakete mit Netz.
-        adresse = any(isinstance(f, dict) and f.get('typ') == 'adresse'
-                      for x in code.get('einstellungen') or [] if isinstance(x, dict) for f in x.get('felder') or [])
-        if code.get('netz') or adresse:
-            fehler.append('code.rechte.einrichtung/nachweise: nur für Pakete ohne Netz (code.netz leer, keine Einstellung „adresse“, DMS #1053)')
+            if isinstance(reg, dict) and reg.get('versionierung') and reg.get('art') != 'dokumente':
+                fehler.append(f'mappentypen/{s}/register/{reg.get("key")}: versionierung nur bei Dokumentenregistern')
     ab = dms_untergrenze(str(m.get('dms', '')))
     if archiv and (ab is None or ab < DMS_ARCHIV_PAKET_AB):
         fehler.append('archiv am Mappentyp kennt Ablago erst ab 0.237.0 – bitte dms: ">=0.237.0" angeben')
-    if benutzt:
-        # Noch nicht in Ablago (DMS #1053/#1054): solche Pakete bleiben Entwurf, bis Entwicklung die Version meldet.
-        fehler.append('Rechte am Mappentyp, Versionen am Register und Konfiguration/Nachweise lesen gibt es in Ablago noch nicht '
-                      '(DMS #1053/#1054) – das Paket bleibt bis dahin Entwurf')
     return fehler
-
 
 def pruefe(ordner: Path, basis: str | None) -> list[str]:
     fehler: list[str] = []
