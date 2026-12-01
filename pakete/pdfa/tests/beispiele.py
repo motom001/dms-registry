@@ -289,6 +289,17 @@ def tabellen_tief():
     return '<html><body>' + '<table><tr><td>' * 30 + 'Text in der innersten Tabelle.' + '</td></tr></table>' * 30 + '</body></html>'
 
 
+def endtags():
+    """Endtags von Tags, die nicht offen sind, zählen nicht: Die Tiefe bleibt die des Baums (hier 400 und 30 Ebenen)."""
+    return ('<html><body>' + '<div></x>' * 400 + 'Ganz innen bei den Endtags.' + '</div>' * 400 +
+            '<table><tr><td></x>' * 30 + 'Innerste Tabelle bei den Endtags.' + '</td></tr></table>' * 30 + '</body></html>')
+
+
+def hoch():
+    """Eine riesige CSS-Höhe: mehr, als die Seiten fassen – schlicht statt Hunderter leerer Seiten."""
+    return '<html><body><div style="height:5000000px">Oben in einem sehr hohen Block.</div></body></html>'
+
+
 def mails(ordner: Path):
     """Die Test-E-Mails (alles erfunden): nur Standardbibliothek."""
     # Reine Text-Mail mit Zitat, langer Adresse und einem sehr langen Wort.
@@ -315,7 +326,8 @@ def mails(ordner: Path):
     m.get_payload()[1].add_related(png(192, 64, (240, 170, 0)), maintype='image', subtype='png', cid='<logo@example.org>')
     (ordner / 'gestaltet.eml').write_bytes(m.as_bytes())
     for name, betreff, html in (('gestaltet-lang', 'Ablesetermine Dezember', newsletter_lang()), ('gestaltet-breit', 'Breite Mail', breit()),
-                                ('gestaltet-tief', 'Tief verschachtelt', tief()), ('gestaltet-tabellen', 'Tabellen in Tabellen', tabellen_tief())):
+                                ('gestaltet-tief', 'Tief verschachtelt', tief()), ('gestaltet-tabellen', 'Tabellen in Tabellen', tabellen_tief()),
+                                ('gestaltet-endtags', 'Endtags', endtags()), ('gestaltet-hoch', 'Sehr hoch', hoch())):
         m = kopf(EmailMessage(policy=SMTP), betreff)
         m.set_content(html, subtype='html')
         (ordner / f'{name}.eml').write_bytes(m.as_bytes())

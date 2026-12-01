@@ -6,10 +6,16 @@
 // eines Bilds aus dem Internet steht ein Kasten „externes Bild nicht geladen“ wie im schlichten Satz (Stufe 1).
 // Skripte, Formularfelder und Ereignisse gibt es nicht. Links stehen als Text mit der Adresse in Klammern.
 //
+// Grenzen: Tiefe und Tabellen-Ebenen zählt pruefe() vor litehtml zweimal – grob am Text (Endtags nur, wenn das Tag
+// offen ist; schützt auch den Leser) und genau am Baum, den gumbo liest (iterativ, derselbe Baum wie in litehtml).
+// Der Stapel liegt vorn im Speicher (--stack-first): Läuft er doch über, bricht das Modul ab, statt Daten zu
+// überschreiben; den nächsten Versuch setzt pdfa.cpp dann schlicht.
+//
 // Gesetzt wird in einer festen Breite von CSS-Pixeln (BREITE_PX); ist die Mail breiter, wird sie auf die Seitenbreite
 // verkleinert. Geht etwas nicht (zu groß, zu tief verschachtelt, nichts gezeichnet), liefert setze() false und die Mail
 // wird schlicht gesetzt (mailsatz.h).
 #pragma once
+#include <gumbo.h>
 #include <litehtml.h>
 #include <litehtml/el_anchor.h>
 
@@ -85,8 +91,7 @@ class Leinwand : public litehtml::document_container {
   // HTML → Zeichnung in der Breite breitePt. false: schlicht setzen (grund sagt, warum).
   bool setze(const std::string &html, double breitePt, satz::Zeichnung &z) {
     if (html.size() > HTML_MAX) { grund = "HTML zu groß"; return false; }
-    if (tiefe(html) > TIEFE_MAX) { grund = "zu tief verschachtelt"; return false; }
-    if (tiefe(html, "table") > TABELLEN_MAX) { grund = "Tabellen zu tief verschachtelt"; return false; }
+    if (!pruefe(html)) return false;
     auto doc = litehtml::document::createFromString(html.c_str(), this, litehtml::master_css, STIL);
     if (!doc) { grund = "HTML nicht lesbar"; return false; }
     doc->render(BREITE_PX);
@@ -94,6 +99,7 @@ class Leinwand : public litehtml::document_container {
     if (b > BREITE_PX_MAX) { grund = "zu breit"; return false; }
     if (h <= 0) { grund = "nichts zu zeigen"; return false; }
     massstab = breitePt / b;
+    if (h * massstab > hoeheMax) { grund = "zu lang"; return false; }
     litehtml::position clip(0, 0, b, h);
     doc->draw(0, 0, 0, &clip);
     if (aus.befehle.size() > BEFEHLE_MAX) { grund = "zu viele Teile"; return false; }
@@ -108,12 +114,29 @@ class Leinwand : public litehtml::document_container {
     return true;
   }
 
-  // Grob geschätzte Tiefe der Verschachtelung: offene Tags ohne die, deren Ende oft fehlt oder die keins haben – oder
-  // nur die eines Tags (nur).
-  static int tiefe(const std::string &h, const char *nur = nullptr) {
+  // Höchstens so hoch (pt), wie die Seiten fassen; darüber schlicht (eine riesige CSS-Höhe gäbe sonst leere Seiten).
+  double hoeheMax = 1e9;
+
+  // Tiefe und Tabellen-Ebenen, erst grob am Text, dann genau am Baum. false: schlicht setzen.
+  bool pruefe(const std::string &html) {
+    int t = 0, tab = 0;
+    textTiefe(html, t, tab);
+    if (t > TIEFE_MAX) { grund = "zu tief verschachtelt"; return false; }
+    if (tab > TABELLEN_MAX) { grund = "Tabellen zu tief verschachtelt"; return false; }
+    baumTiefe(html, t, tab);
+    if (t > TIEFE_MAX) { grund = "zu tief verschachtelt"; return false; }
+    if (tab > TABELLEN_MAX) { grund = "Tabellen zu tief verschachtelt"; return false; }
+    return true;
+  }
+
+  // Grob am Text: ein Stapel offener Tags; ein Endtag schließt nur, wenn sein Tag offen ist (dann auch alles darüber),
+  // sonst zählt es nicht. Tags ohne Ende (img, br …) und solche, deren Ende oft fehlt (p, li, td …), zählen nicht mit.
+  static void textTiefe(const std::string &h, int &tiefe, int &tabellen) {
     static const char *OHNE[] = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
                                  "p", "li", "td", "th", "tr", "option", "dt", "dd", "thead", "tbody", "tfoot", "colgroup", "!doctype"};
-    int t = 0, max = 0;
+    std::vector<std::string> stapel;
+    int tab = 0;
+    tiefe = tabellen = 0;
     for (size_t i = 0; i < h.size(); i++) {
       if (h[i] != '<') continue;
       if (h.compare(i, 4, "<!--") == 0) { const size_t e = h.find("-->", i + 4); if (e == std::string::npos) break; i = e + 2; continue; }
@@ -124,14 +147,46 @@ class Leinwand : public litehtml::document_container {
       while (j < h.size() && name.size() < 12 && (isalnum((unsigned char)h[j]) || h[j] == '!')) name += (char)tolower((unsigned char)h[j++]);
       if (name.empty()) continue;
       const size_t e = h.find('>', j);
-      const bool selbst = e != std::string::npos && e > 0 && h[e - 1] == '/';
-      bool ohne = selbst;
+      bool ohne = e != std::string::npos && e > 0 && h[e - 1] == '/';
       for (const char *o : OHNE) if (name == o) ohne = true;
-      if (ohne || (nur && name != nur)) continue;
-      if (zu) { if (t > 0) t--; }
-      else max = std::max(max, ++t);
+      if (ohne) continue;
+      if (!zu) {
+        stapel.push_back(name);
+        if (name == "table") tab++;
+        tiefe = std::max(tiefe, (int)stapel.size());
+        tabellen = std::max(tabellen, tab);
+        continue;
+      }
+      size_t k = stapel.size();
+      while (k > 0 && stapel[k - 1] != name) k--;
+      if (k == 0) continue;  // nicht offen: zählt nicht (auch gumbo übergeht es)
+      while (stapel.size() >= k) { if (stapel.back() == "table") tab--; stapel.pop_back(); }
     }
-    return max;
+  }
+
+  // Genau am Baum: gumbo liest das HTML wie litehtml; Tiefe der Elemente und der Tabellen, ohne Rekursion.
+  static void baumTiefe(const std::string &h, int &tiefe, int &tabellen) {
+    tiefe = tabellen = 0;
+    GumboOutput *aus = gumbo_parse_with_options(&kGumboDefaultOptions, h.data(), h.size());
+    if (!aus) return;
+    struct Stand { const GumboNode *k; int tiefe, tabellen; };
+    std::vector<Stand> offen{{aus->root, 1, 0}};
+    while (!offen.empty()) {
+      const Stand st = offen.back();
+      offen.pop_back();
+      tiefe = std::max(tiefe, st.tiefe);
+      tabellen = std::max(tabellen, st.tabellen);
+      if (tiefe > TIEFE_MAX || tabellen > TABELLEN_MAX) break;
+      if (st.k->type != GUMBO_NODE_ELEMENT && st.k->type != GUMBO_NODE_TEMPLATE) continue;
+      const GumboVector &c = st.k->v.element.children;
+      for (unsigned i = 0; i < c.length; i++) {
+        const GumboNode *n = static_cast<const GumboNode *>(c.data[i]);
+        if (n->type != GUMBO_NODE_ELEMENT && n->type != GUMBO_NODE_TEMPLATE) continue;
+        offen.push_back({n, st.tiefe + 1, st.tabellen + (n->v.element.tag == GUMBO_TAG_TABLE ? 1 : 0)});
+      }
+    }
+    // Abbauen rekursiv in gumbo: Die Tiefe ist hier durch die grobe Prüfung am Text schon begrenzt.
+    gumbo_destroy_output(&kGumboDefaultOptions, aus);
   }
 
   /* ---------- Schriften: Noto Sans in vier Schnitten ---------- */

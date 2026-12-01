@@ -63,7 +63,7 @@ function wortpositionen(datei, mime) {
 }
 
 /** Ein Aufruf wie im Paket-Läufer: frischer Speicher (höchstens 256 MB), Ereignis rein, Ergebnis und API-Aufrufe raus. */
-function lauf({ datei, daten = {}, archiv = 404, ablegen = 200, vorhanden = null, art = 'datei.archivfassung', version = '1.0.0', zeitzone = 'Europe/Berlin', mime: typ }) {
+function lauf({ datei, speicher = {}, daten = {}, archiv = 404, ablegen = 200, vorhanden = null, art = 'datei.archivfassung', version = '1.0.0', zeitzone = 'Europe/Berlin', mime: typ }) {
   const mime = typ ?? MIME[datei.split('.').pop()];
   const aufrufe = [];
   let antwort = new Uint8Array(0), ergebnis = '', gesetzt = null;
@@ -105,6 +105,9 @@ function lauf({ datei, daten = {}, archiv = 404, ablegen = 200, vorhanden = null
     antwort_lesen: (p, max) => { const n = Math.min(max, antwort.length); u8().set(antwort.subarray(0, n), p); return n; },
     ergebnis: (p, l) => { ergebnis = text(p, l); return 0; },
     log: (s, p, l) => { protokoll.push(`${s} ${text(p, l)}`); return 0; },
+    // Paketspeicher wie im DMS: Schlüssel → Text
+    speicher_lesen: (p, l) => { const k = text(p, l); if (!(k in speicher)) return -1; antwort = new TextEncoder().encode(speicher[k]); return antwort.length; },
+    speicher_schreiben: (p, l, vp, vl) => { speicher[text(p, l)] = text(vp, vl); return 0; },
   };
   const dv = () => new DataView(memory.buffer);
   const wasi = {
@@ -191,7 +194,7 @@ pruefe('Anderes Ereignis: nichts zu tun', r.code === 0 && r.aufrufe.length === 0
 /* ---------- E-Mails (#143) ---------- */
 
 const MAILS = ['text.eml', 'html.eml', 'anhaenge.eml', 'weitergeleitet.eml', 'latin1.eml', 'kyrillisch.eml', 'lang.eml', 'outlook.msg',
-  'gestaltet.eml', 'gestaltet-lang.eml', 'gestaltet-breit.eml', 'gestaltet-tief.eml', 'gestaltet-tabellen.eml'];
+  'gestaltet.eml', 'gestaltet-lang.eml', 'gestaltet-breit.eml', 'gestaltet-tief.eml', 'gestaltet-tabellen.eml', 'gestaltet-endtags.eml', 'gestaltet-hoch.eml'];
 const textVon = (pdf) => execFileSync('pdftotext', ['-layout', pdf, '-'], { maxBuffer: 64 << 20 }).toString();
 const kurz = (t) => t.replace(/\s+/g, ' ');
 function enthaelt(name, datei, muss, nicht = []) {
@@ -226,7 +229,8 @@ enthaelt('Outlook: HTML-Text, Anhang, eingebettete Nachricht', 'outlook.msg', ['
 /* ---------- Gestaltete HTML-Mails (#144) ---------- */
 
 const ergebnisVon = {};
-for (const datei of MAILS.filter((d) => d.startsWith('gestaltet'))) ergebnisVon[datei] = lauf({ datei });
+const speicherVon = {};
+for (const datei of MAILS.filter((d) => d.startsWith('gestaltet'))) { speicherVon[datei] = {}; ergebnisVon[datei] = lauf({ datei, speicher: speicherVon[datei] }); }
 enthaelt('Gestaltet: Tabellen-Layout, Inline-CSS, <style>; kein Skript, kein Formularwert, kein Klartext', 'gestaltet.eml',
   ['Stadtwerke Musterstadt', 'Guten Tag Frau Muster,', 'November 2026', 'Gesamtbetrag', '84,00 €', '15.12.2026', 'Kontakt (https://example.org/kontakt)',
     'externes Bild nicht geladen: Herbstaktion', 'Musterstraße 1'],
@@ -248,6 +252,13 @@ pruefe('Gestaltet, breit: auf Seitenbreite verkleinert', rechts <= 595.28 - 56 +
   { code: 0, ergebnis: `rechts ${rechts}`, aufrufe: [], protokoll: [] });
 pruefe('Zu tief verschachtelt: schlicht gesetzt und vermerkt', ergebnisVon['gestaltet-tief.eml'].ergebnis.includes('schlicht gesetzt') &&
   kurz(textVon(join(ordner, 'gestaltet-tief.eml.pdfa.pdf'))).includes('Ganz innen steht der Text.'), ergebnisVon['gestaltet-tief.eml']);
+pruefe('Endtags ohne offenes Tag zählen nicht: schlicht gesetzt', ergebnisVon['gestaltet-endtags.eml'].ergebnis.includes('schlicht gesetzt') &&
+  ergebnisVon['gestaltet-endtags.eml'].ms < 5000 && kurz(textVon(join(ordner, 'gestaltet-endtags.eml.pdfa.pdf'))).includes('Innerste Tabelle bei den Endtags.'), ergebnisVon['gestaltet-endtags.eml']);
+pruefe('Riesige CSS-Höhe: schlicht statt leerer Seiten', ergebnisVon['gestaltet-hoch.eml'].ergebnis.includes('1 Seite') && ergebnisVon['gestaltet-hoch.eml'].ergebnis.includes('schlicht gesetzt'),
+  ergebnisVon['gestaltet-hoch.eml']);
+pruefe('Vermerk im Paketspeicher nach dem gestalteten Satz wieder entfernt', speicherVon['gestaltet.eml']['gestaltet-offen'] === '', { code: 0, ergebnis: JSON.stringify(speicherVon['gestaltet.eml']), aufrufe: [], protokoll: [] });
+r = lauf({ datei: 'gestaltet.eml', speicher: { 'gestaltet-offen': `${'a'.repeat(64)}\n${SHA}\n` } });
+pruefe('Abbruch beim letzten Versuch: diesmal schlicht', r.code === 0 && r.ergebnis.includes('schlicht gesetzt') && r.protokoll.some((p) => p.includes('brach beim letzten Versuch ab')), r);
 pruefe('Tabellen zu tief verschachtelt: schnell schlicht gesetzt', ergebnisVon['gestaltet-tabellen.eml'].ergebnis.includes('schlicht gesetzt') &&
   kurz(textVon(join(ordner, 'gestaltet-tabellen.eml.pdfa.pdf'))).includes('Text in der innersten Tabelle.'), ergebnisVon['gestaltet-tabellen.eml']);
 

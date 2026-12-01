@@ -86,7 +86,7 @@ if ! fertig jpeg "$JPEG"; then
 fi
 
 # litehtml (HTML- und CSS-Layout ohne Browser, #144): ohne Threads, ohne Ausnahmen; gumbo liest das HTML.
-if ! fertig litehtml "$LITEHTML"; then
+if ! fertig litehtml "$LITEHTML-2"; then
   hole litehtml https://github.com/litehtml/litehtml "$LITEHTML"
   rm -rf "$BAU/litehtml-o" && mkdir -p "$BAU/litehtml-o"
   for f in "$BAU"/litehtml/src/gumbo/*.c; do
@@ -103,7 +103,8 @@ if ! fertig litehtml "$LITEHTML"; then
   "$WASI_SDK/bin/llvm-ar" rcs "$PREFIX/lib/liblitehtml.a" "$BAU"/litehtml-o/*.o
   rm -rf "$PREFIX/litehtml" && mkdir -p "$PREFIX/litehtml/litehtml"
   cp "$BAU/litehtml/include/litehtml.h" "$PREFIX/litehtml/" && cp "$BAU"/litehtml/include/litehtml/*.h "$PREFIX/litehtml/litehtml/"
-  echo "$LITEHTML" > "$PREFIX/stand-litehtml"
+  mkdir -p "$PREFIX/litehtml/gumbo" && cp "$BAU/litehtml/src/gumbo/include/gumbo.h" "$PREFIX/litehtml/" && cp "$BAU/litehtml/src/gumbo/include/gumbo/tag_enum.h" "$PREFIX/litehtml/gumbo/"
+  echo "$LITEHTML-2" > "$PREFIX/stand-litehtml"
 fi
 
 # stb_image (PNG und – nur für CMYK und Co. – JPEG lesen): eine Kopfdatei.
@@ -130,7 +131,7 @@ done
   -DPAKET_VERSION="\"$VERSION\"" -DLITEHTML_NO_THREADS -I "$PREFIX/include" -isystem "$PREFIX/litehtml" -isystem "$PREFIX/litehtml/litehtml" -I "$BAU/stb" -I "$GEMEINSAM" \
   "$CODE/pdfa.cpp" "$BAU/wasi-compat.o" "$PREFIX/lib/liblitehtml.a" "$PREFIX/lib/libjpeg.a" "$PREFIX/lib/libz.a" \
   -lwasi-emulated-signal -lwasi-emulated-process-clocks -lwasi-emulated-mman \
-  -Wl,--import-memory -Wl,-z,stack-size=4194304 -Wl,--strip-all -o "$CODE/modul.wasm"
+  -Wl,--import-memory -Wl,-z,stack-size=4194304 -Wl,--stack-first -Wl,--strip-all -o "$CODE/modul.wasm"
 
 # Test des PDF-Schreibers (code/pdfa.h) – nativ, wenn ein C++-Compiler und zlib da sind.
 if command -v c++ >/dev/null 2>&1 && echo '#include <zlib.h>' | c++ -x c++ -fsyntax-only - 2>/dev/null; then

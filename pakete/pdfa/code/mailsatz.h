@@ -139,6 +139,8 @@ class Leser {
 
   Leser(satz::Setzer &s, std::string zone, Bildwandler w) : setzer(s), zeitzone(std::move(zone)), wandler(std::move(w)) {}
   Zaehler zaehler;
+  // Vor dem ersten gestalteten Satz gefragt (pdfa.cpp: Vermerk im Paketspeicher); false: diese Mail schlicht setzen.
+  std::function<bool()> vorGestaltet;
 
   // Eine Nachricht (tiefe 0: die Mail selbst; 1–3: weitergeleitete). c: Compound File bei .msg.
   Elemente nachricht(const mail::Nachricht &n, int tiefe, const cfb::Datei *c) {
@@ -220,6 +222,7 @@ class Leser {
   std::string zeitzone;
   Bildwandler wandler;
   std::map<const mail::Block *, int> bildIndex;  // schon gepackte Bilder
+  bool gestaltetGeprueft = false, gestaltetErlaubt = true;
 
   static void anhaengen(Elemente &ziel, Elemente &&quelle) { for (auto &e : quelle) ziel.push_back(std::move(e)); }
 
@@ -319,6 +322,8 @@ class Leser {
 
   // Gestaltet setzen (Stufe 2, htmlsatz.h): Bilder aus der Mail über cid: und data:, nie aus dem Netz.
   bool gestaltet(const std::string &h, Elemente &el, const std::map<std::string, const mail::Block *> &cids, std::map<std::string, bool> &benutzt) {
+    if (!gestaltetGeprueft) { gestaltetGeprueft = true; gestaltetErlaubt = !vorGestaltet || vorGestaltet(); }
+    if (!gestaltetErlaubt) return false;
     htmlsatz::Leinwand l(setzer, [&](const std::string &src) -> int {
       const std::string s = zeichen::klein(src);
       if (s.compare(0, 4, "cid:") == 0) {
@@ -339,6 +344,7 @@ class Leser {
       if (s.compare(0, 4, "http") == 0 || s.compare(0, 2, "//") == 0) return htmlsatz::BILD_EXTERN;
       return htmlsatz::BILD_FEHLT;
     });
+    l.hoeheMax = (double)setzer.seitenMax * (satz::Setzer::HOEHE - setzer.rand.oben - setzer.rand.unten);
     auto z = std::make_shared<satz::Zeichnung>();
     if (!l.setze(h, setzer.innenBreite(), *z)) return false;
     zaehler.extern_ += l.extern_;
