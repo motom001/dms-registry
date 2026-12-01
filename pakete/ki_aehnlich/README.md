@@ -6,7 +6,7 @@ In Ablago siehst du danach:
 
 - an jeder Mappe mit Dokumenten **„Ähnliche Dokumente“** aus anderen Mappen,
 - in der Suche der Startseite mit **„auch in Dokumenten“** zusätzlich **„Ähnliche Treffer“** mit dem Kennzeichen **ähnlich**,
-- ab 1.1.0 auf der Seite **Dokument übernehmen** unter **Wohin gehört das?** einen Vorschlag für den Mappentyp aus ähnlichen, schon abgelegten Mappen (siehe *Wohin gehört das?* unten),
+- auf der Seite **Dokument übernehmen** unter **Wohin gehört das?** einen Vorschlag für den Mappentyp aus ähnlichen, schon abgelegten Mappen (siehe *Wohin gehört das?* unten),
 - unter **Werkbank → Pakete → KI lokal – Ähnlichkeit** den Abschnitt **Ähnlichkeit**: wie viele Dokumente schon berechnet sind, die Einstellung „Ähnliche Treffer in der Suche zeigen“ und **Neu berechnen**.
 
 Jeder sieht nur Mappen, die er lesen darf. Was die KI tut, ist ein Vorschlag: Sie ändert keine Mappe und kein Dokument.
@@ -38,7 +38,7 @@ Ab 1.1.0 (Ablago 0.226.0) gibt das Paket auf der Seite *Dokument übernehmen* ei
 
 1. Ablago fragt das Paket nach dem Vektor des neuen Dokuments (wie bei der Suche) und sucht die **ähnlichsten schon abgelegten Mappen** (je Mappe das beste Dokument, höchstens 10, ab der Schwelle des Modells) – **nur Mappen, die du lesen darfst und die das Paket lesen darf**, und nur aus Mappentypen, die man aus Post anlegen kann, in denen du anlegen darfst. Das Paket arbeitet nur hier, ohne Netz – die Ausnahmen für Dienste im Netz unter „Was Ablago darf“ gelten für es nicht.
 2. Davon bekommt das Paket **nur den Mappentyp und das Maß der Ähnlichkeit** – keine Titel, keine Inhalte, keine Ids.
-3. Das Paket ordnet nach **Nähe, nicht nach Menge** (ab 1.2.0): Je Typ zählen die drei nächsten Mappen, die nächste voll, jede weitere halb so viel; eine sehr nahe Mappe wiegt mehr als viele mittelmäßige. Typen mit sehr vielen Mappen gleicht es über deren Zahl aus (ab Ablago 0.328.0). Daraus werden bis zu drei Mappentypen. Die Sicherheit hängt davon ab, wie nah die nächste Mappe ist und wie weit der Typ vor den anderen liegt. Die Begründung sagt es in Worten: „Sehr ähnlich zu einer Mappe in Wartung“.
+3. Das Paket ordnet nach **Nähe, nicht nach Menge:** Je Typ zählen die drei nächsten Mappen, die nächste voll, jede weitere halb so viel; eine sehr nahe Mappe wiegt mehr als viele mittelmäßige. Typen mit sehr vielen Mappen gleicht es über deren Zahl aus. Daraus werden bis zu drei Mappentypen. Die Sicherheit hängt davon ab, wie nah die nächste Mappe ist und wie weit der Typ vor den anderen liegt. Die Begründung sagt es in Worten: „Sehr ähnlich zu einer Mappe in Wartung“.
 4. Ablago verbindet das mit seinen übrigen Hinweisen (Überschrift im Text, wiedergefundene Mappen, ein KI-Dienst) zu **einem** Vorschlag.
 
 Gibt es noch keine ähnlichen Mappen – etwa in einer leeren Ablage –, schlägt das Paket **nichts** vor statt zu raten. Dafür lädt es das Modell nicht und braucht weder Netz noch Sprachmodell.
@@ -59,7 +59,7 @@ Im Paket stecken die ersten **256 von 1024 Dimensionen**, auf 8 Bit gerundet: 28
 | potion-multilingual-128M (statisch) | MIT | ≈ 128 MB | kaum genauer (siehe Messung unten), 500 000 Wortteile |
 | **static-similarity-mrl-multilingual-v1** | **Apache-2.0** | **28 MB** (256 Dim.) | gewählt |
 
-**Gemessen (dms-registry #242, 26.11.2026):** am privaten Satz „Lebensläufe“ (526 Dokumente aus elf Haushalten, Mappen und Typen bekannt), offline mit `tests/modellvergleich/`. „Wohin gehört das?“ wie im Lernlauf des Prüfstands: Dokumente der Reihe nach, jedes sieht die Mappen davor; gerechnet mit diesem Paket (1.2.0), die Ähnlichkeiten der anderen Modelle auf die Verteilung des heutigen Modells umgerechnet, damit dieselben Schwellen gelten. Suche: der Titel des Dokuments als Suchbegriff, Treffer unter den ersten 5.
+**Gemessen (26.11.2026):** am privaten Satz „Lebensläufe“ (526 Dokumente aus elf Haushalten, Mappen und Typen bekannt), offline mit `tests/modellvergleich/`. „Wohin gehört das?“ wie im Lernlauf des Prüfstands: Dokumente der Reihe nach, jedes sieht die Mappen davor; gerechnet mit diesem Paket (1.2.0), die Ähnlichkeiten der anderen Modelle auf die Verteilung des heutigen Modells umgerechnet, damit dieselben Schwellen gelten. Suche: der Titel des Dokuments als Suchbegriff, Treffer unter den ersten 5.
 
 | Modell | Größe im Paket | nächstes Dokument, richtiger Typ | „Wohin gehört das?“ richtig vorn | dazu 200 Kontoauszüge: richtig / Kontoauszug fälschlich vorn | Suche unter den ersten 5 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -87,19 +87,19 @@ Auf einem **Intel N100** erwarten wir ähnliche Werte, also deutlich unter einer
 
 ## Voraussetzungen
 
-- Ablago **0.226.0** oder neuer (Schnittstelle `dms:klassifizieren`; seit 0.122.0 `dms:vektoren` und das Ereignis „Der Volltext eines Dokuments ist da“).
+- Ablago **0.226.0** oder neuer (Schnittstellen `dms:vektoren` und `dms:klassifizieren`); die Gewichtung großer Mappentypen ab 0.328.0.
 - Dokumente mit Volltext – ohne Volltext gibt es keinen Vektor.
 
 ## Für Entwickler
 
 | Datei | Inhalt |
 | --- | --- |
-| [`code/aehnlich.cpp`](code/aehnlich.cpp) | das Modul (Ablago-Paket-ABI 1): Tokenizer (BertNormalizer, BertPreTokenizer, WordPiece wie in `tokenizers`), Mittelwert der Vektoren, Ereignis und Aktion `dms:vektor`, ab 1.1.0 Aktion `dms:klassifizieren` (zählt die Typen ähnlicher Mappen) |
+| [`code/aehnlich.cpp`](code/aehnlich.cpp) | das Modul (Ablago-Paket-ABI 1): Tokenizer (BertNormalizer, BertPreTokenizer, WordPiece wie in `tokenizers`), Mittelwert der Vektoren, Ereignis und Aktion `dms:vektor`, Aktion `dms:klassifizieren` (zählt die Typen ähnlicher Mappen) |
 | [`code/umwandeln.py`](code/umwandeln.py) | beim Bau: Modell und Tokenizer → `code/daten/` (256 Dimensionen, 8 Bit), Zeichentabellen aus Unicode |
 | [`code/bauen.sh`](code/bauen.sh) | Bau: Modul mit wasi-sdk; Modell von Hugging Face auf einem festen Commit, große Datei gegen die SHA-256 aus ihrem Git-LFS-Zeiger geprüft (feste Prüfsummen lassen sich zusätzlich eintragen) |
 | [`code/json.h`](code/json.h) | kleiner JSON-Leser (wie bei Trennblatt) |
 | [`code/lizenzen/`](code/lizenzen/) | Herkunft und Lizenzen von Modell, Vokabular und Zeichentabellen |
-| [`tests/modellvergleich/`](tests/modellvergleich/) | Modellvergleich #242 am privaten Satz „Lebensläufe“ (offline, nicht in der CI) |
+| [`tests/modellvergleich/`](tests/modellvergleich/) | Modellvergleich am privaten Satz „Lebensläufe“ (offline, nicht in der CI) |
 | [`tests/`](tests/) | `pruefen.sh` ohne Netz (kleines Testmodell, Laufzeit mit Zufallsmodell), `ci.sh` mit dem echten Modell |
 
 ```sh

@@ -58,7 +58,7 @@ In Ablago (Paket-Läufer, mit dem Paket Texterkennung): ein zweiseitiger TIFF-Sc
 - Höchstens 36 Millionen Bildpunkte je Seite bzw. Bild (A3 mit 400 dpi passt) und 50 MB je Datei und Fassung; größere Dateien gibt Ablago gar nicht erst ab.
 - Ein beschädigtes JPEG **innerhalb** eines TIFF beendet den Aufruf (WebAssembly ohne `setjmp`); der Paket-Läufer versucht es dann einige Male und meldet einen Fehler.
 - TIFF mit 12 oder 16 Bit je Kanal liest das Paket über libtiff als 8 Bit; Farbprofile werden nicht umgerechnet.
-- **HEIC** (Fotos vom iPhone) wandelt es **nicht** um – siehe unten. **Office-Dateien** und E-Mails auch nicht (geplant mit [#30](https://github.com/motom001/dms-registry/issues/30)).
+- **HEIC** (Fotos vom iPhone) wandelt es **nicht** um – siehe unten. **Office-Dateien** und E-Mails auch nicht; Text aus Office-Dateien und E-Mails liest das Paket [Office und E-Mail](../office_email/).
 
 ## Warum kein HEIC? Warum kein Office?
 

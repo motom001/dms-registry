@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.5
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.0.4
 
 - Wege in der Werkbank aktualisiert: *Werkbank → Pakete → Text aus PDF und Texterkennung* bzw. *→ Archivfassung (PDF/A)* (dms-registry #262).

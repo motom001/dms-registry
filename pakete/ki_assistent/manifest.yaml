@@ -4,7 +4,7 @@
 schema: 1
 id: ki_assistent
 name: KI-Assistent
-version: 1.5.2
+version: 1.5.3
 beschreibung: Beantwortet Fragen an deine Ablage, füllt Felder aus Dokumenten aus und schlägt vor, wohin neue Post gehört. Dafür brauchst du einen KI-Dienst, den du selbst wählst, z. B. Ollama auf deinem Heimserver – das Paket stellt nur die Verbindung her.
 autor:
   name: Thomas Meissner

@@ -7,7 +7,7 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 | Mappentyp | wofür | wichtige Felder | Frist |
 | --- | --- | --- | --- |
 | Arbeitsverhältnis | Anstellung, Minijob, Ausbildung | Arbeitgeber, Person, Tätigkeit, Beginn, Ende, Steuerjahre | – |
-| Arbeitsmedizinische Vorsorge (ab 3.3.0) | Vorsorgebescheinigung nach ArbMedVV, eine Mappe je Anlass (Befunde gehören ins Paket **Gesundheit**) | Person, Arbeitsverhältnis, Datum, Ärztin/Arzt, Anlass, Art (Pflicht-, Angebots-, Wunschvorsorge) | **Nächste Vorsorge** (6 Wochen vorher; leer = keine weitere nötig) |
+| Arbeitsmedizinische Vorsorge | Vorsorgebescheinigung nach ArbMedVV, eine Mappe je Anlass (Befunde gehören ins Paket **Gesundheit**) | Person, Arbeitsverhältnis, Datum, Ärztin/Arzt, Anlass, Art (Pflicht-, Angebots-, Wunschvorsorge) | **Nächste Vorsorge** (6 Wochen vorher; leer = keine weitere nötig) |
 | Vorsorge | Rente, Riester, Rürup … (Bausparverträge sind Konten im Paket Finanzen) | Art, Anbieter, Vertragsnummer, Person, Beginn | – |
 | Anschaffung | Geräte und Möbel | Gegenstand, Händler, Kaufdatum, Preis, Seriennummer, Steuerjahr; Register *Rechnungen* (Kassenbon und Rechnung aus dem Paket Rechnungen und Bestellungen) | **Garantie bis** (30 Tage vorher) |
 | Bildung | Schule, Ausbildung, Studium, Kurse | Person, Art, Einrichtung, von, bis, Abschluss, Steuerjahr | – |
@@ -26,7 +26,7 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 - **Verbleib Originaldokumente** zeigt auf einen **Ablageort** aus dem Paket Basis (z. B. „Arbeitszimmer › Schrank › roter Ordner“). So findest du das Papier, wenn du das Original brauchst. Das Feld heißt in allen Typen gleich (`verbleib_original`), deshalb funktionieren gemeinsame Ansichten wie „Originale nach Ort“.
 - **Person** ist eine **Person** aus dem Paket Basis (Verweisart Bezug). An einer Person siehst du unter *Verknüpfungen* alles, was zu ihr gehört: Konten (Paket Finanzen), Versicherungen (über *Versicherte Personen* im Vertrag), Arbeitsverhältnis, Arztbriefe, Zeugnisse – mit dem Paket Fahrzeuge auch ihre Fahrzeuge. 
 
-**Fristen:** An den Datumsfeldern mit Frist erinnert Ablago rechtzeitig unter **Zu erledigen** und in der Ansicht **Anstehend** – bei der Hauptfälligkeit einer Versicherung jedes Jahr wieder.
+**Fristen:** An den Datumsfeldern mit Frist erinnert Ablago rechtzeitig unter **Zu erledigen** – bei der Hauptfälligkeit einer Versicherung jedes Jahr wieder.
 
 **Ansichten:** *Haushalt* mit allen Unterlagen und darunter
 
@@ -35,17 +35,17 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 
 Verträge und Versicherungen (mit Sach- und Personenversicherungen) zeigt das Paket **Verträge** in seinen Ansichten.
 
-**Beispiele (optional):** 10 Mappen der erfundenen Familie Muster – Lena, Tom und Sohn Jonas sind ab 4.0.0 **Personen** aus den Beispielen von Basis; je Typ ein bis zwei Mappen, dazu Konten, ein Kontoauszug, ein Freistellungsauftrag und das Steuerjahr 2025 aus dem Paket Finanzen. Sie hängen zusammen: Das Girokonto gehört Lena und Tom und zeigt auf die Sparkasse, Jonas’ Impfung auf die Hausarztpraxis (aus dem Paket Basis), Toms Arbeitsverhältnis auf das Steuerjahr 2025. Ablageorte setzt du selbst.
+**Beispiele (optional):** 10 Mappen der erfundenen Familie Muster – Lena, Tom und Sohn Jonas sind **Personen** aus den Beispielen von Basis; je Typ ein bis zwei Mappen, dazu Konten, ein Kontoauszug, ein Freistellungsauftrag und das Steuerjahr 2025 aus dem Paket Finanzen. Sie hängen zusammen: Das Girokonto gehört Lena und Tom und zeigt auf die Sparkasse, Jonas’ Impfung auf die Hausarztpraxis (aus dem Paket Basis), Toms Arbeitsverhältnis auf das Steuerjahr 2025. Ablageorte setzt du selbst.
 
-**Tipps:** Ein Tipp führt zu *Garantie bis* an der Anschaffung. Den Rundgang „Ausweis ablegen“ bringt ab 4.0.0 das Paket „Ämter & Papiere“ mit.
+**Tipps:** Ein Tipp führt zu *Garantie bis* an der Anschaffung. Den Rundgang „Ausweis ablegen“ bringt das Paket „Ämter & Papiere“ mit.
 
-**Gesundheit** (bis 4.x hier ein Mappentyp) bringt ab 5.0.0 das eigene Paket **Gesundheit** mit – mit Behandlungsfall, Befunden, Therapien, Impfungen und Pässen.
+**Gesundheit** hat ein eigenes Paket **Gesundheit** – mit Behandlungsfall, Befunden, Therapien, Impfungen und Pässen.
 
-**Ausweise und Urkunden** (bis 3.x hier als „Ausweis & Urkunde“) legst du ab 4.0.0 im Paket **„Ämter & Papiere“** an – dort getrennt in Ausweis (läuft ab, mit Erinnerung) und Urkunde (gilt für immer). Zeugnisse bleiben bei *Bildung*. Einen Umzug gibt es nicht; Ablago wird neu aufgesetzt.
+**Ausweise und Urkunden** legst du im Paket **„Ämter & Papiere“** an – dort getrennt in Ausweis (läuft ab, mit Erinnerung) und Urkunde (gilt für immer). Zeugnisse bleiben bei *Bildung*.
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.293.2 (Rundgang und Tipps in mehreren Sprachen; für Verträge ab 0.243, für Rechnungen und Bestellungen ab 0.248)
+- Ablago ab Version 0.293.2
 - Pakete **Basis** ab 1.10.0, **Finanzen** ab 1.0.0, **Verträge** ab 1.1.0 und **Rechnungen und Bestellungen** ab 1.1.0 – werden bei der Installation aus dem Katalog mitinstalliert
 
 ## Rechte und Netz

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.12.2
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.12.1
 
 - **Person:** „Woran man sie erkennt“ ohne „Vollmacht“ (dms-registry #282). Vollmachten haben jetzt ein eigenes Paket **Vollmachten**; ein Update übernimmt den Text, solange ihr ihn nicht selbst geändert habt.

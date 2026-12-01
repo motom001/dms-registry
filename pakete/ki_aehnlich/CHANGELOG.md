@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.3
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.2.2
 
 - README: Die Grenze je Paket liegt bei 128 MB, nicht 32 MB. Hinweis auf das genauere Paket **KI lokal – Ähnlichkeit Stufe 2** (#243); welches die Vektoren liefert, wählst du in der Werkbank.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.13.1
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen. Lkw und Zugmaschine stehen jetzt auch in der Übersicht.
+
 ## 2.13.0
 
 - **Hauptuntersuchung:** „Aus Dokument ausfüllen“ erkennt das **Ergebnis** auch, wenn der Bericht es anders schreibt als die Auswahl, etwa „ohne festgestellte Mängel“ oder „ohne erkennbare Mängel“. Erläuterungen wie „Geringe Mängel sind …“ weiter unten auf dem Bericht bestimmen das Ergebnis nicht mehr (#277).

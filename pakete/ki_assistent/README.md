@@ -2,7 +2,7 @@
 
 Das Paket **KI-Assistent** beantwortet Fragen an deine Ablage: Auf der Startseite von Ablago erscheint das Feld **„Frag deine Ablage“**. Du fragst in eigenen Worten – „Wann läuft die Kfz-Versicherung aus?“ – und bekommst eine Antwort mit Links zu den passenden Mappen.
 
-Ab Version 1.1.0 füllt es auf Wunsch auch **„Aus Dokument ausfüllen“**: Der KI-Dienst liest die Felder aus Visitenkarten, Verträgen, Bescheiden und Briefen ohne festes Muster und schlägt sie vor (siehe *Aus Dokument ausfüllen* unter „Was geht wann wohin“). Ab 1.3.0 zeigt Ablago dabei, **wo** im Dokument er jeden Wert gefunden hat, und der Dienst schlägt auf der Seite *Dokument übernehmen* vor, **wohin neue Post gehört** (siehe *Wohin gehört das?*).
+Auf Wunsch füllt es auch **„Aus Dokument ausfüllen“**: Der KI-Dienst liest die Felder aus Visitenkarten, Verträgen, Bescheiden und Briefen ohne festes Muster und schlägt sie vor (siehe *Aus Dokument ausfüllen* unter „Was geht wann wohin“). Ablago zeigt dabei, **wo** im Dokument er jeden Wert gefunden hat, und der Dienst schlägt auf der Seite *Dokument übernehmen* vor, **wohin neue Post gehört** (siehe *Wohin gehört das?*).
 
 Das Paket **rechnet nicht selbst**. Es ist ein Adapter zu einem **KI-Dienst, den du betreibst oder bewusst wählst** – zum Beispiel [Ollama](https://ollama.com) auf deinem Heimserver. Es spricht die verbreitete **OpenAI-kompatible Schnittstelle** (Chat Completions); damit gehen auch LocalAI, der Server von llama.cpp und – wenn du das willst – Anbieter im Internet. Ab 1.5.0 kann es auch **Claude** von Anthropic ansprechen (siehe *Einrichten*) – dann verlassen die Ausschnitte dein Haus.
 
@@ -46,17 +46,16 @@ Ab 1.3.0 (Ablago 0.226.0) hilft der Dienst auf der Seite **Dokument übernehmen*
 
 Ein Modell liest nur eine bestimmte Menge Text auf einmal – die **Kontextlänge**, gezählt in *Token* (Wortstücke; ein deutsches Wort ist meist ein bis drei Token, eine Ziffer oft eins). Anfrage **und** Antwort müssen hineinpassen. Ist eine Anfrage zu lang, schneidet **Ollama ohne Grafikkarte still vorne ab** (Standard dort 4 096 Token): bei langen Chats die Ausschnitte, bei langen Dokumenten den Anfang des Texts – die Antwort hat dann keine Grundlage, und niemand merkt es.
 
-Deshalb kürzt ab 1.2.0 **das Paket selbst**, bevor es fragt, nach der Einstellung **Kontextlänge (Tokens)** (Standard **8 192**, passend zum Ollama-Beispiel im Handbuch [KI lokal betreiben](https://help.ablago.app/admin/aktuell/ki-lokal/#kontext-speicher), das `OLLAMA_CONTEXT_LENGTH=8192` setzt) – und **sagt es immer**:
+Deshalb kürzt **das Paket selbst**, bevor es fragt, nach der Einstellung **Kontextlänge (Tokens)** (Standard **8 192**, passend zum Ollama-Beispiel im Handbuch [KI lokal betreiben](https://help.ablago.app/admin/aktuell/ki-lokal/#kontext-speicher), das `OLLAMA_CONTEXT_LENGTH=8192` setzt) – und **sagt es immer**:
 
 - **Frag deine Ablage:** Vorrang haben der Hinweis von Ablago, die Frage und Platz für die Antwort (*Antwort höchstens*). Dann kommen die Ausschnitte in der Reihenfolge von Ablago; was nicht mehr passt, fällt weg (passt nicht einmal der erste ganz, geht er angeschnitten mit). Den Rest bekommt der bisherige Chat, von hinten: ältere Fragen und Antworten fallen zuerst weg. Du siehst „An die KI geschickt: 6 von 9 Ausschnitten (gekürzt)“ und gegebenenfalls, dass ältere Einträge des Chats weggelassen wurden.
-- **Aus Dokument ausfüllen:** Vorrang haben Hinweis, Feldbeschreibung und Platz für die Antwort (2 048 Token, höchstens ein Viertel der Kontextlänge); der Text bekommt den Rest. Passt er nicht ganz, fallen ab 1.3.0 zuerst die **Hilfetexte** der Felder weg (Dokumenttext vor Hilfetexten), erst dann wird der Text hinten gekürzt. Unter dem Ergebnis steht „Dokumenttext gekürzt“.
-- **Wohin gehört das?** (ab 1.3.0): Antwort höchstens 512 Token; passt der Text nicht, fallen erst die Kurzbeschreibungen der Mappentypen weg, dann wird der Text gekürzt. Reicht es nicht einmal für die Liste, eine klare Meldung.
+- **Aus Dokument ausfüllen:** Vorrang haben Hinweis, Feldbeschreibung und Platz für die Antwort (2 048 Token, höchstens ein Viertel der Kontextlänge); der Text bekommt den Rest. Passt er nicht ganz, fallen zuerst die **Hilfetexte** der Felder weg (Dokumenttext vor Hilfetexten), erst dann wird der Text hinten gekürzt. Unter dem Ergebnis steht „Dokumenttext gekürzt“.
+- **Wohin gehört das?** Antwort höchstens 512 Token; passt der Text nicht, fallen erst die Kurzbeschreibungen der Mappentypen weg, dann wird der Text gekürzt. Reicht es nicht einmal für die Liste, eine klare Meldung.
 
 **Einstellen:** Die Kontextlänge im Paket **nie größer** als beim Dienst (bei Ollama `OLLAMA_CONTEXT_LENGTH` bzw. `num_ctx`) – sonst schneidet der Dienst wieder still ab. Kleiner ist unschädlich, das Paket kürzt dann nur früher. Mehr Kontext heißt mehr Speicher und – ohne Grafikkarte – längeres Lesen; „6 von 9“ ist auf einem NAS oft der bessere Tausch als eine Minute Wartezeit mehr.
 
 **Wie das Paket Token zählt:** Den Tokenizer des Modells kennt es nicht (er wäre mehrere MB groß und je Modell anders). Es schätzt **vorsichtig**: jede Ziffer ein Token, Satz- und Sonderzeichen ein Token je zwei, Zeichen wie €, „“ oder – je eins, Buchstaben und Leerraum 2,5 Bytes je Token; dazu 8 Token je Nachricht und 5 % Reserve. Gemessen an deutschen Briefen, Rechnungen und OCR-Text mit den Tokenizern von Llama 3, GPT-4o und Mistral (32 000 Einträge, der ungünstigste für Deutsch und Zahlen) liegt die Schätzung bei Prosa 30–100 % über dem echten Wert und bei Rechnungen mit vielen Zahlen etwa gleichauf mit dem ungünstigsten Tokenizer – sie verschenkt also eher Platz, als zu viel zu schicken. Beispiel mit 8 192: neun Ausschnitte zu je 1 200 Zeichen gehen ganz mit; mit 4 096 und *Antwort höchstens* 300 sechs davon (geschätzt 3 435 Token, mit den echten Tokenizern 1 800–2 300).
 
-Die Anzeige „(gekürzt)“ braucht Ablago 0.138.0; deshalb setzt das Paket ab 1.2.0 diese Version voraus.
 
 > **Betrieb und Hosting des KI-Dienstes liegen außerhalb von Ablago.** Läuft der Dienst bei dir im eigenen Netz, verlassen die Ausschnitte und Texte das Haus nicht. Bindest du einen Dienst bei einem **anderen Anbieter** an, ist das eine **Vertrauensbeziehung zu diesem Dienstleister** – wie beim Hosten von Ablago selbst: Wo stehen die Rechner (Standort)? Gibt es einen Vertrag zur Auftragsverarbeitung? Speichert der Anbieter die Anfragen, und nutzt er sie zum Training? Das entscheidest du bewusst, indem du das Paket installierst, die Adresse einträgst und den Hinweis bestätigst. Voreingestellt ist nie eine Adresse im Internet.
 
@@ -100,7 +99,7 @@ Ins Compose-Projekt von Ablago eintragen (oder beide Projekte in ein gemeinsames
 
 **Ein anderer Rechner mit Grafikkarte** im Heimnetz ist oft deutlich schneller als ein NAS: Ollama dort installieren, mit `OLLAMA_HOST=0.0.0.0` starten und in Ablago `http://<ip-des-rechners>:11434/v1` eintragen. Die Verbindung im Heimnetz ist dann unverschlüsselt (`http://`) – das ist bei einem eigenen Netz üblich; über das Internet nimm immer `https://`.
 
-### Oder: Claude (Anthropic) statt eines eigenen Dienstes (ab 1.5.0)
+### Oder: Claude (Anthropic) statt eines eigenen Dienstes
 
 Ohne eigenen KI-Rechner geht es auch mit **Claude** von Anthropic. Dann verlassen die Ausschnitte, der Dokumenttext für „Aus Dokument ausfüllen“ und der Anfang neuer Post für „Wohin gehört das?“ **dein Haus** und gehen an Anthropic – nur aus den Mappentypen, die du unter *Was die KI lesen darf* zulässt.
 
@@ -114,16 +113,16 @@ Ohne eigenen KI-Rechner geht es auch mit **Claude** von Anthropic. Dann verlasse
 
 1. *Werkbank → Pakete → KI-Assistent → Installieren* und die Rechte bestätigen.
 2. Reiter **Einstellungen**:
-   - **Anbieter** (ab 1.5.0): *OpenAI-kompatibel* (Ollama & Co., Standard) oder *Claude (Anthropic)*.
+   - **Anbieter:** *OpenAI-kompatibel* (Ollama & Co., Standard) oder *Claude (Anthropic)*.
    - **Dienst-Adresse**, z. B. `http://ollama:11434/v1` – im leeren Feld steht das nur als Beispiel; für Claude `https://api.anthropic.com/v1`.
    - **Modell**, z. B. `ministral-3:3b`.
    - **Schlüssel (API-Key)** nur, wenn der Dienst eine Anmeldung verlangt (Ollama nicht, Claude immer). Ablago speichert ihn verschlüsselt.
    - **Antwort höchstens (Tokens)**, Standard 800 – kleiner ist schneller (gilt für „Frag deine Ablage“).
    - **Kontextlänge (Tokens)**, Standard 8 192 – so groß wie beim Dienst, nie größer (siehe *Kontextlänge* oben).
-   - Abschnitt **Was die KI lesen darf** (ab 1.4.0 an dieser Stelle): welche Mappentypen der Dienst bekommt. Neue Mappentypen sind gesperrt, bis du sie zulässt; die Auswahl gilt für alle KI-Pakete.
+   - Abschnitt **Was die KI lesen darf:** welche Mappentypen der Dienst bekommt. Neue Mappentypen sind gesperrt, bis du sie zulässt; die Auswahl gilt für alle KI-Pakete.
    - Abschnitt **Frag deine Ablage**: Höchstmenge je Frage (Standard 8 Ausschnitte, zusammen 6 000 Zeichen).
    - Abschnitt **Aus Dokument ausfüllen**: als Standard für alle Mappentypen, an/aus, **Zeitgrenze** (10–55 Sekunden, Standard 50) und **Eigene Hinweise an den Dienst** (höchstens 1 000 Zeichen).
-   - Abschnitt **Wohin gehört das?** (ab 1.3.0): an/aus und **Eigene Hinweise an den Dienst**.
+   - Abschnitt **Wohin gehört das?**: an/aus und **Eigene Hinweise an den Dienst**.
 3. **Speichern** – Ablago fragt „Daten an diese Adresse schicken?“. Mit **Adresse bestätigen und speichern** gilt die Adresse; erst dann darf das Paket dorthin.
 4. **Verbindung testen**: Das Paket fragt den Dienst nach seinen Modellen und stellt eine kurze Probefrage. Die Meldung sagt, ob der Dienst erreichbar ist, ob das Modell da ist (sonst: welche es gibt) und wie lange eine Antwort dauerte.
 
@@ -142,7 +141,7 @@ Kleine Modelle mit etwa 3 Milliarden Parametern laufen auch ohne Grafikkarte. Mi
 | `ministral-3:8b` (Mistral AI) | 8 Mrd. | Apache-2.0 | mit Grafikkarte (8 GB); ohne Grafik nur für Hintergrundarbeit wie „Aus Dokument ausfüllen“ |
 | `qwen2.5:7b` (Alibaba) | 7 Mrd. | Apache-2.0 | mit Grafikkarte; bewährt bei strukturierter Ausgabe |
 
-Das Paket hat **ein** Feld *Modell* – „Frag deine Ablage“ und „Aus Dokument ausfüllen“ nutzen dasselbe Modell. `qwen2.5:3b` (bis 1.1.0 hier als Beispiel genannt) steht unter der *Qwen Research License* – keine offene Lizenz, nur für nicht-kommerzielle Nutzung; `llama3.2:3b` unter der *Llama 3.2 Community License* mit Nutzungsbedingungen. Beide laufen technisch gut; prüfe die Lizenz, wenn du Ablago nicht nur privat nutzt.
+Das Paket hat **ein** Feld *Modell* – „Frag deine Ablage“ und „Aus Dokument ausfüllen“ nutzen dasselbe Modell. `qwen2.5:3b` steht unter der *Qwen Research License* – keine offene Lizenz, nur für nicht-kommerzielle Nutzung; `llama3.2:3b` unter der *Llama 3.2 Community License* mit Nutzungsbedingungen. Beide laufen technisch gut; prüfe die Lizenz, wenn du Ablago nicht nur privat nutzt.
 
 Modelle, die vor der Antwort **„nachdenken“** (etwa `qwen3` oder Modelle mit *thinking* im Namen), lassen auf einem NAS lange auf die erste Zeile warten. Ab 1.1.1 schickt das Paket deshalb bei jeder Anfrage `"reasoning_effort": "none"` mit – Ollama schaltet damit das Nachdenken ab. Lehnt ein Dienst das Feld ab (HTTP 400), wiederholt das Paket die Anfrage einmal ohne.
 
@@ -162,7 +161,7 @@ Die Zeit bestimmt also fast nur der KI-Dienst. **Messungen mit echten Modellen a
 
 ## Voraussetzungen
 
-- Ablago **0.286.0** oder neuer (alle Einstellungen im Reiter „Einstellungen“, Prüfregeln; seit 0.226.0 Schnittstelle `dms:klassifizieren` und Fundstellen als Rahmen; seit 0.138.0 Anzeige, wenn das Paket kürzt, und „hat nichts Brauchbares geliefert“; seit 0.125.0 Schnittstelle `dms:erkennen` für „Aus Dokument ausfüllen“; seit 0.124.0 `dms:antworten`, Dienst-Adresse als Einstellung, Antwort Stück für Stück).
+- Ablago **0.286.0** oder neuer.
 - Ein KI-Dienst mit OpenAI-kompatibler Schnittstelle (`/v1/models`, `/v1/chat/completions`).
 - Dokumente mit Volltext – ohne Text findet Ablago keine Ausschnitte. Mit [KI lokal – Ähnlichkeit](../ki_aehnlich/) findet es auch Stellen ohne gleiche Wörter.
 

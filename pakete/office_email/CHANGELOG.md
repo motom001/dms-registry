@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.5
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.1.4
 
 - Kurzbeschreibung in Alltagssprache, ohne Fachwörter (dms-registry #80).

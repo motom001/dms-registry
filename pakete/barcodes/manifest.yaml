@@ -4,7 +4,7 @@
 schema: 1
 id: barcodes
 name: Barcodes
-version: 1.0.0
+version: 1.0.1
 beschreibung: Liest QR-Codes und Strichcodes auf deinen Dokumenten – etwa den Link zum digitalen HU-Bericht oder die Nummer auf einem Paketschein – und trägt sie in passende Felder ein. Visitenkarten mit QR-Code füllt es wie bisher aus.
 autor:
   name: Thomas Meissner

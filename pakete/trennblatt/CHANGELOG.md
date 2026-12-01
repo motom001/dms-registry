@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.1
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.2.0
 
 - **Prüfregel für den Barcode** (dms-registry #202, Ablago #996): höchstens 40 Zeichen, nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie `-` oder `_`. Was ein Code-128-Barcode nicht tragen kann, sagt Ablago jetzt direkt am Feld, statt dass das Paket das Trennblatt nie findet.

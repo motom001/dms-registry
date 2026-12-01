@@ -4,7 +4,7 @@ Ablago liest selbst nur PDF, JPEG und PNG. Mit dem Paket **Office und E-Mail** w
 
 Es läuft im **Paket-Läufer** von Ablago: abgeschottet, ohne Netz, mit Grenzen für Speicher und Zeit. **Makros und eingebettete Objekte führt es nie aus** – es liest nur den Text.
 
-Ein **Vorschaubild** und eine **Ansicht als PDF** bringt das Paket (noch) nicht mit; das ist ein eigener Schritt mit einem Zusatzdienst ([#72](https://github.com/motom001/dms-registry/issues/72)).
+Ein **Vorschaubild** und eine **Ansicht als PDF** bringt das Paket (noch) nicht mit; das ist ein eigener Schritt mit einem Zusatzdienst.
 
 ## So arbeitet es
 
@@ -74,7 +74,7 @@ Das Modul ist 0,2 MB groß.
 
 ## Voraussetzungen
 
-- Ablago **0.145.0** oder neuer (Recht „Volltext liefern“, Ereignis „Datei braucht Volltext“, Volltext bis 5 Millionen Zeichen). Für ältere Ablago-Versionen gibt es Version 1.0.0 (mit Schreibrecht auf Dokumente, nur neue Dateien).
+- Ablago **0.145.0** oder neuer (Recht „Volltext liefern“, Ereignis „Datei braucht Volltext“, Volltext bis 5 Millionen Zeichen).
 
 ## Für Entwickler
 

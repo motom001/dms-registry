@@ -42,7 +42,7 @@ Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:
 ## So arbeitet es
 
 1. Steht der Volltext eines Dokuments fest, holt das Paket ihn und zerlegt den Anfang in höchstens 256 Wortteile, das entspricht etwa einer Seite. Mit dem Vorsatz „passage: “ rechnet es ihn durch das Modell (12 Schichten) und bildet den Mittelwert. Den Vektor legt es in Ablago ab.
-2. Einen Suchbegriff rechnet es mit dem Vorsatz „query: “. Ablago sagt dem Paket, ob ein Suchbegriff oder ein Dokument kommt (seit 0.332.0). Ohne diese Angabe gilt ein Text bis 200 Zeichen als Suchbegriff.
+2. Einen Suchbegriff rechnet es mit dem Vorsatz „query: “. Ablago sagt dem Paket, ob ein Suchbegriff oder ein Dokument kommt. Ohne diese Angabe (ältere Ablago) gilt ein Text bis 200 Zeichen als Suchbegriff.
 3. **Wohin gehört das?** arbeitet wie in KI lokal – Ähnlichkeit 1.2.0 nach **Nähe statt Menge**. Die Schwellen sind an dieses Modell angepasst: ähnlich ab 0,85, sehr ähnlich ab 0,965. Ein Kosinus von 0,85 bei diesem Modell entspricht etwa 0,45 beim statischen Modell.
 
 Weil nur der Anfang zählt, entscheidet bei langen Dokumenten die erste Seite. Für Ähnlichkeit und Mappentyp reicht das; einen Satz auf Seite 7 findet die Volltextsuche.
@@ -54,7 +54,7 @@ Weil nur der Anfang zählt, entscheidet bei langen Dokumenten die erste Seite. F
 - **Gewichte auf 8 Bit gerundet**, mit einem Maßstab je Zeile; die Zwischenwerte rundet das Modul je Wortteil ebenfalls auf 8 Bit, ähnlich wie die dynamische Quantisierung von onnxruntime. Gegenüber dem Modell in 32 Bit weichen die Vektoren um weniger als 1 % ab (Kosinus ≥ 0,99, geprüft in `tests/modul_test.mjs`).
 - **Wortliste gekürzt** auf lateinische, griechische und kyrillische Schrift, Ziffern, Satz- und Sonderzeichen: 151 585 von 250 002 Wortteilen. Für Texte in diesen Schriften ändert sich nichts. Chinesisch, Arabisch und andere Schriften werden zu „unbekannt“ und tragen nichts bei. So wird das Modell 84 statt 113 MB groß und bleibt im Speicher des Läufers.
 
-**Verworfen** (dms-registry #242):
+**Verworfen:**
 
 | Modell | Größe | „Wohin gehört das?“ | Suche Top 5 | warum nicht |
 | --- | --- | ---: | ---: | --- |
@@ -93,7 +93,7 @@ Auf einem Raspberry Pi 5 oder einem Intel N100 rechnet es voraussichtlich 2- bis
 
 ## Voraussetzungen
 
-- Ablago ab **0.334.0**: Art des Textes (Suchbegriff oder Dokument, DMS #1706) und die Wahl „Vektoren von“ (DMS #1707).
+- Ablago ab **0.334.0** (Art des Textes und die Wahl „Vektoren von“).
 
 ## Für Entwickler
 

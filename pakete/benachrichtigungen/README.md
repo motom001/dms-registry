@@ -16,7 +16,7 @@ Das Paket **Benachrichtigungen** bringt vorgefertigte [Automatisierungen](https:
 
 Im Einrichtungsassistenten ist das Paket vorausgewählt. Beim Installieren fragt Ablago, welche Automatisierungen gleich eingeschaltet werden sollen – vorausgewählt sind alle; die beiden Meldungen des Anmeldeschutzes wählst du ab, wenn du keine Mails über Angriffsversuche willst. Hat dein Ablago diese Abläufe beim Update schon als eigene Automatisierungen übernommen, ersetzen die mitgelieferten sie, solange du sie nicht geändert hast – an oder aus bleibt dabei erhalten.
 
-**„Post für dich“** legte Ablago bis 0.256 selbst an. Ab 0.257 macht das nur noch diese Automatisierung: Ohne das Paket bekommt bei neuer Post niemand mehr die Aufgabe. Offene Aufgaben „Post für dich“ von vorher bleiben und erledigen sich wie bisher.
+**„Post für dich“** legt nur diese Automatisierung an: Ohne das Paket bekommt bei neuer Post niemand die Aufgabe.
 
 Dazu bringt das Paket **Automatisierungsvorlagen** fürs Menü **Mappe ▾** mit (unter **Werkbank → Ablage aufbauen → Automatisierungsvorlagen**):
 
