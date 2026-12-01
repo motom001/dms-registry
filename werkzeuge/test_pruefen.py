@@ -1401,6 +1401,41 @@ class FeldVerknuepft(unittest.TestCase):
 
 
 
+class Regionspaket(unittest.TestCase):
+    """inhalt.region (Registry #244, Ablago #1696): Land, Regionen, Feiertage wie beim Installieren."""
+
+    DATEI = WURZEL / 'pakete' / 'region_de' / 'inhalt' / 'region.yaml'
+
+    def daten(self):
+        return yaml.safe_load(self.DATEI.read_text(encoding='utf-8'))
+
+    def test_region_deutschland_fehlerfrei(self):
+        self.assertEqual(pruefen.pruefe_region(self.daten(), '>=0.333.0', self.DATEI.stat().st_size), [])
+        self.assertEqual(len(self.daten()['regionen']), 16)
+
+    def test_zu_altes_ablago_und_zu_gross(self):
+        f = pruefen.pruefe_region(self.daten(), '>=0.300.0', 70 * 1024)
+        self.assertTrue(any('0.333.0' in x for x in f))
+        self.assertTrue(any('64 KB' in x for x in f))
+
+    def test_fehlerhafte_regeln(self):
+        d = self.daten()
+        d['feiertage'] += [
+            {'name': {'de': 'Zwei Angaben'}, 'datum': '05-01', 'ostern': 1},
+            {'name': {'de': 'Schalttag'}, 'datum': '02-29'},
+            {'name': {'de': 'Unbekannte Region'}, 'datum': '05-02', 'regionen': ['XX']},
+            {'name': {'en': 'Ohne Deutsch'}, 'datum': '05-03', 'farbe': 'rot'},
+        ]
+        d['regionen'].append({'id': 'BW', 'name': {'de': 'Doppelt'}})
+        f = '\n'.join(pruefen.pruefe_region(d, '>=0.333.0', 1000))
+        for erwartet in ('genau eine Angabe', '„02-29“', 'Region „XX“', 'name.de fehlt', 'unbekannte Angabe farbe', 'id doppelt'):
+            self.assertIn(erwartet, f)
+
+    def test_falsches_land(self):
+        self.assertTrue(pruefen.pruefe_region({'land': 'Deutschland', 'regionen': [], 'feiertage': []}, '>=0.333.0', 10))
+        self.assertTrue(pruefen.pruefe_region([], '>=0.333.0', 10))
+
+
 class FristenOrdner(unittest.TestCase):
     """Elternsicht aus einer Abhängigkeit und Ordner ohne typen (dms-registry #231, DMS #1517/#1518)."""
 

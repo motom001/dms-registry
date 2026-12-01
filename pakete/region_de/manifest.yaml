@@ -1,0 +1,19 @@
+# Regionspaket Deutschland (Registry #244, Ablago #1696). Schema: schema/manifest.schema.json
+# Nur Daten: Bundesländer und Feiertage (inhalt/region.yaml) – kein Code, legt nichts in der Ablage an.
+schema: 1
+id: region_de
+name: Region Deutschland
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: Feiertage je Bundesland und die Liste der Bundesländer für Fristen, Kalender und Arbeitstage. Das gewählte Bundesland bleibt beim Installieren erhalten.
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+symbol: languages
+kuerzel: DE
+kategorien: [sprachen]
+# Regionspakete gibt es ab Ablago 0.333.0 (Ablago #1696).
+dms: ">=0.333.0"
+inhalt:
+  region: inhalt/region.yaml
