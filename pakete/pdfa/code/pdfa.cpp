@@ -460,12 +460,13 @@ int email(const Json &e, const std::string &dok, const std::string &sha, const s
   if (fertig.size() > ARCHIV_MAX) { ergebnis("Keine Archivfassung: " + pdfa::groesse(fertig.size()) + " – höchstens 100 MB"); return 0; }
 
   const mailsatz::Zaehler &z = leser.zaehler;
-  std::string meldung = "PDF/A-2b, " + std::to_string(seiten) + (seiten == 1 ? " Seite, " : " Seiten, ") + pdfa::groesse(fertig.size()) + "; E-Mail mit Kopf und Text";
+  std::string meldung = "PDF/A-2b, " + std::to_string(seiten) + (seiten == 1 ? " Seite, " : " Seiten, ") + pdfa::groesse(fertig.size()) + "; E-Mail mit Kopf und " + (z.gestaltet ? "gestaltetem Text" : "Text");
   if (z.bilder) meldung += ", " + std::to_string(z.bilder) + (z.bilder == 1 ? " Bild" : " Bilder");
   if (z.anhaenge) meldung += ", " + std::to_string(z.anhaenge) + (z.anhaenge == 1 ? " Anhang" : " Anhänge") + " als Liste";
   if (z.weitergeleitet) meldung += ", " + std::to_string(z.weitergeleitet) + (z.weitergeleitet == 1 ? " weitergeleitete E-Mail" : " weitergeleitete E-Mails");
   if (z.extern_) meldung += "; " + std::to_string(z.extern_) + (z.extern_ == 1 ? " externes Bild" : " externe Bilder") + " nicht geladen";
   if (z.verschluesselt) meldung += "; verschlüsselte Teile nicht lesbar";
+  if (z.schlicht) meldung += "; Gestaltung (HTML) nicht darstellbar, schlicht gesetzt";
   return ablegen(dok, sha, std::move(fertig), meldung);
 }
 

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.4.0
+
+- **Gestaltete E-Mails** (dms-registry #144, Stufe 2): HTML-Mails stehen in der Archivfassung so da, wie ein Mailprogramm sie zeigt – Spalten und Tabellen-Layout, Farben, Hintergründe, Rahmen, Schriftgrößen, Stile aus der Mail (`style="…"`, `<style>` im Kopf). Das Layout rechnet [litehtml](https://github.com/litehtml/litehtml) 0.9 (BSD-3-Clause, mit gumbo, Apache-2.0; fester Commit), gezeichnet wird mit einer eigenen Schicht direkt ins PDF: echter Text in Noto Sans, Bilder aus der Mail (`cid:`, `data:`).
+- **Nichts aus dem Netz:** Stylesheets (`<link>`, `@import`), Bilder und Schriften mit `http…` werden nie geladen; Bilder aus dem Internet stehen als Kasten „externes Bild nicht geladen“ da, Zählpixel ganz ohne. Skripte, Formularfelder und Knöpfe fallen weg. Links stehen als Text mit der Adresse in Klammern.
+- Lange Mails gehen über mehrere Seiten, umbrochen nur zwischen Zeilen; breite Mails werden auf die Seitenbreite verkleinert.
+- Sehr große (über 768 KB HTML) oder sehr verschachtelte Mails setzt das Paket wie bisher schlicht; am Dokument steht dann „Gestaltung (HTML) nicht darstellbar, schlicht gesetzt“.
+- Vorhandene Archivfassungen von E-Mails bleiben, wie sie sind, bis sie neu entstehen.
+- Modul 1,5 MB (vorher 0,7 MB). Testmails mit Vergleichsbildern (`tests/vergleich/`).
+
 ## 1.3.4
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.

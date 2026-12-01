@@ -5,6 +5,12 @@ Archivfassungen.
 
     python3 tests/beispiele.py erzeuge <ordner>      # Testdateien anlegen (je Datei ggf. <name>.woerter.json)
     python3 tests/beispiele.py vergleiche <ordner>   # Archivfassungen (<name>.pdfa.pdf) prüfen
+    python3 tests/beispiele.py vergleichsbilder <ordner>   # Vergleichsbilder (tests/vergleich/) neu schreiben
+
+Gestaltete HTML-Mails (dms-registry #144) vergleicht vergleiche() zusätzlich mit tests/vergleich/<mail>-<seite>.png: jede
+Seite in Graustufen mit 40 dpi, im Mittel höchstens VERGLEICH_MAX Grauwerte daneben (kleine Unterschiede der Kantenglättung
+zwischen Poppler-Versionen fallen nicht ins Gewicht, ein verrutschter Block oder eine fehlende Farbe schon). Nach einer
+gewollten Änderung am Satz die Bilder mit „vergleichsbilder“ neu schreiben und ansehen.
 
 <name>.woerter.json hält die Wörter, wie die Texterkennung sie dem DMS schicken würde: relativ zum gespeicherten
 Bild bzw. zur Seite (0…1, Ursprung oben links). Für PDFs mit Textebene liest die Nachbildung des DMS die Wörter
@@ -222,6 +228,67 @@ HTML = '''<!DOCTYPE html><html><head><title>TITELTEXT</title><style>body{font-fa
 </body></html>'''
 
 
+# Gestaltete Mails (dms-registry #144, Stufe 2): Tabellen-Layout, Inline-CSS, <style> im Kopf – wie Rechnungen und
+# Newsletter von Firmen. Alles erfunden.
+RECHNUNG = '''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rechnung</title>
+<style>
+  body { margin: 0; background: #eef1f4; font-family: Helvetica, Arial, sans-serif; color: #222; }
+  .kopf { background: #0b5394; color: #fff; padding: 18px 24px; font-size: 22px; font-weight: bold; }
+  .summe td { border-top: 2px solid #0b5394; font-weight: bold; }
+  td.betrag { text-align: right; white-space: nowrap; }
+  .hinweis { background: #fff4ce; border-left: 4px solid #e0a800; padding: 10px 14px; font-size: 13px; }
+  @media only screen and (max-width: 480px) { .kopf { font-size: 40px; } }
+</style>
+<link rel="stylesheet" href="https://example.org/fern.css"><style>@import url("https://example.org/import.css");</style></head>
+<body><table width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f4"><tr><td align="center" style="padding:24px 0">
+<table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #c9d3dd">
+<tr><td class="kopf"><img src="cid:logo@example.org" width="96" height="32" alt="Logo" style="vertical-align:middle"> Stadtwerke Musterstadt</td></tr>
+<tr><td style="padding:20px 24px">
+<p style="font-size:15px;margin:0 0 12px">Guten Tag Frau Muster,</p>
+<p style="font-size:15px;margin:0 0 16px">Ihre Rechnung für <span style="color:#0b5394;font-weight:bold">November 2026</span> liegt vor.</p>
+<table width="100%" cellpadding="6" cellspacing="0" style="font-size:14px;border-collapse:collapse">
+<tr style="background:#dfe8f1"><th align="left">Posten</th><th align="right">Betrag</th></tr>
+<tr><td>Grundpreis</td><td class="betrag">12,50 €</td></tr>
+<tr style="background:#f6f8fa"><td>Arbeitspreis 312 kWh</td><td class="betrag">71,50 €</td></tr>
+<tr class="summe"><td>Gesamtbetrag</td><td class="betrag">84,00 €</td></tr>
+</table>
+<p class="hinweis">Der Betrag wird am <b>15.12.2026</b> von Ihrem Konto abgebucht.</p>
+<p style="font-size:13px;color:#555">Fragen? <a href="https://example.org/kontakt" style="color:#0b5394">Kontakt</a> · <a href="mailto:service@example.org">service@example.org</a></p>
+<img src="https://tracker.example.net/banner.png" width="552" height="90" alt="Herbstaktion">
+<img src="https://tracker.example.net/o.gif" width="1" height="1" alt="">
+</td></tr>
+<tr><td style="background:#33475b;color:#cfd8e3;font-size:11px;padding:12px 24px">Stadtwerke Musterstadt GmbH · Musterstraße 1 · 12345 Musterstadt</td></tr>
+</table></td></tr></table>
+<script>document.write("SKRIPTINHALT")</script><form><input value="FORMULARWERT"><button>Senden</button></form>
+</body></html>'''
+
+
+def newsletter_lang():
+    """Lange gestaltete Mail: viele farbige Tabellenzeilen über mehrere Seiten (Seitenumbruch zwischen Zeilen)."""
+    zeilen = ''.join(f'<tr style="background:{"#f2f6fa" if i % 2 else "#ffffff"}"><td style="padding:8px;border-bottom:1px solid #d0d7de">'
+                     f'<b style="color:#8a1c1c">Termin {i}</b><br>Ablesung im Haus {i}, bitte Zugang zum Keller ermöglichen. Zeile mit etwas mehr Text, damit sie umbricht.</td>'
+                     f'<td style="padding:8px;border-bottom:1px solid #d0d7de;text-align:right;white-space:nowrap">{i:02d}.12.2026</td></tr>' for i in range(1, 91))
+    return ('<html><head><style>h2{color:#0b5394;border-bottom:3px solid #0b5394}</style></head><body style="font-family:Arial">'
+            '<h2>Ablesetermine Dezember</h2><table width="100%" cellspacing="0">' + zeilen + '</table><p>Ende der Liste.</p></body></html>')
+
+
+def breit():
+    """Sehr breite Mail (1200 px feste Breite): wird auf die Seitenbreite verkleinert."""
+    return ('<html><body><table width="1200" style="background:#e8f5e9;border:2px solid #2e7d32"><tr>'
+            '<td width="400" style="padding:10px">Linke Spalte breit</td><td width="400">Mitte</td>'
+            '<td width="400" style="text-align:right;padding:10px">Rechte Spalte am Rand</td></tr></table></body></html>')
+
+
+def tief():
+    """Zu tief verschachtelt: das Paket setzt die Mail schlicht (Stufe 1) und vermerkt das."""
+    return '<html><body>' + '<div>' * 400 + 'Ganz innen steht der Text.' + '</div>' * 400 + '</body></html>'
+
+
+def tabellen_tief():
+    """Tabellen in Tabellen, 30 Ebenen: litehtml bräuchte dafür Stunden – das Paket setzt die Mail schlicht."""
+    return '<html><body>' + '<table><tr><td>' * 30 + 'Text in der innersten Tabelle.' + '</td></tr></table>' * 30 + '</body></html>'
+
+
 def mails(ordner: Path):
     """Die Test-E-Mails (alles erfunden): nur Standardbibliothek."""
     # Reine Text-Mail mit Zitat, langer Adresse und einem sehr langen Wort.
@@ -240,6 +307,18 @@ def mails(ordner: Path):
     m.add_alternative(HTML, subtype='html')
     m.get_payload()[1].add_related(png(240, 80), maintype='image', subtype='png', cid='<logo@example.org>')
     (ordner / 'html.eml').write_bytes(m.as_bytes())
+
+    # Gestaltet (#144): Rechnung mit Tabellen-Layout, Inline-CSS, <style> im Kopf und cid:-Logo.
+    m = kopf(EmailMessage(policy=SMTP), 'Ihre Rechnung November (gestaltet)')
+    m.set_content('Klartext-Fassung der gestalteten Rechnung.\n')
+    m.add_alternative(RECHNUNG, subtype='html')
+    m.get_payload()[1].add_related(png(192, 64, (240, 170, 0)), maintype='image', subtype='png', cid='<logo@example.org>')
+    (ordner / 'gestaltet.eml').write_bytes(m.as_bytes())
+    for name, betreff, html in (('gestaltet-lang', 'Ablesetermine Dezember', newsletter_lang()), ('gestaltet-breit', 'Breite Mail', breit()),
+                                ('gestaltet-tief', 'Tief verschachtelt', tief()), ('gestaltet-tabellen', 'Tabellen in Tabellen', tabellen_tief())):
+        m = kopf(EmailMessage(policy=SMTP), betreff)
+        m.set_content(html, subtype='html')
+        (ordner / f'{name}.eml').write_bytes(m.as_bytes())
 
     # Mit Anhängen (PDF, Word, Foto) – die Inhalte kommen nicht in die Archivfassung.
     m = kopf(EmailMessage(policy=SMTP), 'Unterlagen zum Mietvertrag', von='Herr Özdemir <hausverwaltung@example.org>')
@@ -329,6 +408,40 @@ def seiten_im_pdf(pfad: Path):
     return [tuple(map(float, m.groups())) for m in re.finditer(r'Page\s+\d+ size:\s+([\d.]+) x ([\d.]+) pts', info)]
 
 
+VERGLEICH = Path(__file__).resolve().parent / 'vergleich'
+VERGLEICH_SEITEN = {'gestaltet.eml': 1, 'gestaltet-lang.eml': 2, 'gestaltet-breit.eml': 1, 'html.eml': 1}
+VERGLEICH_MAX = 2.0
+
+
+def seitenbild(pdf: Path, seite: int) -> Image.Image:
+    roh = subprocess.run(['pdftoppm', '-r', '40', '-gray', '-f', str(seite), '-l', str(seite), '-singlefile', str(pdf)], capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(roh)).convert('L')
+
+
+def vergleichsbilder(ordner: Path):
+    VERGLEICH.mkdir(exist_ok=True)
+    for mail, seiten in VERGLEICH_SEITEN.items():
+        for seite in range(1, seiten + 1):
+            seitenbild(ordner / f'{mail}.pdfa.pdf', seite).save(VERGLEICH / f'{mail[:-4]}-{seite}.png', optimize=True)
+            print(f'geschrieben: tests/vergleich/{mail[:-4]}-{seite}.png')
+
+
+def vergleiche_bilder(ordner: Path, pruefe):
+    for mail, seiten in VERGLEICH_SEITEN.items():
+        pdf = ordner / f'{mail}.pdfa.pdf'
+        for seite in range(1, seiten + 1):
+            soll = VERGLEICH / f'{mail[:-4]}-{seite}.png'
+            if not pdf.exists() or not soll.exists():
+                pruefe(f'{mail}: Vergleichsbild Seite {seite}', False, 'Archivfassung oder Vergleichsbild fehlt')
+                continue
+            a, b = seitenbild(pdf, seite), Image.open(soll).convert('L')
+            if a.size != b.size:
+                pruefe(f'{mail}: Vergleichsbild Seite {seite}', False, f'Größe {a.size} statt {b.size}')
+                continue
+            d = sum(abs(x - y) for x, y in zip(a.tobytes(), b.tobytes())) / (a.width * a.height)
+            pruefe(f'{mail}: wie das Vergleichsbild, Seite {seite} (im Mittel {d:.2f} daneben)', d <= VERGLEICH_MAX, f'{d:.2f} > {VERGLEICH_MAX}')
+
+
 def vergleiche(ordner: Path) -> int:
     fehler = 0
 
@@ -367,14 +480,17 @@ def vergleiche(ordner: Path) -> int:
                 daneben.append(f'S. {s} „{t}“ {ab:.1f} pt')
         pruefe(f'{name}: alle {len(e["woerter"])} Wörter in der Textebene', not fehlt, ', '.join(fehlt[:8]))
         pruefe(f'{name}: Wörter genau an ihrer Stelle (höchstens 1,5 pt)', not daneben, ', '.join(daneben[:8]))
+    vergleiche_bilder(ordner, pruefe)
     return fehler
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3 or sys.argv[1] not in ('erzeuge', 'vergleiche'):
+    if len(sys.argv) != 3 or sys.argv[1] not in ('erzeuge', 'vergleiche', 'vergleichsbilder'):
         print(__doc__)
         sys.exit(2)
     if sys.argv[1] == 'erzeuge':
         erzeuge(Path(sys.argv[2]))
+    elif sys.argv[1] == 'vergleichsbilder':
+        vergleichsbilder(Path(sys.argv[2]))
     else:
         sys.exit(1 if vergleiche(Path(sys.argv[2])) else 0)
