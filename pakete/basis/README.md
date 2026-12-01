@@ -43,6 +43,8 @@ Andere Pakete (Haushalt, Haus, Vermietung, Fahrzeuge) verweisen im Feld *Verblei
 
 **Ansichten:** *Basis* mit Symbol, darunter *Organisationen*, *Personen* und *Ablageorte* – jede mit eigenem Symbol. Niederlassungen findest du an ihrer Organisation, alles Weitere über die Suche.
 
+**Fristen:** Ganz oben steht der Ordner *Fristen*. Die Pakete Verträge, Fahrzeuge, Haushalt, Haus und Vermietung hängen ihre Fristen-Ansichten darunter, je in einem Ordner mit dem Namen des Pakets – so siehst du an einer Stelle, was bald fällig ist. Ohne solche Pakete erscheint der Ordner nicht.
+
 **Gleichbedeutende Wörter für die Suche:** *Rechnung, Beleg* · *Quittung, Kassenbon, Kassenzettel* · *Vertrag, Vereinbarung* · *Kündigung, Beendigung* · *Police, Versicherungsschein, Versicherungspolice* · *Mahnung, Zahlungserinnerung* · *Gutschrift, Erstattung, Rückerstattung* · *Lastschrift, Abbuchung* · *Anschrift, Adresse*. Wer eines sucht, findet auch die anderen. Das sind nur allgemeine Wörter, die in jeder Ablage vorkommen; fachliche Wörter bringen die Fachpakete mit (z. B. Kfz/Auto in Fahrzeuge). Sie stehen in Ablago unter Werkbank → Pakete → Text aus PDF und Texterkennung; eigene Gruppen kannst du dort ergänzen.
 
 **Beispiele (optional):** „Stadtwerke Musterstadt“, die „Hausarztpraxis am Lindenweg“, die „Sparkasse Musterstadt“ mit zwei Filialen, die Kundenberaterin der Sparkasse (Filiale Marktplatz), der Hausarzt und die Oma – erfundene Daten, untereinander verknüpft. Personen ohne Persona heißen nach ihrer Rolle, Adressen liegen unter example.org. Ab 1.10.0 dazu die erfundene **Familie Muster** – Lena, Tom und Sohn Jonas –, auf die die Beispiele der anderen Pakete zeigen.
