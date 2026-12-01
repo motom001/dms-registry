@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "htmlsatz.h"
 #include "mail.h"
 #include "satz.h"
 #include "zeichen.h"
@@ -130,7 +131,7 @@ inline std::string art(const std::string &name, const std::string &typ) {
 
 /* ---------- Der Leser ---------- */
 
-struct Zaehler { int anhaenge = 0, bilder = 0, extern_ = 0, verschluesselt = 0, weitergeleitet = 0; };
+struct Zaehler { int anhaenge = 0, bilder = 0, extern_ = 0, verschluesselt = 0, weitergeleitet = 0, gestaltet = 0, schlicht = 0; };
 
 class Leser {
  public:
@@ -233,7 +234,9 @@ class Leser {
              std::vector<const mail::Block *> &anhaenge, std::vector<const mail::Block *> &mails, int tiefe, const cfb::Datei *c) {
     switch (b.art) {
       case mail::Block::TEXT: klartext(b.text, el); break;
-      case mail::Block::HTML: html(b.text, el, cids, benutzt); break;
+      case mail::Block::HTML:
+        if (!gestaltet(b.text, el, cids, benutzt)) { zaehler.schlicht++; html(b.text, el, cids, benutzt); }
+        break;
       case mail::Block::ALTERNATIVE:
         for (const mail::Block &x : b.reich.empty() ? b.schlicht : b.reich) block(x, el, cids, benutzt, anhaenge, mails, tiefe, c);
         // Anhänge der anderen Fassung trotzdem nennen (ohne doppelte Texte).
@@ -286,18 +289,22 @@ class Leser {
   /* ---------- HTML ---------- */
 
   // Bild aus der Mail (cid: oder data:) → Element; liefert false, wenn es sich nicht lesen ließ.
-  bool bildElement(const mail::Block *b, const std::string &datenUri, double w, double h, Elemente &el) {
-    int index = -1;
+  // Bild packen (einmal je Teil der Mail): Index in setzer.bilder, -1 wenn es sich nicht lesen ließ.
+  int bildPacken(const mail::Block *b, const std::string &datenUri) {
+    if (b && bildIndex.count(b)) return bildIndex[b];
     pdfa::Bild bild;
-    if (b && bildIndex.count(b)) index = bildIndex[b];
-    else {
-      const std::string &d = b ? b->daten : datenUri;
-      if (!wandler(d, bild)) return false;
-      index = (int)setzer.bilder.size();
-      setzer.bilder.push_back(std::move(bild));
-      if (b) bildIndex[b] = index;
-      zaehler.bilder++;
-    }
+    const std::string &d = b ? b->daten : datenUri;
+    if (!wandler(d, bild)) return -1;
+    const int index = (int)setzer.bilder.size();
+    setzer.bilder.push_back(std::move(bild));
+    if (b) bildIndex[b] = index;
+    zaehler.bilder++;
+    return index;
+  }
+
+  bool bildElement(const mail::Block *b, const std::string &datenUri, double w, double h, Elemente &el) {
+    const int index = bildPacken(b, datenUri);
+    if (index < 0) return false;
     const pdfa::Bild &x = setzer.bilder[(size_t)index];
     // Größe: Angabe im HTML (CSS-Pixel → pt), sonst die Bildpunkte bei 96 dpi.
     double bw = x.breite * 0.75, bh = x.hoehe * 0.75;
@@ -307,6 +314,38 @@ class Leser {
     Element e;
     e.art = Element::BILD; e.bild = index; e.breite = bw; e.hoehe = bh; e.vor = 2; e.nach = 4;
     el.push_back(e);
+    return true;
+  }
+
+  // Gestaltet setzen (Stufe 2, htmlsatz.h): Bilder aus der Mail über cid: und data:, nie aus dem Netz.
+  bool gestaltet(const std::string &h, Elemente &el, const std::map<std::string, const mail::Block *> &cids, std::map<std::string, bool> &benutzt) {
+    htmlsatz::Leinwand l(setzer, [&](const std::string &src) -> int {
+      const std::string s = zeichen::klein(src);
+      if (s.compare(0, 4, "cid:") == 0) {
+        std::string id = src.substr(4);
+        if (!id.empty() && id.front() == '<' && id.back() == '>') id = id.substr(1, id.size() - 2);
+        const auto it = cids.find(zeichen::klein(id));
+        if (it == cids.end()) return htmlsatz::BILD_FEHLT;
+        const int i = bildPacken(it->second, "");
+        if (i >= 0) benutzt[it->second->cid] = true;
+        return i >= 0 ? i : htmlsatz::BILD_FEHLT;
+      }
+      if (s.compare(0, 5, "data:") == 0 && s.find(";base64,") != std::string::npos &&
+          (s.compare(5, 10, "image/png;") == 0 || s.compare(5, 11, "image/jpeg;") == 0 || s.compare(5, 10, "image/gif;") == 0)) {
+        const size_t p = src.find(',');
+        const int i = bildPacken(nullptr, zeichen::base64(src.data() + p + 1, src.size() - p - 1));
+        return i >= 0 ? i : htmlsatz::BILD_FEHLT;
+      }
+      if (s.compare(0, 4, "http") == 0 || s.compare(0, 2, "//") == 0) return htmlsatz::BILD_EXTERN;
+      return htmlsatz::BILD_FEHLT;
+    });
+    auto z = std::make_shared<satz::Zeichnung>();
+    if (!l.setze(h, setzer.innenBreite(), *z)) return false;
+    zaehler.extern_ += l.extern_;
+    zaehler.gestaltet++;
+    Element e;
+    e.art = Element::ZEICHNUNG; e.zeichnung = std::move(z); e.vor = 0; e.nach = 6;
+    el.push_back(std::move(e));
     return true;
   }
 

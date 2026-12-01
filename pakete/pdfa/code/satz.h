@@ -2,6 +2,9 @@
 // Platzhalter – auf A4, mit Kopf- und Fußzeile. Ergebnis sind Seiten mit Zeichenbefehlen, die der PDF-Schreiber
 // (pdfa.h, Schreiber::freieSeite) als Inhalt schreibt. Für die Archivfassung von E-Mails (dms-registry #143).
 //
+// Gestaltete HTML-Mails (dms-registry #144) setzt htmlsatz.h mit litehtml zu einer Zeichnung (Element ZEICHNUNG): Sie
+// steht als Ganzes im Fluss und wird an Seitenenden nur zwischen Zeilen und Bildern geteilt.
+//
 // Der Text wird mit den eingebetteten Schriften als echter Text gesetzt (Darstellungsart 0): sichtbar, durchsuchbar,
 // kopierbar. Zeilen brechen an Wortgrenzen; ein Wort, das allein nicht in eine Zeile passt, bricht zwischen Zeichen.
 // Zeichen, die die Schrift nicht hat, werden als Rahmen „□“ gezeichnet (nie „?“, nie die Glyphe .notdef).
@@ -30,9 +33,10 @@ struct Lauf {
 
 struct Element;
 using Elemente = std::vector<Element>;
+struct Zeichnung;
 
 struct Element {
-  enum Art { ABSATZ, BILD, LINIE, PLATZHALTER, TABELLE, ABSTAND };
+  enum Art { ABSATZ, BILD, LINIE, PLATZHALTER, TABELLE, ABSTAND, ZEICHNUNG };
   Art art = ABSATZ;
   // ABSATZ
   std::vector<Lauf> laeufe;
@@ -50,6 +54,8 @@ struct Element {
   // TABELLE: Zeilen mit Zellen, jede Zelle eine Folge von Elementen
   std::vector<std::vector<Elemente>> zeilen;
   bool rahmen = false;
+  // ZEICHNUNG: fertig gezeichnet (htmlsatz.h), wird nur noch auf Seiten verteilt
+  std::shared_ptr<const Zeichnung> zeichnung;
 };
 
 inline Element absatz(std::vector<Lauf> l, double einzug = 0, double vor = 0, double nach = 4) {
@@ -63,15 +69,34 @@ inline Element linie(double vor = 4, double nach = 8) { Element e; e.art = Eleme
 
 /* ---------- Zeichenbefehle einer Seite ---------- */
 
+// FLAECHE: gefülltes Rechteck; KREIS: Ellipse im Rechteck (gefüllt, oder mit groesse > 0 nur der Umriss);
+// AUSSCHNITT … AUSSCHNITT_ENDE: nur innerhalb von y … y + h zeichnen (Teil einer Zeichnung auf einer Seite).
 struct Befehl {
-  enum Art { TEXT, BILD, LINIE, RAHMEN };
+  enum Art { TEXT, BILD, LINIE, RAHMEN, FLAECHE, KREIS, AUSSCHNITT, AUSSCHNITT_ENDE };
   Art art = TEXT;
   double x = 0, y = 0, b = 0, h = 0;  // y von oben; bei TEXT die Grundlinie
   int schnitt = 0;
-  double groesse = 0, grau = 0;
+  double groesse = 0, grau = 0;        // groesse: Schriftgröße bzw. Strichstärke
+  int farbe = -1;                      // 0xRRGGBB (sRGB); -1: grau gilt
   std::string hex;                     // TEXT: GIDs als Hex (Identity-H)
   int bild = -1;
 };
+
+// Eine fertige Zeichnung (gestaltete HTML-Mail): Befehle mit x ab ihrem linken Rand und y ab ihrem oberen Rand, in pt.
+struct Zeichnung {
+  std::vector<Befehl> befehle;
+  std::vector<std::pair<double, double>> schutz;  // senkrechte Bereiche, die kein Seitenende teilen soll (Zeilen, Bilder)
+  double breite = 0, hoehe = 0;
+};
+
+// Senkrechter Bereich, den ein Befehl bedeckt.
+inline void bereich(const Befehl &b, double &oben, double &unten) {
+  switch (b.art) {
+    case Befehl::TEXT: oben = b.y - 1.1 * b.groesse; unten = b.y + 0.35 * b.groesse; return;
+    case Befehl::LINIE: oben = std::min(b.y, b.y + b.h) - b.groesse; unten = std::max(b.y, b.y + b.h) + b.groesse; return;
+    default: oben = b.y; unten = b.y + b.h; return;
+  }
+}
 
 struct Seite {
   std::vector<Befehl> befehle;
@@ -107,13 +132,13 @@ class Setzer {
       const double g = 8;
       if (!kopf.empty()) {
         std::string k = kuerze(kopf, NORMAL, g, innenBreite());
-        zeichneText(s, k, NORMAL, g, 0.45, rand.links, rand.oben - 30);
+        zeichneText(s.befehle, k, NORMAL, g, 0.45, rand.links, rand.oben - 30);
         Befehl l; l.art = Befehl::LINIE; l.x = rand.links; l.y = rand.oben - 24; l.b = innenBreite(); l.grau = 0.75; l.groesse = 0.4;
         s.befehle.push_back(l);
       }
       const std::string fuss = "Seite " + std::to_string(i + 1) + " von " + std::to_string(n);
       const double b = textBreite(fuss, NORMAL, g);
-      zeichneText(s, fuss, NORMAL, g, 0.45, BREITE - rand.rechts - b, HOEHE - rand.unten + 30);
+      zeichneText(s.befehle, fuss, NORMAL, g, 0.45, BREITE - rand.rechts - b, HOEHE - rand.unten + 30);
     }
   }
 
@@ -127,6 +152,37 @@ class Setzer {
       b += gid ? f.breite(gid) * g / 1000.0 : 0.6 * g;
     }
     return b;
+  }
+
+  // Text als Befehle (Grundlinie bei grund); Zeichen ohne Glyphe als Rahmen „□“.
+  void zeichneText(std::vector<Befehl> &aus, const std::string &t, int sch, double g, double grau, double x, double grund, int farbe = -1) const {
+    schrift::Schrift &f = *schriften[sch];
+    static const char *H = "0123456789ABCDEF";
+    Befehl b;
+    b.art = Befehl::TEXT; b.schnitt = sch; b.groesse = g; b.grau = grau; b.farbe = farbe; b.x = x; b.y = grund;
+    auto abschliessen = [&]() {
+      if (!b.hex.empty()) aus.push_back(b);
+      b.hex.clear();
+    };
+    double cx = x;
+    for (size_t i = 0; i < t.size();) {
+      const uint32_t u = schrift::naechstes(t, i);
+      if (u < 0x20 || u == 0x7f) continue;
+      const uint16_t gid = f.gid(u);
+      if (gid) {
+        if (b.hex.empty()) b.x = cx;
+        f.merke(gid, u);
+        for (int k = 12; k >= 0; k -= 4) b.hex += H[(gid >> k) & 15];
+        cx += f.breite(gid) * g / 1000.0;
+      } else {
+        abschliessen();
+        Befehl r;
+        r.art = Befehl::RAHMEN; r.x = cx + 0.08 * g; r.y = grund - 0.62 * g; r.b = 0.44 * g; r.h = 0.62 * g; r.grau = grau; r.farbe = farbe; r.groesse = std::max(0.4, g / 20);
+        aus.push_back(r);
+        cx += 0.6 * g;
+      }
+    }
+    abschliessen();
   }
 
   // Text auf eine Breite kürzen („…“ am Ende).
@@ -158,36 +214,6 @@ class Setzer {
     if (y + h <= unten() + 0.01) return true;
     if (y > rand.oben + 0.01) return neueSeite();
     return true;
-  }
-
-  void zeichneText(Seite &s, const std::string &t, int sch, double g, double grau, double x, double grund) {
-    schrift::Schrift &f = *schriften[sch];
-    static const char *H = "0123456789ABCDEF";
-    Befehl b;
-    b.art = Befehl::TEXT; b.schnitt = sch; b.groesse = g; b.grau = grau; b.x = x; b.y = grund;
-    auto abschliessen = [&]() {
-      if (!b.hex.empty()) s.befehle.push_back(b);
-      b.hex.clear();
-    };
-    double cx = x;
-    for (size_t i = 0; i < t.size();) {
-      const uint32_t u = schrift::naechstes(t, i);
-      if (u < 0x20 || u == 0x7f) continue;
-      const uint16_t gid = f.gid(u);
-      if (gid) {
-        if (b.hex.empty()) b.x = cx;
-        f.merke(gid, u);
-        for (int k = 12; k >= 0; k -= 4) b.hex += H[(gid >> k) & 15];
-        cx += f.breite(gid) * g / 1000.0;
-      } else {
-        abschliessen();
-        Befehl r;
-        r.art = Befehl::RAHMEN; r.x = cx + 0.08 * g; r.y = grund - 0.62 * g; r.b = 0.44 * g; r.h = 0.62 * g; r.grau = grau; r.groesse = std::max(0.4, g / 20);
-        s.befehle.push_back(r);
-        cx += 0.6 * g;
-      }
-    }
-    abschliessen();
   }
 
   /* ---------- Zeilen bauen ---------- */
@@ -287,7 +313,52 @@ class Setzer {
       case Element::PLATZHALTER: platzhalter(e, x, breite); return;
       case Element::TABELLE: tabelle(e, x, breite); return;
       case Element::ABSATZ: absatzSetzen(e, x, breite); return;
+      case Element::ZEICHNUNG: zeichnung(e, x); return;
     }
+  }
+
+  // Eine Zeichnung auf die Seiten verteilen: Seitenenden nur zwischen geschützten Bereichen (Zeilen, Bilder); nur ein
+  // Bereich höher als eine ganze Seite wird geteilt. Jeder Teil ist auf seinen Ausschnitt begrenzt (Hintergründe).
+  void zeichnung(const Element &e, double x) {
+    if (!e.zeichnung) return;
+    const Zeichnung &z = *e.zeichnung;
+    std::vector<std::pair<double, double>> s = z.schutz, g;
+    std::sort(s.begin(), s.end());
+    for (auto &b : s) {
+      if (!g.empty() && b.first < g.back().second) g.back().second = std::max(g.back().second, b.second);
+      else g.push_back(b);
+    }
+    y += e.vor;
+    double ab = 0;
+    while (ab < z.hoehe - 0.01) {
+      const double frei = unten() - y;
+      double bis = std::min(z.hoehe, ab + std::max(0.0, frei));
+      if (bis < z.hoehe) {
+        for (auto &b : g) if (b.first < bis - 0.01 && b.second > bis + 0.01) { bis = b.first; break; }
+        if (bis <= ab + 0.01) {
+          if (y > rand.oben + 0.01) { if (!neueSeite()) return; continue; }
+          bis = std::min(z.hoehe, ab + frei);  // höher als eine Seite: hier teilen
+        }
+      }
+      const double dy = y - ab;
+      Befehl a; a.art = Befehl::AUSSCHNITT; a.x = 0; a.y = y; a.b = BREITE; a.h = bis - ab;
+      seite().befehle.push_back(a);
+      for (const Befehl &b : z.befehle) {
+        double o, u;
+        bereich(b, o, u);
+        if (u <= ab || o >= bis) continue;
+        Befehl n = b;
+        n.x += x; n.y += dy;
+        seite().befehle.push_back(n);
+        if (n.art == Befehl::BILD && std::find(seite().bilder.begin(), seite().bilder.end(), n.bild) == seite().bilder.end()) seite().bilder.push_back(n.bild);
+      }
+      Befehl ende; ende.art = Befehl::AUSSCHNITT_ENDE;
+      seite().befehle.push_back(ende);
+      y += bis - ab;
+      ab = bis;
+      if (ab < z.hoehe - 0.01 && !neueSeite()) return;
+    }
+    y += e.nach;
   }
 
   void absatzSetzen(const Element &e, double x, double breite) {
@@ -305,10 +376,10 @@ class Setzer {
         Befehl l; l.art = Befehl::LINIE; l.x = x + e.einzug + 9.0 * k + 2; l.y = y; l.b = 0; l.h = z.hoehe; l.grau = 0.6; l.groesse = 1.2;
         seite().befehle.push_back(l);
       }
-      if (erste && !e.marke.text.empty()) zeichneText(seite(), e.marke.text, e.marke.schnitt, e.marke.groesse, e.marke.grau, x + zitatBreite + e.markeX, grund);
+      if (erste && !e.marke.text.empty()) zeichneText(seite().befehle, e.marke.text, e.marke.schnitt, e.marke.groesse, e.marke.grau, x + zitatBreite + e.markeX, grund);
       double cx = links;
       for (const Stueck &s : z.teile) {
-        if (!s.leer) zeichneText(seite(), s.lauf.text, s.lauf.schnitt, s.lauf.groesse, s.lauf.grau, cx, grund);
+        if (!s.leer) zeichneText(seite().befehle, s.lauf.text, s.lauf.schnitt, s.lauf.groesse, s.lauf.grau, cx, grund);
         cx += s.breite;
       }
       y += z.hoehe;
@@ -346,7 +417,7 @@ class Setzer {
     for (const Zeile &z : zeilen) {
       const double grund = zy + z.hoehe - (z.hoehe - g) / 2 - 0.22 * g;
       double cx = x + 6;
-      for (const Stueck &s : z.teile) { if (!s.leer) zeichneText(seite(), s.lauf.text, s.lauf.schnitt, s.lauf.groesse, s.lauf.grau, cx, grund); cx += s.breite; }
+      for (const Stueck &s : z.teile) { if (!s.leer) zeichneText(seite().befehle, s.lauf.text, s.lauf.schnitt, s.lauf.groesse, s.lauf.grau, cx, grund); cx += s.breite; }
       zy += z.hoehe;
     }
     y += h + e.nach;
@@ -356,6 +427,7 @@ class Setzer {
   double hoeheVon(const Element &e, double breite) const {
     switch (e.art) {
       case Element::ABSTAND: return e.hoehe;
+      case Element::ZEICHNUNG: return e.vor + (e.zeichnung ? e.zeichnung->hoehe : 0) + e.nach;
       case Element::LINIE: return e.vor + e.nach;
       case Element::BILD: { double b = e.breite, h = e.hoehe; if (b > breite) h *= breite / b; return e.vor + h + e.nach; }
       case Element::PLATZHALTER: {
@@ -418,36 +490,67 @@ class Setzer {
 
 /* ---------- Seiteninhalt als PDF ---------- */
 
+// Farbe eines Befehls als PDF-Operator: grau (g/G) oder sRGB (rg/RG); flaeche: Füllfarbe, sonst Strichfarbe.
+inline std::string farbeVon(const Befehl &b, bool flaeche) {
+  if (b.farbe < 0) return pdfa::zahl(b.grau, 3) + (flaeche ? " g" : " G");
+  return pdfa::zahl(((b.farbe >> 16) & 255) / 255.0, 3) + " " + pdfa::zahl(((b.farbe >> 8) & 255) / 255.0, 3) + " " + pdfa::zahl((b.farbe & 255) / 255.0, 3) +
+         (flaeche ? " rg" : " RG");
+}
+
 // Zeichenbefehle einer Seite → Inhaltsstrom (Schriften /F0–/F3, Bilder /Im<n>).
 inline std::string inhalt(const Seite &s) {
   std::string c;
   const double H = Setzer::HOEHE;
-  std::string text;
+  std::string text, farbe;
   int schnitt = -1;
-  double groesse = -1, grau = -1;
+  double groesse = -1;
   auto textEnde = [&]() {
-    if (!text.empty()) { c += "BT\n" + text + "ET\n"; text.clear(); schnitt = -1; groesse = -1; grau = -1; }
+    if (!text.empty()) { c += "BT\n" + text + "ET\n"; text.clear(); schnitt = -1; groesse = -1; farbe.clear(); }
   };
+  auto z = [](double v) { return pdfa::zahl(v, 2); };
   for (const Befehl &b : s.befehle) {
     switch (b.art) {
-      case Befehl::TEXT:
-        if (schnitt != b.schnitt || groesse != b.groesse) { text += "/F" + std::to_string(b.schnitt) + " " + pdfa::zahl(b.groesse, 2) + " Tf\n"; schnitt = b.schnitt; groesse = b.groesse; }
-        if (grau != b.grau) { text += pdfa::zahl(b.grau, 3) + " g\n"; grau = b.grau; }
-        text += "1 0 0 1 " + pdfa::zahl(b.x, 2) + " " + pdfa::zahl(H - b.y, 2) + " Tm <" + b.hex + "> Tj\n";
+      case Befehl::TEXT: {
+        if (schnitt != b.schnitt || groesse != b.groesse) { text += "/F" + std::to_string(b.schnitt) + " " + z(b.groesse) + " Tf\n"; schnitt = b.schnitt; groesse = b.groesse; }
+        const std::string f = farbeVon(b, true);
+        if (f != farbe) { text += f + "\n"; farbe = f; }
+        text += "1 0 0 1 " + z(b.x) + " " + z(H - b.y) + " Tm <" + b.hex + "> Tj\n";
         break;
+      }
       case Befehl::BILD:
         textEnde();
-        c += "q " + pdfa::zahl(b.b, 3) + " 0 0 " + pdfa::zahl(b.h, 3) + " " + pdfa::zahl(b.x, 2) + " " + pdfa::zahl(H - b.y - b.h, 2) + " cm /Im" + std::to_string(b.bild) + " Do Q\n";
+        c += "q " + pdfa::zahl(b.b, 3) + " 0 0 " + pdfa::zahl(b.h, 3) + " " + z(b.x) + " " + z(H - b.y - b.h) + " cm /Im" + std::to_string(b.bild) + " Do Q\n";
         break;
       case Befehl::LINIE:
         textEnde();
-        c += "q " + pdfa::zahl(b.grau, 3) + " G " + pdfa::zahl(b.groesse, 2) + " w " + pdfa::zahl(b.x, 2) + " " + pdfa::zahl(H - b.y, 2) + " m " +
-             pdfa::zahl(b.x + b.b, 2) + " " + pdfa::zahl(H - b.y - b.h, 2) + " l S Q\n";
+        c += "q " + farbeVon(b, false) + " " + z(b.groesse) + " w " + z(b.x) + " " + z(H - b.y) + " m " + z(b.x + b.b) + " " + z(H - b.y - b.h) + " l S Q\n";
         break;
       case Befehl::RAHMEN:
         textEnde();
-        c += "q " + pdfa::zahl(b.grau, 3) + " G " + pdfa::zahl(b.groesse, 2) + " w " + pdfa::zahl(b.x, 2) + " " + pdfa::zahl(H - b.y - b.h, 2) + " " +
-             pdfa::zahl(b.b, 2) + " " + pdfa::zahl(b.h, 2) + " re S Q\n";
+        c += "q " + farbeVon(b, false) + " " + z(b.groesse) + " w " + z(b.x) + " " + z(H - b.y - b.h) + " " + z(b.b) + " " + z(b.h) + " re S Q\n";
+        break;
+      case Befehl::FLAECHE:
+        textEnde();
+        c += "q " + farbeVon(b, true) + " " + z(b.x) + " " + z(H - b.y - b.h) + " " + z(b.b) + " " + z(b.h) + " re f Q\n";
+        break;
+      case Befehl::KREIS: {
+        textEnde();
+        // Ellipse aus vier Bézierkurven (k: Abstand der Stützpunkte)
+        const double rx = b.b / 2, ry = b.h / 2, mx = b.x + rx, my = H - b.y - ry, k = 0.5523;
+        c += "q " + farbeVon(b, b.groesse <= 0) + (b.groesse > 0 ? " " + z(b.groesse) + " w" : "") + " " + z(mx + rx) + " " + z(my) + " m " +
+             z(mx + rx) + " " + z(my + k * ry) + " " + z(mx + k * rx) + " " + z(my + ry) + " " + z(mx) + " " + z(my + ry) + " c " +
+             z(mx - k * rx) + " " + z(my + ry) + " " + z(mx - rx) + " " + z(my + k * ry) + " " + z(mx - rx) + " " + z(my) + " c " +
+             z(mx - rx) + " " + z(my - k * ry) + " " + z(mx - k * rx) + " " + z(my - ry) + " " + z(mx) + " " + z(my - ry) + " c " +
+             z(mx + k * rx) + " " + z(my - ry) + " " + z(mx + rx) + " " + z(my - k * ry) + " " + z(mx + rx) + " " + z(my) + " c " + (b.groesse > 0 ? "S" : "f") + " Q\n";
+        break;
+      }
+      case Befehl::AUSSCHNITT:
+        textEnde();
+        c += "q " + z(b.x) + " " + z(H - b.y - b.h) + " " + z(b.b) + " " + z(b.h) + " re W n\n";
+        break;
+      case Befehl::AUSSCHNITT_ENDE:
+        textEnde();
+        c += "Q\n";
         break;
     }
   }

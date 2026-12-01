@@ -68,7 +68,8 @@ function lauf({ datei, daten = {}, archiv = 404, ablegen = 200, vorhanden = null
   const aufrufe = [];
   let antwort = new Uint8Array(0), ergebnis = '', gesetzt = null;
   const protokoll = [];
-  const memory = new WebAssembly.Memory({ initial: 32, maximum: 4096 });
+  // Wie der Läufer des DMS: mindestens so viel, wie das Modul verlangt (Stapel 4 MB), höchstens 256 MB.
+  const memory = new WebAssembly.Memory({ initial: 128, maximum: 4096 });
   const u8 = () => new Uint8Array(memory.buffer);
   const text = (p, l) => new TextDecoder().decode(u8().subarray(p, p + l));
   const json = (status, x) => { antwort = new TextEncoder().encode(JSON.stringify(x)); return status; };
@@ -189,7 +190,8 @@ pruefe('Anderes Ereignis: nichts zu tun', r.code === 0 && r.aufrufe.length === 0
 
 /* ---------- E-Mails (#143) ---------- */
 
-const MAILS = ['text.eml', 'html.eml', 'anhaenge.eml', 'weitergeleitet.eml', 'latin1.eml', 'kyrillisch.eml', 'lang.eml', 'outlook.msg'];
+const MAILS = ['text.eml', 'html.eml', 'anhaenge.eml', 'weitergeleitet.eml', 'latin1.eml', 'kyrillisch.eml', 'lang.eml', 'outlook.msg',
+  'gestaltet.eml', 'gestaltet-lang.eml', 'gestaltet-breit.eml', 'gestaltet-tief.eml', 'gestaltet-tabellen.eml'];
 const textVon = (pdf) => execFileSync('pdftotext', ['-layout', pdf, '-'], { maxBuffer: 64 << 20 }).toString();
 const kurz = (t) => t.replace(/\s+/g, ' ');
 function enthaelt(name, datei, muss, nicht = []) {
@@ -220,6 +222,35 @@ enthaelt('Kyrillisch und Griechisch; fehlende Zeichen nie als „?“', 'kyrilli
 enthaelt('Lange Mail: mehrere Seiten, Kopf- und Fußzeile', 'lang.eml', ['Seite 1 von', 'Seite 2 von', 'E-Mail · Protokoll der Eigentümerversammlung', 'Punkt 59:', 'Datum 01.08.2026, 18:30 Uhr']);
 enthaelt('Outlook: HTML-Text, Anhang, eingebettete Nachricht', 'outlook.msg', ['Angebot Dachrinne – Petra', 'Petra Sommer <petra@example.org>', 'Markus Weber <markus@example.org>', 'Datum 02.11.2026, 10:30 Uhr',
   'anbei das Angebot über 1.250 €', 'Angebot.pdf · PDF', 'Altes Angebot.msg · Outlook-Nachricht', 'Eingebettet: Angebot alt', 'Text der eingebetteten Nachricht.'], ['Klartext des Angebots']);
+
+/* ---------- Gestaltete HTML-Mails (#144) ---------- */
+
+const ergebnisVon = {};
+for (const datei of MAILS.filter((d) => d.startsWith('gestaltet'))) ergebnisVon[datei] = lauf({ datei });
+enthaelt('Gestaltet: Tabellen-Layout, Inline-CSS, <style>; kein Skript, kein Formularwert, kein Klartext', 'gestaltet.eml',
+  ['Stadtwerke Musterstadt', 'Guten Tag Frau Muster,', 'November 2026', 'Gesamtbetrag', '84,00 €', '15.12.2026', 'Kontakt (https://example.org/kontakt)',
+    'externes Bild nicht geladen: Herbstaktion', 'Musterstraße 1'],
+  ['SKRIPTINHALT', 'FORMULARWERT', 'Senden', 'Klartext-Fassung', 'Rechnung Stadtwerke', 'font-family']);
+pruefe('Gestaltet: Meldung nennt gestalteten Text, Bilder aus dem Netz nicht geladen', /gestaltetem Text, 1 Bild; 2 externe Bilder nicht geladen/.test(ergebnisVon['gestaltet.eml'].ergebnis), ergebnisVon['gestaltet.eml']);
+execFileSync('pdftoppm', ['-r', '30', '-f', '1', '-l', '1', '-singlefile', join(ordner, 'gestaltet.eml.pdfa.pdf'), join(ordner, 'gestaltet-farbe')]);
+const mailFarben = readFileSync(join(ordner, 'gestaltet-farbe.ppm'));
+pruefe('Gestaltet: Farben (Kopf blau)', mailFarben.includes(Buffer.from([0x0b, 0x53, 0x94])), { code: 0, ergebnis: 'kein Bildpunkt #0b5394', aufrufe: [], protokoll: [] });
+// Seitenumbruch zwischen Zeilen: kein Wort ragt in den Rand unten (Fußzeile bei 811,9 pt), alle 90 Termine da.
+const lang = execFileSync('pdftotext', ['-bbox', join(ordner, 'gestaltet-lang.eml.pdfa.pdf'), '-']).toString();
+const unten = [...lang.matchAll(/<word xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([^<]*)<\/word>/g)]
+  .filter((w) => Number(w[2]) > 841.89 - 64 + 1 && !/^(Seite|\d+|von)$/.test(w[3]));
+enthaelt('Gestaltet, lang: mehrere Seiten, alle Zeilen', 'gestaltet-lang.eml', ['Seite 3 von', 'Termin 1 ', 'Termin 45', 'Termin 90', 'Ende der Liste.']);
+pruefe('Gestaltet, lang: keine Zeile am Seitenende zerschnitten', unten.length === 0 && seitenzahl(join(ordner, 'gestaltet-lang.eml.pdfa.pdf')) >= 3,
+  { code: 0, ergebnis: unten.slice(0, 5).map((w) => w[3] + '@' + w[2]).join(', '), aufrufe: [], protokoll: [] });
+const breitBox = execFileSync('pdftotext', ['-bbox', join(ordner, 'gestaltet-breit.eml.pdfa.pdf'), '-']).toString();
+const rechts = Math.max(...[...breitBox.matchAll(/xMax="([\d.]+)"/g)].map((m) => Number(m[1])));
+pruefe('Gestaltet, breit: auf Seitenbreite verkleinert', rechts <= 595.28 - 56 + 1 && kurz(textVon(join(ordner, 'gestaltet-breit.eml.pdfa.pdf'))).includes('Rechte Spalte am Rand'),
+  { code: 0, ergebnis: `rechts ${rechts}`, aufrufe: [], protokoll: [] });
+pruefe('Zu tief verschachtelt: schlicht gesetzt und vermerkt', ergebnisVon['gestaltet-tief.eml'].ergebnis.includes('schlicht gesetzt') &&
+  kurz(textVon(join(ordner, 'gestaltet-tief.eml.pdfa.pdf'))).includes('Ganz innen steht der Text.'), ergebnisVon['gestaltet-tief.eml']);
+pruefe('Tabellen zu tief verschachtelt: schnell schlicht gesetzt', ergebnisVon['gestaltet-tabellen.eml'].ergebnis.includes('schlicht gesetzt') &&
+  kurz(textVon(join(ordner, 'gestaltet-tabellen.eml.pdfa.pdf'))).includes('Text in der innersten Tabelle.'), ergebnisVon['gestaltet-tabellen.eml']);
+
 const schriften = execFileSync('pdffonts', [join(ordner, 'html.eml.pdfa.pdf')]).toString();
 pruefe('Schriften als Teilmenge eingebettet (Noto Sans)', /[A-Z]{6}\+NotoSans-Regular\s+CID TrueType\s+Identity-H\s+yes\s+yes\s+yes/.test(schriften) && /NotoSans-Bold/.test(schriften),
   { code: 0, ergebnis: schriften, aufrufe: [], protokoll: [] });

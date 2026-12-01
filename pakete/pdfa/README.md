@@ -54,7 +54,7 @@ Unter **Werkbank → Pakete → PDF/A → Einstellungen** kreuzt du unter „Arc
 | PDFs mit Text | an | z. B. Online-Rechnungen, Kontoauszüge. Aus spart Platz; diese PDFs bleiben dann nur im Original. |
 | Gescannte PDFs | an | PDFs ohne Text oder nur mit Text auf einzelnen Seiten. Den Text liefert das Paket Texterkennung. |
 | Fotos und Bilder | an | Immer .jpg, .jpeg und .png; mit dem Paket Bildformate auch .tif, .tiff, .webp, .gif und .bmp. Den Text liefert das Paket Texterkennung. |
-| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. Braucht Ablago ab 0.221.0. |
+| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten, gestaltet wie im Mailprogramm; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. Braucht Ablago ab 0.221.0. |
 
 Was du abwählst, steht am Dokument als „ausgelassen – laut Einstellung“. Kreuzt du eine Art später an, holt Ablago die Dokumente nach.
 
@@ -65,15 +65,17 @@ Die PDF/A-Stufe ist fest (**PDF/A-2b**) und nicht wählbar: Sie passt für alles
 Eine Mail (`.eml` oder Outlook `.msg`) setzt das Paket **selbst** zu Seiten (A4) – ohne Browser, ohne Netz, abgeschottet im Paket-Läufer. Ob es eine Mail ist, entscheidet der Inhalt, nicht der Name.
 
 - **Kopfblock** wie ein Briefkopf: Betreff groß, darunter **Von, An, Cc und Datum** – das Datum in der **Zeitzone der Ablage** (Werkbank → Einstellungen → Region) und deutsch geschrieben, z. B. „02.11.2026, 10:15 Uhr“.
-- **Text:** Klartext mit Umbruch an Wortgrenzen, Zitate (`>`) eingerückt mit Strich. Gibt es eine HTML-Fassung (oder nur HTML), nimmt das Paket sie und setzt **Absätze, Überschriften, Listen, Fett, Kursiv, einfache Tabellen und Zeilenumbrüche**; Links stehen als Text mit der Adresse in Klammern. Skripte, Stile, Formulare und Knöpfe gibt es nicht.
-- **Bilder in der Mail** (`cid:`, auch `data:`) stehen als JPEG, PNG oder GIF an ihrer Stelle, höchstens so breit wie die Seite.
+- **Text:** Klartext mit Umbruch an Wortgrenzen, Zitate (`>`) eingerückt mit Strich.
+- **Gestaltete Mails** (HTML): Gibt es eine HTML-Fassung (oder nur HTML), setzt das Paket sie **so, wie ein Mailprogramm sie zeigt** – mit Spalten und Tabellen-Layout, Farben, Hintergründen, Rahmen, Schriftgrößen und den Stilen aus der Mail (`style="…"` und `<style>` im Kopf). Eine Rechnung oder Bestellbestätigung erkennst du so auch in Jahren wieder. Gesetzt wird in der Breite eines Mailprogramms (700 Bildpunkte) und auf die Seite verkleinert; breitere Mails werden weiter verkleinert, bis sie auf die Seite passen. Lange Mails gehen über mehrere Seiten, umbrochen wird nur zwischen Zeilen, nie mitten durch eine Zeile. Der Text bleibt echter Text in Noto Sans (durchsuchbar, kopierbar) – auch wo die Mail eine andere Schrift wünscht. Links stehen als Text mit der Adresse in Klammern. Skripte, Formularfelder und Knöpfe gibt es nicht, Stile aus dem Internet (`<link>`, `@import`) werden nicht geladen.
+- **Sehr große oder sehr verschachtelte Mails** (z. B. Tabellen in Tabellen über mehr als zehn Ebenen) setzt das Paket **schlicht**: Absätze, Überschriften, Listen, Fett, Kursiv, einfache Tabellen – ohne die Gestaltung. Am Dokument steht dann „Gestaltung (HTML) nicht darstellbar, schlicht gesetzt“.
+- **Bilder in der Mail** (`cid:`, auch `data:`) stehen als JPEG, PNG oder GIF an ihrer Stelle, in der Größe aus der Mail.
 - **Bilder aus dem Internet** (`http…`) werden **nie geladen** – an ihrer Stelle steht ein kleiner Kasten „externes Bild nicht geladen“. Zählpixel, mit denen Absender sehen wollen, ob eine Mail geöffnet wurde, bleiben so wirkungslos (für die ganz kleinen gibt es nicht einmal einen Kasten).
 - **Anhänge** stehen am Ende als Liste mit Name, Art und Größe. Ihr Inhalt kommt nicht in die Archivfassung (PDF/A-2b erlaubt keine eingebetteten Dateien; das Original mit allen Anhängen bleibt ja erhalten). **Weitergeleitete Mails** (als Anhang oder eingebettet) folgen darunter mit eigenem Kopfblock, bis zur dritten Ebene.
 - **Verschlüsselte Teile** (S/MIME, PGP/MIME) bleiben verschlüsselt; dort steht „verschlüsselter Teil – nicht lesbar“.
 - **Schrift:** Noto Sans, eingebettet nur mit den Zeichen, die vorkommen – der Text ist sichtbar, durchsuchbar und kopierbar. Umlaute, die europäischen Schriften, Griechisch und Kyrillisch werden richtig gezeigt; was die Schrift nicht kann (z. B. chinesische Schriftzeichen, manche Symbole), steht als Rahmen „□“ da, nie als „?“.
 - Oben auf jeder Seite steht der Betreff, unten „Seite 1 von 3“.
 
-Am Dokument steht danach z. B. „PDF/A-2b, 2 Seiten, 45 KB; E-Mail mit Kopf und Text, 1 Bild, 3 Anhänge als Liste; 1 externes Bild nicht geladen“.
+Am Dokument steht danach z. B. „PDF/A-2b, 2 Seiten, 45 KB; E-Mail mit Kopf und gestaltetem Text, 1 Bild, 3 Anhänge als Liste; 1 externes Bild nicht geladen“.
 
 ## Platz und Qualität
 
@@ -95,16 +97,25 @@ Gemessen am 03.11.2026 (PDFs am 12.11.2026, mit Farbe) auf amd64 mit 2 Kernen, N
 
 Farbige Seiten brauchen gegenüber Graustufen etwa 25 MB mehr Speicher und rund die Hälfte mehr Zeit; die Grenzen des Läufers (256 MB, 120 s) reichen weiter. Die Auflösungsstufen (300/200/150 dpi) bleiben deshalb gleich. Größere Seiten als A3 (Pläne) holt das Paket in Farbe mit weniger dpi, damit das Bild in den Speicher passt.
 
-Das Modul ist 0,7 MB groß. Eine E-Mail mit einer Seite wird als Archivfassung etwa 30–50 KB groß (die Teilmengen der Schriften stecken darin), dazu kommen ihre Bilder.
+Das Modul ist 1,5 MB groß (0,8 MB davon für gestaltete Mails: litehtml und gumbo); die Grenze für Pakete liegt bei 128 MB. Eine E-Mail mit einer Seite wird als Archivfassung etwa 30–50 KB groß (die Teilmengen der Schriften stecken darin), dazu kommen ihre Bilder.
 
-E-Mails aus den Testdateien (`tests/beispiele.py`): eine Seite in 10–25 ms, die 8 Seiten lange Mail in rund 40 ms, je unter 8 MB Speicher.
+E-Mails, gemessen am 01.12.2026 wie oben (`tests/beispiele.py`, Speicher des ganzen Moduls):
+
+| E-Mail | Archivfassung | Zeit | Speicher |
+| --- | ---: | ---: | ---: |
+| Klartext, 1 Seite | 30 KB | 0,01 s | 13 MB |
+| gestaltete Rechnung (Tabellen-Layout, `<style>`, Logo), 1 Seite | 44 KB | 0,02 s | 13 MB |
+| gestaltete Liste, 90 farbige Tabellenzeilen, 8 Seiten | 44 KB | 0,04 s | 15 MB |
+| gestaltete Liste, 990 Tabellenzeilen (340 KB HTML), 83 Seiten | 201 KB | 0,4 s | 65 MB |
+
+Der Speicher wächst mit der Größe des HTML (rund 180 Byte je Byte HTML). Mails mit mehr als 768 KB HTML setzt das Paket deshalb schlicht, damit sie sicher in den Speicher des Läufers (256 MB) passen; übliche Newsletter und Rechnungen haben 20–200 KB.
 
 ## Grenzen
 
 - Eine Archivfassung entsteht in **einem Aufruf** des Läufers (höchstens 100 Sekunden) – ein halbes PDF lässt sich nicht als Zwischenstand weitergeben. Sehr lange PDFs (mehrere hundert Seiten) bekommen deshalb unter Umständen keine; der Grund steht am Dokument.
 - Höchstens 1000 Seiten und 100 MB je Archivfassung (Grenze von Ablago); Bilder, die das Paket dekodieren muss (PNG, CMYK-JPEG), höchstens 20 Millionen Bildpunkte.
 - **Vorhandene Archivfassungen** von PDFs bleiben grau, bis sie neu entstehen – z. B. wenn sich das Original oder sein Text ändert. Ein Update des Pakets erstellt sie nicht neu.
-- **E-Mails** (Stufe 1): HTML wird vereinfacht gesetzt – keine Spalten, Farben oder Schriften aus dem Layout der Mail, Tabellen mit mehr als sechs Spalten und verschachtelte Tabellen werden nacheinander gesetzt. Eine bessere HTML-Darstellung folgt mit Stufe 2 ([dms-registry #144](https://github.com/motom001/dms-registry/issues/144)). Fotos in Mails stehen so, wie sie gespeichert sind (EXIF-Ausrichtung wird bei Mails nicht ausgewertet). Fehlt die Zeitzone im Ereignis, gilt Europe/Berlin; kennt das Paket den Namen der Zeitzone nicht, zeigt es UTC mit dem Zusatz „(UTC)“.
+- **Gestaltete E-Mails:** Schriften aus der Mail gibt es nicht (immer Noto Sans, auch für Festbreitenschrift), runde Ecken werden eckig, gestrichelte Rahmen durchgezogen, Hintergrundbilder aus CSS stehen einmal statt gekachelt, und was ein `overflow: hidden` abschneiden soll, steht ganz da. Bilder aus dem Internet fehlen immer (Kasten statt Bild). Über 768 KB HTML, mehr als 160 verschachtelte Elemente oder Tabellen in Tabellen über mehr als zehn Ebenen: schlicht gesetzt (Absätze, Listen, einfache Tabellen; Tabellen mit mehr als sechs Spalten und verschachtelte Tabellen nacheinander). Fotos in Mails stehen so, wie sie gespeichert sind (EXIF-Ausrichtung wird bei Mails nicht ausgewertet). Fehlt die Zeitzone im Ereignis, gilt Europe/Berlin; kennt das Paket den Namen der Zeitzone nicht, zeigt es UTC mit dem Zusatz „(UTC)“.
 - Scans brauchen die **Wortpositionen** der Texterkennung – das Paket [Texterkennung](../texterkennung/) ab 2.2.0. Bei sehr langen Scans (über etwa 150 dicht beschriebene Seiten) schickt die Texterkennung sie nicht für alle Seiten; dann gibt es keine Archivfassung.
 
 ## Voraussetzungen
@@ -122,7 +133,7 @@ Das Paket bringt einen **eigenen kleinen PDF/A-Schreiber** mit ([`code/pdfa.h`](
 - **Keine „Bereinigung“ des Original-PDFs** (wie mit qpdf): Ein beliebiges PDF wird erst PDF/A, wenn man Schriften nachbettet, Farben umrechnet, Transparenz und Formulare auflöst – das geht nur mit einem vollständigen PDF-Renderer. Das Rastern über das Seitenbild von Ablago (Poppler, im Kern ohnehin da) ergibt für **jedes** PDF eine gültige Archivfassung, ohne Rendering im Paket.
 - **Schrift der Textebene:** GlyphLessFont aus Tesseract (Apache-2.0, 572 Bytes) – eine Schrift ohne sichtbare Zeichen; die Breite jedes Worts stellt die horizontale Skalierung ein, so liegt die Markierung genau auf dem Wort.
 - **Farbprofil:** sRGB aus [Compact-ICC-Profiles](https://github.com/saucecontrol/Compact-ICC-Profiles) (CC0-1.0, 736 Bytes, ICC v2).
-- **E-Mails ohne Browser:** Ein eigener kleiner Satz ([`code/satz.h`](code/satz.h), [`code/mailsatz.h`](code/mailsatz.h)) statt eines HTML-Renderers: Er kann weniger, lädt aber garantiert nichts nach und passt in den Läufer. Die Schrift **Noto Sans** (SIL OFL 1.1) wird als **Teilmenge** eingebettet ([`code/schrift.h`](code/schrift.h)): Die Glyphen-Nummern bleiben, unbenutzte Glyphen werden leer – so stimmen die Breiten im PDF genau mit der Schrift überein, wie PDF/A es verlangt. Kein Kerning, keine Ligaturen: Der Text bleibt so suchbar, wie er gesetzt ist.
+- **E-Mails ohne Browser:** Kopf, Klartext und Anhänge setzt ein eigener kleiner Satz ([`code/satz.h`](code/satz.h), [`code/mailsatz.h`](code/mailsatz.h)). Gestaltete HTML-Mails rechnet **[litehtml](https://github.com/litehtml/litehtml)** (BSD-3-Clause, mit dem HTML-Leser gumbo, Apache-2.0) – ein HTML- und CSS-Setzer ohne Browser, ohne Skripte und ohne Netz, der nur das Layout rechnet. Gezeichnet wird mit einer eigenen Schicht direkt ins PDF ([`code/htmlsatz.h`](code/htmlsatz.h)): Text mit der eingebetteten Schrift, Flächen, Rahmen, Bilder. Alles, was nachladen würde (Stylesheets, Bilder, Schriften), beantwortet diese Schicht mit „nichts“. Ein Browser (Chromium) wäre hundertmal größer und bräuchte Netz- und Prozessrechte, die der Läufer nicht gibt. Die Schrift **Noto Sans** (SIL OFL 1.1) wird als **Teilmenge** eingebettet ([`code/schrift.h`](code/schrift.h)): Die Glyphen-Nummern bleiben, unbenutzte Glyphen werden leer – so stimmen die Breiten im PDF genau mit der Schrift überein, wie PDF/A es verlangt. Kein Kerning, keine Ligaturen: Der Text bleibt so suchbar, wie er gesetzt ist.
 - **Mail-Zerleger gemeinsam:** Die Mails liest derselbe Code wie im Paket [Office und E-Mail](../office_email/) (`gemeinsam/mail/` im Repository) – beide verstehen eine Mail also gleich.
 
 Die Konformität prüft **veraPDF** (Profil PDF/A-2b) in der CI an allen Testdateien (`tests/verapdf.sh`, feste Version mit Prüfsumme); im Paket selbst steckt veraPDF nicht.
@@ -134,12 +145,13 @@ Die Konformität prüft **veraPDF** (Profil PDF/A-2b) in der CI an allen Testdat
 | [`code/pdfa.cpp`](code/pdfa.cpp) | das Modul (Ablago-Paket-ABI 1): Ereignis → schon vorhanden? → Wortpositionen → Bild bzw. Seitenbilder über die API → PDF/A → `PUT /dokumente/{id}/archivfassung` |
 | [`code/pdfa.h`](code/pdfa.h) | ohne Bibliotheken außer zlib: PDF/A-2b schreiben (Seite für Seite), Textebene, JPEG-Kopf lesen und Metadaten entfernen, EXIF-Ausrichtung, PNG-Prädiktoren; Test in [`tests/pdfa_test.cpp`](tests/pdfa_test.cpp) |
 | [`code/satz.h`](code/satz.h) | Seiten setzen: Absätze, Zeilenumbruch, Zitate, Listen, einfache Tabellen, Bilder, Kopf- und Fußzeile; Schriften als Type0/CIDFontType2 mit Teilmenge und ToUnicode |
-| [`code/mailsatz.h`](code/mailsatz.h) | eine E-Mail als Seiten: Kopfblock, Klartext, einfaches HTML, `cid:`-Bilder, Anhänge, weitergeleitete Mails, Datum in der Zeitzone der Ablage |
+| [`code/mailsatz.h`](code/mailsatz.h) | eine E-Mail als Seiten: Kopfblock, Klartext, HTML (gestaltet, sonst schlicht), `cid:`-Bilder, Anhänge, weitergeleitete Mails, Datum in der Zeitzone der Ablage |
+| [`code/htmlsatz.h`](code/htmlsatz.h) | gestaltete HTML-Mails: Zeichenschicht für litehtml (Schriften, Text, Flächen, Rahmen, Bilder, nichts aus dem Netz), Grenzen für den Rückfall auf den schlichten Satz |
 | [`code/schrift.h`](code/schrift.h) | TrueType lesen (cmap, hmtx, glyf) und eine Teilmenge schreiben |
 | [`gemeinsam/mail/`](../../gemeinsam/mail/) | der Mail-Zerleger, gemeinsam mit „Office und E-Mail“ |
-| [`code/bauen.sh`](code/bauen.sh) | Bau: zlib 1.3.1, libjpeg-turbo 3.1.2 und stb_image aus den Quellen (feste Commits, wie im Paket Bildformate), Schriften und Farbprofil mit Prüfsumme nach `code/daten/` |
+| [`code/bauen.sh`](code/bauen.sh) | Bau: zlib 1.3.1, libjpeg-turbo 3.1.2 und stb_image aus den Quellen (feste Commits, wie im Paket Bildformate), litehtml 0.9 mit gumbo (fester Commit), Schriften und Farbprofil mit Prüfsumme nach `code/daten/` |
 | [`code/lizenzen/`](code/lizenzen/) | Lizenztexte der Bibliotheken und Daten |
-| [`tests/`](tests/) | `beispiele.py` (erfundene Testdateien – E-Mails nur mit der Standardbibliothek – und Prüfung: Seiten, jedes Wort an seiner Stelle, qpdf), `modul_test.mjs` (das Modul mit einer Nachbildung von Ablago; bei Mails Text, Schriften und Bilder der Seiten), `verapdf.sh` (veraPDF, PDF/A-2b), `ci.sh` (CI), `pruefen.sh` (alles lokal) |
+| [`tests/`](tests/) | `beispiele.py` (erfundene Testdateien – E-Mails nur mit der Standardbibliothek – und Prüfung: Seiten, jedes Wort an seiner Stelle, qpdf), `modul_test.mjs` (das Modul mit einer Nachbildung von Ablago; bei Mails Text, Schriften und Bilder der Seiten, bei gestalteten Mails Farben, Seitenumbruch, Verkleinerung und Rückfall), `vergleich/` (Vergleichsbilder gestalteter Mails, 40 dpi grau; neu schreiben mit `beispiele.py vergleichsbilder <ordner>`), `verapdf.sh` (veraPDF, PDF/A-2b), `ci.sh` (CI), `pruefen.sh` (alles lokal) |
 
 ```sh
 WASI_SDK=$(werkzeuge/wasi-sdk.sh) python3 werkzeuge/bauen.py pakete/pdfa   # beim ersten Mal einige Minuten

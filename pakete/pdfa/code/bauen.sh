@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut code/modul.wasm (PDF/A-2b schreiben: zlib, libjpeg-turbo, stb_image) und legt das ICC-Profil (sRGB), die
+# Baut code/modul.wasm (PDF/A-2b schreiben: zlib, libjpeg-turbo, stb_image; gestaltete HTML-Mails: litehtml mit gumbo) und legt das ICC-Profil (sRGB), die
 # Schrift der Textebene (GlyphLessFont) und die Schrift für E-Mails (Noto Sans, vier Schnitte) nach code/daten/.
 # Den Mail-Zerleger teilt das Paket mit „Office und E-Mail“: gemeinsam/mail/ im Repository (#143).
 #
@@ -17,6 +17,7 @@ ZLIB=51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf       # 1.3.1
 JPEG=4e151a4ad91001b3aa8c2ece2205c15f487ce320       # libjpeg-turbo 3.1.2
 STB=d14d46f6b44456eb88beac58cba833a4135d4c89        # stb (stb_image 2.30)
 TESSERACT=3b7c70e34dea179549ed3e995872e2e019eb8477  # 5.5.1 – nur tessdata/pdf.ttf (GlyphLessFont, Apache-2.0)
+LITEHTML=6ca1ab0419e770e6d35a1ef690238773a1dafcee  # litehtml v0.9 (BSD-3-Clause, mit gumbo: Apache-2.0)
 ICC=bdd84663061bc4ae95ca70decff54f581e27f702        # saucecontrol/Compact-ICC-Profiles – profiles/sRGB-v2-magic.icc (CC0-1.0)
 NOTO=86ce02c0fe7890f5936c5dffb26fca0797d1be64       # notofonts/notofonts.github.io – Noto Sans 2.x, unhinted TTF (SIL OFL 1.1)
 NOTO_SHA256="f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8 noto-sans.ttf NotoSans-Regular.ttf
@@ -84,6 +85,27 @@ if ! fertig jpeg "$JPEG"; then
   echo "$JPEG" > "$PREFIX/stand-jpeg"
 fi
 
+# litehtml (HTML- und CSS-Layout ohne Browser, #144): ohne Threads, ohne Ausnahmen; gumbo liest das HTML.
+if ! fertig litehtml "$LITEHTML"; then
+  hole litehtml https://github.com/litehtml/litehtml "$LITEHTML"
+  rm -rf "$BAU/litehtml-o" && mkdir -p "$BAU/litehtml-o"
+  for f in "$BAU"/litehtml/src/gumbo/*.c; do
+    "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -O2 -w -I "$BAU/litehtml/src/gumbo/include" -I "$BAU/litehtml/src/gumbo/include/gumbo" \
+      -c "$f" -o "$BAU/litehtml-o/gumbo-$(basename "$f" .c).o" &
+  done
+  for f in "$BAU"/litehtml/src/*.cpp; do
+    "$WASI_SDK/bin/clang++" --target=wasm32-wasip1 -O2 -w -std=c++17 -fno-exceptions -DLITEHTML_NO_THREADS -I "$BAU/litehtml/include" \
+      -I "$BAU/litehtml/include/litehtml" -I "$BAU/litehtml/src/gumbo/include" -I "$BAU/litehtml/src/gumbo/include/gumbo" \
+      -c "$f" -o "$BAU/litehtml-o/$(basename "$f" .cpp).o" &
+  done
+  wait
+  rm -f "$PREFIX/lib/liblitehtml.a"
+  "$WASI_SDK/bin/llvm-ar" rcs "$PREFIX/lib/liblitehtml.a" "$BAU"/litehtml-o/*.o
+  rm -rf "$PREFIX/litehtml" && mkdir -p "$PREFIX/litehtml/litehtml"
+  cp "$BAU/litehtml/include/litehtml.h" "$PREFIX/litehtml/" && cp "$BAU"/litehtml/include/litehtml/*.h "$PREFIX/litehtml/litehtml/"
+  echo "$LITEHTML" > "$PREFIX/stand-litehtml"
+fi
+
 # stb_image (PNG und – nur für CMYK und Co. – JPEG lesen): eine Kopfdatei.
 hole stb https://github.com/nothings/stb "$STB"
 
@@ -105,10 +127,10 @@ done
 # Das Modul (DMS-Paket-ABI 1).
 "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -O2 -c "$CODE/wasi-compat.c" -o "$BAU/wasi-compat.o"
 "$WASI_SDK/bin/clang++" --target=wasm32-wasip1 -O2 -Wall -Werror -fno-exceptions -mexec-model=reactor $WASI_FLAGS \
-  -DPAKET_VERSION="\"$VERSION\"" -I "$PREFIX/include" -I "$BAU/stb" -I "$GEMEINSAM" \
-  "$CODE/pdfa.cpp" "$BAU/wasi-compat.o" "$PREFIX/lib/libjpeg.a" "$PREFIX/lib/libz.a" \
+  -DPAKET_VERSION="\"$VERSION\"" -DLITEHTML_NO_THREADS -I "$PREFIX/include" -isystem "$PREFIX/litehtml" -isystem "$PREFIX/litehtml/litehtml" -I "$BAU/stb" -I "$GEMEINSAM" \
+  "$CODE/pdfa.cpp" "$BAU/wasi-compat.o" "$PREFIX/lib/liblitehtml.a" "$PREFIX/lib/libjpeg.a" "$PREFIX/lib/libz.a" \
   -lwasi-emulated-signal -lwasi-emulated-process-clocks -lwasi-emulated-mman \
-  -Wl,--import-memory -Wl,--strip-all -o "$CODE/modul.wasm"
+  -Wl,--import-memory -Wl,-z,stack-size=4194304 -Wl,--strip-all -o "$CODE/modul.wasm"
 
 # Test des PDF-Schreibers (code/pdfa.h) – nativ, wenn ein C++-Compiler und zlib da sind.
 if command -v c++ >/dev/null 2>&1 && echo '#include <zlib.h>' | c++ -x c++ -fsyntax-only - 2>/dev/null; then
