@@ -27,7 +27,7 @@ JavaScript lesbar: Jede Sprache ist eine eigene erzeugte Seite, der Umschalter i
 
 Braucht: pip install pyyaml markdown
 """
-import hashlib, html, json, re, shutil, sys
+import hashlib, html, json, os, re, shutil, sys, urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -41,6 +41,9 @@ import zusammenhang  # noqa: E402
 
 KATEGORIEN = {k['kennung']: k for k in lies_kategorien()['kategorien']}
 HANDBUCH_AKTUALISIEREN = 'https://help.ablago.app/admin/aktuell/aktualisieren/'
+# Bildschirmfotos der Vorlagen-Pakete: nimmt die Handbuch-CI von Ablago aus den Beispielen auf (pakete-aufnehmen.mjs)
+# und veröffentlicht sie mit dem Benutzerhandbuch. index.json sagt, welches Paket Bilder hat.
+PAKETBILDER = 'https://help.ablago.app/benutzer/aktuell/bilder/pakete/'
 
 WURZEL = Path(__file__).resolve().parent.parent
 FELDTYPEN = {'text': 'Text', 'langtext': 'Langtext', 'formatiert': 'Formatierter Text', 'zahl': 'Zahl', 'betrag': 'Betrag', 'datum': 'Datum',
@@ -1080,6 +1083,45 @@ def entdecken_block(rundgaenge: list, tipps: list) -> str:
     return html
 
 
+def lade_paketbilder(quelle: str | None = None) -> dict:
+    """index.json der Paketbilder (Datei oder Adresse); ohne Netz oder bei Fehlern: keine Bilder, kein Abbruch.
+    PAKETBILDER_INDEX leer schaltet das Laden ab (Tests, Probe im Pull Request)."""
+    quelle = os.environ.get('PAKETBILDER_INDEX', PAKETBILDER + 'index.json') if quelle is None else quelle
+    if not quelle:
+        return {}
+    try:
+        if quelle.startswith('https://'):
+            with urllib.request.urlopen(quelle, timeout=20) as antwort:
+                daten = json.loads(antwort.read())
+        else:
+            daten = json.loads(Path(quelle).read_text(encoding='utf-8'))
+        pakete = daten.get('pakete') or {}
+        return {pid: b for pid, b in pakete.items() if isinstance(b, dict) and isinstance(b.get('bilder'), list)}
+    except Exception as fehler:  # noqa: BLE001 – Bilder sind Beiwerk, die Seite entsteht auch ohne
+        print(f'Paketbilder nicht geladen ({quelle}): {fehler}', file=sys.stderr)
+        return {}
+
+
+def bilder_html(p: dict, bilder: dict) -> str:
+    """„So sieht es aus“: Beispiel-Mappe und Liste aus den Beispielen des Pakets, ein Klick öffnet groß."""
+    b = bilder.get(p['id'])
+    if not b:
+        return ''
+    dateien = [d for d in b['bilder'] if isinstance(d, str) and re.fullmatch(r'[a-z0-9_.-]+\.png', d)]
+    if not dateien:
+        return ''
+    typ = b.get('mappentyp') or ''
+    texte = {f'{p["id"]}.png': f'Eine Beispiel-Mappe{f" „{typ}“" if typ else ""}',
+             f'{p["id"]}-liste.png': f'Die Liste{f" „{typ}“" if typ else ""} mit den Beispielen'}
+    figuren = ''.join(
+        f'<figure><a href="{e(PAKETBILDER + d)}" title="Groß ansehen"><img src="{e(PAKETBILDER + d)}" '
+        f'alt="{e(texte.get(d, p["name"]))}" loading="lazy" width="768" height="432"></a>'
+        f'<figcaption>{e(texte.get(d, ""))}</figcaption></figure>' for d in dateien)
+    return (f'<section class="bilder"><h2>So sieht es aus</h2><div class="bildreihe">{figuren}</div>'
+            f'<p class="leise klein">Aufgenommen mit den Beispielen des Pakets'
+            + (f' (Version {e(b["version"])})' if b.get('version') else '') + '. Erfundene Daten.</p></section>\n    ')
+
+
 def kurzanleitung(m: dict) -> list[str]:
     """„So nutzt du es“ (#164): 3–5 kurze Schritte aus dem Manifest (deutsch; englisch folgt mit #54)."""
     k = m.get('kurzanleitung')
@@ -1087,7 +1129,7 @@ def kurzanleitung(m: dict) -> list[str]:
     return [str(x) for x in schritte] if isinstance(schritte, list) else []
 
 
-def detail(p: dict, pakete: list) -> str:
+def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
     v = p['versionen'][0]
     ordner = WURZEL / 'pakete' / p['id']
     vorhanden = (ordner / 'manifest.yaml').exists()
@@ -1247,7 +1289,7 @@ def detail(p: dict, pakete: list) -> str:
               + '</p>\n'
               f'        <p class="chips">{kats}</p></div>\n'
               f'    </div>\n'
-              f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) if vorhanden else '') + anleitung + '\n    '.join(teile) + passt_html + '\n')
+              f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) if vorhanden else '') + bilder_html(p, bilder or {}) + anleitung + '\n    '.join(teile) + passt_html + '\n')
     return seite(f'{p["name"]} – Ablago-Pakete', inhalt, 2, p['beschreibung'])
 
 
@@ -1397,6 +1439,12 @@ section.fluss h2 { font-size: 1.05rem; border: 0; padding: 0; margin: 0 0 6px; }
 .fluss-mitte { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; text-align: center; font-size: .86rem; max-width: 9em; }
 .fluss-reihe .pfeil { color: var(--leise); font-size: 1.3rem; }
 @media (max-width: 640px) { .fluss-reihe { grid-template-columns: 1fr; justify-items: center; } .fluss-rein, .fluss-raus { justify-content: center; } .fluss-reihe .pfeil { transform: rotate(90deg); } }
+section.bilder { margin: 0 0 16px; }
+section.bilder h2 { font-size: 1.05rem; border: 0; padding: 0; margin: 0 0 8px; }
+section.bilder .bildreihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+section.bilder figure { margin: 0; }
+section.bilder img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linie); }
+section.bilder figcaption { font-size: .85rem; color: var(--leise, inherit); margin-top: 4px; }
 section.anleitung { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--linie); background: var(--flaeche); }
 section.anleitung h2 { font-size: 1.05rem; border: 0; padding: 0; margin: 0 0 4px; }
 section.anleitung ol { margin: 0; padding-left: 1.4em; }
@@ -1918,10 +1966,11 @@ def main():
         for alt in (ausgabe / 'paket').iterdir():
             if alt.is_dir() and alt.name not in {p['id'] for p in pakete}:
                 shutil.rmtree(alt)
+    bilder = lade_paketbilder()
     for p in pakete:
         ziel = ausgabe / 'paket' / p['id']
         ziel.mkdir(parents=True, exist_ok=True)
-        (ziel / 'index.html').write_text(detail(p, pakete), encoding='utf-8')
+        (ziel / 'index.html').write_text(detail(p, pakete, bilder), encoding='utf-8')
     autoren: dict = {}
     for p in pakete:
         autoren.setdefault(p['autor']['github'], (p['autor']['name'], []))[1].append(p)
