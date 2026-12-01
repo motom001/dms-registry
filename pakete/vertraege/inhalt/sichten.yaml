@@ -1,17 +1,23 @@
 # Ansichten des Pakets Verträge. Schema: schema/inhalt.schema.json
 # Ab 1.7.0 (Thomas, 20.11.2026): Symbole; „Versicherungen“ mit Sach- und Personenversicherungen kommt aus Haushalt hierher.
-# „Kündigen bald“ und „Gekündigt“ ziehen unter „Fristen“ aus Basis, sobald Ablago das kann (dms #1517).
 - schluessel: vertraege
   name: Verträge
   beschreibung: Alle Verträge
   symbol: file-signature
   beschriftungen: { en: { name: "Contracts", beschreibung: "All contracts" } }
   typen: [vertrag]
+# Ab dms-registry #231: Fristen unter „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets.
+- schluessel: fristen_vertraege
+  name: Verträge
+  beschreibung: Fristen aus dem Paket Verträge
+  beschriftungen: { en: { name: "Contracts", beschreibung: "Deadlines from the Contracts package" } }
+  eltern: "basis:fristen"
+  symbol: file-signature
 - schluessel: kuendigen_bald
   name: Kündigen bald
   beschreibung: Verträge, die du in den nächsten drei Monaten kündigen müsstest, damit sie frühestmöglich enden
   beschriftungen: { en: { name: "Cancel soon", beschreibung: "Contracts you would have to cancel within the next three months to end them at the earliest date" } }
-  eltern: vertraege
+  eltern: fristen_vertraege
   symbol: calendar-clock
   typen: [vertrag]
   bedingungen:
@@ -20,7 +26,7 @@
   name: Gekündigt
   beschreibung: Verträge mit Kündigung, die noch nicht beendet sind
   beschriftungen: { en: { name: "Cancelled", beschreibung: "Cancelled contracts that have not ended yet" } }
-  eltern: vertraege
+  eltern: fristen_vertraege
   symbol: calendar-x
   typen: [vertrag]
   bedingungen:

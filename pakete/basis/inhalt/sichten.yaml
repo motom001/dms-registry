@@ -33,3 +33,12 @@
   eltern: basis
   symbol: folder-archive
   typen: [ablageort]
+
+# Ab 1.13.0 (dms-registry #231): Ordner „Fristen“ ganz oben. Die Pakete hängen ihre Fristen-Ansichten darunter
+# (eltern: "basis:fristen"); ohne Unteransichten erscheint er nicht. Ein Update verschiebt keine vorhandene Ansicht.
+- schluessel: fristen
+  name: Fristen
+  beschreibung: Was bald fällig ist – aus allen Paketen
+  beschriftungen: { en: { name: "Deadlines", beschreibung: "What is due soon – from all packages" } }
+  symbol: calendar-clock
+  oben: true

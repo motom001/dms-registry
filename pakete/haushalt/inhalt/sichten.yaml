@@ -21,11 +21,18 @@
 - { schluessel: bildung, name: Bildung, symbol: graduation-cap, eltern: haushalt, typen: [bildung], beschriftungen: { en: { name: "Education" } }  }
 
 # Fristen
+# Ab dms-registry #231: Fristen unter „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets.
+- schluessel: fristen_haushalt
+  name: Haushalt
+  beschreibung: Fristen aus dem Paket Haushalt
+  beschriftungen: { en: { name: "Household", beschreibung: "Deadlines from the Household package" } }
+  eltern: "basis:fristen"
+  symbol: sofa
 - schluessel: garantie_bald
   name: Garantie läuft ab
   beschreibung: Anschaffungen, deren Garantie in den nächsten 3 Monaten endet
   beschriftungen: { en: { name: "Warranty expiring", beschreibung: "Purchases whose warranty ends in the next 3 months" } }
-  eltern: haushalt
+  eltern: fristen_haushalt
   symbol: badge-check
   typen: [anschaffung]
   bedingungen:
