@@ -1115,7 +1115,7 @@ def bilder_html(p: dict, bilder: dict) -> str:
              f'{p["id"]}-liste.png': f'Die Liste{f" „{typ}“" if typ else ""} mit den Beispielen'}
     figuren = ''.join(
         f'<figure><a href="{e(PAKETBILDER + d)}" title="Groß ansehen"><img src="{e(PAKETBILDER + d)}" '
-        f'alt="{e(texte.get(d, p["name"]))}" loading="lazy" width="768" height="432"></a>'
+        f'alt="{e(texte.get(d, p["name"]))}" loading="lazy" width="1024" height="512"></a>'
         f'<figcaption>{e(texte.get(d, ""))}</figcaption></figure>' for d in dateien)
     return (f'<section class="bilder"><h2>So sieht es aus</h2><div class="bildreihe">{figuren}</div>'
             f'<p class="leise klein">Aufgenommen mit den Beispielen des Pakets'
