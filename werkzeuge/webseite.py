@@ -1441,7 +1441,7 @@ section.fluss h2 { font-size: 1.05rem; border: 0; padding: 0; margin: 0 0 6px; }
 @media (max-width: 640px) { .fluss-reihe { grid-template-columns: 1fr; justify-items: center; } .fluss-rein, .fluss-raus { justify-content: center; } .fluss-reihe .pfeil { transform: rotate(90deg); } }
 section.bilder { margin: 0 0 16px; }
 section.bilder h2 { font-size: 1.05rem; border: 0; padding: 0; margin: 0 0 8px; }
-section.bilder .bildreihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+section.bilder .bildreihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
 section.bilder figure { margin: 0; }
 section.bilder img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linie); }
 section.bilder figcaption { font-size: .85rem; color: var(--leise, inherit); margin-top: 4px; }
