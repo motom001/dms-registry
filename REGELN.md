@@ -149,6 +149,7 @@ kuerzel: FR        # optional, nur mit symbol: höchstens 3 Großbuchstaben unte
 - **Vertrauen in einem Halbsatz**, wo es zählt: „ohne Internet“, „Das Original bleibt unverändert“, „sieht nur die verschlüsselte Sicherung“.
 - Du-Form, höchstens 300 Zeichen, zwei bis drei Sätze. Namen so, wie man sie in Ablago sieht („Aus Dokument ausfüllen“, Menü „Mappe“).
 - Technik, Messungen und Grenzen gehören ins README; die Paketseite zeigt sie unten unter „Für Fortgeschrittene und Entwickler“. Was das Paket mit Dateien macht, zeigt die Seite selbst als Bild „Was das Paket tut“ (aus den Schnittstellen im Manifest).
+- **Bilder kommen von selbst:** Bringt ein Vorlagen-Paket Beispiele mit, zeigt die Paketseite unter „So sieht es aus“ eine Beispiel-Mappe und die Liste dazu. Die Bilder nimmt die Handbuch-CI von Ablago mit der veröffentlichten Version auf; sie erscheinen mit dem nächsten Handbuch. Gute Beispiele sind damit auch das Aushängeschild des Pakets.
 
 ## Kurzanleitung
 

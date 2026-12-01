@@ -4,7 +4,7 @@
 
 Ein Query (?dms=…) ginge an GitHub Pages und stünde dort im Zugriffsprotokoll – das Fragment nicht.
 """
-import re, sys, unittest
+import json, re, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -337,3 +337,29 @@ class Kreise(unittest.TestCase):
         svg = z.zeichne(list(i), kanten, i, 'Kreis')
         self.assertEqual(schnitte(svg), [])
         self.assertEqual(svg.count('class="kante'), 6)
+
+
+class Paketbilder(unittest.TestCase):
+    """Bilder aus den Beispielen (Handbuch-CI von Ablago, pakete-aufnehmen.mjs) auf der Seite des Pakets."""
+
+    def test_laden_aus_datei_und_ohne_quelle(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            datei = Path(d) / 'index.json'
+            datei.write_text(json.dumps({'pakete': {'haus': {'version': '1.9.1', 'mappentyp': 'Immobilie',
+                                                                 'bilder': ['haus.png', 'haus-liste.png']},
+                                                        'kaputt': {'bilder': 'x'}}}), encoding='utf-8')
+            b = w.lade_paketbilder(str(datei))
+            self.assertEqual(list(b), ['haus'])
+            self.assertEqual(w.lade_paketbilder(''), {})
+            self.assertEqual(w.lade_paketbilder(str(Path(d) / 'fehlt.json')), {})
+
+    def test_abschnitt(self):
+        bilder = {'haus': {'version': '1.9.1', 'mappentyp': 'Immobilie', 'bilder': ['haus.png', 'haus-liste.png', '../x.png']}}
+        h = w.bilder_html({'id': 'haus', 'name': 'Haus'}, bilder)
+        self.assertIn('So sieht es aus', h)
+        self.assertIn(w.PAKETBILDER + 'haus.png', h)
+        self.assertIn(w.PAKETBILDER + 'haus-liste.png', h)
+        self.assertNotIn('../x.png', h)
+        self.assertIn('„Immobilie“', h)
+        self.assertEqual(w.bilder_html({'id': 'fahrzeuge', 'name': 'Fahrzeuge'}, bilder), '')

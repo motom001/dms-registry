@@ -148,6 +148,7 @@ kuerzel: FR        # optional, only with symbol: at most 3 capital letters at th
 - **Trust in half a sentence** where it matters: “without internet”, “the original stays unchanged”, “only sees the encrypted backup”.
 - Informal “du”, at most 300 characters, two or three sentences. Names as they appear in Ablago.
 - Technical details, measurements and limits belong in the README; the package page shows them at the bottom under “For advanced users and developers”. What the package does with files, the page shows itself as the picture “What the package does” (derived from the interfaces in the manifest).
+- **Pictures come by themselves:** If a template package brings examples, the package page shows an example folder and its list under “So sieht es aus” (what it looks like). Ablago's manual CI takes the pictures with the published version; they appear with the next manual. Good examples are therefore also the package's shop window.
 
 ## Quick guide
 
