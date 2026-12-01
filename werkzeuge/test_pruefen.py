@@ -501,7 +501,7 @@ class Inhalt(unittest.TestCase):
         self.assertIn('en', a['beschriftungen'])
         for p in ('haushalt', 'haus', 'vermietung', 'fahrzeuge'):
             m = yaml.safe_load((WURZEL / 'pakete' / p / 'manifest.yaml').read_text(encoding='utf-8'))
-            self.assertIn(m['abhaengigkeiten']['basis'], ('>=1.6.0', '>=1.7.0', '>=1.10.0'), p)
+            self.assertIn(m['abhaengigkeiten']['basis'], ('>=1.6.0', '>=1.7.0', '>=1.10.0', '>=1.13.0'), p)
             self.assertIn('basis:ablageort', (WURZEL / 'pakete' / p / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'), p)
 
     def test_unbekannter_dms_typ(self):
@@ -1399,6 +1399,36 @@ class FeldVerknuepft(unittest.TestCase):
         for teil in ('0.323.0', 'ueber', 'nur_wenn'):
             self.assertIn(teil, f)
 
+
+
+class FristenOrdner(unittest.TestCase):
+    """Elternsicht aus einer Abhängigkeit und Ordner ohne typen (dms-registry #231, DMS #1517/#1518)."""
+
+    ORDNER = WURZEL / 'pakete' / 'vertraege'
+
+    def pruefe(self, s, abh=('basis',), dms='>=0.341.0'):
+        return pruefen.pruefe_sicht_eltern(s, {'vertraege'}, set(abh), self.ORDNER, dms)
+
+    def test_ordner_unter_basis(self):
+        self.assertEqual(self.pruefe({'schluessel': 'fristen_vertraege', 'name': 'Verträge', 'eltern': 'basis:fristen'}), [])
+
+    def test_ohne_abhaengigkeit(self):
+        f = self.pruefe({'schluessel': 'x', 'name': 'x', 'eltern': 'basis:fristen', 'typen': ['vertrag']}, abh=())
+        self.assertTrue(any('nicht unter abhaengigkeiten' in x for x in f), f)
+
+    def test_unbekannte_ansicht_der_abhaengigkeit(self):
+        f = self.pruefe({'schluessel': 'x', 'name': 'x', 'eltern': 'basis:gibtsnicht', 'typen': ['vertrag']})
+        self.assertTrue(any('gibt es im Paket „basis“ nicht' in x for x in f), f)
+
+    def test_zu_altes_ablago(self):
+        f = self.pruefe({'schluessel': 'x', 'name': 'x', 'eltern': 'basis:fristen'}, dms='>=0.321.0')
+        self.assertTrue(any('erst ab 0.341.0' in x and 'anderen Paket' in x for x in f), f)
+        self.assertTrue(any('Ordner' in x for x in f), f)
+
+    def test_lokale_eltern_wie_bisher(self):
+        self.assertEqual(self.pruefe({'schluessel': 'x', 'name': 'x', 'eltern': 'vertraege', 'typen': ['vertrag']}, dms='>=0.321.0'), [])
+        f = self.pruefe({'schluessel': 'x', 'name': 'x', 'eltern': 'fehlt', 'typen': ['vertrag']})
+        self.assertTrue(any('Elternsicht „fehlt“ fehlt' in x for x in f), f)
 
 if __name__ == '__main__':
     unittest.main()

@@ -11,11 +11,18 @@
 - { schluessel: immobilien, name: Immobilien, eltern: haus, symbol: land-plot, typen: [immobilie], beschriftungen: { en: { name: "Properties" } } }
 - { schluessel: wartungen, name: Wartungen, eltern: haus, symbol: wrench, typen: [wartung], beschriftungen: { en: { name: "Maintenance" } } }
 - { schluessel: zaehlerstaende, name: Zählerstände, eltern: haus, symbol: gauge, typen: [zaehlerstand], beschriftungen: { en: { name: "Meter readings" } } }
+# Ab dms-registry #231: Fristen unter „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets.
+- schluessel: fristen_haus
+  name: Haus
+  beschreibung: Fristen aus dem Paket Haus
+  beschriftungen: { en: { name: "House", beschreibung: "Deadlines from the House package" } }
+  eltern: "basis:fristen"
+  symbol: house
 - schluessel: wartung_faellig
   name: Wartung fällig
   beschreibung: Wartungen, die in den nächsten 3 Monaten fällig sind oder schon überfällig
   beschriftungen: { en: { name: "Maintenance due", beschreibung: "Maintenance due in the next 3 months or already overdue" } }
-  eltern: haus
+  eltern: fristen_haus
   symbol: calendar-clock
   typen: [wartung]
   bedingungen:

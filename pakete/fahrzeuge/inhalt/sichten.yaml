@@ -20,11 +20,18 @@
   typen: [fahrzeug]
   bedingungen:
     - { feld: status, operator: einerVon, wert: { art: fest, wert: [zugelassen, vorübergehend abgemeldet] } }
+# Ab dms-registry #231: Fristen unter „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets.
+- schluessel: fristen_fahrzeuge
+  name: Fahrzeuge
+  beschreibung: Fristen aus dem Paket Fahrzeuge
+  beschriftungen: { en: { name: "Vehicles", beschreibung: "Deadlines from the Vehicles package" } }
+  eltern: "basis:fristen"
+  symbol: car
 - schluessel: hu_faellig
   name: HU fällig
   beschreibung: Fahrzeuge, deren Hauptuntersuchung in den nächsten 3 Monaten fällig oder schon überfällig ist
   beschriftungen: { en: { name: "MOT due", beschreibung: "Vehicles whose main inspection is due in the next 3 months or already overdue" } }
-  eltern: fahrzeuge
+  eltern: fristen_fahrzeuge
   symbol: calendar-clock
   typen: [fahrzeug]
   bedingungen:

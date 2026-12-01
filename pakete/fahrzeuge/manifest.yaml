@@ -3,7 +3,7 @@ schema: 1
 id: fahrzeuge
 name: Fahrzeuge
 herausgeber: app.ablago
-version: 2.13.1
+version: 2.14.0
 beschreibung: Auto, Motorrad, Wohnmobil und Anhänger mit HU-Termin, Halter, Fahrzeugbrief, Versicherung und allen Rechnungen – dazu die Vertragsarten Pkw-Kaufvertrag (mit Vorlage) und Leasing.
 autor:
   name: Thomas Meissner
@@ -20,7 +20,7 @@ lizenz: Apache-2.0
 # 0.293.2: Tipp mit Texten in texte/<sprache>/entdecken.json (Ablago #1307, Registry #227)
 # 0.335.0: Erkennungswörter (erkennung.woerter, dms #1714); 0.336.0: Datum mit Genauigkeit Monat (dms #1722) – Registry #277
 # 0.337.0: Erkennungsart code am Digitalen Untersuchungsbericht (dms #1723, Registry #301)
-dms: ">=0.337.0"
+dms: ">=0.341.0"
 # „So nutzt du es“ (dms-registry #164)
 kurzanleitung:
   de:
@@ -37,7 +37,7 @@ kurzanleitung:
     - Turn on the MOT reminder under automations to get a reminder one month before.
 abhaengigkeiten:
   # Ab 2.0.0 (dms-registry #163): Versicherung und Finanzierung aus Verträge, Rechnungen aus Rechnungen; Haushalt nicht mehr.
-  basis: ">=1.7.0"
+  basis: ">=1.13.0"
   vertraege: ">=1.12.0"
   rechnung_bestellung: ">=1.0.0"
 inhalt:

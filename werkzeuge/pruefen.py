@@ -104,6 +104,8 @@ DMS_KLASSIFIZIEREN_AB = (0, 226, 0)
 DMS_LEERSEITEN_AB = (0, 255, 0)
 # Schnittstelle dms:codes (QR-Codes und Strichcodes eines Dokuments, DMS #1723): ab 0.337.0.
 DMS_CODES_AB = (0, 337, 0)
+# Ansicht unter der Ansicht einer Abhängigkeit (eltern: "basis:fristen") und Ordner ohne typen (DMS #1517, #1518), ab 0.341.0.
+DMS_ORDNER_AB = (0, 341, 0)
 # Wortlisten (inhalt.wortlisten, DMS #356): gleichbedeutende Wörter für die Suche, ab DMS 0.127.0.
 DMS_WORTLISTEN_AB = (0, 127, 0)
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
@@ -2554,6 +2556,33 @@ def pruefe_etappe16(m: dict, typen: list) -> list[str]:
         fehler.append('archiv am Mappentyp kennt Ablago erst ab 0.237.0 – bitte dms: ">=0.237.0" angeben')
     return fehler
 
+def pruefe_sicht_eltern(s: dict, sichten: set, abh: set, ordner: Path, dms: str) -> list[str]:
+    """Elternsicht und Ordner (DMS #1517, #1518): `eltern` ist eine Ansicht dieses Pakets oder `paket:kennung` einer
+    Ansicht aus einer Abhängigkeit; eine Ansicht ohne `typen` ist ein Ordner. Beides ab Ablago 0.341.0."""
+    fehler: list[str] = []
+    wo = f'sichten/{s.get("schluessel")}'
+    eltern = s.get('eltern')
+    ab = dms_untergrenze(dms)
+    neu = ab is not None and ab >= DMS_ORDNER_AB
+    if isinstance(eltern, str) and ':' in eltern:
+        paket, kennung = eltern.split(':', 1)
+        if paket not in abh:
+            fehler.append(f'{wo}: Elternsicht „{eltern}“ – Paket „{paket}“ steht nicht unter abhaengigkeiten')
+        else:
+            datei = ordner.parent / paket / 'inhalt' / 'sichten.yaml'
+            if datei.exists():
+                fremd = {x.get('schluessel') for x in (yaml.safe_load(datei.read_text(encoding='utf-8')) or []) if isinstance(x, dict)}
+                if kennung not in fremd:
+                    fehler.append(f'{wo}: Elternsicht „{eltern}“ gibt es im Paket „{paket}“ nicht')
+        if not neu:
+            fehler.append(f'{wo}: Elternsicht aus einem anderen Paket kennt Ablago erst ab 0.341.0 – bitte dms: ">=0.341.0" angeben')
+    elif eltern and eltern not in sichten:
+        fehler.append(f'{wo}: Elternsicht „{eltern}“ fehlt')
+    if not s.get('typen') and not neu:
+        fehler.append(f'{wo}: Ordner (Ansicht ohne typen) kennt Ablago erst ab 0.341.0 – bitte dms: ">=0.341.0" angeben')
+    return fehler
+
+
 def pruefe(ordner: Path, basis: str | None) -> list[str]:
     fehler: list[str] = []
     vorlage = ordner.name == 'vorlage'
@@ -2697,8 +2726,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     for s in geladen.get('sichten', []):
         if not isinstance(s, dict):
             continue
-        if s.get('eltern') and s['eltern'] not in sichten:
-            fehler.append(f'sichten/{s.get("schluessel")}: Elternsicht „{s["eltern"]}“ fehlt')
+        fehler += pruefe_sicht_eltern(s, sichten, abh, ordner, str(m.get('dms', '')))
         for t in s.get('typen', []) or []:
             if t == ALLE_TYPEN:
                 # Ansicht über alle Mappentypen (DMS #725), z. B. „Favoriten“ – allein, ab Ablago 0.182.0.
