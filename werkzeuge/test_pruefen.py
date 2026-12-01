@@ -1272,6 +1272,66 @@ class Zeitraum(unittest.TestCase):
 
 
 
+class Erkennungswoerter(unittest.TestCase):
+    """erkennung.woerter (DMS #1714, ab 0.335.0) und genauigkeit monat (DMS #1722, ab 0.336.0); Registry #277."""
+
+    TYPEN = [{'schluessel': 'hu', 'felder': [
+        {'key': 'km', 'typ': 'zahl', 'erkennung': {'woerter': {'vor': ['(4)', 'km-Stand']}}},
+        {'key': 'ergebnis', 'typ': 'auswahl', 'optionen': ['ohne Mängel', 'geringe Mängel'],
+         'erkennung': {'art': 'auswahl', 'woerter': {'vor': ['(7)'], 'jeOption': {'ohne Mängel': ['ohne festgestellte Mängel']}}}},
+        {'key': 'naechste', 'typ': 'datum', 'genauigkeit': 'monat'},
+    ]}]
+
+    def test_gueltig(self):
+        self.assertEqual(pruefen.pruefe_woerter_und_genauigkeit(self.TYPEN, '>=0.336.0'), [])
+
+    def test_versionen(self):
+        fehler = pruefen.pruefe_woerter_und_genauigkeit(self.TYPEN, '>=0.334.0')
+        self.assertTrue(any('0.335.0' in f for f in fehler), fehler)
+        self.assertTrue(any('0.336.0' in f for f in fehler), fehler)
+        fehler = pruefen.pruefe_woerter_und_genauigkeit(self.TYPEN, '>=0.335.0')
+        self.assertEqual([f for f in fehler if '0.335.0' in f], [])
+        self.assertTrue(any('0.336.0' in f for f in fehler), fehler)
+
+    def test_falsche_felder(self):
+        typen = [{'schluessel': 'x', 'felder': [
+            {'key': 'ziel', 'typ': 'referenz', 'erkennung': {'woerter': {'vor': ['Kunde']}}},
+            {'key': 'text', 'typ': 'text', 'erkennung': {'woerter': {'jeOption': {'a': ['abc']}}}},
+            {'key': 'wahl', 'typ': 'auswahl', 'optionen': ['ja'], 'erkennung': {'woerter': {'jeOption': {'nein': ['nicht']}}}},
+            {'key': 'name', 'typ': 'text', 'genauigkeit': 'monat'},
+        ]}]
+        fehler = pruefen.pruefe_woerter_und_genauigkeit(typen, '>=0.336.0')
+        self.assertEqual(len(fehler), 4, fehler)
+
+    def test_schema(self):
+        import jsonschema
+        schema = json.loads((WURZEL / 'schema' / 'inhalt.schema.json').read_text(encoding='utf-8'))
+        typ = {'$ref': '#/$defs/mappentyp', '$defs': schema['$defs']}
+        basis = {'schluessel': 'probe', 'name': 'Probe', 'beschreibung': 'Probe.',
+                 'register': [{'key': 'allgemein', 'name': 'Allgemein', 'art': 'felder', 'felder': ['f']}]}
+        gut = {'key': 'f', 'label': 'F', 'typ': 'auswahl', 'optionen': ['ohne Mängel'],
+               'erkennung': {'woerter': {'vor': ['(7)'], 'jeOption': {'ohne Mängel': ['keine Mängel']}}}}
+        jsonschema.validate({**basis, 'felder': [gut]}, typ)
+        jsonschema.validate({**basis, 'felder': [{'key': 'f', 'label': 'F', 'typ': 'datum', 'genauigkeit': 'monat'}]}, typ)
+        for schlecht in ({**gut, 'erkennung': {'woerter': {'vor': ['GM']}}},          # unter 3 Zeichen zählt in Ablago nicht
+                         {**gut, 'erkennung': {'woerter': {'nach': ['Ergebnis']}}},
+                         {'key': 'f', 'label': 'F', 'typ': 'datum', 'genauigkeit': 'jahr'}):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate({**basis, 'felder': [schlecht]}, typ)
+
+    def test_fahrzeuge_hu(self):
+        """Registry #277: „ohne festgestellte Mängel“ führt zu „ohne Mängel“, nicht zu „geringe Mängel“ aus der Erläuterung."""
+        typen = yaml.safe_load((WURZEL / 'pakete' / 'fahrzeuge' / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
+        hu = {f['key']: f for f in next(t for t in typen if t['schluessel'] == 'hauptuntersuchung')['felder']}
+        je = hu['ergebnis']['erkennung']['woerter']['jeOption']
+        self.assertIn('ohne festgestellte Mängel', je['ohne Mängel'])
+        self.assertIn('ohne erkennbare Mängel', je['ohne Mängel'])
+        alle = {w.lower(): o for o, l in je.items() for w in l}
+        self.assertEqual(len(alle), sum(len(l) for l in je.values()), 'ein Wort gehört zu zwei Optionen')
+        self.assertIn('(4)', hu['kilometerstand']['erkennung']['woerter']['vor'])
+        self.assertEqual(hu['naechste_hu']['genauigkeit'], 'monat')
+
+
 class ErkennbarAnOffiziell(unittest.TestCase):
     """Jeder Mappentyp der offiziellen Pakete, der aus Post kommen kann, sagt, woran man ihn erkennt (Registry #254)."""
 

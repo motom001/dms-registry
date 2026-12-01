@@ -526,6 +526,54 @@ def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
             fehler.append('mappentypen: erkennung.endeVon und ausDatum kennt das DMS erst ab 0.321.0 – bitte dms: ">=0.321.0" angeben')
     return fehler
 
+# Erkennungswörter (DMS #1714, ab 0.335.0): erkennung.woerter.vor (nicht an Verweisfeldern) und erkennung.woerter.jeOption
+# (nur bei Auswahl, Schlüssel = feste Option). Ablago übergeht unbekannte Optionen und zu kurze Wörter still – hier ein Fehler,
+# damit nichts unbemerkt fehlt. Genauigkeit „Monat“ an Datumsfeldern (DMS #1722, ab 0.336.0).
+DMS_ERKENNUNGSWOERTER_AB = (0, 335, 0)
+DMS_DATUM_MONAT_AB = (0, 336, 0)
+
+
+def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
+    """erkennung.woerter passend zur Feldart und zu den Optionen; genauigkeit nur an Datumsfeldern; Mindestversionen."""
+    fehler: list[str] = []
+    woerter = monat = False
+    for t in typen:
+        if not isinstance(t, dict):
+            continue
+        for f in t.get('felder') or []:
+            if not isinstance(f, dict):
+                continue
+            wo = f'mappentypen/{t.get("schluessel")}/{f.get("key")}'
+            if 'genauigkeit' in f:
+                if f.get('typ') != 'datum':
+                    fehler.append(f'{wo}: genauigkeit gibt es nur an Datumsfeldern')
+                elif f['genauigkeit'] == 'monat':
+                    monat = True
+            e = f.get('erkennung')
+            w = e.get('woerter') if isinstance(e, dict) else None
+            if not isinstance(w, dict):
+                continue
+            woerter = True
+            if w.get('vor') and f.get('typ') == 'referenz':
+                fehler.append(f'{wo}: erkennung.woerter.vor gibt es nicht an Verweisfeldern')
+            je = w.get('jeOption')
+            if je is None:
+                continue
+            if f.get('typ') != 'auswahl':
+                fehler.append(f'{wo}: erkennung.woerter.jeOption gibt es nur bei Feldart „auswahl“')
+                continue
+            optionen = {str(o) for o in f.get('optionen') or []}
+            for o in (je if isinstance(je, dict) else {}):
+                if o not in optionen:
+                    fehler.append(f'{wo}: erkennung.woerter.jeOption nennt „{o}“, das ist keine Option des Felds')
+    ab = dms_untergrenze(dms_bereich) if (woerter or monat) else None
+    if woerter and (ab is None or ab < DMS_ERKENNUNGSWOERTER_AB):
+        fehler.append('mappentypen: erkennung.woerter kennt das DMS erst ab 0.335.0 – bitte dms: ">=0.335.0" angeben')
+    if monat and (ab is None or ab < DMS_DATUM_MONAT_AB):
+        fehler.append('mappentypen: genauigkeit monat kennt das DMS erst ab 0.336.0 – bitte dms: ">=0.336.0" angeben')
+    return fehler
+
+
 # Text → Verweis (DMS #534, ab 0.120.0): Ein Verweisfeld nennt mit aus_text das bisherige Textfeld. Das DMS legt den
 # Verweis beim Update zusätzlich an; der Administrator wandelt die Angaben danach mit Vorschau um.
 DMS_AUS_TEXT_AB = (0, 120, 0)
@@ -2638,6 +2686,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
 
     fehler += pruefe_erkennung(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))
     fehler += pruefe_zeitraum(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))
+    fehler += pruefe_woerter_und_genauigkeit(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))
     fehler += pruefe_beschriftungen(geladen.get('mappentypen', []) or [], geladen.get('sichten', []) or [])
     fehler += pruefe_sichtsymbole(geladen.get('sichten', []) or [])
     fehler += pruefe_aus_text(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))

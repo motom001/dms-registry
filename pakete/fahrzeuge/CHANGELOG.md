@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.13.0
+
+- **Hauptuntersuchung:** „Aus Dokument ausfüllen“ erkennt das **Ergebnis** auch, wenn der Bericht es anders schreibt als die Auswahl, etwa „ohne festgestellte Mängel“ oder „ohne erkennbare Mängel“. Erläuterungen wie „Geringe Mängel sind …“ weiter unten auf dem Bericht bestimmen das Ergebnis nicht mehr (#277).
+- **Hauptuntersuchung:** **Kilometerstand**, **Nächste HU** und **Nachprüfung bis** werden hinter den üblichen Angaben des Berichts gefunden: „(4) km-Stand“, „(8) Nächste HU“, „bis zum“.
+- **Nächste HU** und **HU fällig** brauchen nur Monat und Jahr, so wie auf der Plakette, und zeigen „04/2028“. Schon eingetragene Daten bleiben erhalten.
+- Braucht Ablago 0.337.0 (wie bisher).
+
 ## 2.12.0
 
 - **Hauptuntersuchung:** Den **Digitalen Untersuchungsbericht** trägt „Aus Dokument ausfüllen“ direkt aus dem QR-Code auf dem HU-Bericht ein (Erkennungsart Code, nur QR-Codes mit einem Link zu kba-online.de/dub). Dafür braucht es das Paket **Barcodes** und Ablago 0.337.0 (#301).

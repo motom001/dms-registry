@@ -31,9 +31,10 @@
     - { key: halter_verweis, label: Halter, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: halter, hilfe: Wer im Fahrzeugschein steht – eine Person aus dem Paket Basis, beschriftungen: { en: { label: "Keeper", hilfe: "Who is named in the registration certificate – a person from the Basis package" } }  }
     - key: hu_faellig
       label: HU fällig
-      beschriftungen: { en: { label: "MOT due", hilfe: "Next main inspection (sticker; the month is enough – then use the first of the month). The included automation reminds the person responsible one month before." } }
+      beschriftungen: { en: { label: "MOT due", hilfe: "Next main inspection as on the sticker – month and year are enough. The included automation reminds the person responsible one month before." } }
       typ: datum
-      hilfe: Nächste Hauptuntersuchung (Plakette, Monat genügt – dann den Monatsersten). Die mitgelieferte Automatisierung erinnert einen Monat vorher den Verantwortlichen.
+      genauigkeit: monat
+      hilfe: Nächste Hauptuntersuchung wie auf der Plakette – Monat und Jahr genügen. Die mitgelieferte Automatisierung erinnert einen Monat vorher den Verantwortlichen.
       frist: { vorlauf: 1, einheit: monate }
     # Ab 2.3.0 (dms-registry #227): An- und Abmeldung als Felder, kein eigener Typ. Papiere sind Dokumente am Fahrzeug.
     - key: status
@@ -104,15 +105,23 @@
     - { key: geprueft_am, label: Geprüft am, typ: datum, max: heute, erkennung: { art: datum }, beschriftungen: { en: { label: "Inspected on" } } }
     - { key: pruefstelle, label: Prüfstelle, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "TÜV, DEKRA, GTÜ, KÜS oder die Werkstatt", beschriftungen: { en: { label: "Testing body", hilfe: "TÜV, DEKRA, GTÜ, KÜS or the garage" } } }
     - { key: pruefbericht_nr, label: Prüfbericht-Nr., typ: text, maxLen: 40, erkennung: { art: nummer }, beschriftungen: { en: { label: "Report no." } } }
-    - { key: kilometerstand, label: Kilometerstand, typ: zahl, min: 0, beschriftungen: { en: { label: "Mileage" } } }
+    # Ab 2.13.0 (Registry #277): Erkennungswörter. „(4)“, „(7)“, „(8)“ sind die Union Codes nach Anhang II der
+    # Richtlinie 2014/45/EU und bei allen Prüforganisationen gleich; die Wörter daneben unterscheiden sich.
+    - { key: kilometerstand, label: Kilometerstand, typ: zahl, min: 0, erkennung: { woerter: { vor: ["(4)", km-St., km-Stand] } }, beschriftungen: { en: { label: "Mileage" } } }
     - key: ergebnis
-      erkennung: { art: auswahl }
+      erkennung:
+        art: auswahl
+        woerter:
+          vor: ["(7)", Ergebnis]
+          jeOption:
+            ohne Mängel: [ohne festgestellte Mängel, ohne erkennbare Mängel, keine Mängel, mängelfrei]
       label: Ergebnis
       beschriftungen: { en: { label: "Result", optionen: { "ohne Mängel": "no defects", "geringe Mängel": "minor defects", "erhebliche Mängel": "major defects", "gefährliche Mängel": "dangerous defects", "verkehrsunsicher": "unroadworthy", "unmittelbare Verkehrsgefährdung": "immediate danger to traffic" } } }
       typ: auswahl
       optionen: [ohne Mängel, geringe Mängel, erhebliche Mängel, gefährliche Mängel, verkehrsunsicher, unmittelbare Verkehrsgefährdung]
     - key: nachpruefung_bis
       label: Nachprüfung bis
+      erkennung: { woerter: { vor: [bis zum, Nachprüfung bis] } }
       beschriftungen: { en: { label: "Re-inspection by", hilfe: "With major or dangerous defects within one month. The included automation reminds you a week before." } }
       typ: datum
       hilfe: Bei erheblichen oder gefährlichen Mängeln innerhalb eines Monats. Die mitgelieferte Automatisierung erinnert eine Woche vorher.
@@ -142,7 +151,7 @@
     - { key: hsn, label: Herstellerschlüssel (HSN), typ: text, maxLen: 4, muster: "[0-9]{4}", hilfe: Laut Bericht – kommt ans Fahrzeug, wenn es dort fehlt, beschriftungen: { en: { label: "Manufacturer code (HSN)", hilfe: "According to the report – copied to the vehicle if missing there" } } }
     - { key: tsn, label: Typschlüssel (TSN), typ: text, maxLen: 3, muster: "[A-Z0-9]{3}", hilfe: Laut Bericht – kommt ans Fahrzeug, wenn es dort fehlt, beschriftungen: { en: { label: "Type code (TSN)", hilfe: "According to the report – copied to the vehicle if missing there" } } }
     - { key: zul_gesamtmasse, label: Zulässige Gesamtmasse (kg), typ: zahl, min: 0, hilfe: Laut Bericht, beschriftungen: { en: { label: "Permissible total mass (kg)", hilfe: "According to the report" } } }
-    - { key: naechste_hu, label: Nächste HU, typ: datum, hilfe: "Von der Plakette – der Monat genügt, dann den Monatsersten. Die Automatisierung „Nächste HU ans Fahrzeug übernehmen“ trägt es am Fahrzeug unter „HU fällig“ ein.", beschriftungen: { en: { label: "Next inspection", hilfe: "From the sticker – the month is enough, then use the first. The automation “Copy next inspection to the vehicle” enters it on the vehicle under “MOT due”." } } }
+    - { key: naechste_hu, label: Nächste HU, typ: datum, genauigkeit: monat, erkennung: { woerter: { vor: ["(8)", Nächste HU, nächste HU fällig] } }, hilfe: "Von der Plakette – Monat und Jahr genügen. Die Automatisierung „Nächste HU ans Fahrzeug übernehmen“ trägt es am Fahrzeug unter „HU fällig“ ein.", beschriftungen: { en: { label: "Next inspection", hilfe: "From the sticker – month and year are enough. The automation “Copy next inspection to the vehicle” enters it on the vehicle under “MOT due”." } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [fahrzeug, art_untersuchung, typ_untersuchung, geprueft_am, pruefstelle, pruefbericht_nr, kilometerstand, ergebnis, pruefplakette, wiedervorfuehrung, nachpruefung_bis, maengel, naechste_hu, naechste_sp, kosten, digitaler_bericht], beschriftungen: { en: { name: "General" } } }
     - { key: fahrzeugdaten, name: Fahrzeugdaten laut Bericht, art: felder, felder: [hsn, tsn, zul_gesamtmasse], beschriftungen: { en: { name: "Vehicle data per report" } } }
@@ -227,7 +236,7 @@
       optionen: [Erstzulassung, Umzug, Halterwechsel, Saisonkennzeichen, Eintragung nach § 19/§ 21, Wiederzulassung, Ersatz bei Verlust, Sonstiges]
       beschriftungen: { en: { label: "Reason", optionen: { "Erstzulassung": "First registration", "Umzug": "Move", "Halterwechsel": "Change of keeper", "Saisonkennzeichen": "Seasonal plate", "Eintragung nach § 19/§ 21": "Entry after § 19/§ 21", "Wiederzulassung": "Re-registration", "Ersatz bei Verlust": "Replacement after loss", "Sonstiges": "Other" } } }
     - { key: ersetzt, label: Ersetzt, typ: referenz, ziel: zulassungsbescheinigung, verweisart: bezug, auswahlFilter: [{ art: feld, feld: fahrzeug, op: zeigtAuf, wert: { art: eigenesFeld, feld: fahrzeug } }], hilfe: Die vorige Bescheinigung desselben Teils – sie gilt dann nicht mehr, beschriftungen: { en: { label: "Replaces", hilfe: "The previous certificate of the same part – it no longer applies" } } }
-    - { key: naechste_hu, label: Nächste HU, typ: datum, hilfe: Feld X (nur Teil I) – Monat genügt, dann den Monatsersten, beschriftungen: { en: { label: "Next inspection", hilfe: "Field X (part I only) – the month is enough, then use the first" } } }
+    - { key: naechste_hu, label: Nächste HU, typ: datum, genauigkeit: monat, hilfe: Feld X (nur Teil I) – Monat und Jahr genügen, beschriftungen: { en: { label: "Next inspection", hilfe: "Field X (part I only) – month and year are enough" } } }
     - { key: hsn, label: Herstellerschlüssel (HSN), typ: text, maxLen: 4, muster: "[0-9]{4}", hilfe: Feld 2.1, beschriftungen: { en: { label: "Manufacturer code (HSN)", hilfe: "Field 2.1" } } }
     - { key: tsn, label: Typschlüssel (TSN), typ: text, maxLen: 3, muster: "[A-Z0-9]{3}", hilfe: Feld 2.2, die ersten drei Zeichen, beschriftungen: { en: { label: "Type code (TSN)", hilfe: "Field 2.2, the first three characters" } } }
     - { key: typgenehmigung, label: Typgenehmigung, typ: text, maxLen: 35, hilfe: Feld K, beschriftungen: { en: { label: "Type approval", hilfe: "Field K" } } }
