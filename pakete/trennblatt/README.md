@@ -92,7 +92,7 @@ Den größten Teil der Zeit braucht Ablago, um die Seiten zu rastern. Mit dem St
 
 ## Voraussetzungen
 
-- Ablago **0.286.0** oder neuer (Prüfregel für den Barcode; Version 1.1.1 läuft ab 0.94.0: Paket-Läufer, Seite als Graustufenbild, Post teilen per API, Archivnummer per API, Recht nur für Post).
+- Ablago **0.286.0** oder neuer (Prüfregel für den Barcode).
 
 ## Für Entwickler
 

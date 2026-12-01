@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.1
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.0.0
 
 - Erste Fassung (dms-registry #294), löst **QR-Code lesen** ab.

@@ -47,14 +47,14 @@ Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:
 
 ## Einstellungen
 
-Unter **Werkbank → Pakete → PDF/A → Einstellungen** kreuzt du unter „Archivfassung anlegen für …“ an, was eine Archivfassung bekommt (Ablago ab 0.176.0):
+Unter **Werkbank → Pakete → PDF/A → Einstellungen** kreuzt du unter „Archivfassung anlegen für …“ an, was eine Archivfassung bekommt:
 
 | Einstellung | Standard | Bedeutung |
 | --- | --- | --- |
 | PDFs mit Text | an | z. B. Online-Rechnungen, Kontoauszüge. Aus spart Platz; diese PDFs bleiben dann nur im Original. |
 | Gescannte PDFs | an | PDFs ohne Text oder nur mit Text auf einzelnen Seiten. Den Text liefert das Paket Texterkennung. |
 | Fotos und Bilder | an | Immer .jpg, .jpeg und .png; mit dem Paket Bildformate auch .tif, .tiff, .webp, .gif und .bmp. Den Text liefert das Paket Texterkennung. |
-| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. Ablago mit der Art `emails` (DMS #946). |
+| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. Braucht Ablago ab 0.221.0. |
 
 Was du abwählst, steht am Dokument als „ausgelassen – laut Einstellung“. Kreuzt du eine Art später an, holt Ablago die Dokumente nach.
 
@@ -112,7 +112,7 @@ E-Mails aus den Testdateien (`tests/beispiele.py`): eine Seite in 10–25 ms, di
 - Ablago **0.149.0** oder neuer (Schnittstelle „Archivfassung ablegen“, `dms:archivfassung`).
 - Für Scans und Fotos: das Paket [Texterkennung](../texterkennung/) **2.2.0** oder neuer (Wortpositionen). Ohne Text bekommt ein Scan keine Archivfassung.
 - Für TIFF, WebP, GIF und BMP: das Paket [Bildformate](../bildformate/).
-- Für E-Mails: Ablago mit der Archiv-Art `emails` (ab 0.221.0, [DMS #946](https://github.com/motom001/dms/issues/946)). Das Paket [Office und E-Mail](../office_email/) braucht es dafür nicht.
+- Für E-Mails: Ablago ab 0.221.0. Das Paket [Office und E-Mail](../office_email/) braucht es dafür nicht.
 
 ## Warum so gebaut? (Werkzeug und Lizenz)
 

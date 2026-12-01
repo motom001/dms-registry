@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.3
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.5.2
 
 - Wortlaut „Dienste im Netz“ statt „für KI-Dienste zugelassen“; README sagt, was der Anbieter mit den Daten tut, mit Link zu den Bedingungen von Anthropic (dms-registry #262).

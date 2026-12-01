@@ -62,7 +62,7 @@ Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist na
 
 ## Voraussetzungen
 
-- Ablago ab 0.245.3: Aktionen im Menü „Mappe“, Zeitraum, Anzeige-Bedingungen, mehrere Ziele, berechnete Felder, „Paket nach Zeitplan ausführen“, Vorbelegen, Vorgaben und eigene Organisation (Etappe 15).
+- Ablago ab 0.245.3
 - Paket Basis ab 1.7.0.
 
 ## Rechte und Netzwerkzugriff

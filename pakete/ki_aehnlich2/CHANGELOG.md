@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.1
+
+- README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
+
 ## 1.0.0
 
 - **Erste Fassung** (dms-registry #243, Messung in #242): KI lokal – Ähnlichkeit mit dem Transformer multilingual-e5-small statt eines statischen Modells. An echten Volltexten des Satzes „Lebensläufe“ findet die Suche das richtige Dokument öfter unter den ersten 5 (70–76 statt 64 %). „Wohin gehört das?“ ist kaum besser (Prüfstand 63,2 statt 61,6 %), lässt sich aber von einem übergroßen Mappentyp seltener ablenken.

@@ -6,7 +6,7 @@ Es löst das Paket **QR-Code lesen** ab (siehe [Umstieg von QR-Code lesen](#umst
 
 ## So arbeitet es
 
-**Codes am Dokument** (Schnittstelle `dms:codes`, dms #1723):
+**Codes am Dokument** (Schnittstelle `dms:codes`):
 
 1. Kommt ein Dokument dazu (oder eine neue Fassung), fragt Ablago das Paket im Hintergrund nach den Codes – einmal je Datei. Bei älteren Dokumenten fragt Ablago beim ersten **Aus Dokument ausfüllen**.
 2. Das Paket holt die Seiten als Bild (Scans mit 300 dpi, Fotos in voller Größe) und liest **alle Codes auf allen Seiten** (bis 40 Seiten und etwa 20 Sekunden je Dokument), Seite für Seite von oben nach unten.

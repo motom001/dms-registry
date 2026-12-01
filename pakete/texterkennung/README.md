@@ -11,11 +11,11 @@ Seit Ablago 0.133 liest Ablago selbst nur noch die **Textebene** von PDFs (poppl
 3. **Mit Text aus dem PDF** bleibt dieser Text stehen – außer „Vorhandenen Volltext verwerfen und neu erkennen“ ist an. Stecken in einem PDF neben Textseiten auch gescannte Seiten, erkennt das Paket nur diese und setzt ihren Text an ihrer Stelle zwischen die Textseiten.
 4. **Werkbank → Pakete → Text aus PDF und Texterkennung → Wartungsoperationen → Volltext neu erzeugen → Für alle Dokumente** erkennt immer neu, auch wenn der Haken aus ist – etwa nach einem neuen Sprach-Zusatzpaket.
 
-Je Seite erkennt das Paket die **Lage** (quer, auf dem Kopf) und die **Schrift** und richtet die Seite vor dem Lesen auf. Bei **Sprache: Automatisch** erkennt es die **Sprache jeder Seite** (seit 2.1.0): Es liest die Seite zuerst in der Sprache der Seite davor (am Anfang Deutsch), erkennt die Sprache des Texts und liest die Seite in der erkannten Sprache ein zweites Mal, wenn es eine andere ist und ihre Sprachdaten da sind – das sicherere Ergebnis gilt. Stehen auf einer Seite zwei Sprachen, liest es sie zusätzlich mit beiden zugleich; ist das deutlich sicherer (mindestens 2 Prozentpunkte), gilt diese Lesung als **Mischseite**.
+Je Seite erkennt das Paket die **Lage** (quer, auf dem Kopf) und die **Schrift** und richtet die Seite vor dem Lesen auf. Bei **Sprache: Automatisch** erkennt es die **Sprache jeder Seite**: Es liest die Seite zuerst in der Sprache der Seite davor (am Anfang Deutsch), erkennt die Sprache des Texts und liest die Seite in der erkannten Sprache ein zweites Mal, wenn es eine andere ist und ihre Sprachdaten da sind – das sicherere Ergebnis gilt. Stehen auf einer Seite zwei Sprachen, liest es sie zusätzlich mit beiden zugleich; ist das deutlich sicherer (mindestens 2 Prozentpunkte), gilt diese Lesung als **Mischseite**.
 
 Ablago bekommt den Text mit den **Sprachen je Seite**: Am Dokument steht dann z. B. „Deutsch, enthält auch Französisch“, die Suche nimmt je Seite die Wortstämme ihrer Sprache, und wechselt die Sprache zwischen zwei Seiten ganz, schlägt Ablago an der Post „Post teilen?“ vor (geteilt wird nie von selbst). Fehlen Sprachdaten (z. B. Französisch), steht das im Ergebnis und im Protokoll des Pakets: „Sprachdaten fehlen: fra (Zusatzpaket texterkennung.fra)“.
 
-Seit 2.2.0 bekommt Ablago zu jedem erkannten Wort auch seine **Lage auf der Seite** (Wortpositionen). Damit legt das Paket [PDF/A](../pdfa/) die unsichtbare Textebene seiner Archivfassung genau auf die Wörter – Suchen und Markieren treffen dort das gedruckte Wort. Hat das Paket eine Seite zum Lesen gedreht, rechnet es die Lage auf die Seite zurück, wie Ablago sie zeigt. Ältere Ablago-Versionen übergehen die Angabe; nimmt eine Ablago-Version sie nicht an (bis 0.144 höchstens 2 MB je Anfrage), schickt das Paket den Text ohne sie.
+Ablago bekommt zu jedem erkannten Wort auch seine **Lage auf der Seite** (Wortpositionen). Damit legt das Paket [PDF/A](../pdfa/) die unsichtbare Textebene seiner Archivfassung genau auf die Wörter – Suchen und Markieren treffen dort das gedruckte Wort. Hat das Paket eine Seite zum Lesen gedreht, rechnet es die Lage auf die Seite zurück, wie Ablago sie zeigt.
 
 Lange Dokumente erkennt es **abschnittsweise**: Nach etwa einer Minute gibt es seinen Stand an den Läufer zurück, der es gleich wieder aufruft. Die Zeitgrenze des Läufers (2 Minuten je Aufruf) greift so nicht.
 
@@ -49,7 +49,7 @@ Wer in Version 1 „Nur Dokumente ohne Text“ ausgeschaltet hatte, schaltet nac
 
 ## Weitere Sprachen
 
-Im Paket stecken Deutsch, Englisch und die Lageerkennung (osd). Weitere Sprachen kommen als **Zusatzpakete** `texterkennung.<sprache>` dazu (bis Ablago 0.228 `texterkennung_<sprache>`): [Französisch](../texterkennung.fra/), [Spanisch](../texterkennung.spa/), [Italienisch](../texterkennung.ita/), [Niederländisch](../texterkennung.nld/), [Portugiesisch](../texterkennung.por/), [Polnisch](../texterkennung.pol/), [Türkisch](../texterkennung.tur/), [Russisch](../texterkennung.rus/), [Ukrainisch](../texterkennung.ukr/), [Arabisch](../texterkennung.ara/). Ein Zusatzpaket hängt von diesem Paket ab; Ablago gibt diesem Paket seine Sprachdaten (`texterkennung.fra/fra.traineddata`; ab 2.5.0 liest das Paket auch die frühere Form `texterkennung_fra/…`). So bleibt jedes Paket weit unter der Grenze von 32 MB.
+Im Paket stecken Deutsch, Englisch und die Lageerkennung (osd). Weitere Sprachen kommen als **Zusatzpakete** `texterkennung.<sprache>` dazu: [Französisch](../texterkennung.fra/), [Spanisch](../texterkennung.spa/), [Italienisch](../texterkennung.ita/), [Niederländisch](../texterkennung.nld/), [Portugiesisch](../texterkennung.por/), [Polnisch](../texterkennung.pol/), [Türkisch](../texterkennung.tur/), [Russisch](../texterkennung.rus/), [Ukrainisch](../texterkennung.ukr/), [Arabisch](../texterkennung.ara/). Ein Zusatzpaket hängt von diesem Paket ab; Ablago gibt diesem Paket seine Sprachdaten (`texterkennung.fra/fra.traineddata`). So bleibt jedes Paket weit unter der Grenze von 32 MB.
 
 ## Messung
 
@@ -83,7 +83,7 @@ Vergleich mit der früheren eingebauten Texterkennung von Ablago (bis 0.133: Tes
 
 ## Voraussetzungen
 
-- Ablago **0.139.0** oder neuer; die Wortpositionen nutzt erst Ablago **0.149.0** (Archivfassung) (Sprachen je Seite, Text je Seite bei gemischten PDFs); seit 0.133.0: Ereignis „Volltext fertig“ auch ohne Text, Recht „Texterkennung übernehmen“, Fortsetzung langer Aufgaben, Seitenbild für JPEG und PNG, Daten aus Zusatzpaketen. Für ältere Ablago-Versionen bleibt Version 2.0.0 im Katalog.
+- Ablago **0.139.0** oder neuer; die Wortpositionen für die Archivfassung nutzt Ablago ab **0.149.0**.
 
 ## Für Entwickler
 

@@ -66,9 +66,9 @@ Unter **Werkbank → Pakete → Leerseiten → Einstellungen**:
 | Nur Post aus diesen Kanälen | Scan, Eingangsordner, Hochgeladen | leer = alle Kanäle; E-Mails bringen selten leere Seiten mit |
 | Höchstens so viele Seiten | 100 | 1–400. Längere Dokumente prüft das Paket nicht (Zeitgrenze des Paket-Läufers). |
 
-**Trennblatt:** Das Paket [Trennblatt](../trennblatt/) erkennt die leere Rückseite eines Trennblatts seit seiner Version 1.1.0 mit derselben Erkennung (Stufe „vorsichtig“) und lässt sie gleich beim Teilen weg. Das doppelt sich nicht: *Leerseiten* sieht danach nur noch die Seiten der Briefe.
+**Trennblatt:** Das Paket [Trennblatt](../trennblatt/) erkennt die leere Rückseite eines Trennblatts mit derselben Erkennung (Stufe „vorsichtig“) und lässt sie gleich beim Teilen weg. Das doppelt sich nicht: *Leerseiten* sieht danach nur noch die Seiten der Briefe.
 
-**Ausprobieren:** Einen Reiter „Ausprobieren“ (Dokument hochladen, ohne dass sich etwas ändert) gibt es in Ablago noch nicht (dms #1004). Bis dahin: eine Probeseite als neue Post hochladen und die Markierung ansehen – solange du nicht übernimmst, ändert sich nichts.
+**Ausprobieren:** Einen Reiter „Ausprobieren“ (Dokument hochladen, ohne dass sich etwas ändert) hat dieses Paket noch nicht. Bis dahin: eine Probeseite als neue Post hochladen und die Markierung ansehen – solange du nicht übernimmst, ändert sich nichts.
 
 ## Voraussetzungen
 

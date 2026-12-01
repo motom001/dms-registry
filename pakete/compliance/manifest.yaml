@@ -7,7 +7,7 @@ schema: 1
 id: compliance
 name: Compliance
 herausgeber: app.ablago
-version: 1.0.0
+version: 1.0.1
 beschreibung: "Selbstkontrolle: Verfahrensdokumentation, Datenschutz, Nachweise. Du beschreibst einmal, wie ihr arbeitet; Ablago hält jeden Monat fest, wie es eingerichtet ist und was passiert ist. Du entscheidest, welche Bereiche das Paket lesen darf."
 autor:
   name: Thomas Meissner

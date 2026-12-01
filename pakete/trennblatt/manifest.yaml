@@ -2,7 +2,7 @@
 schema: 1
 id: trennblatt
 name: Trennblatt
-version: 1.2.0
+version: 1.2.1
 beschreibung: Teilt einen Stapel Briefe, die du in einem Rutsch gescannt hast, an ausgedruckten Trennblättern in einzelne Post auf; die Trennblätter fallen weg. Ein Aufkleber mit Archivnummer auf einem Brief trägt die Nummer gleich ein. Ohne Internet.
 autor:
   name: Thomas Meissner

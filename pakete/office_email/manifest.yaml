@@ -3,7 +3,7 @@
 schema: 1
 id: office_email
 name: Office und E-Mail
-version: 1.1.4
+version: 1.1.5
 beschreibung: Macht Word-, Excel-, PowerPoint- und OpenDocument-Dateien, Textdateien und E-Mails (.eml, .msg) durchsuchbar. Makros und eingebettete Inhalte führt es nie aus; es läuft abgeschottet und ohne Internet.
 autor:
   name: Thomas Meissner

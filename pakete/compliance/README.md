@@ -72,7 +72,7 @@ Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ab
 
 ## Voraussetzungen
 
-- Ablago ab 0.305.0 (Tipps mit Verweis ins Handbuch); darin ab 0.287.0 Einrichtung und Nachweise als Daten (DMS #1053), Freigabe je Bereich (#1054), Archivmodus am Mappentyp aus dem Paket (#1051), Zusammengesetzt (#1050), berechnete Felder (#1034), Anzeige-Bedingungen und „beruflich genutzt“ (#1032, #1033), „Paket nach Zeitplan ausführen“ (#1082).
+- Ablago ab 0.305.0
 - Keine anderen Pakete.
 
 ## Rechte und Netzwerkzugriff
@@ -85,7 +85,7 @@ Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ab
 
 ## Noch nicht in diesem Paket
 
-- PDF zum Lesen je Stand (kommt mit „Text setzen“, DMS #1040), Gesamtdokumentation als ein PDF.
+- PDF zum Lesen je Stand (kommt mit „Text setzen“), Gesamtdokumentation als ein PDF.
 - Abgleich von Soll und Ist, z. B. „Probe-Wiederherstellung überfällig“.
 - Datenschutz des Betriebs (Verzeichnis von Verarbeitungstätigkeiten, TOM, Datenpannen, Betroffenenanfragen) – eigenes späteres Paket.
 
@@ -99,4 +99,4 @@ Die Haken „Einrichtung lesen“ und „Nachweise lesen“ je Bereich stellt Ab
 | [`code/compliance.cpp`](code/compliance.cpp) | Ablauf, Lesen und Schreiben über die API, Speicher des Pakets |
 | [`tests/stand_test.cpp`](tests/stand_test.cpp) | läuft nativ in `code/bauen.sh` |
 | [`tests/einstellungen_test.py`](tests/einstellungen_test.py) | Manifest und `bereiche.h` passen zusammen |
-| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago (Schnittstellen aus DMS #1053 wie in Ablago 0.287.0) |
+| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago (Schnittstellen wie in Ablago 0.287.0) |

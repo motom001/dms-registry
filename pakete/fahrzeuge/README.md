@@ -6,24 +6,24 @@ Das Paket **Fahrzeuge** bringt den Mappentyp **Fahrzeug** und die Vertragsarten 
 
 | Mappentyp | wofür | wichtige Felder | Frist |
 | --- | --- | --- | --- |
-| Fahrzeug | Pkw, Motorrad, Wohnmobil, Anhänger, E-Bike | Bezeichnung, Art, Kennzeichen (eindeutig), Fahrzeug-Identnummer, Erstzulassung, Halter (Person), Verantwortlich, Versicherung, Finanzierung/Leasing | **HU fällig** (einen Monat vorher) |
-| Hauptuntersuchung (ab 2.3.0) | Prüfbericht der HU oder Sicherheitsprüfung | Fahrzeug, Art und Typ der Untersuchung, geprüft am, Prüfstelle, Bericht-Nr., Kilometerstand, Ergebnis, Prüfplakette, Wiedervorführung, Mängel und Hinweise, nächste HU/SP, Kosten, Link zum Digitalen Untersuchungsbericht; Register *Fahrzeugdaten laut Bericht* (HSN, TSN, Gesamtmasse) | **Nachprüfung bis** (nur bei erheblichen oder gefährlichen Mängeln, eine Woche vorher) |
-| Gutachten / Abnahme (ab 2.9.0) | Vollgutachten, Änderungsabnahme, Oldtimer-Gutachten, ABE, Teilegutachten | Fahrzeug, Art (amtliche Liste), Gutachtennummer, Datum, Prüforganisation, Gegenstand, Eintragung nötig / eingetragen am, **Passt zum Fahrzeug** | – |
-| Zulassungsbescheinigung (ab 2.9.0) | Fahrzeugschein (Teil I) oder Fahrzeugbrief (Teil II), jede Ausgabe einzeln | Fahrzeug, Teil, Nummer, ausgestellt am, Kennzeichen, Anlass, **ersetzt**, nächste HU, technische Daten | – |
-| Fahrzeugpapiere (ab 2.9.0) | CoC, Abmeldebescheinigung, Fahrzeugschein und -brief von vor 2005 | Fahrzeug, Art, Datum, Verbleib Original | – |
-| Rückruf (ab 2.9.0) | Rückrufaktion: Anschreiben, Erinnerung, Bestätigung der Werkstatt | Fahrzeug, Rückrufcode, KBA-Referenznummer, Grund, Status, durchgeführt am, Werkstatt | **Durchführen bis** (14 Tage vorher) |
+| Fahrzeug | Pkw, Motorrad, Wohnmobil, Anhänger, Lkw, Zugmaschine, E-Bike | Bezeichnung, Art, Kennzeichen (eindeutig), Fahrzeug-Identnummer, Erstzulassung, Halter (Person), Verantwortlich, Versicherung, Finanzierung/Leasing | **HU fällig** (einen Monat vorher) |
+| Hauptuntersuchung | Prüfbericht der HU oder Sicherheitsprüfung | Fahrzeug, Art und Typ der Untersuchung, geprüft am, Prüfstelle, Bericht-Nr., Kilometerstand, Ergebnis, Prüfplakette, Wiedervorführung, Mängel und Hinweise, nächste HU/SP, Kosten, Link zum Digitalen Untersuchungsbericht; Register *Fahrzeugdaten laut Bericht* (HSN, TSN, Gesamtmasse) | **Nachprüfung bis** (nur bei erheblichen oder gefährlichen Mängeln, eine Woche vorher) |
+| Gutachten / Abnahme | Vollgutachten, Änderungsabnahme, Oldtimer-Gutachten, ABE, Teilegutachten | Fahrzeug, Art (amtliche Liste), Gutachtennummer, Datum, Prüforganisation, Gegenstand, Eintragung nötig / eingetragen am, **Passt zum Fahrzeug** | – |
+| Zulassungsbescheinigung | Fahrzeugschein (Teil I) oder Fahrzeugbrief (Teil II), jede Ausgabe einzeln | Fahrzeug, Teil, Nummer, ausgestellt am, Kennzeichen, Anlass, **ersetzt**, nächste HU, technische Daten | – |
+| Fahrzeugpapiere | CoC, Abmeldebescheinigung, Fahrzeugschein und -brief von vor 2005 | Fahrzeug, Art, Datum, Verbleib Original | – |
+| Rückruf | Rückrufaktion: Anschreiben, Erinnerung, Bestätigung der Werkstatt | Fahrzeug, Rückrufcode, KBA-Referenznummer, Grund, Status, durchgeführt am, Werkstatt | **Durchführen bis** (14 Tage vorher) |
 
 **Register:** Das **Fahrzeug** hat *Allgemein*, *Technische Daten*, *Dokumente*, *Verknüpfungen* und *Historie*. Unter *Verknüpfungen* stehen alle Mappen, die auf das Fahrzeug zeigen – Rechnungen mit *Betrifft* = Fahrzeug (Werkstatt, Reifen, Zubehör), Hauptuntersuchungen, Papiere, Gutachten und Rückrufe.
 
-**Technische Daten** (ab 2.9.0): ein eigenes Register am Fahrzeug, nur mit Werten, die man im Alltag braucht – HSN/TSN (Versicherung), Typgenehmigung (ABE und Teilegutachten), Hubraum, Kraftstoff, Emissionsklasse, CO₂ und zulässige Gesamtmasse (Kfz-Steuer), Anhänge- und Stützlast (Anhänger, Fahrradträger), zulässige Reifengrößen (Reifenkauf) und die Feinstaubplakette. Die Hilfe nennt jeweils das Feld der Zulassungsbescheinigung Teil I. Lkw und Zugmaschine sind als Art dazugekommen.
+**Technische Daten:** ein eigenes Register am Fahrzeug, nur mit Werten, die man im Alltag braucht – HSN/TSN (Versicherung), Typgenehmigung (ABE und Teilegutachten), Hubraum, Kraftstoff, Emissionsklasse, CO₂ und zulässige Gesamtmasse (Kfz-Steuer), Anhänge- und Stützlast (Anhänger, Fahrradträger), zulässige Reifengrößen (Reifenkauf) und die Feinstaubplakette. Die Hilfe nennt jeweils das Feld der Zulassungsbescheinigung Teil I.
 
-**Zulassungsbescheinigung → Fahrzeug** (ab 2.9.0): Die Automatisierung *Zulassungsbescheinigung ans Fahrzeug übernehmen* (beim Installieren vorausgewählt) trägt Kennzeichen und technische Daten am Fahrzeug ein – **nur in leere Felder**, sie überschreibt nie. So schadet auch ein alter Schein nicht, den du später einscannst. Die nächste HU (Feld X) kommt nur, wenn sie später ist. *Ersetzt* verkettet die Bescheinigungen eines Fahrzeugs.
+**Zulassungsbescheinigung → Fahrzeug:** Die Automatisierung *Zulassungsbescheinigung ans Fahrzeug übernehmen* (beim Installieren vorausgewählt) trägt Kennzeichen und technische Daten am Fahrzeug ein – **nur in leere Felder**, sie überschreibt nie. So schadet auch ein alter Schein nicht, den du später einscannst. Die nächste HU (Feld X) kommt nur, wenn sie später ist. *Ersetzt* verkettet die Bescheinigungen eines Fahrzeugs.
 
-**An- und Abmeldung** (ab 2.3.0) stehen als Felder am Fahrzeug: *Status* (zugelassen, vorübergehend abgemeldet, außer Betrieb), *Zugelassen seit*, *Abgemeldet am*, *Saisonkennzeichen* und *Zulassungsstelle*. Ab 2.9.0 legst du die Abmeldebescheinigung als **Fahrzeugpapiere** ab; die Automatisierung *Abmeldung am Fahrzeug nachtragen* setzt *Abgemeldet am* und erinnert dich, den Status zu prüfen.
+**An- und Abmeldung** stehen als Felder am Fahrzeug: *Status* (zugelassen, vorübergehend abgemeldet, außer Betrieb), *Zugelassen seit*, *Abgemeldet am*, *Saisonkennzeichen* und *Zulassungsstelle*. Die Abmeldebescheinigung legst du als **Fahrzeugpapiere** ab; die Automatisierung *Abmeldung am Fahrzeug nachtragen* setzt *Abgemeldet am* und erinnert dich, den Status zu prüfen.
 
-**Digitaler Untersuchungsbericht** (ab 2.10.0): Den Link aus dem QR-Code trägt **Aus Dokument ausfüllen** an der Hauptuntersuchung ein, wenn das Paket **Barcodes** installiert ist (ab 2.12.0, Ablago 0.337.0); sonst trägst du ihn von Hand ein. Derselbe Link gehört nur zu einem Bericht. Er ist zum Weitergeben gedacht, etwa beim Verkauf als Nachweis der letzten HU. Mit der Ergänzung **Fahrzeuge: Abruf beim KBA** holt die Aktion „Daten beim KBA abrufen“ die Angaben des Berichts; HSN, TSN und Gesamtmasse kommen über die Automatisierung *Fahrzeugdaten aus dem Prüfbericht übernehmen* ans Fahrzeug, nur in leere Felder.
+**Digitaler Untersuchungsbericht:** Den Link aus dem QR-Code trägt **Aus Dokument ausfüllen** an der Hauptuntersuchung ein, wenn das Paket **Barcodes** installiert ist (Ablago ab 0.337.0); sonst trägst du ihn von Hand ein. Derselbe Link gehört nur zu einem Bericht. Er ist zum Weitergeben gedacht, etwa beim Verkauf als Nachweis der letzten HU. Mit der Ergänzung **Fahrzeuge: Abruf beim KBA** holt die Aktion „Daten beim KBA abrufen“ die Angaben des Berichts; HSN, TSN und Gesamtmasse kommen über die Automatisierung *Fahrzeugdaten aus dem Prüfbericht übernehmen* ans Fahrzeug, nur in leere Felder.
 
-**Gutachten / Abnahme:** *Passt zum Fahrzeug* zeigt, ob Typgenehmigung oder HSN/TSN des Fahrzeugs im Dokument stehen. Bis Ablago das selbst prüfen kann (motom001/dms#1717), wählst du es von Hand; „nicht gefunden“ heißt nur „selbst prüfen“, nie „passt nicht“. Keine Rechtsberatung. Der Kaufvertrag beim Verkauf ist ein Vertrag (Paket Verträge); ein Tipp erinnert an die Kfz-Versicherung. Fahrzeuge außer Betrieb fallen aus den Ansichten.
+**Gutachten / Abnahme:** *Passt zum Fahrzeug* zeigt, ob Typgenehmigung oder HSN/TSN des Fahrzeugs im Dokument stehen. Noch wählst du es von Hand; „nicht gefunden“ heißt nur „selbst prüfen“, nie „passt nicht“. Keine Rechtsberatung. Der Kaufvertrag beim Verkauf ist ein Vertrag (Paket Verträge); ein Tipp erinnert an die Kfz-Versicherung. Fahrzeuge außer Betrieb fallen aus den Ansichten.
 
 **Hauptuntersuchungen** stehen am Fahrzeug unter *Verknüpfungen*. Die nächste HU trägst du vorerst auch am Fahrzeug unter *HU fällig* ein; eine Automatisierung übernimmt das, sobald Ablago ein Feld in einer verknüpften Mappe setzen kann.
 
@@ -58,7 +58,7 @@ Die Werte der Auswahllisten folgen dem Datenstandard **XKfz 6.1** des Kraftfahrt
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.293.2 (Tipp mit Texten je Sprache; Rechnungen und Bestellungen ab 0.248, Vertragsarten als Vorgaben ab 0.236)
+- Ablago ab Version 0.293.2
 - Pakete **Basis** ab 1.7.0, **Verträge** ab 1.1.0 und **Rechnungen und Bestellungen** ab 1.0.0 – werden bei der Installation aus dem Katalog mitinstalliert
 
 ## Rechte und Netz
@@ -72,11 +72,7 @@ Dieses Paket enthält keinen Code. Es legt nur den Mappentyp, Ansichten, zwei Ve
 3. Rechnungen als **Rechnung** ablegen, unter *Betrifft* das Fahrzeug wählen und die Rechnung als Dokument dazulegen.
 4. Nach der HU das neue Datum eintragen – die Erinnerung erledigt sich dann von selbst.
 
-Bestehende eigene Mappentypen ändert das Paket nicht. Ein Update ergänzt nur neue Felder, Register und Ansichten.
-
-**Update auf 2.0.0 (Werkstattrechnung zieht um):** Fahrzeuge bringt ab 2.0.0 keine *Werkstattrechnung* mehr mit. Deine Werkstattrechnungen ziehen in die Rechnung des Pakets Rechnungen, **wenn du Rechnungen 1.1.0 installierst oder aktualisierst**; Versicherung und Finanzierung zeigen auf den Vertrag, sobald **Verträge 1.1.0** die Verträge und Versicherungen aus Haushalt übernommen hat. Ablago zeigt vorher, was wohin geht, und du bestätigst mit „Gesamte Verwaltung“. Reihenfolge: erst **Verträge**, dann **Rechnungen** (je allein), dann das Update von Fahrzeuge.
-
-**Update von 1.0.x:** Der Halter war bis 1.0.x ein Textfeld. Das Update legt den Verweis dazu, der Text bleibt. Unter **Werkbank → Pakete → Fahrzeuge → Text in Verweise umwandeln** siehst du in einer Vorschau je Name, welche Person Ablago vorschlägt oder neu anlegt; erst dann wird umgewandelt. Das lässt sich rückgängig machen.
+Bestehende eigene Mappentypen ändert das Paket nicht. Ein Update ergänzt nur neue Felder, Register und Ansichten; was sich je Version ändert, steht unter **Änderungen** (CHANGELOG).
 
 ## Pflege
 
