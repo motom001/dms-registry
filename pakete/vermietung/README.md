@@ -29,7 +29,7 @@ Das Paket **Vermietung** ist für Vermieter mit wenigen Wohnungen – das vermie
 - **Nächste Mieterhöhung möglich ab** am Mietvertrag (Abschnitt *Miete*): je nach Vertrag die nächste Staffel, die nächste Indexanpassung oder der früheste Termin für eine Erhöhung – das Datum trägst du selbst ein.
 - **Kündigen bis** und **Endet am** am Mietvertrag rechnet das Paket Verträge aus und erinnert über seine Automatisierung „Vertrag rechtzeitig kündigen“.
 
-**Ansichten:** *Vermietung* mit allem und darunter *Mietobjekte*, *Wohnungen*, *Mietverträge*, *Nebenkostenabrechnungen*, *Ausgaben* sowie *Abrechnung offen*, *Mieterhöhung möglich* und *Vertrag endet bald*.
+**Ansichten:** *Vermietung* mit allem und darunter *Mietobjekte*, *Wohnungen*, *Mietverträge*, *Nebenkostenabrechnungen*, und *Ausgaben*. *Abrechnung offen*, *Mieterhöhung möglich* und *Vertrag endet bald* stehen oben unter *Fristen → Vermietung* (Ordner *Fristen* aus dem Paket Basis). In bestehenden Ablagen bleiben sie nach einem Update, wo sie waren; verschieben kannst du sie unter **Werkbank → Ansichten** mit *Liegt unter*.
 
 **Gleichbedeutende Wörter für die Suche:** *Nebenkosten, Betriebskosten* · *Nebenkostenabrechnung, Betriebskostenabrechnung* · *Kaltmiete, Nettokaltmiete, Grundmiete* · *Kaution, Mietkaution, Mietsicherheit* · *Mieter, Mietpartei*. Sie stehen in Ablago unter Werkbank → Pakete → Text aus PDF und Texterkennung.
 

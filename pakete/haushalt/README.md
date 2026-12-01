@@ -31,7 +31,7 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 **Ansichten:** *Haushalt* mit allen Unterlagen und darunter
 
 - je eine Ansicht pro Mappentyp (*Arbeitsverhältnisse* … *Bildung*), jede mit Symbol,
-- *Garantie läuft ab* – Anschaffungen, deren Garantie in den nächsten drei Monaten endet.
+- *Garantie läuft ab* – Anschaffungen, deren Garantie in den nächsten drei Monaten endet; sie steht oben unter *Fristen → Haushalt* (Ordner *Fristen* aus dem Paket Basis). In bestehenden Ablagen bleiben sie nach einem Update, wo sie waren; verschieben kannst du sie unter **Werkbank → Ansichten** mit *Liegt unter*.
 
 Verträge und Versicherungen (mit Sach- und Personenversicherungen) zeigt das Paket **Verträge** in seinen Ansichten.
 

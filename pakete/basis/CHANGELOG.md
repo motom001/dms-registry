@@ -3,6 +3,7 @@
 ## 1.13.0
 
 - **Ordner „Fristen“ ganz oben** (dms-registry #231): Basis bringt den Ordner „Fristen“ mit; die Pakete Verträge, Fahrzeuge, Haushalt, Haus und Vermietung hängen ihre Fristen-Ansichten darunter. So siehst du alles, was bald fällig ist, an einer Stelle. Ohne Fristen-Ansichten erscheint der Ordner nicht. Braucht Ablago 0.341.0.
+- **Bestehende Ablagen bleiben, wie sie sind:** Ein Update legt den Ordner an, verschiebt aber keine vorhandene Ansicht. Willst du die Fristen trotzdem unter *Fristen* haben, öffne unter **Werkbank → Ansichten** die Ansicht (z. B. *Kündigen bald*) und wähle bei *Liegt unter* den Ordner *Fristen* oder einen Ordner darunter.
 
 ## 1.12.2
 
