@@ -5,7 +5,7 @@ id: region_de
 name: Region Deutschland
 herausgeber: app.ablago
 version: 1.0.0
-beschreibung: Feiertage je Bundesland und die Liste der Bundesländer für Fristen, Kalender und Arbeitstage. Das gewählte Bundesland bleibt beim Installieren erhalten.
+beschreibung: Feiertage je Bundesland und die Liste der Bundesländer für Fristen, Kalender und Arbeitstage. Du brauchst das Paket noch nicht – Ablago kennt die deutschen Feiertage auch ohne. Das gewählte Bundesland bleibt beim Installieren erhalten.
 autor:
   name: Thomas Meissner
   github: motom001
