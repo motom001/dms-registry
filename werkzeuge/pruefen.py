@@ -108,6 +108,9 @@ DMS_CODES_AB = (0, 337, 0)
 DMS_ORDNER_AB = (0, 341, 0)
 # Wortlisten (inhalt.wortlisten, DMS #356): gleichbedeutende Wörter für die Suche, ab DMS 0.127.0.
 DMS_WORTLISTEN_AB = (0, 127, 0)
+# Regionspakete (inhalt.region: Regionen und Feiertage eines Landes, Ablago #1696, Registry #244), ab DMS 0.333.0
+DMS_REGION_AB = (0, 333, 0)
+REGION_DATEI_MAX = 64 * 1024
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
 DMS_ALLE_TYPEN_AB = (0, 182, 0)
 # Beispiel-Dokumente (motom001/dms#878): ältere Ablago übergehen dokumente an Beispielen.
@@ -833,6 +836,74 @@ def pruefe_wortlisten(gruppen: list, dms_bereich: str) -> list[str]:
         ab = dms_untergrenze(dms_bereich)
         if ab is None or ab < DMS_WORTLISTEN_AB:
             fehler.append('inhalt.wortlisten: Wortlisten kennt das DMS erst ab 0.127.0 – bitte dms: ">=0.127.0" angeben')
+    return fehler
+
+
+def _region_feiertag(i: int, f, ids: set, fehler: list[str]) -> None:
+    """Eine Regel unter feiertage – wie Ablago beim Installieren (shared/src/regionspaket.ts)."""
+    wo = f'inhalt.region: feiertage[{i}]'
+    if not isinstance(f, dict):
+        fehler.append(f'{wo}: keine Regel')
+        return
+    unbekannt = set(f) - {'name', 'datum', 'ostern', 'vorDatum', 'regionen', 'ab', 'bis', 'jahre'}
+    if unbekannt:
+        fehler.append(f'{wo}: unbekannte Angabe {", ".join(sorted(unbekannt))}')
+    name = f.get('name')
+    if not isinstance(name, dict) or not isinstance(name.get('de'), str) or not name['de'].strip():
+        fehler.append(f'{wo}: name.de fehlt')
+    elif any(not isinstance(v, str) or len(v) > 80 for v in name.values()):
+        fehler.append(f'{wo}: Namen höchstens 80 Zeichen')
+    if sum(k in f for k in ('datum', 'ostern', 'vorDatum')) != 1:
+        fehler.append(f'{wo}: genau eine Angabe aus datum, ostern und vorDatum')
+    tag = f.get('datum', (f.get('vorDatum') or {}).get('datum') if isinstance(f.get('vorDatum'), dict) else None)
+    if tag is not None and (not isinstance(tag, str) or not re.fullmatch(r'(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])', tag) or tag == '02-29'):
+        fehler.append(f'{wo}: Tag „{tag}“ ist kein MM-TT')
+    if 'ostern' in f and (not isinstance(f['ostern'], int) or not -80 <= f['ostern'] <= 250):
+        fehler.append(f'{wo}: ostern von -80 bis 250')
+    if isinstance(f.get('vorDatum'), dict) and f['vorDatum'].get('wochentag') not in range(7):
+        fehler.append(f'{wo}: vorDatum.wochentag von 0 bis 6')
+    for r in f.get('regionen') or []:
+        if r not in ids:
+            fehler.append(f'{wo}: Region „{r}“ steht nicht unter regionen')
+    for k in ('ab', 'bis'):
+        if k in f and (not isinstance(f[k], int) or not 1583 <= f[k] <= 9999):
+            fehler.append(f'{wo}: {k} von 1583 bis 9999')
+    if len(f.get('jahre') or []) > 30:
+        fehler.append(f'{wo}: höchstens 30 Jahre')
+
+
+def pruefe_region(daten, dms_bereich: str, groesse: int) -> list[str]:
+    """inhalt.region (Regionspaket, Ablago #1696): Land, Regionen, Feiertage – lehnt ab, was Ablago beim Installieren
+    ablehnt; die echte Prüfung macht die Installer-Prüfung in der CI."""
+    fehler: list[str] = []
+    ab = dms_untergrenze(dms_bereich)
+    if ab is None or ab < DMS_REGION_AB:
+        fehler.append('inhalt.region: Regionspakete kennt Ablago erst ab 0.333.0 – bitte dms: ">=0.333.0" angeben')
+    if groesse > REGION_DATEI_MAX:
+        fehler.append('inhalt.region: höchstens 64 KB')
+    if not isinstance(daten, dict):
+        return fehler + ['inhalt.region: erwartet land, regionen und feiertage']
+    unbekannt = set(daten) - {'land', 'regionen', 'feiertage'}
+    if unbekannt:
+        fehler.append(f'inhalt.region: unbekannte Angabe {", ".join(sorted(unbekannt))}')
+    if not isinstance(daten.get('land'), str) or not re.fullmatch(r'[A-Z]{2}', daten['land']):
+        fehler.append('inhalt.region: land als zwei Großbuchstaben (ISO 3166-1), z. B. DE')
+    regionen = daten.get('regionen') or []
+    ids = [r.get('id') for r in regionen if isinstance(r, dict)]
+    if len(regionen) > 60:
+        fehler.append('inhalt.region: höchstens 60 Regionen')
+    for i, r in enumerate(regionen):
+        if not isinstance(r, dict) or not re.fullmatch(r'[A-Z0-9]{1,3}', str(r.get('id', ''))):
+            fehler.append(f'inhalt.region: regionen[{i}]: id aus 1–3 Großbuchstaben oder Ziffern')
+        elif not isinstance(r.get('name'), dict) or not r['name'].get('de'):
+            fehler.append(f'inhalt.region: regionen[{i}]: name.de fehlt')
+    if len(set(ids)) != len(ids):
+        fehler.append('inhalt.region: regionen: id doppelt')
+    feiertage = daten.get('feiertage') or []
+    if len(feiertage) > 80:
+        fehler.append('inhalt.region: höchstens 80 Feiertage')
+    for i, f in enumerate(feiertage):
+        _region_feiertag(i, f, set(ids), fehler)
     return fehler
 
 
@@ -2661,6 +2732,13 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
         daten = lies_yaml(pfad, fehler) or []
         fehler += schema_fehler(inhalt_validator(art), daten, str(inhalte[art]))
         geladen[art] = daten if isinstance(daten, list) else []
+
+    if 'region' in inhalte:
+        pfad = ordner / str(inhalte['region'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.region: Datei {inhalte["region"]} fehlt')
+        else:
+            fehler += pruefe_region(lies_yaml(pfad, fehler), str(m.get('dms', '')), pfad.stat().st_size)
 
     typen = {t.get('schluessel') for t in geladen.get('mappentypen', []) if isinstance(t, dict)}
     abh = set((m.get('abhaengigkeiten') or {}).keys())

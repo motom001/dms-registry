@@ -358,6 +358,10 @@
         "tipps": {
           "type": "string",
           "description": "Tipps, höchstens 20 (Ablago #832, ab 0.285.0, dms: \">=0.285.0\"), meist inhalt/tipps.yaml"
+        },
+        "region": {
+          "type": "string",
+          "description": "Regionspaket: Land, Regionen und Feiertage (Ablago #1696, ab 0.333.0, dms: \">=0.333.0\"), meist inhalt/region.yaml"
         }
       }
     },

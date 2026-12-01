@@ -571,6 +571,10 @@ A package can bring **automation templates** (from Ablago 0.256.0, Ablago #1044)
 - An update replaces only unchanged templates; removing the package takes them along – except those with open runs, which stay as the administrator’s own.
 - `tests/erwartung.yaml` states the number: `ablaufvorlagen: 3`.
 
+## Region packages { #regionspakete }
+
+A **region package** brings a country's data that may change: regions (such as German states) and public holidays as rules (from Ablago 0.333.0, Ablago #1696, Registry #244). The manifest says `inhalt.region: inhalt/region.yaml`, plus `dms: ">=0.333.0"`; data only, no code. The format is described in the [developer manual under "Region packages"](https://help.ablago.app/entwickler/aktuell/en/pakete/#regionspakete); an example is *Region Deutschland* (`pakete/region_de`). `pruefen.py` rejects what Ablago rejects on installation (unknown entries, wrong days, regions without an entry, more than 60 regions or 80 holidays, a file over 64 KB).
+
 ## Tours and tips { #rundgaenge-und-tipps }
 
 A package can bring **tours** and **tips** (from Ablago 0.285.0, Ablago #831, #832, Registry #132). The manifest says `inhalt.rundgaenge: inhalt/rundgaenge.yaml` and `inhalt.tipps: inhalt/tipps.yaml`, plus `dms: ">=0.285.0"`. The texts are in the file itself, addressing the reader informally (“du”) and using the terms of the [glossary](https://github.com/motom001/dms/blob/main/docs/glossar.yml). An example is in `vorlage/inhalt/`, a real one in the package *Haushalt*.
