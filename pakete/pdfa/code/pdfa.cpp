@@ -49,6 +49,8 @@ DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
 DMS(antwort_lesen) int32_t dms_antwort_lesen(void *ziel, int32_t max);
 DMS(log) int32_t dms_log(int32_t stufe, const char *text, int32_t len);
 DMS(ergebnis) int32_t dms_ergebnis(const char *text, int32_t len);
+DMS(speicher_lesen) int32_t dms_speicher_lesen(const char *schluessel, int32_t len);
+DMS(speicher_schreiben) int32_t dms_speicher_schreiben(const char *schluessel, int32_t len, const char *wert, int32_t wlen);
 }
 
 #ifndef PAKET_VERSION
@@ -389,6 +391,27 @@ std::string zeitzone(const Json &d) {
   return ok ? z : "Europe/Berlin";
 }
 
+/* ---------- Vermerk vor dem gestalteten Satz (#144) ---------- */
+
+// Bricht der Läufer im gestalteten Satz ab (Zeitgrenze, Stapel), gibt es für die Mail keine Archivfassung. Deshalb steht
+// ihr Prüfwert vorher im Paketspeicher und wird danach wieder entfernt; steht er beim nächsten Versuch noch da, setzt
+// das Paket die Mail schlicht. Höchstens die letzten 50 Prüfwerte (je 64 Zeichen) – weit unter der Grenze von 64 KB.
+const char *VERSUCH = "gestaltet-offen";
+std::vector<std::string> offeneVersuche() {
+  std::vector<std::string> l;
+  if (dms_speicher_lesen(VERSUCH, (int32_t)strlen(VERSUCH)) < 0) return l;
+  const std::vector<uint8_t> a = antwort();
+  std::string t(a.begin(), a.end()), z;
+  for (char c : t + "\n") { if (c == '\n') { if (sichererSha(z)) l.push_back(z); z.clear(); } else z += c; }
+  return l;
+}
+void schreibeVersuche(std::vector<std::string> l) {
+  if (l.size() > 50) l.erase(l.begin(), l.end() - 50);
+  std::string t;
+  for (const std::string &x : l) t += x + "\n";
+  if (dms_speicher_schreiben(VERSUCH, (int32_t)strlen(VERSUCH), t.data(), (int32_t)t.size()) < 0) log(WARNUNG, "Paketspeicher: Vermerk nicht geschrieben");
+}
+
 int email(const Json &e, const std::string &dok, const std::string &sha, const std::string &werkzeug, long start) {
   Antwort b = get("/dokumente/" + dok + "/inhalt");
   if (b.status == 404) { ergebnis("Das Dokument gibt es nicht mehr – nichts zu tun"); return 0; }
@@ -423,9 +446,23 @@ int email(const Json &e, const std::string &dok, const std::string &sha, const s
   for (int i = 0; i < 4; i++) setzer.schriften[i] = &schriften[i];
   setzer.seitenMax = SEITEN_MAX;
   mailsatz::Leser leser(setzer, zeitzone(e["daten"]), mailBild);
+  bool vermerkt = false;
+  leser.vorGestaltet = [&]() {
+    std::vector<std::string> l = offeneVersuche();
+    if (std::find(l.begin(), l.end(), sha) != l.end()) { log(WARNUNG, "Gestalteter Satz brach beim letzten Versuch ab – diesmal schlicht"); return false; }
+    l.push_back(sha);
+    schreibeVersuche(l);
+    vermerkt = true;
+    return true;
+  };
   {
     satz::Elemente el = leser.nachricht(n, 0, c.get());
     setzer.setze(el);
+  }
+  if (vermerkt) {
+    std::vector<std::string> l = offeneVersuche();
+    l.erase(std::remove(l.begin(), l.end(), sha), l.end());
+    schreibeVersuche(l);
   }
   if (setzer.zuViel) { ergebnis("Keine Archivfassung: mehr als " + std::to_string(SEITEN_MAX) + " Seiten"); return 0; }
   if (jetztMs() - start > ZEIT_MS) { ergebnis("Keine Archivfassung: Die E-Mail ist zu lang für einen Durchgang"); return 0; }

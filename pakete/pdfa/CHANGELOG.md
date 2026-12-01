@@ -6,6 +6,7 @@
 - **Nichts aus dem Netz:** Stylesheets (`<link>`, `@import`), Bilder und Schriften mit `http…` werden nie geladen; Bilder aus dem Internet stehen als Kasten „externes Bild nicht geladen“ da, Zählpixel ganz ohne. Skripte, Formularfelder und Knöpfe fallen weg. Links stehen als Text mit der Adresse in Klammern.
 - Lange Mails gehen über mehrere Seiten, umbrochen nur zwischen Zeilen; breite Mails werden auf die Seitenbreite verkleinert.
 - Sehr große (über 768 KB HTML) oder sehr verschachtelte Mails setzt das Paket wie bisher schlicht; am Dokument steht dann „Gestaltung (HTML) nicht darstellbar, schlicht gesetzt“.
+- Bricht der gestaltete Satz einer Mail ab (Zeitgrenze), merkt sich das Paket die Mail im Paketspeicher und setzt sie beim nächsten Versuch schlicht.
 - Vorhandene Archivfassungen von E-Mails bleiben, wie sie sind, bis sie neu entstehen.
 - Modul 1,5 MB (vorher 0,7 MB). Testmails mit Vergleichsbildern (`tests/vergleich/`).
 
