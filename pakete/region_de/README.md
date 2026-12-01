@@ -2,6 +2,8 @@
 
 Regionspaket für Ablago ab 0.333.0: die **Bundesländer** und ihre **Feiertage**. Ablago braucht sie für Fristen, den Kalender und das Zählen von Arbeitstagen.
 
+**Du brauchst das Paket noch nicht:** Ablago kennt die deutschen Feiertage auch ohne. Später kommen Feiertage und weitere Regeln je Land nur noch aus Paketen wie diesem.
+
 ## Was drin ist
 
 - Die 16 Bundesländer (Kennungen `BW` … `TH`, wie unter Werkbank → Region).
