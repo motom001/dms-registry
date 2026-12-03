@@ -1,5 +1,6 @@
 // Test des gebauten Moduls (code/modul.wasm) mit einer kleinen Nachbildung von Ablago und dem KBA: Importe dms.* und
-// WASI, die beiden Mappenaktionen (dms_aktion mit dms:mappenaktion), Captcha, Abruf, Fehlerfälle. Alle Daten erfunden.
+// WASI, die beiden Mappenaktionen (dms_aktion mit dms:mappenaktion), das Angebot beim Ausfüllen (dms:angebot), Captcha,
+// Abruf, Fehlerfälle. Alle Daten erfunden.
 //
 //   node tests/modul_test.mjs
 import { readFileSync } from 'node:fs';
@@ -112,5 +113,40 @@ ok('CoC: keine Daten → Hinweis auf ältere Fahrzeuge');
 r = aktion({ mappenaktion: 'coc_abrufen', schritt: 1, mappe: { werte: { fin: 'ZU-KURZ' } } }, kbaOk);
 assert.match(r.ergebnis.ergebnis.meldung, /keine vollständige Fahrzeug-Identnummer/);
 ok('CoC: ohne vollständige FIN kein Dialog');
+
+// Angebot beim Ausfüllen (DMS #1724, #320): keine Mappe, der Code kommt vom Dokument; der Klick ist schon die Zustimmung.
+const angebot = (inhalt, weiter = {}) => ({ aktion: 'dms:angebot', angebot: 'dub_abrufen', schritt: 1, code: { art: 'qr', inhalt }, ...weiter });
+const link = 'https://www.kba-online.de/dub/#/zugriffsdaten/ABCD12EFG3H4/X000000000001/9999';
+r = aktion(angebot(link), kbaOk);
+assert.deepEqual(r.aufrufe.map((a) => a.methode + ' ' + a.url.replace(/^.*\/api/, '')), ['GET /altcha', 'POST /dubAnfrage']);
+assert.equal(r.ergebnis.vorschlaege.naechste_hu, '2028-11-01');
+assert.equal(r.ergebnis.vorschlaege.kilometerstand, 81234);
+assert.equal(r.ergebnis.vorschlaege.pruefbericht_nr, 'X000000000001');
+assert.deepEqual(r.ergebnis.verweise, { fahrzeug: { fin: 'WVWZZZ1KZAW000001', kennzeichen: 'MU ST 123' } });
+assert.equal(r.ergebnis.ergebnis, undefined);
+ok('Angebot: vollständiger Link → gleich abrufen, Werte als Vorschläge, Fahrzeug über FIN');
+
+r = aktion(angebot('https://www.kba-online.de/dub/?suchid=ABCD12EFG3H4'), kbaOk);
+assert.equal(r.aufrufe.length, 0);
+assert.deepEqual(r.ergebnis.dialog.felder.slice(1).map((f) => f.standard), ['ABCD12EFG3H4', '', '']);
+ok('Angebot: unvollständiger Link → Dialog, noch kein Netz');
+
+r = aktion(angebot('https://www.kba-online.de/dub/?suchid=ABCD12EFG3H4', { schritt: 2, antworten: { suchid: 'ABCD12EFG3H4', bericht: 'X000000000001', kennnummer: '9999' } }), kbaOk);
+assert.equal(r.ergebnis.vorschlaege.ergebnis, 'geringe Mängel');
+ok('Angebot: nach dem Dialog abrufen');
+
+r = aktion(angebot('https://www.kba-online.de/dub/#/zugriffsdaten/ZZZZ12EFG3H4/X1/9999'), kbaOk);
+assert.match(r.ergebnis.fehler, /keinen Bericht gefunden/);
+assert.equal(r.ergebnis.vorschlaege, undefined);
+ok('Angebot: unbekannter Bericht → Fehler statt Vorschläge');
+
+r = aktion(angebot(link), () => [-1, '']);
+assert.match(r.ergebnis.fehler, /nicht erreichbar/);
+ok('Angebot: KBA nicht erreichbar → verständlicher Fehler');
+
+r = aktion({ ...angebot(link), angebot: 'unbekannt' }, kbaOk);
+assert.equal(r.code, 2);
+assert.equal(r.aufrufe.length, 0);
+ok('Angebot: unbekannter Schlüssel → kein Netz');
 
 console.log(`alle ${n} Prüfungen bestanden`);

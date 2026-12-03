@@ -3,8 +3,8 @@ schema: 1
 id: fahrzeuge.kba
 name: Fahrzeuge – Abruf beim KBA
 herausgeber: app.ablago
-version: 1.0.2
-beschreibung: 'Holt auf Knopfdruck Daten beim Kraftfahrt-Bundesamt: den Digitalen Untersuchungsbericht zur Hauptuntersuchung (mit dem Link aus dem QR-Code) und den elektronischen CoC zur Fahrzeug-Identnummer. Nur leere Felder werden gefüllt.'
+version: 1.1.0
+beschreibung: 'Holt auf Knopfdruck Daten beim Kraftfahrt-Bundesamt: den Digitalen Untersuchungsbericht zur Hauptuntersuchung (mit dem Link aus dem QR-Code, schon beim Zuordnen neuer Post) und den elektronischen CoC zur Fahrzeug-Identnummer. Nur leere Felder werden gefüllt.'
 autor:
   name: Thomas Meissner
   github: motom001
@@ -12,17 +12,19 @@ lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: car
 kuerzel: KBA
-# 0.245.0: Mappenaktionen (#1039); 0.323.0 wie Fahrzeuge
-dms: ">=0.323.0"
+# 0.245.0: Mappenaktionen (#1039); 0.339.0: Angebote beim Ausfüllen (code.angebote, DMS #1724)
+dms: ">=0.339.0"
 kurzanleitung:
   de:
-    - An der Hauptuntersuchung den Link aus dem QR-Code eintragen, dann im Menü „Mappe“ → „Daten beim KBA abrufen“.
+    - Neue Post mit HU-Bericht zuordnen und im Hinweis „… Felder als Vorschlag eingetragen“ auf „Beim KBA abrufen“ klicken. Die Werte kommen als Vorschläge; gespeichert wird erst mit „Mappe anlegen“.
+    - An einer gespeicherten Hauptuntersuchung mit dem Link aus dem QR-Code im Menü „Mappe“ → „Daten beim KBA abrufen“.
     - Am Fahrzeug mit Fahrzeug-Identnummer im Menü „Mappe“ → „Technische Daten beim KBA abrufen“.
-    - Ablago zeigt vorher, was an das KBA geht. Es füllt nur leere Felder; Abweichungen stehen in der Meldung.
+    - Erst dein Klick schickt Angaben an das KBA. Im Menü „Mappe“ zeigt Ablago vorher, was hinausgeht; gefüllt werden nur leere Felder.
   en:
-    - Enter the link from the QR code on the inspection, then use “Folder” → “Fetch data from the KBA”.
+    - "When filing new mail with an inspection report, click “Fetch from the KBA” in the note “… fields entered as suggestions”. The values arrive as suggestions; nothing is saved before “Create folder”."
+    - On a saved inspection with the link from the QR code, use “Folder” → “Fetch data from the KBA”.
     - On a vehicle with an identification number, use “Folder” → “Fetch technical data from the KBA”.
-    - Ablago shows beforehand what is sent to the KBA. It only fills empty fields; differences are listed in the message.
+    - Nothing goes to the KBA without your click. In the “Folder” menu Ablago shows beforehand what is sent; only empty fields are filled.
 abhaengigkeiten:
   fahrzeuge: ">=2.10.0"
 ergaenzt: { paket: fahrzeuge, gruppe: Weitere Funktionen }
@@ -50,12 +52,22 @@ code:
   sprache: c
   quelle: code/
   ereignisse: []
+  # Angebot beim Ausfüllen (DMS #1724, dms-registry #320): Steht der QR-Code des Digitalen Untersuchungsberichts auf
+  # dem Dokument, zeigt Ablago beim Zuordnen einen Knopf; erst der Klick ruft das Paket (dms:angebot), Werte als Vorschläge.
+  angebote:
+    - schluessel: dub_abrufen
+      mappentypen: ["fahrzeuge:hauptuntersuchung"]
+      code: { codeart: qr, muster: 'https://www\.kba-online\.de/dub/.+' }
+      text: QR-Code zum Digitalen Untersuchungsbericht erkannt. Daten beim KBA abrufen und eintragen?
+      knopf: Beim KBA abrufen
+      beschriftungen:
+        en: { text: "QR code for the digital inspection report found. Fetch the data from the KBA and enter it?", knopf: Fetch from the KBA }
   rechte:
     # Ablago gibt der Aktion die Werte der Mappe; geschrieben wird mit dem Zugriff der Person (Ergebnis der Aktion).
     lesen: ["fahrzeuge:hauptuntersuchung", "fahrzeuge:fahrzeug"]
     schreiben: ["fahrzeuge:hauptuntersuchung", "fahrzeuge:fahrzeug"]
     dokumente: keine
-  # Nur die beiden öffentlichen Seiten des KBA, nur nach dem Klick auf „Abrufen“.
+  # Nur die beiden öffentlichen Seiten des KBA, nur nach dem Klick auf „Abrufen“ bzw. „Beim KBA abrufen“.
   netz:
     - https://www.kba-online.de/dub/api
     - https://www.kba-online.de/ivicoc_prod/public-access/webapp/api

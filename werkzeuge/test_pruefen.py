@@ -1191,6 +1191,30 @@ class Mappenaktionen(unittest.TestCase):
         self.assertEqual(self.pruefe(a, code=False), [])
 
 
+class Angebote(unittest.TestCase):
+    """motom001/dms#1724, dms-registry #320: code.angebote (Angebote beim Ausfüllen)."""
+
+    TYP = Mappenaktionen.TYP
+
+    def pruefe(self, angebote, dms='>=0.339.0', lesen=('rechnung',), abh=()):
+        import copy
+        m = {'id': 'probe', 'dms': dms, 'code': {'rechte': {'lesen': list(lesen)}, 'angebote': angebote}}
+        return pruefen.pruefe_etappe15(Path('.'), m, [copy.deepcopy(self.TYP)], [], [], set(abh))
+
+    def test_gueltig(self):
+        a = [{'schluessel': 'abrufen', 'mappentypen': ['rechnung'], 'code': {'codeart': 'qr', 'muster': r'https://example\.org/.+'},
+              'text': 'QR-Code erkannt. Daten abrufen?'}]
+        self.assertEqual(self.pruefe(a), [])
+        self.assertTrue(any('code.angebote kennt Ablago erst ab 0.339.0' in x for x in self.pruefe(a, dms='>=0.337.0')))
+
+    def test_fehler(self):
+        f = self.pruefe([{'schluessel': 'x', 'mappentypen': ['gibtsnicht', 'fremd:typ', 'dms:post'], 'code': {'muster': '(['}, 'text': 'T'},
+                         {'schluessel': 'x', 'mappentypen': ['rechnung'], 'code': {'muster': 'a'}, 'text': 'T'}], lesen=())
+        for teil in ('gibt es in diesem Paket nicht', '„fremd“ muss unter abhaengigkeiten', 'nicht an Typen von Ablago', 'doppelt',
+                     'kein gültiger regulärer Ausdruck', 'code.rechte.lesen nennt'):
+            self.assertTrue(any(teil in x for x in f), (teil, f))
+
+
 
 class Stufe(unittest.TestCase):
     """Widersprüche zur Stufe für „Was Ablago darf“ (Registry #234)."""

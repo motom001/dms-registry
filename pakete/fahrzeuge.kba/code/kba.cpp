@@ -1,6 +1,8 @@
-// Ergänzung „Fahrzeuge: Abruf beim KBA“ (dms-registry #278): zwei Aktionen im Menü „Mappe“ (DMS #1039).
+// Ergänzung „Fahrzeuge: Abruf beim KBA“ (dms-registry #278): zwei Aktionen im Menü „Mappe“ (DMS #1039) und ein
+// Angebot beim Ausfüllen neuer Post (DMS #1724, dms-registry #320).
 //  - dub_abrufen an der Hauptuntersuchung: holt den Digitalen Untersuchungsbericht mit den Angaben aus dem QR-Link.
 //  - coc_abrufen am Fahrzeug: holt den elektronischen CoC (IVI) zur FIN.
+//  - Angebot dub_abrufen: derselbe Abruf schon beim Zuordnen, mit dem QR-Code vom Dokument; Werte als Vorschläge.
 // Schritt 1 zeigt, was an das KBA geht; erst der Klick auf „Abrufen“ (Schritt 2) fragt das KBA. Das Captcha der
 // öffentlichen Seiten ist eine Rechenaufgabe (Altcha), die das Paket selbst löst. Ergebnis: nur leere Felder werden
 // gefüllt, Abweichungen stehen in der Meldung. Die Logik steht in kba.h.
@@ -82,39 +84,88 @@ std::string textfeld(const char *s, const char *name, const std::string &wert, c
          jsonText(wert) + ",\"hilfe\":" + jsonText(hilfe) + "}";
 }
 
+// Fragt das KBA nach dem Digitalen Untersuchungsbericht. true: r ist die Rückgabe; sonst steht die Meldung in fehler
+// (dann ging bei ungültigen Angaben nichts ins Netz).
+bool dub_holen(std::string suchid, std::string bericht, std::string kenn, Json &r, std::string &fehler) {
+  suchid = kba::trimmen(suchid); bericht = kba::trimmen(bericht); kenn = kba::trimmen(kenn);
+  for (char &c : suchid) if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
+  if (!kba::ist_suchid(suchid)) { fehler = "Die Such-ID hat 12 Zeichen aus Großbuchstaben und Ziffern – bitte prüfen. Nichts abgerufen."; return false; }
+  if (bericht.empty() || kenn.empty()) { fehler = "Prüfberichtsnummer und Kennnummer werden gebraucht. Nichts abgerufen."; return false; }
+  std::string c = captcha(DUB, fehler);
+  if (c.empty()) return false;
+  std::string body = "{\"dubsuchid\":" + jsonText(suchid) + ",\"pruefberichtsnummer\":" + jsonText(bericht) +
+                     ",\"kennnummerDerInstitution\":" + jsonText(kenn) + ",\"captcha\":" + jsonText(c) + "}";
+  Antwort a = netz("POST", std::string(DUB) + "/dubAnfrage", body);
+  fehler = problem(a);
+  if (!fehler.empty()) return false;
+  Json j = JsonLeser::lies(a.text.data(), a.text.size());
+  if (a.status != 200 || j["rueckgabe"].art != Json::OBJEKT) {
+    fehler = "Das KBA hat zu diesen Angaben keinen Bericht gefunden. Bitte Such-ID, Prüfberichtsnummer und Kennnummer prüfen.";
+    return false;
+  }
+  r = j["rueckgabe"];
+  return true;
+}
+
+std::string dub_dialog(const kba::DubSchluessel &d) {
+  return dialog("Digitalen Untersuchungsbericht abrufen",
+                "Ablago schickt diese drei Angaben an das Kraftfahrt-Bundesamt (www.kba-online.de) und trägt die Antwort in leere Felder ein. "
+                "Schon eingetragene Werte bleiben; Abweichungen siehst du in der Meldung.",
+                textfeld("suchid", "Such-ID", d.suchid, "12 Zeichen, aus dem QR-Code") +
+                    textfeld("bericht", "Prüfberichtsnummer", d.bericht, "steht auf dem Prüfbericht") +
+                    textfeld("kennnummer", "Kennnummer der Prüfstelle", d.kennnummer, "aus dem QR-Code"));
+}
+
 // „Daten beim KBA abrufen“ an der Hauptuntersuchung.
 int dub_abrufen(const Json &e) {
   const Json &werte = e["mappe"]["werte"];
   if ((int)e["schritt"].zahl(1) <= 1) {
-    kba::DubSchluessel d = kba::link_zerlegen(werte["digitaler_bericht"].text());
-    ergebnis(dialog("Digitalen Untersuchungsbericht abrufen",
-                    "Ablago schickt diese drei Angaben an das Kraftfahrt-Bundesamt (www.kba-online.de) und trägt die Antwort in leere Felder ein. "
-                    "Schon eingetragene Werte bleiben; Abweichungen siehst du in der Meldung.",
-                    textfeld("suchid", "Such-ID", d.suchid, "12 Zeichen, aus dem QR-Code") +
-                        textfeld("bericht", "Prüfberichtsnummer", d.bericht, "steht auf dem Prüfbericht") +
-                        textfeld("kennnummer", "Kennnummer der Prüfstelle", d.kennnummer, "aus dem QR-Code")));
+    ergebnis(dub_dialog(kba::link_zerlegen(werte["digitaler_bericht"].text())));
     return 0;
   }
   const Json &an = e["antworten"];
-  std::string suchid = kba::trimmen(an["suchid"].text()), bericht = kba::trimmen(an["bericht"].text()), kenn = kba::trimmen(an["kennnummer"].text());
-  for (char &c : suchid) if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
-  if (!kba::ist_suchid(suchid)) return fertig("Die Such-ID hat 12 Zeichen aus Großbuchstaben und Ziffern – bitte prüfen. Nichts abgerufen.");
-  if (bericht.empty() || kenn.empty()) return fertig("Prüfberichtsnummer und Kennnummer werden gebraucht. Nichts abgerufen.");
-  std::string fehler, c = captcha(DUB, fehler);
-  if (c.empty()) return fertig(fehler);
-  std::string body = "{\"dubsuchid\":" + jsonText(suchid) + ",\"pruefberichtsnummer\":" + jsonText(bericht) +
-                     ",\"kennnummerDerInstitution\":" + jsonText(kenn) + ",\"captcha\":" + jsonText(c) + "}";
-  Antwort a = netz("POST", std::string(DUB) + "/dubAnfrage", body);
-  std::string p = problem(a);
-  if (!p.empty()) return fertig(p);
-  Json j = JsonLeser::lies(a.text.data(), a.text.size());
-  const Json &r = j["rueckgabe"];
-  if (a.status != 200 || r.art != Json::OBJEKT)
-    return fertig("Das KBA hat zu diesen Angaben keinen Bericht gefunden. Bitte Such-ID, Prüfberichtsnummer und Kennnummer prüfen.");
+  Json r;
+  std::string fehler;
+  if (!dub_holen(an["suchid"].text(), an["bericht"].text(), an["kennnummer"].text(), r, fehler)) return fertig(fehler);
   kba::Ergebnis erg = kba::dub_abbilden(r, werte);
   std::string kopf = "Bericht vom KBA abgerufen.";
   std::string m = erg.meldung(kopf);
   ergebnis("{\"ergebnis\":{\"meldung\":" + jsonText(m) + (erg.felder.empty() ? "" : ",\"felder\":" + erg.felder_json()) + "}}");
+  return 0;
+}
+
+// Angebot beim Ausfüllen (DMS #1724, dms-registry #320): Steht der QR-Code des Digitalen Untersuchungsberichts auf
+// neuer Post, zeigt Ablago im Hinweis den Knopf „Beim KBA abrufen“ – der Klick ist die Zustimmung, dass die Angaben
+// an das KBA gehen. Es gibt noch keine Mappe; die Werte gehen als Vorschläge zurück, gespeichert wird erst beim
+// Übernehmen. Fehlt im Link etwas, fragt ein Dialog die drei Angaben ab (wie bei der Mappenaktion).
+std::string angebot_fehler(const std::string &m) { return "{\"fehler\":" + jsonText(m) + "}"; }
+
+std::string leerzeichen_zusammen(const std::string &s) {
+  std::string r;
+  for (char c : kba::trimmen(s)) if (c != ' ' || (!r.empty() && r.back() != ' ')) r += c;
+  return r;
+}
+
+int dub_angebot(const Json &e) {
+  kba::DubSchluessel d = kba::link_zerlegen(e["code"]["inhalt"].text());
+  if ((int)e["schritt"].zahl(1) > 1) {
+    const Json &an = e["antworten"];
+    d = {an["suchid"].text(), an["bericht"].text(), an["kennnummer"].text()};
+  } else if (d.suchid.empty() || d.bericht.empty() || d.kennnummer.empty()) {
+    ergebnis(dub_dialog(d));
+    return 0;
+  }
+  Json r;
+  std::string fehler;
+  if (!dub_holen(d.suchid, d.bericht, d.kennnummer, r, fehler)) { ergebnis(angebot_fehler(fehler)); return 0; }
+  static const Json leer;
+  kba::Ergebnis erg = kba::dub_abbilden(r, leer);
+  // Fahrzeug: Ablago sucht es selbst über die FIN (eindeutig) und schlägt sonst „neu anlegen“ vor – nur für ein leeres Feld.
+  std::string fin = kba::trimmen(r["fahrzeugidentifizierungsnummer"].text()), kz = leerzeichen_zusammen(r["kennzeichen"].text());
+  std::string fz;
+  if (!fin.empty()) fz += "\"fin\":" + jsonText(fin);
+  if (!kz.empty()) fz += std::string(fz.empty() ? "" : ",") + "\"kennzeichen\":" + jsonText(kz);
+  ergebnis("{\"vorschlaege\":" + erg.felder_json() + (fz.empty() ? "" : ",\"verweise\":{\"fahrzeug\":{" + fz + "}}") + "}");
   return 0;
 }
 
@@ -152,6 +203,11 @@ int coc_abrufen(const Json &e) {
 }
 
 int aktion(const Json &e) {
+  if (e["aktion"].text() == "dms:angebot") {
+    if (e["angebot"].text() == "dub_abrufen") return dub_angebot(e);
+    log(WARNUNG, "Unbekanntes Angebot „" + e["angebot"].text() + "“");
+    return 2;
+  }
   if (e["aktion"].text() != "dms:mappenaktion") return 0;
   const std::string a = e["mappenaktion"].text();
   if (a == "dub_abrufen") return dub_abrufen(e);
