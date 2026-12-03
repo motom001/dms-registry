@@ -2133,6 +2133,7 @@ DMS_ZUSAMMENGESETZT_AB = (0, 239, 0)  # #1050 Feldart zusammengesetzt
 DMS_UMBAU_AB = (0, 243, 0)            # #1041 umbau im Manifest
 DMS_UMBAU_ZUORDNUNG_AB = (0, 248, 0)  # #1125 setzen mit Zeitraum, Auswahl/Text → Verweis über den Titel
 DMS_MAPPENAKTIONEN_AB = (0, 245, 0)   # #1039 mappenaktionen (oberste Ebene)
+DMS_ANGEBOTE_AB = (0, 339, 0)         # #1724 code.angebote (Angebote beim Ausfüllen)
 AKTION_RECHTE = ('lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben')
 KERN_DIALOGE = ('dms:vorlage',)
 FELDART_AB = {'zeitraum': DMS_FELDARTEN_AB, 'prozent': DMS_FELDARTEN_AB, 'tabelle': DMS_TABELLE_AB,
@@ -2522,6 +2523,37 @@ def pruefe_etappe15(ordner: Path, m: dict, typen: list, vorgaben: list, beispiel
                 if k in felder_je:
                     typ_jetzt[0] = k
                     bedingungen(b, felder_je[k], f'{wo}: bedingung ({v})')
+
+    # Angebote beim Ausfüllen (#1724) – wie liesAngebote in shared/src/angebote.ts: Ablago ruft das Paket mit dem Code
+    # und dem Schema des Mappentyps, also braucht es Lesen an den Mappentypen; das Muster muss ein regulärer Ausdruck sein.
+    angebote = code.get('angebote')
+    if angebote is not None:
+        braucht(DMS_ANGEBOTE_AB, 'code.angebote')
+    gesehen_angebot: set = set()
+    for i, a in enumerate(angebote if isinstance(angebote, list) else []):
+        wo = f'manifest.yaml: code.angebote[{i + 1}]'
+        if not isinstance(a, dict):
+            continue
+        s = str(a.get('schluessel', ''))
+        if s in gesehen_angebot:
+            fehler.append(f'{wo}: Schlüssel „{s}“ doppelt')
+        gesehen_angebot.add(s)
+        muster = (a.get('code') or {}).get('muster') if isinstance(a.get('code'), dict) else None
+        if isinstance(muster, str):
+            try:
+                re.compile(muster)
+            except re.error as x:
+                fehler.append(f'{wo}: code.muster ist kein gültiger regulärer Ausdruck ({x})')
+        for v in [str(x) for x in a.get('mappentypen') or []]:
+            p, k = (v.split(':', 1) if ':' in v else (pid, v))
+            if p == 'dms':
+                fehler.append(f'{wo}: Mappentyp „{v}“ – Angebote gibt es nicht an Typen von Ablago')
+            elif p == pid and k not in eigene:
+                fehler.append(f'{wo}: Mappentyp „{v}“ gibt es in diesem Paket nicht')
+            elif p != pid and p not in abh:
+                fehler.append(f'{wo}: Mappentyp „{v}“ – das Paket „{p}“ muss unter abhaengigkeiten stehen')
+            if '*' not in lesen and v not in lesen and k not in lesen:
+                fehler.append(f'{wo}: code.rechte.lesen nennt „{v}“ nicht – Ablago ruft das Angebot für diesen Mappentyp')
 
     # Umbau (#1041): Mappen eines alten Typs ziehen in einen Typ dieses Pakets oder einer Abhängigkeit.
     umbau = m.get('umbau')

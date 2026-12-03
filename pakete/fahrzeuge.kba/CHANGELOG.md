@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.1.0
+
+- **Abruf schon beim Zuordnen** (#320): Steht der QR-Code des Digitalen Untersuchungsberichts auf neuer Post, zeigt Ablago im Hinweis „… Felder als Vorschlag eingetragen“ den Knopf **Beim KBA abrufen**. Die Werte vom KBA kommen als Vorschläge, das Fahrzeug sucht Ablago über die Fahrzeug-Identnummer. Gespeichert wird erst mit „Mappe anlegen“. Fehlt im Link etwas, fragt ein kurzer Dialog nach Such-ID, Prüfberichtsnummer und Kennnummer.
+- Braucht Ablago ab 0.339.0 (Angebote beim Ausfüllen, motom001/dms#1724).
+
 ## 1.0.2
 
 - README: Der Link aus dem QR-Code ist zum Weitergeben gedacht, kein Geheimnis.

@@ -7,7 +7,9 @@ Die Ergänzung zum Paket **Fahrzeuge** holt auf Knopfdruck Daten beim **Kraftfah
 | **Daten beim KBA abrufen** | Hauptuntersuchung | den **Digitalen Untersuchungsbericht**: Art und Typ der Untersuchung, Datum, Bericht-Nr., Kilometerstand, Ergebnis, Prüfplakette, Wiedervorführung, Mängel und Hinweise, nächste HU/SP, Kosten, dazu HSN, TSN und zulässige Gesamtmasse | den Link aus dem QR-Code auf dem Prüfbericht (Feld *Digitaler Untersuchungsbericht*) |
 | **Technische Daten beim KBA abrufen** | Fahrzeug | den **elektronischen CoC**: Typgenehmigung, Hubraum, Kraftstoff, Emissionsklasse, CO₂, zulässige Gesamtmasse, Anhänge- und Stützlast, Reifengrößen, bei älteren Datensätzen auch HSN/TSN | die Fahrzeug-Identnummer |
 
-**So läuft es:**
+**Schon beim Zuordnen neuer Post:** Erkennt Ablago auf dem HU-Bericht den QR-Code, steht im Hinweis „… Felder als Vorschlag eingetragen“ der Knopf **Beim KBA abrufen**. Ein Klick holt den Bericht; die Werte kommen als Vorschläge, die du wie die übrigen prüfen oder zurücknehmen kannst. Das Fahrzeug sucht Ablago über die Fahrzeug-Identnummer. Gespeichert wird erst mit „Mappe anlegen“. Den QR-Code liest das Paket **Barcodes**.
+
+**An einer gespeicherten Hauptuntersuchung (Menü „Mappe“):**
 
 1. Ablago zeigt, was an das KBA geht – Such-ID, Prüfberichtsnummer und Kennnummer der Prüfstelle bzw. die Fahrzeug-Identnummer. Ohne Klick auf **Abrufen** geht nichts raus.
 2. Das Paket löst die Rechenaufgabe (Captcha), die die öffentlichen Seiten des KBA stellen, und fragt ab.
@@ -19,7 +21,7 @@ Die Ergänzung zum Paket **Fahrzeuge** holt auf Knopfdruck Daten beim **Kraftfah
 ## Datenschutz
 
 - Der Link aus dem QR-Code ist laut KBA zum Weitergeben gedacht, etwa beim Verkauf als Nachweis der letzten HU.
-- Das Paket schickt nur die genannten Angaben, nur an die beiden Adressen unten und nur nach deinem Klick. Es speichert nichts außer den Feldern der Mappe.
+- Das Paket schickt nur die genannten Angaben, nur an die beiden Adressen unten und nur nach deinem Klick – beim Zuordnen auf „Beim KBA abrufen“, im Menü „Mappe“ auf „Abrufen“. Es speichert nichts außer den Feldern der Mappe; beim Zuordnen auch die erst, wenn du die Mappe anlegst.
 
 ## Schnittstelle und Quellen
 
@@ -37,7 +39,7 @@ Die Bedeutung der Felder folgt amtlichen Beschreibungen:
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.323
+- Ablago ab Version 0.339
 - Paket **Fahrzeuge** ab 2.10.0 – kommt bei der Installation mit
 
 ## Rechte und Netz
