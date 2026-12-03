@@ -1,0 +1,22 @@
+# Mitgelieferte Automatisierungen (Ablago #712, #669). Alle drei gleich eingeschaltet: Ohne sie kommt die Anfrage nicht an.
+- schluessel: anfrage_melden
+  name: Auskunftsanfrage melden
+  beschreibung: Ein neues Auskunftsersuchen kommt mit Antwortfrist bei der Verwaltung an (Werkbank → Datenschutz-Auskünfte).
+  eingeschaltet: true
+  wenn: { art: mappe.angelegt, typ: auskunftsersuchen }
+  dann:
+    - { art: auskunft, was: melden, person: person, eingang: eingang, kanal: kanal }
+- schluessel: zustand_uebernehmen
+  name: Stand der Auskunft übernehmen
+  beschreibung: Was die Verwaltung tut – erstellt, zugestellt, abgerufen, erledigt – steht im Feld „Stand“.
+  eingeschaltet: true
+  wenn: { art: auskunft.zustand, typ: auskunftsersuchen }
+  dann:
+    - { art: feld, werte: { zustand: "{auskunft_zustand}" } }
+- schluessel: anfrage_zurueckziehen
+  name: Auskunftsanfrage zurückziehen
+  beschreibung: Wird das Auskunftsersuchen gelöscht, bevor es eine Auskunft gibt, erledigt sich die Frist.
+  eingeschaltet: true
+  wenn: { art: mappe.geloescht, typ: auskunftsersuchen }
+  dann:
+    - { art: auskunft, was: zurueckziehen, person: person }

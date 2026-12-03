@@ -126,7 +126,8 @@ DANN_BENACHRICHTIGUNGEN = {'zusammenfassung', 'favoriten', 'anmeldeschutz'}
 # ohne frist.erreicht, das in „datum“ aufgegangen ist).
 WENN_MAPPE = {'mappe.angelegt', 'mappe.geaendert', 'mappe.verknuepft', 'dokument.hochgeladen', 'mappe.notiz', 'mappe.geloescht',
               'mappe.geloescht_verknuepft', 'mappe.endgueltig_geloescht', 'mappe.wiederhergestellt',
-              'volltext.fertig', 'datei.umgewandelt', 'archivfassung.erstellt', 'erkennung.fertig', 'favorit.geaendert'}
+              'volltext.fertig', 'datei.umgewandelt', 'archivfassung.erstellt', 'erkennung.fertig', 'favorit.geaendert',
+              'auskunft.zustand'}
 WENN_OHNE_TYP = {'aufgabe.neu', 'post.angelegt', 'favorit.neu', 'benutzer.abwesenheit_gesetzt', 'benutzer.abwesenheit_beendet',
                  'benutzer.gesperrt', 'benutzer.deaktiviert', 'benutzer.aktiviert', 'benutzer.vertretung_zurueckgezogen'}
 # Personen aus dem Ereignis als Empfänger (DMS shared/src/automatisierung.ts PERSONEN_IM_EREIGNIS).
@@ -142,9 +143,11 @@ DMS_ABLAUFVORLAGEN_AB = (0, 256, 0)
 VORLAGEN_KARTEN = {'aufgabe'}
 VORLAGEN_EMPFAENGER = {'frage', 'selbst', 'ersteller', 'feld'}
 KERN_VORLAGEN = {'aufgabe_vergeben', 'erinnern'}
-DANN_KARTEN = {'aufgabe', 'feld', 'feld_verknuepft', 'stopp', 'zusammenfassung', 'favoriten', 'anmeldeschutz', 'paket'}
+DANN_KARTEN = {'aufgabe', 'feld', 'feld_verknuepft', 'auskunft', 'stopp', 'zusammenfassung', 'favoriten', 'anmeldeschutz', 'paket'}
 # „Feld in verknüpfter Mappe setzen“ (DMS #1557)
 DMS_FELD_VERKNUEPFT_AB = (0, 323, 0)
+# „Auskunftsanfrage melden“ und Wenn-Karte „Zustand einer Auskunft geändert“ (DMS #669)
+DMS_AUSKUNFT_AB = (0, 350, 0)
 # Post von Ablago in mitgelieferten Automatisierungen (DMS #1001, Registry #153): wenn.typ dms:post und wenn.angelegt
 # („Mappe gespeichert“ auch beim Anlegen), ab DMS 0.257.0 (DMS shared/src/automatisierung.ts DMS_POST_AUTOMATISIERUNG_AB).
 DMS_POST_AUTOMATISIERUNG_AB = (0, 257, 0)
@@ -1042,6 +1045,10 @@ def pruefe_automatisierungen(liste: list, typen: dict, paket_id: str, abh: set, 
         elif art in WENN_MAPPE:
             if art == 'favorit.geaendert':
                 neu = True
+            if art == 'auskunft.zustand':
+                ab = dms_untergrenze(str(dms_bereich or ''))
+                if ab is None or ab < DMS_AUSKUNFT_AB:
+                    fehler.append(f'{wo}: „Zustand einer Auskunft geändert“ kennt Ablago erst ab 0.350.0 – bitte dms: ">=0.350.0"')
         elif art in WENN_OHNE_TYP:
             if typ:
                 fehler.append(f'{wo}: „{art}“ hat keinen Mappentyp – wenn.typ weglassen')
@@ -1114,6 +1121,23 @@ def pruefe_automatisierungen(liste: list, typen: dict, paket_id: str, abh: set, 
                     fehler.append(f'{kw}: werte fehlen')
                 if k.get('nur_wenn', 'immer') not in ('immer', 'leer', 'spaeter', 'frueher'):
                     fehler.append(f'{kw}: nur_wenn muss immer, leer, spaeter oder frueher sein')
+            if k['art'] == 'auskunft':
+                # „Auskunftsanfrage melden“ (DMS #669): person ist ein Verweisfeld, eingang ein Datumsfeld des auslösenden Typs.
+                ab = dms_untergrenze(str(dms_bereich or ''))
+                if ab is None or ab < DMS_AUSKUNFT_AB:
+                    fehler.append(f'{kw}: „Auskunftsanfrage melden“ kennt Ablago erst ab 0.350.0 – bitte dms: ">=0.350.0"')
+                if k.get('was', 'melden') not in ('melden', 'zurueckziehen'):
+                    fehler.append(f'{kw}: was muss melden oder zurueckziehen sein')
+                if not typ:
+                    fehler.append(f'{kw}: „Auskunftsanfrage melden“ braucht eine Wenn-Karte mit Mappentyp')
+                elif pruefbar:
+                    fp = feldnamen.get(k.get('person'))
+                    if not fp or fp.get('typ') != 'referenz':
+                        fehler.append(f'{kw}: person – „{k.get("person")}“ ist kein Verweisfeld an „{typ}“')
+                    if k.get('eingang') and (feldnamen.get(k['eingang']) or {}).get('typ') != 'datum':
+                        fehler.append(f'{kw}: eingang – „{k["eingang"]}“ ist kein Datumsfeld an „{typ}“')
+                    if k.get('kanal') and k['kanal'] not in feldnamen:
+                        fehler.append(f'{kw}: kanal – Feld „{k["kanal"]}“ gibt es an „{typ}“ nicht')
             if k['art'] == 'aufgabe':
                 if not str(k.get('text') or '').strip():
                     fehler.append(f'{kw}: Text fehlt')

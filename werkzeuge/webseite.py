@@ -771,6 +771,7 @@ EREIGNIS_NAMEN = {  # Ablago shared/src/sprachen/de/ereignisse.json, „name.*�
     'favorit.neu': 'Neuer Favorit', 'favorit.geaendert': 'Favorit geändert', 'benutzer.abwesenheit_gesetzt': 'Abwesenheit gesetzt',
     'benutzer.abwesenheit_beendet': 'Abwesenheit beendet', 'benutzer.vertretung_zurueckgezogen': 'Vertretung zurückgezogen',
     'benutzer.gesperrt': 'Benutzerkonto gesperrt', 'benutzer.deaktiviert': 'Benutzer deaktiviert', 'benutzer.aktiviert': 'Benutzer wieder aktiviert',
+    'auskunft.zustand': 'Zustand einer Auskunft geändert',
 }
 EREIGNIS_PERSON = {'vertreter': 'Vertreter', 'benutzer': 'Benutzer'}
 WIEDERHOLUNGEN = {1: 'monatlich', 3: 'vierteljährlich', 6: 'halbjährlich', 12: 'jährlich'}
@@ -831,6 +832,12 @@ def auto_zeilen(a: dict, pid: str, index: dict) -> tuple[str, str, str]:
             dann.append('Sammelmeldung Anmeldeschutz senden' if d.get('was') == 'sammel' else 'Kontosperre an Administratoren melden')
         elif da == 'feld':
             dann.append(', '.join(f'„{feldname.get(k, k)}“' for k in (d.get('werte') or {})) + ' setzen')
+        elif da == 'feld_verknuepft':
+            dann.append(', '.join(f'„{k}“' for k in (d.get('werte') or {})) + f' in der verknüpften Mappe aus „{feldname.get(d.get("ueber"), d.get("ueber"))}“ setzen')
+        elif da == 'auskunft':
+            person = f'„{feldname.get(d.get("person"), d.get("person"))}“'
+            dann.append(f'Auskunftsanfrage zurückziehen (Person aus {person})' if d.get('was') == 'zurueckziehen'
+                        else f'Auskunftsanfrage an die Datenschutz-Auskünfte melden (Person aus {person})')
         elif da == 'stopp':
             dann.append('danach keine weiteren')
     return wenn, ', '.join(dann) or '…', ablauf
