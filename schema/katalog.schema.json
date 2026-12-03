@@ -13,6 +13,13 @@
       "type": "object", "additionalProperties": false, "required": ["schluessel", "name"],
       "properties": { "schluessel": { "type": "string" }, "name": { "type": "string" } }
     },
+    "benannt_typ": {
+      "type": "object", "additionalProperties": false, "required": ["schluessel", "name"],
+      "properties": {
+        "schluessel": { "type": "string" }, "name": { "type": "string" },
+        "erkennbarAn": { "type": "string", "maxLength": 300, "description": "Optional (motom001/dms#1879): „Woran man ihn erkennt“ des Mappentyps. Damit erkennt Ablago, ob ein Dokument zu einem Mappentyp eines noch nicht installierten Pakets passt (Bericht „Warum liegt das in Neue Post?“). Ältere Ablago-Versionen übergehen das Feld." }
+      }
+    },
     "paketversion": {
       "type": "object", "additionalProperties": false,
       "required": ["version", "dms", "abhaengigkeiten", "inhalt", "code", "archiv", "sha256", "groesse", "veroeffentlicht", "quelle", "readme", "changelog"],
@@ -23,7 +30,7 @@
         "inhalt": {
           "type": "object", "additionalProperties": false, "required": ["mappentypen", "sichten", "beispiele"],
           "properties": {
-            "mappentypen": { "type": "array", "items": { "$ref": "#/$defs/benannt" } },
+            "mappentypen": { "type": "array", "items": { "$ref": "#/$defs/benannt_typ" } },
             "sichten": { "type": "array", "items": { "$ref": "#/$defs/benannt" } },
             "beispiele": { "type": "integer", "minimum": 0 },
             "beispieldokumente": { "type": "integer", "minimum": 1, "description": "Optional (motom001/dms#878): Anzahl der Beispiel-Dokumente zu den Beispielen; fehlt ohne. Ablago liest das Feld nicht." }
