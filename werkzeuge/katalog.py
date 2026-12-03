@@ -123,7 +123,9 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         'dms': m['dms'],
         'abhaengigkeiten': m.get('abhaengigkeiten') or {},
         'inhalt': {
-            'mappentypen': [{'schluessel': t['schluessel'], 'name': t['name']} for t in typen],
+            # „Woran man ihn erkennt“ (motom001/dms#1879): Ablago prüft damit, ob Post zu einem nicht installierten Paket passt.
+            'mappentypen': [{'schluessel': t['schluessel'], 'name': t['name'], **({'erkennbarAn': t['erkennbarAn']} if t.get('erkennbarAn') else {})}
+                            for t in typen],
             'sichten': [{'schluessel': s['schluessel'], 'name': s['name']} for s in sichten],
             'beispiele': len(beispiele),
             # Beispiel-Dokumente (motom001/dms#878, Registry #137): nur, wenn es welche gibt.
