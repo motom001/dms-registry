@@ -487,6 +487,11 @@ def hilfe(anker: str, titel: str) -> str:
     return f' <a class="hilfe" href="{HANDBUCH_PAKETE}#{anker}" title="Erklärung: {e(titel)}" aria-label="Erklärung: {e(titel)} (Administratorhandbuch)">?</a>'
 
 
+# Haken „Rechte bestätigen“ in der Werkbank (#262, C1; bleibt laut Entscheidung vom 3.12.2026).
+RECHTE_BESTAETIGEN = ('<p class="leise klein">Diese Rechte zeigt Ablago vor der Installation; du erlaubst sie mit einem Haken. '
+                      'Bei einem Update fragt Ablago nur, wenn sich die Rechte ändern.</p>')
+
+
 def rechte_text(code: dict, typen: dict | None = None) -> str:
     """Rechte und Netzwerkzugriff eines Pakets mit Code – so formuliert wie die Vorschau in Ablago (#449)."""
     typen = typen or {}
@@ -1240,7 +1245,8 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         mitkommt = ('<p>Dieses Paket legt <strong>nichts</strong> in deiner Ablage an – keine Mappentypen, keine Ansichten, '
                     'keine Beispielmappen. Es bringt nur eine Funktion mit (siehe „Was das Paket darf“).</p>')
         kurz_mit = 'legt nichts in der Ablage an'
-    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}) if vorhanden and m.get('code') \
+    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}) + RECHTE_BESTAETIGEN \
+        if vorhanden and m.get('code') \
         else '<p>Kein Code: Das Paket bringt nur Texte – kein HTML, keine Programme.</p>' if sp \
         else '<p>Kein Code: Das Paket bringt nur Vorlagen für Ablago mit (siehe „Was mitkommt“).</p>'
     if sp:
