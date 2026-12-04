@@ -20,7 +20,8 @@
     - { key: betrag, label: Betrag, typ: betrag, negativ: true, hilfe: Brutto., erkennung: { art: betrag }, beschriftungen: { en: { label: "Amount", hilfe: "Gross." } } }
     - { key: rechnungsnummer, label: Rechnungsnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, beschriftungen: { en: { label: "Invoice number" } } }
     - { key: datum, label: Rechnungsdatum, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Invoice date" } } }
-    - { key: faellig_am, label: Fällig am, typ: datum, beschriftungen: { en: { label: "Due on" } } }
+    # Ab 1.8.1 (#306): aus dem Dokument – „zahlbar bis“, „fällig am“, „spätestens“ neben dem Datum.
+    - { key: faellig_am, label: Fällig am, typ: datum, erkennung: {}, beschriftungen: { en: { label: "Due on" } } }
     # Ab 1.7.0 (Thomas, 27.11.2026): nicht aus dem Dokument – auf der Rechnung steht nur, wann sie fällig ist, nicht wann bezahlt wurde.
     - { key: bezahlt_am, label: Bezahlt am, typ: datum, beschriftungen: { en: { label: "Paid on" } } }
     - key: zahlweise
@@ -76,10 +77,10 @@
       quelle: { typ: steuerzeile, feld: rechnung, trefferliste: standard, neu: "+ Satz" }
     - { key: netto_gesamt, label: Netto gesamt, typ: betrag, negativ: true, berechnet: true, hilfe: Summe der Steuerzeilen, beschriftungen: { en: { label: "Total net", hilfe: "Sum of the VAT lines" } } }
     - { key: ust_gesamt, label: Umsatzsteuer gesamt, typ: betrag, negativ: true, berechnet: true, hilfe: Summe der Steuerzeilen, beschriftungen: { en: { label: "Total VAT", hilfe: "Sum of the VAT lines" } } }
-    - { key: skonto, label: Skonto, typ: betrag, beschriftungen: { en: { label: "Cash discount" } } }
-    - { key: skonto_bis, label: Skonto bis, typ: datum, beschriftungen: { en: { label: "Cash discount until" } } }
+    - { key: skonto, label: Skonto, typ: betrag, erkennung: {}, beschriftungen: { en: { label: "Cash discount" } } }
+    - { key: skonto_bis, label: Skonto bis, typ: datum, erkennung: {}, beschriftungen: { en: { label: "Cash discount until" } } }
     # Ausgangsrechnung – nur, wenn wir der Rechnungssteller sind
-    - { key: zahlungseingang_am, label: Zahlungseingang am, typ: datum, beschriftungen: { en: { label: "Payment received on" } } }
+    - { key: zahlungseingang_am, label: Zahlungseingang am, typ: datum, erkennung: {}, beschriftungen: { en: { label: "Payment received on" } } }
     - key: mahnstufe
       label: Mahnstufe
       beschriftungen: { en: { label: "Dunning level", optionen: { "keine": "none", "Erinnerung": "reminder", "1. Mahnung": "1st reminder", "2. Mahnung": "2nd reminder", "Inkasso": "collection" } } }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.8.1
+
+- **Fällig am** wird aus dem Dokument erkannt (dms-registry #306): Ablago sucht das Datum neben „fällig“, „zahlbar bis“, „Zahlungsziel“ oder „spätestens“. Bisher blieb das Feld immer leer. Ebenso **Skonto**, **Skonto bis** und **Zahlungseingang am**, wenn sie auf dem Beleg stehen.
+
 ## 1.8.0
 
 - **„Betrifft“ und „Gehört zu“ sauber getrennt** (dms-registry #296): *Betrifft* ist der Gegenstand, für den das Geld ist – Fahrzeug, Immobilie, Mietobjekt, Wohnung, Anschaffung. *Gehört zu* ist der Vorgang, aufgrund dessen die Rechnung kam – Vertrag, Bestellung und neu Behandlungsfall, Therapie, Wartung, Hauptuntersuchung, Gutachten und Bildung (je nachdem, welche Pakete installiert sind). Eine Beitragsrechnung *gehört zu* ihrem Vertrag; bei der Kfz-Versicherung *betrifft* sie zusätzlich das Fahrzeug. Bisher konnte ein erkannter Vertrag in beiden Feldern landen.
