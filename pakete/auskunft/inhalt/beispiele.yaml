@@ -1,0 +1,6 @@
+# Beispiel mit erfundenen Daten: Herr Özdemir fragt am Telefon nach seinen Daten.
+- typ: "basis:person"
+  schluessel: oezdemir
+  werte: { anrede: Herr, vorname: Murat, nachname: Özdemir, beschreibung: "Kunde (erfunden)" }
+- typ: auskunftsersuchen
+  werte: { person: { beispiel: oezdemir }, eingang: "2026-11-20", kanal: Telefon, identitaet: "Rückruf unter der Nummer aus dem Kundenkonto", zustellung: Abruf-Link, notiz: "Möchte wissen, welche Daten wir zu seinen Aufträgen gespeichert haben." }

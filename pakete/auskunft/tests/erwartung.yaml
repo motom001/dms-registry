@@ -1,0 +1,5 @@
+# Was nach der Installation in Ablago vorhanden sein muss (pruefen.py vergleicht das mit inhalt/).
+mappentypen: [auskunftsersuchen]
+sichten: [auskunftsersuchen, offene_auskunftsersuchen, auskunft_frist_bald]
+beispiele: 2
+automatisierungen: 3
