@@ -76,7 +76,7 @@ Weil nur der Anfang zählt, entscheidet bei langen Dokumenten die erste Seite. F
 | offline, echte Volltexte: Suche Top 5 | 64,2 % | 75,9 % |
 | offline, nur Inhalt (526 Dokumente): „Wohin gehört das?“ / Suche Top 5 | 59,1 % / 62,2 % | 71,6 % / 92,8 % |
 
-Am privaten Satz „Lebensläufe“ (motom001/demo_lebenslaeufe), offline mit den Werkzeugen aus `../ki_aehnlich/tests/modellvergleich/`:
+Am Satz „Lebensläufe“ ([motom001/dms-grundlagen](https://github.com/motom001/dms-grundlagen), Ordner `demodaten/`), offline mit den Werkzeugen aus `../ki_aehnlich/tests/modellvergleich/`:
 - **„Wohin gehört das?“** wie im Lernlauf des Prüfstands: Die Dokumente kommen der Reihe nach, jedes sieht die Mappen davor.
 - **Suche:** Der Titel des Dokuments ist der Suchbegriff.
 
