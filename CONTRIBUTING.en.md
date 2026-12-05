@@ -9,7 +9,7 @@
 3. **Fork, create the package:** `werkzeuge/neues-paket.sh <id> "<Name>"` copies the template to `pakete/<id>/`.
 4. **Fill it in:** `manifest.yaml`, `README.md`, `LICENSE` (year and name), `CHANGELOG.md`, contents under `inhalt/`, expectations under `tests/`. Examples are given as comments in the template.
 5. **Check:** `python3 werkzeuge/pruefen.py pakete/<id>` (requires `pip install --require-hashes -r werkzeuge/requirements.txt`). The same check runs in the pull request.
-6. **Pull request** with `Closes #…`. Every commit carries a `Signed-off-by:` (`git commit -s`). With it you confirm, according to the [Developer Certificate of Origin](https://developercertificate.org/), that you have the right to submit the contribution under the licence of the package.
+6. **Pull request** with `Closes #…`. Every commit carries a `Signed-off-by:` (`git commit -s`). With it you confirm, according to the [Developer Certificate of Origin](https://developercertificate.org/), that you have the right to submit the contribution under the licence of the package. With your **first pull request** you also agree once to our [Contributor License Agreement (CLA)](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md): a bot asks for it in the pull request and you reply with one sentence. This then covers all Ablago repositories.
 7. **Maintenance:** Add yourself to `.github/CODEOWNERS` for your package. You take care of bugs and new Ablago versions; the maintainer approves and merges.
 
 What to watch out for is in the [rules for packages](REGELN.en.md) – licences, permissions, what is forbidden.
