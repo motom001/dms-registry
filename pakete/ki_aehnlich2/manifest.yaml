@@ -1,7 +1,7 @@
 schema: 1
 id: ki_aehnlich2
 name: KI lokal – Ähnlichkeit Stufe 2
-version: 1.0.1
+version: 1.0.2
 beschreibung: Wie KI lokal – Ähnlichkeit, aber mit einem genaueren Modell – findet bei der Suche deutlich öfter das richtige Dokument und ordnet neue Post besser zu. Braucht mehr Rechenzeit; ohne Internet und ohne zusätzlichen Dienst.
 autor:
   name: Thomas Meissner

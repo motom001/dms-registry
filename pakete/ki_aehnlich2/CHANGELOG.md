@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.2
+
+- Nur Doku: Der Satz „Lebensläufe“ liegt jetzt öffentlich in motom001/dms-grundlagen (Ordner `demodaten/`); Verweis und Beispielpfad angepasst.
+
 ## 1.0.1
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
