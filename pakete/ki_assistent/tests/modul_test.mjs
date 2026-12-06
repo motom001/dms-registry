@@ -579,10 +579,12 @@ const claude = (q, body) => {
   assert.equal(b.response_format, undefined); assert.equal(b.temperature, undefined);
   assert.equal(JSON.stringify(b.output_config.format.schema).match(/"(maxLength|pattern|minimum|maximum|maxItems)"/), null);
   assert.equal(b.output_config.format.schema.additionalProperties, false);
+  assert.equal(b.max_tokens, 2048 + 4096, 'Platz fürs Nachdenken (1.5.4)');
   assert.deepEqual(Object.keys(JSON.parse(r.ergebnis).vorschlaege).sort(), ['email']);
   r = lauf({ ...KLASS, einstellungen: CLAUDE }, claude, 'https://api.anthropic.com/v1');
   assert.equal(r.code, 0, r.ergebnis);
   assert.equal(r.anfragen.length, 1);
+  assert.equal(r.anfragen[0].body.max_tokens, 512 + 4096, 'Platz fürs Nachdenken auch bei „Wohin gehört das?“');
   assert.equal(r.anfragen[0].body.output_config.format.schema.properties.typen.maxItems, undefined, 'maxItems fällt weg, das Paket begrenzt selbst');
   assert.deepEqual(JSON.parse(r.ergebnis).typen.map((t) => t.typ), [ID(1), ID(2)]);
   ok('Claude: Aus Dokument ausfüllen und Wohin gehört das? mit Structured Outputs');
