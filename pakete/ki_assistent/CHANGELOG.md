@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.4
+
+- **Claude: Platz fürs Nachdenken.** Neuere Claude-Modelle denken vor jeder Antwort, und das zählt in die Obergrenze der Antwort. Bei „Wohin gehört das?“ (512 Token) konnte das Denken die Grenze aufbrauchen, dann kam keine Antwort und Ablago schlug den Typ ohne KI vor. Für Claude legt das Paket jetzt 4 096 Token obendrauf. Bezahlt wird nur, was das Modell wirklich schreibt. Für OpenAI-kompatible Dienste ändert sich nichts.
+
 ## 1.5.3
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.

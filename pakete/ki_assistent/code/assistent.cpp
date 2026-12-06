@@ -131,6 +131,7 @@ static std::string problem(const Dienst &d, int status, const std::string &text)
  *  - POST <dienst>/messages statt /chat/completions, Kopf x-api-key und anthropic-version statt Bearer;
  *  - Systemnachrichten in "system", aufeinanderfolgende Nachrichten gleicher Rolle zusammengefasst;
  *  - ohne "temperature" (neuere Modelle lehnen Werte unter 1 ab) und ohne "reasoning_effort";
+ *  - max_tokens mit Platz fürs Nachdenken (CLAUDE_DENKEN);
  *  - response_format json_schema → "output_config": {"format": {"type": "json_schema", "schema": …}} (Structured
  *    Outputs); Schlüsselwörter, die Claude im Schema nicht kennt, fallen weg, Objekte bekommen
  *    "additionalProperties": false. response_format json_object (zweiter Versuch nach HTTP 400) → ohne Format, das
@@ -140,6 +141,12 @@ static std::string problem(const Dienst &d, int status, const std::string &text)
 static const char *CHAT_PFAD = "/chat/completions";
 static const char *CLAUDE_PFAD = "/messages";
 static const char *pfadFuerChat(const Dienst &d) { return d.claude ? CLAUDE_PFAD : CHAT_PFAD; }
+/**
+ * Platz fürs Nachdenken (ab 1.5.4): Neuere Claude-Modelle denken vor jeder Antwort, und das zählt in max_tokens. Ohne
+ * Zuschlag kann das Denken die knappe Grenze für „Wohin gehört das?“ (512) aufbrauchen – dann kommt keine Antwort. Bezahlt
+ * wird nur, was das Modell wirklich schreibt; der Zuschlag ist nur eine Obergrenze.
+ */
+static const int CLAUDE_DENKEN = 4096;
 
 /** Schema für Structured Outputs: nur, was Claude kennt. */
 static Json schemaFuerClaude(const Json &s) {
@@ -180,7 +187,8 @@ static std::string fuerClaude(const std::string &body) {
     if (!m.empty() && m.back().first == rolle) m.back().second += "\n\n" + inhalt;
     else m.push_back({rolle, inhalt});
   }
-  std::string r = "{\"model\":" + jsonSchreib(j["model"]) + ",\"max_tokens\":" + jsonSchreib(j["max_tokens"]) + ",\"stream\":" + (j["stream"].wahr() ? "true" : "false");
+  char grenze[24]; snprintf(grenze, sizeof grenze, "%lld", (long long)j["max_tokens"].zahl(800) + CLAUDE_DENKEN);
+  std::string r = "{\"model\":" + jsonSchreib(j["model"]) + ",\"max_tokens\":" + grenze + ",\"stream\":" + (j["stream"].wahr() ? "true" : "false");
   if (!system.empty()) r += ",\"system\":" + jsonText(system);
   r += ",\"messages\":[";
   for (size_t i = 0; i < m.size(); i++) r += std::string(i ? "," : "") + "{\"role\":" + jsonText(m[i].first) + ",\"content\":" + jsonText(m[i].second) + "}";
