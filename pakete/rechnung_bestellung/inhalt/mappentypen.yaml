@@ -250,7 +250,10 @@
   felder:
     - { key: rechnung, label: Rechnung, typ: referenz, ziel: rechnung, pflicht: true, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Invoice" } } }
     - { key: nr, label: Nr., typ: zahl, beschriftungen: { en: { label: "No." } } }
+    # Ab 1.9.0 (dms#1899): Arzt- und Zahnarztrechnungen nennen je Zeile Datum und Faktor (GOÄ/GOZ).
+    - { key: datum, label: Datum, typ: datum, beschriftungen: { en: { label: "Date" } } }
     - { key: beschreibung, label: Beschreibung, typ: text, maxLen: 300, pflicht: true, beschriftungen: { en: { label: "Description" } } }
+    - { key: faktor, label: Faktor, typ: zahl, nachkomma: 2, hilfe: Steigerungsfaktor nach GOÄ oder GOZ, beschriftungen: { en: { label: "Factor", hilfe: "Multiplier under the German fee schedules GOÄ/GOZ" } } }
     - { key: menge, label: Menge, typ: zahl, nachkomma: 3, beschriftungen: { en: { label: "Quantity" } } }
     - { key: einheit, label: Einheit, typ: text, maxLen: 20, hilfe: z. B. Stück, Std., kg, beschriftungen: { en: { label: "Unit", hilfe: "e.g. pcs, h, kg" } } }
     - { key: einzelpreis, label: Einzelpreis, typ: betrag, negativ: true, beschriftungen: { en: { label: "Unit price" } } }
@@ -261,6 +264,6 @@
     - { key: steuerschluessel, label: Steuerschlüssel, typ: referenz, zielOptional: ["kontierung:steuerschluessel"], verweisart: bezug, vorbelegen: [{ von: satz, nach: ust_satz }], anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, hilfe: Übernimmt den Satz in „Umsatzsteuersatz“, beschriftungen: { en: { label: "Tax code", hilfe: "Copies the rate into “VAT rate”" } } }
     - { key: artikelnummer, label: Artikelnummer, typ: text, maxLen: 60, beschriftungen: { en: { label: "Item number" } } }
   register:
-    - { key: position, name: Position, art: felder, felder: [rechnung, nr, beschreibung, menge, einheit, einzelpreis, gesamtpreis, ust_satz, ust_betrag, steuerschluessel, artikelnummer], beschriftungen: { en: { name: "Item" } } }
+    - { key: position, name: Position, art: felder, felder: [rechnung, nr, datum, beschreibung, faktor, menge, einheit, einzelpreis, gesamtpreis, ust_satz, ust_betrag, steuerschluessel, artikelnummer], beschriftungen: { en: { name: "Item" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [nr, beschreibung, menge, einheit, einzelpreis, gesamtpreis, ust_satz]
