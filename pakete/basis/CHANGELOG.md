@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.14.0
+
+- **Steuernummer und Gläubiger-Id an der Organisation** (dms-registry #325): Rechnungen nennen oft die Steuernummer des Ausstellers, Lastschriften die Gläubiger-Identifikationsnummer des Einziehers. Steht eine davon im Brief, erkennt Ablago den Absender sicher. Beide Felder stehen in den Stammdaten; ein Update ergänzt sie, ohne etwas zu ändern. Die Mandatsreferenz bleibt am Vertrag.
+
 ## 1.13.0
 
 - **Ordner „Fristen“ ganz oben** (dms-registry #231): Basis bringt den Ordner „Fristen“ mit; die Pakete Verträge, Fahrzeuge, Haushalt, Haus und Vermietung hängen ihre Fristen-Ansichten darunter. So siehst du alles, was bald fällig ist, an einer Stelle. Ohne Fristen-Ansichten erscheint der Ordner nicht. Braucht Ablago 0.341.0.

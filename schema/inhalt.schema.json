@@ -89,6 +89,7 @@
             "muster": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Nur bei art: code (DMS #1723, ab 0.337.0): regulärer Ausdruck, der auf den ganzen Inhalt des Codes passen muss; keine verschachtelten Wiederholungen." },
             "hinweis": { "type": "string", "maxLength": 300 },
             "endeVon": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Nur am Datumsfeld für das Ende eines Zeitraums (DMS #1646, ab 0.321.0): Kennung des Datumsfelds für den Beginn. Steht im Dokument „vom … bis …“, bekommt der Beginn das erste Datum und dieses Feld das zweite. Fehlt = aus Kennung und Bezeichnung (beginn/ende, von/bis …)." },
+            "ueberschrift": { "const": true, "description": "Nur bei Auswahl (DMS #1901, ab 0.352.0): Eine Option zählt nur, wenn eins ihrer Wörter aus woerter.jeOption als Überschrift auf der ersten Seite steht (Zeilenanfang oder nach „Betreff:“); der Name der Option allein zählt nicht. Für die Mahnstufe („1. Mahnung“)." },
             "woerter": {
               "description": "Erkennungswörter (DMS #1714, ab 0.335.0). vor: Wörter, hinter denen der Wert in derselben Zeile steht („(4)“, „km-Stand“) – nicht an Verweisfeldern. jeOption: nur bei Auswahl, je fester Option weitere Wörter, an denen sie erkannt wird. Je Liste höchstens 20 Wörter mit 3 bis 60 Zeichen.",
               "type": "object", "additionalProperties": false,

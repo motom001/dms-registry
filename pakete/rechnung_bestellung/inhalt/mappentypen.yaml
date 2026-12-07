@@ -12,7 +12,7 @@
   erkennbarAn: "Rechnung mit Rechnungsnummer, Netto, Umsatzsteuer, Gesamtbetrag"
   felder:
     # Oben, immer sichtbar (#208): je Reihe Rechnungssteller · Rechnungsempfänger · Status, Betrag · Rechnungsnummer ·
-    # Rechnungsdatum, Fällig am · Bezahlt am · Bezahlt per.
+    # Rechnungsdatum, Fällig am · Bezahlt am · Bezahlt per, Konto · Mahnstufe (ab 1.9.0).
     - { key: von, label: Rechnungssteller, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, beschriftungen: { en: { label: "Issued by" } } }
     - { key: an, label: Rechnungsempfänger, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, hilfe: Leer heißt wir (der Haushalt); im Betrieb die eigene Organisation, beschriftungen: { en: { label: "Billed to", hilfe: "Empty means us (the household); in a business the own organisation" } } }
     - { key: status, label: Status, typ: text, maxLen: 120, berechnet: true, hilfe: "z. B. „offen – fällig am 15.11.2026“, „bezahlt am 12.11.2026“, „Gutschrift – noch nicht erhalten“", beschriftungen: { en: { label: "Status" } } }
@@ -44,6 +44,14 @@
       optionen: [Überweisung, Lastschrift, Karte, bar, PayPal und Co., Rechnung]
     # #212: von welchem Konto bezahlt bzw. auf welches eingegangen – „Bezahlt per“ bleibt daneben.
     - { key: konto, label: Konto, typ: referenz, ziel: "finanzen:konto", verweisart: bezug, hilfe: Von welchem Konto bezahlt oder auf welches eingegangen, beschriftungen: { en: { label: "Account", hilfe: "Which account it was paid from or into" } } }
+    # Ab 1.9.0 (dms#1901, Thomas 7.12.2026): bei allen Rechnungen oben, nicht nur bei Ausgangsrechnungen – auch eine Mahnung
+    # vom Arzt oder Dienstleister zeigt, wie weit es ist. Erkennung aus der Überschrift („1. Mahnung“) folgt mit Ablago 0.352.0
+    # (erkennung.ueberschrift); ohne sie stünde „keine“ oder „Erinnerung“ aus dem Fließtext da.
+    - key: mahnstufe
+      label: Mahnstufe
+      beschriftungen: { en: { label: "Dunning level", optionen: { "keine": "none", "Erinnerung": "reminder", "1. Mahnung": "1st reminder", "2. Mahnung": "2nd reminder", "Inkasso": "collection" } } }
+      typ: auswahl
+      optionen: [keine, Erinnerung, 1. Mahnung, 2. Mahnung, Inkasso]
     # Einzelheiten
     # Ab 1.8.0 (#296, Thomas 27.11.2026): „Betrifft“ = Gegenstand (wofür das Geld ist), „Gehört zu“ = Vorgang (aufgrund
     # wessen die Rechnung gestellt wurde). Vertrag und Behandlungsfall stehen nur noch in „Gehört zu“ – sonst landete ein
@@ -67,6 +75,9 @@
       zielOptional: ["gesundheit:behandlungsfall", "gesundheit:therapie", "haus:wartung", "fahrzeuge:hauptuntersuchung", "fahrzeuge:gutachten", "haushalt:bildung"]
       mehrfach: true
       verweisart: zugehoerigkeit
+      # Ab 1.9.0 (dms#1904): Ein Vertrag, von dessen Konto abgebucht wird, schlägt dieses Konto vor – Bestellung und die
+      # Typen anderer Pakete haben das Feld nicht und übergehen es.
+      vorbelegen: [{ von: abbuchung_konto, nach: konto }]
       hilfe: Aufgrund wessen die Rechnung gestellt wurde – Vertrag, Bestellung, Behandlung, Therapie, Wartung, Hauptuntersuchung oder Kurs
       beschriftungen: { en: { label: "Belongs to", hilfe: "What the invoice was issued for – contract, order, treatment, therapy, maintenance, inspection or course" } }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: datum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Kosten absetzen willst. Vorschlag aus dem Rechnungsdatum – bei Zahlung erst im neuen Jahr zählt steuerlich meist das Jahr der Zahlung, dann bitte anpassen", beschriftungen: { en: { label: "Tax year", hilfe: "If you want to deduct the costs. Suggested from the invoice date – if paid only in the new year, the year of payment usually counts for tax, then please adjust" } } }
@@ -92,11 +103,6 @@
     - { key: skonto_bis, label: Skonto bis, typ: datum, erkennung: {}, beschriftungen: { en: { label: "Cash discount until" } } }
     # Ausgangsrechnung – nur, wenn wir der Rechnungssteller sind
     - { key: zahlungseingang_am, label: Zahlungseingang am, typ: datum, erkennung: {}, beschriftungen: { en: { label: "Payment received on" } } }
-    - key: mahnstufe
-      label: Mahnstufe
-      beschriftungen: { en: { label: "Dunning level", optionen: { "keine": "none", "Erinnerung": "reminder", "1. Mahnung": "1st reminder", "2. Mahnung": "2nd reminder", "Inkasso": "collection" } } }
-      typ: auswahl
-      optionen: [keine, Erinnerung, 1. Mahnung, 2. Mahnung, Inkasso]
     - { key: interne_nummer, label: Interne Nummer, typ: text, maxLen: 40, beschriftungen: { en: { label: "Internal number" } } }
     # Kontierung – nur beruflich (#213); die Ziele bringt das Paket Kontierung mit, ohne es bleiben die Felder leer.
     # Den Steuerschlüssel wählt man an der Steuerzeile bzw. Position.
@@ -119,12 +125,12 @@
       name: Rechnung
       beschriftungen: { en: { name: "Invoice" } }
       art: felder
-      felder: [von, an, status, betrag, rechnungsnummer, datum, faellig_am, bezahlt_am, zahlweise, konto,
+      felder: [von, an, status, betrag, rechnungsnummer, datum, faellig_am, bezahlt_am, zahlweise, konto, mahnstufe,
                betrifft, gehoert_zu, steuerjahr,
                kilometerstand, arbeiten,
                umlagefaehig, kostenart,
                steuerzeilen, netto_gesamt, ust_gesamt, skonto, skonto_bis,
-               zahlungseingang_am, mahnstufe, interne_nummer,
+               zahlungseingang_am, interne_nummer,
                kostenstelle, kostentraeger, sachkonto,
                positionen,
                verbleib_original, gefundene_kundennummer, gefundene_vertragskontonummer]

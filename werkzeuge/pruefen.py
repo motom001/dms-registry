@@ -535,13 +535,15 @@ def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
 # (nur bei Auswahl, Schlüssel = feste Option). Ablago übergeht unbekannte Optionen und zu kurze Wörter still – hier ein Fehler,
 # damit nichts unbemerkt fehlt. Genauigkeit „Monat“ an Datumsfeldern (DMS #1722, ab 0.336.0).
 DMS_ERKENNUNGSWOERTER_AB = (0, 335, 0)
+# Nur Überschriften (DMS #1901, ab 0.352.0): erkennung.ueberschrift an Auswahlfeldern (Mahnstufe).
+DMS_UEBERSCHRIFT_AB = (0, 352, 0)
 DMS_DATUM_MONAT_AB = (0, 336, 0)
 
 
 def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
     """erkennung.woerter passend zur Feldart und zu den Optionen; genauigkeit nur an Datumsfeldern; Mindestversionen."""
     fehler: list[str] = []
-    woerter = monat = False
+    woerter = monat = ueberschrift = False
     for t in typen:
         if not isinstance(t, dict):
             continue
@@ -555,6 +557,12 @@ def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
                 elif f['genauigkeit'] == 'monat':
                     monat = True
             e = f.get('erkennung')
+            if isinstance(e, dict) and 'ueberschrift' in e:
+                ueberschrift = True
+                if f.get('typ') != 'auswahl':
+                    fehler.append(f'{wo}: erkennung.ueberschrift gibt es nur bei Feldart „auswahl“')
+                elif not ((e.get('woerter') or {}).get('jeOption') if isinstance(e.get('woerter'), dict) else None):
+                    fehler.append(f'{wo}: erkennung.ueberschrift zählt nur Wörter aus woerter.jeOption – bitte welche angeben')
             w = e.get('woerter') if isinstance(e, dict) else None
             if not isinstance(w, dict):
                 continue
@@ -571,9 +579,11 @@ def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
             for o in (je if isinstance(je, dict) else {}):
                 if o not in optionen:
                     fehler.append(f'{wo}: erkennung.woerter.jeOption nennt „{o}“, das ist keine Option des Felds')
-    ab = dms_untergrenze(dms_bereich) if (woerter or monat) else None
+    ab = dms_untergrenze(dms_bereich) if (woerter or monat or ueberschrift) else None
     if woerter and (ab is None or ab < DMS_ERKENNUNGSWOERTER_AB):
         fehler.append('mappentypen: erkennung.woerter kennt das DMS erst ab 0.335.0 – bitte dms: ">=0.335.0" angeben')
+    if ueberschrift and (ab is None or ab < DMS_UEBERSCHRIFT_AB):
+        fehler.append('mappentypen: erkennung.ueberschrift kennt das DMS erst ab 0.352.0 – bitte dms: ">=0.352.0" angeben')
     if monat and (ab is None or ab < DMS_DATUM_MONAT_AB):
         fehler.append('mappentypen: genauigkeit monat kennt das DMS erst ab 0.336.0 – bitte dms: ">=0.336.0" angeben')
     return fehler
@@ -2386,11 +2396,16 @@ def pruefe_etappe15(ordner: Path, m: dict, typen: list, vorgaben: list, beispiel
                 if isinstance(v, dict):
                     if v.get('nach') not in felder or v.get('nach') == k:
                         fehler.append(f'{wo}: vorbelegen nach „{v.get("nach")}“ – das muss ein anderes Feld dieses Mappentyps sein')
+                    # Wie im Kern (DMS #1036, #1904): Ein Paar gilt für jede gewählte Mappe, deren Typ das Feld hat;
+                    # Typen ohne das Feld übergehen es. Fehler nur, wenn es kein Ziel hat – Ziele aus anderen Paketen
+                    # (auch zielOptional) prüft hier niemand, sie zählen als „hat es vielleicht“.
                     ziele = f.get('ziel') if isinstance(f.get('ziel'), list) else [f.get('ziel')]
-                    for z in ziele:
-                        zs = lokal(z) if isinstance(z, str) else None
-                        if zs in eigene and v.get('von') not in felder_je[zs]:
-                            fehler.append(f'{wo}: vorbelegen von „{v.get("von")}“ – das Feld gibt es in „{zs}“ nicht')
+                    ziele = [z for z in ziele + list(f.get('zielOptional') or []) if isinstance(z, str)]
+                    eigen = [lokal(z) for z in ziele if lokal(z) in eigene]
+                    fremd = len(eigen) < len(ziele)
+                    if eigen and not fremd and not any(v.get('von') in felder_je[zs] for zs in eigen):
+                        fehler.append(f'{wo}: vorbelegen von „{v.get("von")}“ – das Feld gibt es in '
+                                      + ', '.join(f'„{zs}“' for zs in eigen) + ' nicht')
             if art == 'zeitraum' and 'standard' in f and not ist_zeitraum(f['standard']):
                 fehler.append(f'{wo}: standard eines Zeitraums ist {{ anzahl, einheit }} (tage, wochen, monate, jahre) oder kurz wie „P3M“')
             bedingungen(f.get('anzeigen'), felder, wo)

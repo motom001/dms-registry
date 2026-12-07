@@ -15,13 +15,13 @@ Das Basis-Paket bringt die Mappentypen **Organisation**, **Niederlassung**, **Pe
 
 | Register | Felder |
 | --- | --- |
-| Stammdaten | **Name** (Pflicht, eindeutig), Kürzel, **Art** (Mehrfachauswahl: Lieferant, Kunde, Bank, Versicherung, Behörde, Arbeitgeber, Arzt/Praxis, Handwerker, Vermieter, Verein, Versorger, Sonstige), **Eigene Organisation** (ab 1.7.0), **Kundennummer**, Beschreibung; Abschnitt **Datenschutz** nur bei einer eigenen Organisation: Verantwortlicher, Datenschutzbeauftragter |
+| Stammdaten | **Name** (Pflicht, eindeutig), Kürzel, **Art** (Mehrfachauswahl: Lieferant, Kunde, Bank, Versicherung, Behörde, Arbeitgeber, Arzt/Praxis, Handwerker, Vermieter, Verein, Versorger, Sonstige), **Eigene Organisation** (ab 1.7.0), **Kundennummer**, IBAN, Umsatzsteuer-Id, **Steuernummer**, **Gläubiger-Id**, Beschreibung; Abschnitt **Datenschutz** nur bei einer eigenen Organisation: Verantwortlicher, Datenschutzbeauftragter |
 | Kontakt | Telefon, Fax, E-Mail (wird auf die Form geprüft), Internetseite |
 | Anschrift | Straße, Hausnummer, PLZ, Ort, Land (Vorgabe: Deutschland) |
 | Niederlassungen | alle Niederlassungen dieser Organisation |
 | Ansprechpartner | alle Personen, die hier arbeiten bzw. Ansprechpartner sind |
 
-Dazu *Dokumente* und *Historie*. Die **Kundennummer** ist *deine* Nummer bei der Organisation – Kunden-, Mitglieds-, Versicherten- oder Patientennummer. Sie steht so auf Briefen und Rechnungen und hilft beim Zuordnen.
+Dazu *Dokumente* und *Historie*. Die **Kundennummer** ist *deine* Nummer bei der Organisation – Kunden-, Mitglieds-, Versicherten- oder Patientennummer. Sie steht so auf Briefen und Rechnungen und hilft beim Zuordnen. Ebenso helfen **Steuernummer** (auf Rechnungen kleiner Betriebe) und **Gläubiger-Id** (auf Lastschriften, z. B. DE98ZZZ09999999999): Steht eine davon im Brief, erkennt Ablago den Absender sicher. Die Mandatsreferenz einer Lastschrift gehört dagegen an den Vertrag.
 
 **Eigene Organisation:** Kennzeichne deine eigene Firma oder dein Gewerbe so. Ablago nimmt Name, Anschrift und Kontakt von dort für Datenschutz-Auskünfte und den Briefkopf von Vorlagen und liest die eigene Organisation nie als Absender eingehender Post. Den Haken setzt nur, wer Ablago verwaltet; mehrere eigene Organisationen sind möglich. Er erscheint nur, wenn die Ablage beruflich genutzt wird (Werkbank) – privat bleibt die Organisation aufgeräumt. Im Abschnitt **Datenschutz** stehen dann Verantwortlicher und – falls es einen gibt – Datenschutzbeauftragter (keine Rechtsberatung). **Verantwortlicher leer lassen**, wenn die Organisation selbst verantwortlich ist – das ist der Normalfall; ausfüllen nur, wenn jemand anderes verantwortlich ist, z. B. du als Person bei einem Einzelunternehmen. AGB und Preislisten legst du unter *Dokumente* mit ihrem Stand im Namen ab, z. B. „AGB Stand 2026-01“.
 
