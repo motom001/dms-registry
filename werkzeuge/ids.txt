@@ -58,3 +58,4 @@ fahrzeuge.kba
 barcodes
 compliance
 region_de
+auskunft

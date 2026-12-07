@@ -1,0 +1,38 @@
+# Mappentyp des Pakets Auskunftsersuchen (dms-registry #107). Schema: schema/inhalt.schema.json
+# Die Person ist ein Bezug: Das Ersuchen gehört nicht zur Person und geht in ihrer Auskunft nur als Erwähnung mit.
+
+- schluessel: auskunftsersuchen
+  name: Auskunftsersuchen
+  mehrzahl: Auskunftsersuchen
+  beschreibung: Eine Anfrage nach Art. 15 DSGVO – wer fragt, wann und wie sie ankam und wie weit die Antwort ist.
+  beschriftungen: { en: { erkennbarAn: "Access request: Art. 15 GDPR, what personal data you store about me", name: "Access request", mehrzahl: "Access requests", beschreibung: "A request under Art. 15 GDPR – who asks, when and how it arrived and how far the answer is." } }
+  erkennbarAn: "Auskunftsersuchen: Auskunft nach Art. 15 DSGVO, welche Daten über mich gespeichert"
+  titelVorlage: "Auskunft {person} ({eingang})"
+  felder:
+    - { key: person, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, hilfe: Wer Auskunft über die eigenen Daten verlangt, beschriftungen: { en: { label: "Person", hilfe: "Who asks for access to their own data" } } }
+    - { key: eingang, label: Eingang, typ: datum, pflicht: true, max: heute, hilfe: Ab diesem Tag läuft die Monatsfrist, beschriftungen: { en: { label: "Received", hilfe: "The one-month deadline runs from this day" } } }
+    - key: kanal
+      label: Kanal
+      typ: auswahl
+      pflicht: true
+      optionen: [Telefon, E-Mail, Brief, Kontaktformular, persönlich]
+      beschriftungen: { en: { label: "Channel", optionen: { "Telefon": "Phone", "E-Mail": "E-mail", "Brief": "Letter", "Kontaktformular": "Contact form", "persönlich": "In person" } } }
+    - { key: identitaet, label: Identität geprüft, typ: text, pflicht: true, maxLen: 300, hilfe: "Wie du geprüft hast, dass die Anfrage von der Person kommt, z. B. „Rückruf unter bekannter Nummer“", beschriftungen: { en: { label: "Identity checked", hilfe: "How you checked that the request comes from the person, e.g. “called back on known number”" } } }
+    - key: zustellung
+      label: Gewünschte Zustellung
+      typ: auswahl
+      optionen: [E-Mail, Abruf-Link, Brief, egal]
+      beschriftungen: { en: { label: "Preferred delivery", optionen: { "E-Mail": "E-mail", "Abruf-Link": "Download link", "Brief": "Letter", "egal": "Any" } } }
+    - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
+    - key: zustand
+      label: Stand
+      typ: auswahl
+      hilfe: Setzt Ablago, sobald die Verwaltung die Auskunft bearbeitet
+      optionen: [angefragt, Auskunft erstellt, zugestellt, abgerufen, Auskunft gelöscht, erledigt, zurückgezogen]
+      beschriftungen: { en: { label: "Status", hilfe: "Ablago sets it as soon as the administrators work on the request", optionen: { "angefragt": "requested", "Auskunft erstellt": "access report created", "zugestellt": "delivered", "abgerufen": "retrieved", "Auskunft gelöscht": "access report deleted", "erledigt": "done", "zurückgezogen": "withdrawn" } } }
+  register:
+    - { key: allgemein, name: Allgemein, art: felder, felder: [person, eingang, kanal, identitaet, zustellung, notiz, zustand], beschriftungen: { en: { name: "General" } } }
+    - { key: belege, name: Belege, art: dokumente, beschriftungen: { en: { name: "Evidence" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
+    - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
+  trefferliste: [person, eingang, kanal, zustand]

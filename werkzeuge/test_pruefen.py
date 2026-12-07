@@ -1424,6 +1424,28 @@ class FeldVerknuepft(unittest.TestCase):
             self.assertIn(teil, f)
 
 
+class AuskunftKarte(unittest.TestCase):
+    """Dann-Karte „Auskunftsanfrage melden“ und Wenn-Karte „Zustand einer Auskunft geändert“ (DMS #669, Registry #107)."""
+
+    TYPEN = {'ersuchen': [{'key': 'person', 'typ': 'referenz'}, {'key': 'eingang', 'typ': 'datum'}, {'key': 'kanal', 'typ': 'auswahl'},
+                          {'key': 'zustand', 'typ': 'auswahl'}]}
+    AUTO = [{'schluessel': 'a', 'name': 'A', 'wenn': {'art': 'mappe.angelegt', 'typ': 'ersuchen'},
+             'dann': [{'art': 'auskunft', 'was': 'melden', 'person': 'person', 'eingang': 'eingang', 'kanal': 'kanal'}]},
+            {'schluessel': 'b', 'name': 'B', 'wenn': {'art': 'auskunft.zustand', 'typ': 'ersuchen'},
+             'dann': [{'art': 'feld', 'werte': {'zustand': '{auskunft_zustand}'}}]}]
+
+    def test_gueltig(self):
+        self.assertEqual(pruefen.pruefe_automatisierungen(self.AUTO, self.TYPEN, 'p', set(), '>=0.350.0'), [])
+
+    def test_fehler(self):
+        import copy
+        a = copy.deepcopy(self.AUTO)
+        a[0]['dann'][0].update(person='kanal', eingang='kanal', was='bald')
+        f = ' '.join(pruefen.pruefe_automatisierungen(a, self.TYPEN, 'p', set(), '>=0.349.0'))
+        for teil in ('0.350.0', 'kein Verweisfeld', 'kein Datumsfeld', 'melden oder zurueckziehen', 'Zustand einer Auskunft'):
+            self.assertIn(teil, f)
+
+
 
 class Regionspaket(unittest.TestCase):
     """inhalt.region (Registry #244, Ablago #1696): Land, Regionen, Feiertage wie beim Installieren."""
