@@ -41,7 +41,7 @@ Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *
 ## So rechnet das Paket
 
 - **Mahnstufe:** steht bei jeder Rechnung oben – bei einer Mahnung trägst du ein, wie weit es ist (Erinnerung, 1. oder 2. Mahnung, Inkasso).
-- **Konto:** Gehört die Rechnung zu einem Vertrag mit „Abbuchung von Konto“, schlägt Ablago dieses Konto vor.
+- **Konto:** Gehört die Rechnung zu einem Vertrag mit „Abbuchung von Konto“, schlägt Ablago dieses Konto vor (ab Version 1.9.1 des Pakets).
 - **Status:** „offen – fällig am 15.11.2026“, „überfällig seit 01.11.2026“, „bezahlt am 09.11.2026“; bei Gutschriften „Gutschrift – noch nicht erhalten“ bzw. „Gutschrift erhalten am …“; bei Ausgangsrechnungen zählt der Zahlungseingang. Neu bei jeder Änderung und jeden Morgen über die mitgelieferte Automatisierung **„Rechnungen täglich prüfen“** (gleich eingeschaltet, änderbar unter Automatisierungen).
 - **Positionen:** Ist der Gesamtpreis leer, füllt das Paket Menge × Einzelpreis ein – was du selbst einträgst, bleibt. Mit Umsatzsteuersatz gelten die Preise netto, das Paket rechnet die Umsatzsteuer aus.
 - **Summenprüfung der Positionen:** Ergeben die Positionen (mit Umsatzsteuer) etwas anderes als der Betrag, steht an der Rechnung „Die Positionen ergeben 118,97 €, die Rechnung sagt 120,80 €.“ Bis 1 Cent je Position zählt als Rundung.

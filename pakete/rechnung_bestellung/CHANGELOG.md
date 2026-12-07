@@ -3,8 +3,7 @@
 ## 1.9.0
 
 - **Mahnstufe bei allen Rechnungen** (dms#1901): Die Mahnstufe steht jetzt oben neben dem Konto, nicht mehr nur bei Ausgangsrechnungen – auch eine Mahnung vom Arzt oder Dienstleister zeigt so, wie weit es ist. Dass Ablago sie aus der Überschrift „1. Mahnung“ vorschlägt, kommt mit der nächsten Version des Pakets.
-- **Konto aus dem Vertrag** (dms#1904): Gehört eine Rechnung zu einem Vertrag mit „Abbuchung von Konto“, schlägt Ablago dieses Konto vor – etwa bei einer Beitragsrechnung, die Ablago über die Mandatsreferenz dem Vertrag zuordnet.
-- Das Konto aus dem Vertrag schlägt Ablago ab dem nächsten Release nach 0.351.0 vor.
+- Dass Ablago das Konto aus dem Vertrag vorschlägt (dms#1904), kommt ebenfalls mit der nächsten Version.
 
 ## 1.8.2
 

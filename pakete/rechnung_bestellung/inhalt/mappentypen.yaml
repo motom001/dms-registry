@@ -75,9 +75,8 @@
       zielOptional: ["gesundheit:behandlungsfall", "gesundheit:therapie", "haus:wartung", "fahrzeuge:hauptuntersuchung", "fahrzeuge:gutachten", "haushalt:bildung"]
       mehrfach: true
       verweisart: zugehoerigkeit
-      # Ab 1.9.0 (dms#1904): Ein Vertrag, von dessen Konto abgebucht wird, schlägt dieses Konto vor – Bestellung und die
-      # Typen anderer Pakete haben das Feld nicht und übergehen es.
-      vorbelegen: [{ von: abbuchung_konto, nach: konto }]
+      # Mit 1.9.1 (Ablago ab 0.352.0, dms#1904): vorbelegen: [{ von: abbuchung_konto, nach: konto }] – ältere Ablago
+      # lehnen das Paar ab, weil Bestellung das Feld nicht hat.
       hilfe: Aufgrund wessen die Rechnung gestellt wurde – Vertrag, Bestellung, Behandlung, Therapie, Wartung, Hauptuntersuchung oder Kurs
       beschriftungen: { en: { label: "Belongs to", hilfe: "What the invoice was issued for – contract, order, treatment, therapy, maintenance, inspection or course" } }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: datum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Kosten absetzen willst. Vorschlag aus dem Rechnungsdatum – bei Zahlung erst im neuen Jahr zählt steuerlich meist das Jahr der Zahlung, dann bitte anpassen", beschriftungen: { en: { label: "Tax year", hilfe: "If you want to deduct the costs. Suggested from the invoice date – if paid only in the new year, the year of payment usually counts for tax, then please adjust" } } }
