@@ -18,12 +18,12 @@ Es ist der Nachfolger des Pakets **Rechnungen**. Einen Umzug aus dem alten Paket
 
 | Teil | Felder | zu sehen |
 | --- | --- | --- |
-| oben | Rechnungssteller · Rechnungsempfänger (leer = wir) · *Status*; Betrag · Rechnungsnummer · Rechnungsdatum; Fällig am · Bezahlt am · Bezahlt per | immer |
+| oben | Rechnungssteller · Rechnungsempfänger (leer = wir) · *Status*; Betrag · Rechnungsnummer · Rechnungsdatum; Fällig am · Bezahlt am · Bezahlt per; Konto · **Mahnstufe** | immer |
 | Einzelheiten | **Betrifft** – der Gegenstand, für den das Geld ist (Fahrzeug, Immobilie, Mietobjekt, Wohnung, Anschaffung – je nachdem, welche Pakete installiert sind), **Gehört zu** – der Vorgang, aufgrund dessen die Rechnung kam (Vertrag, Bestellung, Behandlungsfall, Therapie, Wartung, Hauptuntersuchung, Gutachten, Bildung; mehrfach, auch gemischt), Steuerjahr | immer |
 | Fahrzeug | Kilometerstand, Arbeiten | wenn die Rechnung ein Fahrzeug betrifft |
 | Vermietung | Umlagefähig, Kostenart | bei Mietobjekt oder Wohnung |
 | Beträge im Einzelnen | **Umsatzsteuer aufteilen** (Steuerzeilen mit „+ Satz“), *Netto gesamt*, *Umsatzsteuer gesamt*, Skonto, Skonto bis | nur, wenn Ablago beruflich genutzt wird; eingeklappt |
-| Ausgangsrechnung | Zahlungseingang am, Mahnstufe, interne Nummer | wenn der Rechnungssteller eine eigene Organisation ist |
+| Ausgangsrechnung | Zahlungseingang am, interne Nummer | wenn der Rechnungssteller eine eigene Organisation ist |
 | Kontierung | Kostenstelle, Kostenträger, Sachkonto – Auswahl aus dem Paket [Kontierung](../kontierung/), ohne es bleiben die Felder leer | nur beruflich; eingeklappt |
 | Positionen | Tabelle der Rechnungspositionen mit „+ Position“ | immer |
 | Archiv | Verbleib Original, **Gefundene Kundennummer**, **Gefundene Vertragskontonummer** – so, wie sie auf dem Beleg standen | eingeklappt |
@@ -40,6 +40,8 @@ Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *
 
 ## So rechnet das Paket
 
+- **Mahnstufe:** steht bei jeder Rechnung oben – bei einer Mahnung trägst du ein, wie weit es ist (Erinnerung, 1. oder 2. Mahnung, Inkasso).
+- **Konto:** Gehört die Rechnung zu einem Vertrag mit „Abbuchung von Konto“, schlägt Ablago dieses Konto vor.
 - **Status:** „offen – fällig am 15.11.2026“, „überfällig seit 01.11.2026“, „bezahlt am 09.11.2026“; bei Gutschriften „Gutschrift – noch nicht erhalten“ bzw. „Gutschrift erhalten am …“; bei Ausgangsrechnungen zählt der Zahlungseingang. Neu bei jeder Änderung und jeden Morgen über die mitgelieferte Automatisierung **„Rechnungen täglich prüfen“** (gleich eingeschaltet, änderbar unter Automatisierungen).
 - **Positionen:** Ist der Gesamtpreis leer, füllt das Paket Menge × Einzelpreis ein – was du selbst einträgst, bleibt. Mit Umsatzsteuersatz gelten die Preise netto, das Paket rechnet die Umsatzsteuer aus.
 - **Summenprüfung der Positionen:** Ergeben die Positionen (mit Umsatzsteuer) etwas anderes als der Betrag, steht an der Rechnung „Die Positionen ergeben 118,97 €, die Rechnung sagt 120,80 €.“ Bis 1 Cent je Position zählt als Rundung.

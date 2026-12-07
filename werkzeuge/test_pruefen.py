@@ -1925,6 +1925,32 @@ class Etappe15(unittest.TestCase):
                           'Operator „enthaelt“ gibt es dafür nicht', 'kein Ziel dieses Verweisfelds'):
             self.assertIn(teil_text, f)
 
+    def test_ueberschrift(self):
+        """dms#1901: erkennung.ueberschrift nur an Auswahl, mit jeOption, ab 0.352.0."""
+        t = [{'schluessel': 'r', 'felder': [{'key': 'mahnstufe', 'typ': 'auswahl', 'optionen': ['keine', '1. Mahnung'],
+                                             'erkennung': {'art': 'auswahl', 'ueberschrift': True,
+                                                           'woerter': {'jeOption': {'1. Mahnung': ['1. Mahnung']}}}}]}]
+        self.assertEqual(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0'), [])
+        self.assertTrue(any('0.352.0' in x for x in pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.335.0')))
+        t[0]['felder'][0]['erkennung'] = {'ueberschrift': True}
+        self.assertTrue(any('jeOption' in x for x in pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
+        t[0]['felder'][0]['typ'] = 'text'
+        self.assertTrue(any('nur bei Feldart' in x for x in pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
+
+    def test_vorbelegen_mehrere_ziele(self):
+        """dms#1904: Ein Paar gilt für Zieltypen, die das Feld haben – wie im Kern; ein eigener Zieltyp ohne das Feld ist kein Fehler."""
+        import copy
+        v = copy.deepcopy(self.VERTRAG)
+        v['felder'][1]['ziel'] = ['vertragsart', 'teil']
+        self.assertFalse(any('vorbelegen' in x for x in self.lauf(typen=[v, self.ART, self.TEIL])))
+        # Mit einem Ziel aus einem anderen Paket prüft das Paket nichts, was es nicht kennt.
+        v['felder'][1]['vorbelegen'] = [{'von': 'abbuchung_konto', 'nach': 'mindestlaufzeit'}]
+        v['felder'][1]['ziel'] = ['vertraege:vertrag', 'teil']
+        self.assertFalse(any('vorbelegen von' in x for x in self.lauf(typen=[v, self.ART, self.TEIL])))
+        # Nur eigene Ziele und keins hat das Feld: Fehler.
+        v['felder'][1]['ziel'] = ['vertragsart', 'teil']
+        self.assertTrue(any('vorbelegen von „abbuchung_konto“' in x for x in self.lauf(typen=[v, self.ART, self.TEIL])))
+
     def test_ziel_optional(self):
         import copy
         v = copy.deepcopy(self.VERTRAG)
