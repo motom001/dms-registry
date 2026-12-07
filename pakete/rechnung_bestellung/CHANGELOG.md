@@ -2,6 +2,7 @@
 
 ## 1.9.0
 
+- **Datum und Faktor an Positionen** (dms#1899): Arzt- und Zahnarztrechnungen nennen je Zeile, wann die Leistung war und mit welchem Faktor (GOÄ/GOZ) sie berechnet ist. Ab dem nächsten Ablago-Release nach 0.351.0 liest Ablago solche Tabellen auch ohne E-Rechnung und füllt die beiden Felder.
 - **Mahnstufe bei allen Rechnungen** (dms#1901): Die Mahnstufe steht jetzt oben neben dem Konto, nicht mehr nur bei Ausgangsrechnungen – auch eine Mahnung vom Arzt oder Dienstleister zeigt so, wie weit es ist. Dass Ablago sie aus der Überschrift „1. Mahnung“ vorschlägt, kommt mit der nächsten Version des Pakets.
 - Dass Ablago das Konto aus dem Vertrag vorschlägt (dms#1904), kommt ebenfalls mit der nächsten Version.
 
