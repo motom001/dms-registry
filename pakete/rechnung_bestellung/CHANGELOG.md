@@ -2,7 +2,7 @@
 
 ## 1.8.2
 
-- **Bezahlt per** passt besser (dms#1893): Ablago erkennt *Überweisung* an „überweisen“, *Lastschrift* an „abgebucht“ oder „eingezogen“, *Karte* an „girocard“ oder „Kreditkarte“ und *Rechnung* an „auf Rechnung“. Bisher stand fast immer *Rechnung* da, weil das Wort auf jeder Rechnung steht. Braucht Ablago ab 0.335.0; ganz wirksam ab 0.352.0.
+- **Bezahlt per** passt besser (dms#1893): Ablago erkennt *Überweisung* an „überweisen“, *Lastschrift* an „abgebucht“ oder „eingezogen“, *Karte* an „girocard“ oder „Kreditkarte“ und *Rechnung* an „auf Rechnung“. Bisher stand fast immer *Rechnung* da, weil das Wort auf jeder Rechnung steht. Braucht Ablago ab 0.335.0; ganz wirksam ab dem nächsten Ablago-Release nach 0.351.0.
 
 ## 1.8.1
 
