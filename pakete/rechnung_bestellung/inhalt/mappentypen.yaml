@@ -29,7 +29,18 @@
       beschriftungen: { en: { label: "Paid by", optionen: { "Überweisung": "bank transfer", "Lastschrift": "direct debit", "Karte": "card", "bar": "cash", "PayPal und Co.": "PayPal etc.", "Rechnung": "on account" } } }
       typ: auswahl
       # Ab 1.7.0: aus dem Dokument – „per Lastschrift“, „Bitte überweisen Sie …“ stehen fast immer im Text.
-      erkennung: { art: auswahl }
+      # Ab 1.8.2 (dms#1893): Wörter je Option. „Rechnung“ steht auf jeder Rechnung; ab Ablago 0.352.0 zählt diese Option
+      # nur noch über ihre Wörter („auf Rechnung“), sonst wurde fast jede Rechnung „Bezahlt per: Rechnung“.
+      erkennung:
+        art: auswahl
+        woerter:
+          jeOption:
+            Überweisung: [überweisen, Überweisungsträger]
+            Lastschrift: [abgebucht, eingezogen, abbuchen, einziehen, Lastschriftmandat, SEPA-Lastschriftmandat, Einzugsermächtigung]
+            Karte: [EC-Karte, girocard, Kreditkarte, Kartenzahlung]
+            bar: [Barzahlung, bar bezahlt, bar erhalten]
+            PayPal und Co.: [PayPal, Klarna]
+            Rechnung: [auf Rechnung, Kauf auf Rechnung, Rechnungskauf]
       optionen: [Überweisung, Lastschrift, Karte, bar, PayPal und Co., Rechnung]
     # #212: von welchem Konto bezahlt bzw. auf welches eingegangen – „Bezahlt per“ bleibt daneben.
     - { key: konto, label: Konto, typ: referenz, ziel: "finanzen:konto", verweisart: bezug, hilfe: Von welchem Konto bezahlt oder auf welches eingegangen, beschriftungen: { en: { label: "Account", hilfe: "Which account it was paid from or into" } } }
