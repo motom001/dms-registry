@@ -490,12 +490,16 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
 # nennt das Datumsfeld für den Beginn; ausDatum am Verweisfeld nennt ein Datumsfeld dieses Typs und das Jahr-/Datumsfeld
 # des Zieltyps (bei eigenen Typen geprüft).
 DMS_ZEITRAUM_AB = (0, 321, 0)
+# ausDatum.datumFeld als Liste (DMS #1730, ab 0.353.0): das erste gefüllte Feld zählt, höchstens 5, ohne Doppelte.
+DMS_AUSDATUM_LISTE_AB = (0, 353, 0)
+AUSDATUM_FELDER_MAX = 5
 
 
 def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
     """erkennung.endeVon und ausDatum: auf Datumsfelder dieses Typs, Ziel passend; dms: ">=0.321.0"."""
     fehler: list[str] = []
     benutzt = False
+    liste = False
     eigene = {t.get('schluessel'): t for t in typen if isinstance(t, dict)}
     for t in eigene.values():
         felder = {f.get('key'): f for f in t.get('felder') or [] if isinstance(f, dict)}
@@ -514,8 +518,18 @@ def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
                 if f.get('typ') != 'referenz':
                     fehler.append(f'{wo}: ausDatum gibt es nur an Verweisfeldern')
                     continue
-                if (felder.get(a.get('datumFeld')) or {}).get('typ') != 'datum':
-                    fehler.append(f'{wo}: ausDatum.datumFeld „{a.get("datumFeld")}“ ist kein Datumsfeld dieses Mappentyps')
+                datum_felder = a.get('datumFeld')
+                if isinstance(datum_felder, list):
+                    liste = True
+                    if not 1 <= len(datum_felder) <= AUSDATUM_FELDER_MAX:
+                        fehler.append(f'{wo}: ausDatum.datumFeld nennt 1 bis {AUSDATUM_FELDER_MAX} Datumsfelder')
+                    elif len(set(map(str, datum_felder))) != len(datum_felder):
+                        fehler.append(f'{wo}: ausDatum.datumFeld nennt ein Feld doppelt')
+                else:
+                    datum_felder = [datum_felder]
+                for df in datum_felder:
+                    if not isinstance(df, str) or (felder.get(df) or {}).get('typ') != 'datum':
+                        fehler.append(f'{wo}: ausDatum.datumFeld „{df}“ ist kein Datumsfeld dieses Mappentyps')
                 ziele = f.get('ziel') or f.get('zielOptional') or []
                 ziele = [ziele] if isinstance(ziele, str) else ziele
                 for z in ziele:
@@ -529,6 +543,8 @@ def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
         ab = dms_untergrenze(dms_bereich)
         if ab is None or ab < DMS_ZEITRAUM_AB:
             fehler.append('mappentypen: erkennung.endeVon und ausDatum kennt das DMS erst ab 0.321.0 – bitte dms: ">=0.321.0" angeben')
+        elif liste and ab < DMS_AUSDATUM_LISTE_AB:
+            fehler.append('mappentypen: mehrere Felder in ausDatum.datumFeld kennt das DMS erst ab 0.353.0 – bitte dms: ">=0.353.0" angeben')
     return fehler
 
 # Erkennungswörter (DMS #1714, ab 0.335.0): erkennung.woerter.vor (nicht an Verweisfeldern) und erkennung.woerter.jeOption

@@ -453,6 +453,7 @@ Ab Ablago 0.321.0 (DMS #1646, #1648):
 
 - **`erkennung.endeVon`** am Datumsfeld für das **Ende** eines Zeitraums nennt das Feld für den Beginn. Steht im Dokument „vom 01.07.2026 bis 31.07.2026“, bekommt der Beginn das erste Datum und dieses Feld das zweite. Nur nötig, wenn die Kennungen das Paar nicht verraten (Ablago erkennt `beginn`/`ende`, `von`/`bis` und ähnliche selbst), z. B. `gilt_bis: { erkennung: { endeVon: gilt_ab } }`.
 - **`ausDatum: { datumFeld, zielFeld }`** an einem Verweisfeld schlägt die Mappe des Zieltyps aus einem Datum vor, z. B. das Steuerjahr aus „Bis“: `steuerjahr: { ziel: steuerjahr, ausDatum: { datumFeld: ende, zielFeld: jahr } }`. `zielFeld` ist ein Text-, Zahl- oder Datumsfeld des Zieltyps. Gibt es keine passende Mappe, bietet Ablago an, sie anzulegen – nichts geschieht ohne Klick.
+- **Mehrere Datumsfelder** (ab Ablago 0.353.0, DMS #1730): `datumFeld` darf eine Liste von bis zu 5 Datumsfeldern sein, das erste gefüllte zählt, z. B. `ausDatum: { datumFeld: [bezahlt_am, datum], zielFeld: jahr }`. Wird später ein früheres Feld gefüllt und ergibt ein anderes Jahr, schlägt Ablago die neue Mappe vor. Dafür `dms: ">=0.353.0"`.
 
 ### Woran man den Mappentyp erkennt { #erkennbar-an }
 

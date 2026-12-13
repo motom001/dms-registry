@@ -430,6 +430,7 @@ From Ablago 0.321.0 (DMS #1646, #1648):
 
 - **`erkennung.endeVon`** on the date field for the **end** of a period names the field for the start. If the document says “from 01.07.2026 to 31.07.2026”, the start gets the first date and this field the second. Only needed when the keys do not reveal the pair (Ablago recognises `beginn`/`ende`, `von`/`bis` and similar itself).
 - **`ausDatum: { datumFeld, zielFeld }`** on a reference field suggests the folder of the target type from a date, e.g. the tax year from “To”. `zielFeld` is a text, number or date field of the target type. If there is no matching folder, Ablago offers to create it – nothing happens without a click.
+- **Several date fields** (from Ablago 0.353.0, DMS #1730): `datumFeld` may be a list of up to 5 date fields; the first filled one counts, e.g. `ausDatum: { datumFeld: [bezahlt_am, datum], zielFeld: jahr }`. If an earlier field is filled later and gives a different year, Ablago suggests the new folder. Requires `dms: ">=0.353.0"`.
 
 ### How the folder type is recognised { #erkennbar-an }
 
