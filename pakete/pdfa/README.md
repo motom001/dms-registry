@@ -58,6 +58,8 @@ Unter **Werkbank → Pakete → PDF/A → Einstellungen** kreuzt du unter „Arc
 
 Was du abwählst, steht am Dokument als „ausgelassen – laut Einstellung“. Kreuzt du eine Art später an, holt Ablago die Dokumente nach.
 
+In einer englischen Oberfläche stehen die Einstellungen auf Englisch.
+
 Die PDF/A-Stufe ist fest (**PDF/A-2b**) und nicht wählbar: Sie passt für alles, was ein Haushalt aufbewahrt, und jede weitere Stufe müsste dauerhaft gepflegt und geprüft werden.
 
 ## E-Mails

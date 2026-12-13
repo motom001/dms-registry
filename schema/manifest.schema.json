@@ -98,7 +98,20 @@
         "laenge_min": { "type": "integer", "minimum": 0, "description": "Ablago #996, ab 0.286.0: kürzeste erlaubte Länge, nur bei text und mehrzeilig" },
         "laenge_max": { "type": "integer", "minimum": 0, "description": "Ablago #996, ab 0.286.0: längste erlaubte Länge, nur bei text und mehrzeilig" },
         "muster": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Ablago #996, ab 0.286.0: regulärer Ausdruck für den ganzen Wert, nur bei text, z. B. ^[A-Z]{2}\\d{2}$" },
-        "meldung": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Ablago #996, ab 0.286.0: Satz, wenn der Wert nicht zum muster passt (nur mit muster)" }
+        "meldung": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Ablago #996, ab 0.286.0: Satz, wenn der Wert nicht zum muster passt (nur mit muster)" },
+        "schritt": { "type": "number", "exclusiveMinimum": 0, "description": "Ablago #657: Schrittweite bei zahl, z. B. 1 = nur ganze Zahlen; ältere Versionen übergehen es" },
+        "vorschlaege": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ablago #657: Vorschläge bei zahl als Auswahl mit Beschriftung (in min/max, standard ist einer davon); ältere Versionen zeigen ein Textfeld",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["wert", "name"],
+            "properties": { "wert": { "type": "number" }, "name": { "type": "string", "minLength": 1, "maxLength": 100 } }
+          }
+        },
+        "beschriftungen": { "$ref": "#/$defs/beschriftungen_feld" }
       }
     },
     "abschnitt": {
@@ -116,6 +129,7 @@
         "hilfe": {
           "type": "string"
         },
+        "beschriftungen": { "$ref": "#/$defs/beschriftungen_abschnitt" },
         "felder": {
           "type": "array",
           "items": {
@@ -152,6 +166,7 @@
         "sortierbar": {
           "type": "boolean"
         },
+        "beschriftungen": { "$ref": "#/$defs/beschriftungen_liste" },
         "felder": {
           "type": "array",
           "minItems": 1,
@@ -159,6 +174,54 @@
             "$ref": "#/$defs/einstellungsfeld"
           }
         }
+      }
+    },
+    "beschriftungen_feld": {
+      "description": "Ablago #1815: Texte in weiteren Sprachen (Sprache → Texte); ohne Text gilt der deutsche Grundtext. Ältere Ablago-Versionen übergehen das Feld; optionen: fester Wert → Text (gespeichert bleibt der feste Wert), de nur für optionen; vorschlaege: Wert → Text",
+      "type": "object",
+      "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 500 }, "hilfe": { "type": "string", "minLength": 1, "maxLength": 500 }, "meldung": { "type": "string", "minLength": 1, "maxLength": 500 }, "optionen": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 500 } }, "vorschlaege": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 500 } } }
+      }
+    },
+    "beschriftungen_abschnitt": {
+      "description": "Ablago #1815: Texte in weiteren Sprachen (Sprache → Texte); ohne Text gilt der deutsche Grundtext. Ältere Ablago-Versionen übergehen das Feld",
+      "type": "object",
+      "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": { "abschnitt": { "type": "string", "minLength": 1, "maxLength": 500 }, "hilfe": { "type": "string", "minLength": 1, "maxLength": 500 } }
+      }
+    },
+    "beschriftungen_liste": {
+      "description": "Ablago #1815: Texte in weiteren Sprachen (Sprache → Texte); ohne Text gilt der deutsche Grundtext. Ältere Ablago-Versionen übergehen das Feld",
+      "type": "object",
+      "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 500 }, "eintrag": { "type": "string", "minLength": 1, "maxLength": 500 }, "hilfe": { "type": "string", "minLength": 1, "maxLength": 500 } }
+      }
+    },
+    "beschriftungen_aktion": {
+      "description": "Ablago #1815: Texte in weiteren Sprachen (Sprache → Texte); ohne Text gilt der deutsche Grundtext. Ältere Ablago-Versionen übergehen das Feld",
+      "type": "object",
+      "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 500 }, "hilfe": { "type": "string", "minLength": 1, "maxLength": 500 } }
       }
     }
   },
@@ -650,7 +713,8 @@
               },
               "bestaetigen": {
                 "type": "boolean"
-              }
+              },
+              "beschriftungen": { "$ref": "#/$defs/beschriftungen_aktion" }
             }
           }
         },

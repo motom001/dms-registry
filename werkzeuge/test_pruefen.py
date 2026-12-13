@@ -2340,6 +2340,40 @@ class ManifestFelder202(unittest.TestCase):
         # Unicode-Klassen kennt Ablago (JavaScript) – nicht ablehnen, nur weil Pythons re sie nicht kennt.
         self.assertEqual(self.paket(self.einstellungen({**kennung, 'muster': '\\p{L}+'})), [])
 
+    def test_beschriftungen_einstellungen(self):
+        # Ablago #1815: Texte in weiteren Sprachen an Abschnitt, Liste, Feld und Aktion.
+        art = {'schluessel': 'art', 'name': 'Art', 'typ': 'auswahl', 'optionen': ['strom', 'gas'],
+               'beschriftungen': {'de': {'optionen': {'strom': 'Strom'}}, 'en': {'name': 'Kind', 'hilfe': 'Which kind', 'optionen': {'strom': 'Electricity'}}}}
+        dpi = {'schluessel': 'dpi', 'name': 'Auflösung', 'typ': 'zahl', 'min': 150, 'max': 400, 'standard': 300,
+               'vorschlaege': [{'wert': 150, 'name': 'gering'}, {'wert': 300, 'name': 'normal'}],
+               'beschriftungen': {'en': {'name': 'Resolution', 'vorschlaege': {'300': 'normal – recommended'}}}}
+        e = self.einstellungen(art, dpi)
+        e['einstellungen'][0]['beschriftungen'] = {'en': {'abschnitt': 'General', 'hilfe': 'Help'}}
+        e['einstellungen'].append({'liste': 'regeln', 'name': 'Regeln', 'eintrag': 'Regel', 'beschriftungen': {'en': {'name': 'Rules', 'eintrag': 'Rule'}},
+                                   'felder': [{'schluessel': 'absender', 'name': 'Absender', 'typ': 'text', 'beschriftungen': {'en': {'name': 'Sender'}}}]})
+        e['aktionen'] = [{'schluessel': 'los', 'name': 'Jetzt anwenden', 'beschriftungen': {'en': {'name': 'Apply now'}}}]
+        self.assertEqual(self.paket(e), [])
+        # beschriftungen brauchen kein höheres dms – ältere Versionen übergehen sie
+        self.assertEqual(self.paket(self.einstellungen(art), dms='>=0.124.0'), [])
+        self.assertIn('nennt „wasser“, das es unter optionen nicht gibt',
+                      self.fehler(self.einstellungen({**art, 'beschriftungen': {'en': {'optionen': {'wasser': 'Water'}}}})))
+        self.assertIn('nennt „200“, das es unter vorschlaege nicht gibt',
+                      self.fehler(self.einstellungen({**dpi, 'beschriftungen': {'en': {'vorschlaege': {'200': 'x'}}}})))
+        self.assertIn('beschriftungen.en.optionen gibt es nur bei Feldern mit optionen',
+                      self.fehler(self.einstellungen({'schluessel': 't', 'name': 'T', 'typ': 'text', 'beschriftungen': {'en': {'optionen': {'a': 'A'}}}})))
+        self.assertIn('beschriftungen.de nur für optionen',
+                      self.fehler(self.einstellungen({**art, 'beschriftungen': {'de': {'name': 'Art'}}})))
+        abschnitt_de = self.einstellungen(art)
+        abschnitt_de['einstellungen'][0]['beschriftungen'] = {'de': {'abschnitt': 'Allgemein'}}
+        self.assertIn('beschriftungen.de nur für optionen', self.fehler(abschnitt_de))
+        # Form (Schema): Sprachkennung, bekannte Angaben, Länge
+        self.assertTrue(self.paket(self.einstellungen({**art, 'beschriftungen': {'english': {'name': 'Kind'}}})))
+        self.assertTrue(self.paket(self.einstellungen({**art, 'beschriftungen': {'en': {'label': 'Kind'}}})))
+        self.assertTrue(self.paket(self.einstellungen({**art, 'beschriftungen': {'en': {'name': 'x' * 501}}})))
+        abschnitt_name = self.einstellungen(art)
+        abschnitt_name['einstellungen'][0]['beschriftungen'] = {'en': {'name': 'General'}}
+        self.assertTrue(self.paket(abschnitt_name))
+
     # ---------- Anzeigen, Prüffunktion, Ausprobieren, Karten ----------
 
     def test_anzeigen(self):
