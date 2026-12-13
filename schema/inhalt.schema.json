@@ -108,7 +108,13 @@
           "description": "Nur an Verweisfeldern (DMS #1648, ab 0.321.0): Mappe des Zieltyps aus einem Datum dieser Mappe vorschlagen, z. B. Steuerjahr aus „Bis“. datumFeld: Datumsfeld dieses Typs; zielFeld: Feld des Zieltyps mit dem Jahr (Text oder Zahl) oder ein Datumsfeld (gleiches Jahr).",
           "type": "object", "additionalProperties": false, "required": ["datumFeld", "zielFeld"],
           "properties": {
-            "datumFeld": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "datumFeld": {
+              "description": "Ein Datumsfeld oder (DMS #1730, ab 0.353.0) eine Liste von bis zu 5 Datumsfeldern; das erste gefüllte zählt.",
+              "oneOf": [
+                { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } }
+              ]
+            },
             "zielFeld": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
           }
         },

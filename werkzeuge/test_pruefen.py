@@ -1294,6 +1294,25 @@ class Zeitraum(unittest.TestCase):
         fehler = pruefen.pruefe_zeitraum(typen, '>=0.321.0')
         self.assertEqual(len(fehler), 3, fehler)
 
+    def _mit_liste(self, datum_felder):
+        import copy
+        typen = copy.deepcopy(self.TYPEN)
+        typen[1]['felder'][2]['ausDatum']['datumFeld'] = datum_felder
+        return typen
+
+    def test_liste_gueltig(self):
+        """DMS #1730: mehrere Datumsfelder, das erste gefüllte zählt (ab 0.353.0)."""
+        self.assertEqual(pruefen.pruefe_zeitraum(self._mit_liste(['bis', 'von']), '>=0.353.0'), [])
+
+    def test_liste_version(self):
+        fehler = pruefen.pruefe_zeitraum(self._mit_liste(['bis', 'von']), '>=0.321.0')
+        self.assertTrue(any('0.353.0' in f for f in fehler), fehler)
+
+    def test_liste_falsch(self):
+        self.assertEqual(len(pruefen.pruefe_zeitraum(self._mit_liste(['bis', 'steuerjahr']), '>=0.353.0')), 1)
+        self.assertEqual(len(pruefen.pruefe_zeitraum(self._mit_liste(['bis', 'bis']), '>=0.353.0')), 1)
+        self.assertEqual(len(pruefen.pruefe_zeitraum(self._mit_liste([]), '>=0.353.0')), 1)
+
 
 
 class Erkennungswoerter(unittest.TestCase):
