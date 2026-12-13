@@ -1377,6 +1377,32 @@ def beispiel_groessen(ordner: Path) -> list[str]:
     return h
 
 
+def pruefe_einstellung_beschriftungen(b, wo: str, optionen: list | None = None, vorschlaege: list | None = None) -> list[str]:
+    """Ablago #1815: beschriftungen an Abschnitten, Listen, Feldern und Aktionen der Einstellungen (Form: Schema).
+    Deutsch ist der Grundtext – beschriftungen.de nur für optionen; optionen und vorschlaege nennen nur Werte des Felds."""
+    if not isinstance(b, dict):
+        return []
+    fehler: list[str] = []
+    de = b.get('de')
+    if isinstance(de, dict) and any(k != 'optionen' for k in de):
+        fehler.append(f'{wo}: beschriftungen.de nur für optionen – {", ".join(sorted(k for k in de if k != "optionen"))} '
+                      'steht als deutscher Grundtext schon am Eintrag')
+    werte = {'optionen': [str(o) for o in optionen or []],
+             'vorschlaege': [str(v.get('wert')) for v in vorschlaege or [] if isinstance(v, dict)]}
+    for spr, teile in b.items():
+        for k, erlaubt in werte.items():
+            w = teile.get(k) if isinstance(teile, dict) else None
+            if not isinstance(w, dict):
+                continue
+            if not erlaubt:
+                fehler.append(f'{wo}: beschriftungen.{spr}.{k} gibt es nur bei Feldern mit {k}')
+                continue
+            for x in w:
+                if str(x) not in erlaubt:
+                    fehler.append(f'{wo}: beschriftungen.{spr}.{k} nennt „{x}“, das es unter {k} nicht gibt')
+    return fehler
+
+
 def pruefe_einstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_bereich: str = '') -> list[str]:
     """Einstellungen und Aktionen im Manifest (code.einstellungen, code.aktionen) über das Schema hinaus."""
     fehler: list[str] = []
@@ -1405,6 +1431,9 @@ def pruefe_einstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_be
             gesehen.add(s)
             if typ in ('auswahl', 'mehrfachauswahl') and not f.get('optionen'):
                 fehler.append(f'{w}: {typ} braucht optionen')
+            fehler.extend(pruefe_einstellung_beschriftungen(
+                f.get('beschriftungen'), w,
+                f.get('optionen') if typ in ('auswahl', 'mehrfachauswahl') else None, f.get('vorschlaege')))
             if f.get('beispiel') is not None and typ != 'adresse':
                 fehler.append(f'{w}: beispiel gibt es nur bei typ adresse')
             if typ == 'adresse':
@@ -1470,6 +1499,7 @@ def pruefe_einstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_be
     for b in code.get('einstellungen') or []:
         if not isinstance(b, dict):
             continue
+        fehler.extend(pruefe_einstellung_beschriftungen(b.get('beschriftungen'), f'code.einstellungen/{b.get("liste") or b.get("abschnitt")}'))
         if 'liste' in b:
             if b['liste'] in oben:
                 fehler.append(f'code.einstellungen: Schlüssel „{b["liste"]}“ doppelt')
@@ -1504,6 +1534,9 @@ def pruefe_einstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_be
         v = version_text(DMS_PAKETREITER_AB)
         fehler.append(f'code.einstellungen: {", ".join(neu)} kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     aktionen = [a.get('schluessel') for a in code.get('aktionen') or [] if isinstance(a, dict)]
+    for a in code.get('aktionen') or []:
+        if isinstance(a, dict):
+            fehler.extend(pruefe_einstellung_beschriftungen(a.get('beschriftungen'), f'code.aktionen/{a.get("schluessel")}'))
     for s in {x for x in aktionen if aktionen.count(x) > 1}:
         fehler.append(f'code.aktionen: Schlüssel „{s}“ doppelt')
     return fehler

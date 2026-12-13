@@ -3,7 +3,7 @@
 schema: 1
 id: pdfa
 name: PDF/A
-version: 1.4.0
+version: 1.5.0
 beschreibung: Legt zu jedem Dokument eine Archivfassung als PDF/A ab – durchsuchbar und auch in vielen Jahren noch lesbar, für E-Mails genauso. Für Scans und Fotos braucht es das Paket „Texterkennung“. Das Original bleibt unverändert.
 autor:
   name: Thomas Meissner
@@ -48,24 +48,42 @@ code:
   netz: []
   einstellungen:
     - abschnitt: Archivfassung anlegen für …
+      # Englische Texte (Ablago #1815); ältere Ablago-Versionen zeigen weiter die deutschen.
+      beschriftungen: { en: { abschnitt: Create an archive version for … } }
       felder:
         - schluessel: pdf_text
           name: PDFs mit Text
           typ: janein
           standard: true
           hilfe: z. B. Online-Rechnungen, Kontoauszüge. Aus spart Platz; diese PDFs bleiben dann nur im Original.
+          beschriftungen:
+            en:
+              name: PDFs with text
+              hilfe: e.g. online invoices, bank statements. Off saves space; these PDFs then stay as the original only.
         - schluessel: pdf_scan
           name: Gescannte PDFs
           typ: janein
           standard: true
           hilfe: PDFs ohne Text oder nur mit Text auf einzelnen Seiten. Den Text liefert das Paket Texterkennung.
+          beschriftungen:
+            en:
+              name: Scanned PDFs
+              hilfe: PDFs without text or with text on some pages only. The text comes from the package Texterkennung.
         - schluessel: bilder
           name: Fotos und Bilder
           typ: janein
           standard: true
           hilfe: Immer .jpg, .jpeg und .png; mit dem Paket Bildformate auch .tif, .tiff, .webp, .gif und .bmp. Den Text liefert das Paket Texterkennung.
+          beschriftungen:
+            en:
+              name: Photos and images
+              hilfe: Always .jpg, .jpeg and .png; with the package Bildformate also .tif, .tiff, .webp, .gif and .bmp. The text comes from the package Texterkennung.
         - schluessel: emails
           name: E-Mails (.eml, .msg)
           typ: janein
           standard: true
           hilfe: Kopf, Text und Bilder der Mail als Seiten, gestaltet wie im Mailprogramm; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen.
+          beschriftungen:
+            en:
+              name: Emails (.eml, .msg)
+              hilfe: Header, text and images of the email as pages, laid out as in a mail program; attachments only as a list (they stay in the original). Images from the internet are never loaded.
