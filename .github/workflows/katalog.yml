@@ -64,6 +64,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 werkzeuge/releases.py zaehlen site
+      # Plaketten (#24): gepflegt/verwaist, passt zur neuesten Ablago-Version, Tests grün – je Paket in katalog.json.
+      # Die Pakete laufen durch den echten Installer der neuesten Ablago-Version (wie in „Pakete prüfen“, saubere Kopien
+      # aus git). Klappt das nicht (Image fehlt, GitHub nicht erreichbar), bleibt der Lauf grün, nur ohne Plakette „Tests“.
+      - name: Plaketten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ablago=$(gh release view --repo motom001/dms --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)
+          : > "$RUNNER_TEMP/pruefung.json"
+          if [ -n "$ablago" ]; then
+            git worktree add -q "$RUNNER_TEMP/plaketten" HEAD
+            docker run --rm -v "$RUNNER_TEMP/plaketten/pakete:/neu:ro" "ghcr.io/motom001/dms:$ablago" pakete-pruefen --json /neu \
+              > "$RUNNER_TEMP/pruefung.json" || echo "::notice::Installer-Prüfung mit Ablago $ablago nicht ganz grün (Exit $?)"
+          fi
+          python3 werkzeuge/plaketten.py site --ablago "$ablago" --pruefung "$RUNNER_TEMP/pruefung.json"
       # Auf Pages bleibt nur die aktuelle Version je Paket (#133) – für die Sammeldatei im Browser. Gelöscht wird nur,
       # was als passende Release-Datei da ist.
       - name: Pages ausdünnen

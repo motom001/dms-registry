@@ -699,4 +699,8 @@ If a published version has a serious bug, it is withdrawn. That is more than a n
 
 ## Orphaned packages
 
-If the maintainer of a package does not respond to bugs or necessary adjustments for three months, the package is marked as *orphaned* and can be taken over by someone else.
+If the maintainer of a package does not respond to bugs or necessary adjustments for three months, the package is marked as *orphaned* and can be taken over by someone else. The Ablago project adds it with a date to `werkzeuge/verwaist.yaml`; the catalogue website and Ablago then show the badge “orphaned” instead of “maintained” (registry #24). If someone takes the package over, the entry is removed.
+
+## Badges
+
+Every package gets badges in the catalogue with objective facts that the catalogue CI determines once a day (`werkzeuge/plaketten.py`, registry #24): **maintained** (by the Ablago project or by the community) or **orphaned**, **fits Ablago X** (the newest Ablago version lies within the `dms` range of the current version) and **tests green/red** (the current version passes the installer of that Ablago version, `pakete-pruefen`, without errors). There are no ratings and no reports from Ablago: everything comes from this repository and the check in the CI.
