@@ -8,7 +8,7 @@ kategorien:
   - { kennung: vorlagen, de: Vorlagen für die Ablage, en: Filing templates }
   - { kennung: dateiformate, de: Dateiformate, en: File formats }
   - { kennung: volltext, de: Texterkennung und Volltext, en: Text recognition and full text }
-  - { kennung: sprachen, de: Sprachen, en: Languages }
+  - { kennung: sprachen, de: Sprachen und Regionen, en: Languages and regions }
   - { kennung: ki, de: KI, en: AI }
   - { kennung: suche, de: Suche, en: Search }
   - { kennung: post, de: Post und Scannen, en: Mail and scanning }
