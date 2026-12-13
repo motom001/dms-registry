@@ -1,0 +1,7 @@
+# Verwaiste Pakete (REGELN.md, „Verwaiste Pakete“; Plaketten #24): Antwortet der Pfleger eines Pakets drei Monate lang
+# nicht auf Fehler oder nötige Anpassungen, trägt der Maintainer es hier mit dem Datum ein, ab dem es als verwaist gilt.
+# Katalog-Webseite und Ablago zeigen dann die Plakette „Verwaist“ statt „gepflegt“. Übernimmt jemand das Paket, fliegt
+# die Zeile wieder heraus.
+#
+# Format: <paket-id>: JJJJ-MM-TT
+{}

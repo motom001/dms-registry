@@ -122,6 +122,8 @@ TEXTE = {
         'mit_aktionen': 'mit Aktionen',
         'mit_rundgang': 'mit Rundgang',
         'kachel_maschinell': 'maschinell übersetzt',
+        'kachel_verwaist': 'verwaist',
+        'kachel_tests_rot': 'Tests rot',
         'keine': 'Kein Paket gefunden.',
         'kategorie': 'Kategorie',
         'alle_kategorien': 'Alle Kategorien',
@@ -174,6 +176,8 @@ TEXTE = {
         'mit_aktionen': 'with actions',
         'mit_rundgang': 'with a tour',
         'kachel_maschinell': 'machine-translated',
+        'kachel_verwaist': 'orphaned',
+        'kachel_tests_rot': 'tests failing',
         'keine': 'No package found.',
         'kategorie': 'Category',
         'alle_kategorien': 'All categories',
@@ -325,6 +329,12 @@ def kachel(p: dict, sprache: str = 'de', vor: str | None = None) -> str:
     # Sprachpaket (Ablago #731): maschinell übersetzt schon in der Übersicht erkennbar.
     if (v.get('sprache') or {}).get('maschinell'):
         marken.append(TEXTE[sprache]['kachel_maschinell'])
+    # Plaketten (#24): auf der Kachel nur, was warnt – alles andere steht auf der Paketseite.
+    pl = p.get('plaketten') or {}
+    if pl.get('pflege') == 'verwaist':
+        marken.append(TEXTE[sprache]['kachel_verwaist'])
+    if pl.get('tests') == 'rot':
+        marken.append(TEXTE[sprache]['kachel_tests_rot'])
     unter = f'\n        <span class="unter">{" · ".join(e(x) for x in marken)}</span>' if marken else ''
     netz = netz_art(p['id'])
     kats = p.get('kategorien') or []
@@ -1263,6 +1273,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
     technik = (f'<dl class="eckdaten"><dt>Version</dt><dd>{e(v["version"])} vom {datum(v["veroeffentlicht"])}</dd>'
                + (f'<dt>Herausgeber</dt><dd>{e(p["herausgeber"])} <span class="leise">– das Ablago-Projekt, geprüft über den signierten Katalog</span></dd>' if p.get('herausgeber') else '')
                + f'<dt>Lizenz</dt><dd>{e(p["lizenz"])}</dd><dt>Nötige Ablago-Version</dt><dd>{e(v["dms"])}</dd>'
+               + (f'<dt>Prüfung</dt><dd>{pruefung_text(p)}</dd>' if pruefung_text(p) else '')
                + (f'<dt>Downloads</dt><dd>{downloads_text(p.get("downloads"))} <span class="leise">– Downloads aller Versionen laut GitHub, nicht Installationen; Updates und Tests zählen mit</span></dd>' if downloads_text(p.get('downloads')) else '')
                + f'<dt>Abhängigkeiten</dt><dd>{abh}</dd><dt>Quellcode</dt><dd><a href="{e(v["quelle"])}">auf GitHub ansehen</a></dd></dl>'
                f'<h3>Alle Versionen</h3><div class="tabelle"><table><thead><tr><th>Version</th><th>Datum</th><th>Ablago</th><th>Download</th><th><span class="unsichtbar">Installieren</span></th></tr></thead>'
@@ -1293,10 +1304,45 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               f'        <p class="leise klein">Version {e(v["version"])} · von {autor_link(p, "../../")}'
               + (f' · <span title="Downloads laut GitHub, nicht Installationen – Updates und Tests zählen mit">{downloads_text(p.get("downloads"))} Downloads</span>' if downloads_text(p.get('downloads')) else '')
               + '</p>\n'
-              f'        <p class="chips">{kats}</p></div>\n'
+              + (f'        <p class="chips plaketten" aria-label="Plaketten">{plaketten_html(p)}</p>\n' if plaketten_html(p) else '')
+              + f'        <p class="chips">{kats}</p></div>\n'
               f'    </div>\n'
               f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) if vorhanden else '') + bilder_html(p, bilder or {}) + anleitung + '\n    '.join(teile) + passt_html + '\n')
     return seite(f'{p["name"]} – Ablago-Pakete', inhalt, 2, p['beschreibung'])
+
+
+def plaketten_liste(p: dict) -> list[tuple[str, str, bool]]:
+    """Plaketten (#24) als (Text, Erklärung, warnt) – aus katalog.json, geschrieben von werkzeuge/plaketten.py."""
+    pl = p.get('plaketten') or {}
+    aus: list[tuple[str, str, bool]] = []
+    pflege = pl.get('pflege')
+    if pflege == 'offiziell':
+        aus.append(('vom Ablago-Projekt gepflegt', 'Der Autor gehört zum Ablago-Projekt.', False))
+    elif pflege == 'community':
+        aus.append(('von der Community gepflegt', 'Ein Paket von außerhalb des Ablago-Projekts, geprüft nach den Regeln der Registry.', False))
+    elif pflege == 'verwaist':
+        seit = f' seit {datum(pl["verwaistSeit"])}' if pl.get('verwaistSeit') else ''
+        aus.append((f'verwaist{seit}', 'Der Pfleger antwortet nicht mehr auf Fehler. Das Paket kann übernommen werden (REGELN.md).', True))
+    ablago = pl.get('ablago')
+    if ablago and 'passt' in pl:
+        aus.append((f'passt zu Ablago {ablago}', f'Die aktuelle Version lässt sich mit Ablago {ablago}, der neuesten Version, installieren.', False)
+                   if pl['passt'] else
+                   (f'passt nicht zu Ablago {ablago}', f'Die aktuelle Version verlangt eine andere Ablago-Version als {ablago}, die neueste.', True))
+    if ablago and pl.get('tests') in ('gruen', 'rot'):
+        wann = f' am {datum(pl["geprueft"])}' if pl.get('geprueft') else ''
+        aus.append(('Tests grün', f'Mit dem Installer von Ablago {ablago}{wann} ohne Fehler geprüft.', False) if pl['tests'] == 'gruen'
+                   else ('Tests rot', f'Beim Prüfen mit dem Installer von Ablago {ablago}{wann} gab es Fehler.', True))
+    return aus
+
+
+def plaketten_html(p: dict) -> str:
+    return ''.join(f'<span class="chip plakette{" warn" if warn else ""}" title="{e(erkl)}">{e(text)}</span>' for text, erkl, warn in plaketten_liste(p))
+
+
+def pruefung_text(p: dict) -> str:
+    """Für „Für Fortgeschrittene“: dieselben Plaketten ausgeschrieben, damit die Erklärung nicht nur im Tooltip steht."""
+    liste = plaketten_liste(p)
+    return '<br>'.join(f'{e(text)} <span class="leise">– {e(erkl)}</span>' for text, erkl, _ in liste) if liste else ''
 
 
 def downloads_text(n) -> str:
@@ -1488,6 +1534,9 @@ ul.pakettypen li { margin: 4px 0; }
 .paketkopf .titel > .chips:empty { display: none; }
 .chip { display: inline-block; font-size: .78rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--linie); color: var(--leise); text-decoration: none; background: var(--grund); }
 a.chip:hover, a.chip:focus-visible { border-color: var(--a); color: var(--a); }
+/* Plaketten (#24): wie Chips, aber nicht anklickbar; Warnungen in der Warnfarbe */
+.paketkopf .titel > .plaketten { grid-column: 1 / -1; margin: 4px 0 0; }
+.chip.plakette.warn { border-color: var(--warn); color: var(--warn); }
 .kachel { position: relative; }
 .kachel.mit-marke { padding-bottom: 32px; }
 /* Passt zu meinem DMS (#84): fester Platz unten rechts, Punkt + Text – bewusst anders als die Kategorie-Chips */

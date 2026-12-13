@@ -755,4 +755,8 @@ Hat eine veröffentlichte Version einen schweren Fehler, wird sie zurückgezogen
 
 ## Verwaiste Pakete
 
-Antwortet der Pfleger auf Fehler oder nötige Anpassungen drei Monate lang nicht, wird das Paket als *verwaist* markiert und kann von jemand anderem übernommen werden.
+Antwortet der Pfleger auf Fehler oder nötige Anpassungen drei Monate lang nicht, wird das Paket als *verwaist* markiert und kann von jemand anderem übernommen werden. Dazu trägt das Ablago-Projekt es mit Datum in `werkzeuge/verwaist.yaml` ein; Katalog-Webseite und Ablago zeigen dann die Plakette „verwaist“ statt „gepflegt“ (Registry #24). Übernimmt jemand das Paket, fällt der Eintrag weg.
+
+## Plaketten
+
+Jedes Paket bekommt im Katalog Plaketten mit objektiven Merkmalen, die die Katalog-CI einmal am Tag neu bestimmt (`werkzeuge/plaketten.py`, Registry #24): **gepflegt** (vom Ablago-Projekt oder von der Community) bzw. **verwaist**, **passt zu Ablago X** (die neueste Ablago-Version liegt im Bereich `dms` der aktuellen Version) und **Tests grün/rot** (die aktuelle Version läuft fehlerfrei durch den Installer dieser Ablago-Version, `pakete-pruefen`). Es gibt keine Bewertungen und keine Meldungen aus Ablago: Alles stammt aus diesem Repository und der Prüfung in der CI.
