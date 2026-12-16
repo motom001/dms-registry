@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.1
+
+- Für Entwickler: **Fuzzing des gestalteten Satzes** von HTML-Mails (dms-registry #317). litehtml und gumbo laufen nativ mit libFuzzer, AddressSanitizer und UndefinedBehaviorSanitizer gegen zufällige und kaputte Eingaben, mit denselben Grenzen wie im Modul (`tests/fuzz/`, README „Für Entwickler“).
+- Gefunden und behoben: Ein leeres `@import` am Ende eines `<style>` las in litehtml ein Zeichen vor dem Text. Das Modul bringt dafür einen kleinen Patch für litehtml mit (`code/patches/`); neuere litehtml-Versionen haben einen neuen CSS-Leser und sind nicht betroffen.
+
 ## 1.5.0
 
 - **Einstellungen auf Englisch** (dms-registry #106, Ablago #1815): Abschnitt „Archivfassung anlegen für …“ und die vier Haken bringen englische Texte mit; in einer englischen Oberfläche stehen sie auf Englisch. Gespeicherte Einstellungen bleiben, wie sie sind. Ältere Ablago-Versionen zeigen weiter die deutschen Texte.
