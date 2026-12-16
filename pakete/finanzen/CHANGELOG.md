@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.5.1
+
+- **Steuernachweis erkennen** (dms-registry #337): „Woran man ihn erkennt“ nennt vorn Lohnsteuerbescheinigung, Zuwendungsbestätigung, Sammelbestätigung, „Bescheinigung für das Finanzamt“, „Bescheinigung über Beiträge“ und „Bescheinigung über haushaltsnahe …“ – solche Schreiben landen nicht mehr bei der Bescheinigung. Beim Konto heißt es „Kreditkartenvertrag“ statt „Kreditkarte“, damit eine Kreditkartenabrechnung kein Konto vorschlägt. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
+
 ## 3.5.0
 
 - **Mehr aus dem Dokument gefüllt** (dms-registry #336, dms#2008): Auszugsnummer hinter „Kontoauszug“ oder „Auszug Nr.“, „Eröffnet am“ am Konto (Datum des Schreibens), Bruttoarbeitslohn auf der Lohnsteuerbescheinigung.

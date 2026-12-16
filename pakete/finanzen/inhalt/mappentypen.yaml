@@ -9,10 +9,10 @@
   name: Konto
   mehrzahl: Konten
   beschreibung: Girokonto, Sparkonto, Tagesgeld, Depot, Kreditkarte, Kredit oder Bausparvertrag – auch PayPal und ähnliche Dienste.
-  beschriftungen: { en: { erkennbarAn: "Account opening, account agreement or credit card: account holder, IBAN", name: "Account", mehrzahl: "Accounts", beschreibung: "Current account, savings account, overnight money, securities account, credit card, loan or building savings contract – also PayPal and similar services." } }
+  beschriftungen: { en: { erkennbarAn: "Account opening, account agreement or credit card agreement: account holder, IBAN", name: "Account", mehrzahl: "Accounts", beschreibung: "Current account, savings account, overnight money, securities account, credit card, loan or building savings contract – also PayPal and similar services." } }
   # #212: wessen Konto es ist, steht vorne; bei Bezahldiensten stand sonst nur der Anbieter da.
   titelVorlage: "{art} – {bank|kurz:25} – {inhaber_verweis}"
-  erkennbarAn: "Kontoeröffnung, Kontovertrag oder Kreditkarte: Kontoinhaber, IBAN"
+  erkennbarAn: "Kontoeröffnung, Kontovertrag oder Kreditkartenvertrag: Kontoinhaber, IBAN"
   felder:
     - { key: bank, label: Bank, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Bank oder Anbieter, z. B. auch PayPal", beschriftungen: { en: { label: "Bank", hilfe: "Bank or provider, e.g. also PayPal" } } }
     - key: art
@@ -143,9 +143,9 @@
   name: Steuernachweis
   mehrzahl: Steuernachweise
   beschreibung: Eine Jahresbescheinigung für die Steuer – Lohnsteuerbescheinigung, Beitragsbescheinigung der Versicherung, Altersvorsorge, Spendenquittung, haushaltsnahe Dienstleistungen oder Kinderbetreuung. Belege der Bank sind Kontoauszüge.
-  beschriftungen: { en: { erkennbarAn: "Tax certificate: wage tax, health insurance, donation, tax identification number", name: "Tax certificate", mehrzahl: "Tax certificates", beschreibung: "An annual certificate for your taxes – wage tax certificate, insurance contribution certificate, pension, donation receipt, household services or childcare. Documents from the bank are bank statements." } }
+  beschriftungen: { en: { erkennbarAn: "Tax certificate, wage tax certificate or donation receipt: wage tax, health insurance, donation, tax identification number", name: "Tax certificate", mehrzahl: "Tax certificates", beschreibung: "An annual certificate for your taxes – wage tax certificate, insurance contribution certificate, pension, donation receipt, household services or childcare. Documents from the bank are bank statements." } }
   titelVorlage: "{art} – {person_verweis} – {steuerjahr}"
-  erkennbarAn: "Steuerbescheinigung: Lohnsteuer, Krankenversicherung, Zuwendung, Identifikationsnummer"
+  erkennbarAn: "Steuerbescheinigung, Lohnsteuerbescheinigung, Zuwendungsbestätigung, Sammelbestätigung, Bescheinigung für das Finanzamt, Bescheinigung über Beiträge oder Bescheinigung über haushaltsnahe: Lohnsteuer"
   felder:
     - key: art
       erkennung: { art: auswahl }

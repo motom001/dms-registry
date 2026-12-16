@@ -7,9 +7,9 @@
   name: Rechnung
   mehrzahl: Rechnungen
   beschreibung: Rechnung, Quittung, Kassenbon, Gutschrift oder Erstattung – eingehend oder ausgehend. Eine Gutschrift trägst du mit Minus ein.
-  beschriftungen: { en: { erkennbarAn: "Invoice with invoice number, net, VAT, total", name: "Invoice", mehrzahl: "Invoices", beschreibung: "Invoice, receipt, till receipt, credit note or refund – incoming or outgoing. Enter a credit note with a minus sign." } }
+  beschriftungen: { en: { erkennbarAn: "Invoice, annual bill, final bill, payment reminder, credit note or receipt with invoice number, net, VAT, total, amount due", name: "Invoice", mehrzahl: "Invoices", beschreibung: "Invoice, receipt, till receipt, credit note or refund – incoming or outgoing. Enter a credit note with a minus sign." } }
   titelVorlage: "{von|kurz:25|sonst:Rechnung} {rechnungsnummer}: {datum} – {betrag}"
-  erkennbarAn: "Rechnung mit Rechnungsnummer, Netto, Umsatzsteuer, Gesamtbetrag"
+  erkennbarAn: "Rechnung, Abschlagsrechnung, Beitragsrechnung, Jahresabrechnung, Schlussrechnung, Mahnung, Gutschrift oder Quittung mit Rechnungsnummer, Netto, Umsatzsteuer, Gesamtbetrag, zu zahlen oder fällig"
   felder:
     # Oben, immer sichtbar (#208): je Reihe Rechnungssteller · Rechnungsempfänger · Status, Betrag · Rechnungsnummer ·
     # Rechnungsdatum, Fällig am · Bezahlt am · Bezahlt per, Konto · Mahnstufe (ab 1.9.0).

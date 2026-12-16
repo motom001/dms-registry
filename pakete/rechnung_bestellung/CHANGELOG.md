@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.11.1
+
+- **Rechnung statt Vertrag** (dms-registry #337, dms#2012): „Woran man sie erkennt“ nennt vorn die Arten einer Rechnung – Beitragsrechnung, Jahresabrechnung, Schlussrechnung, Abschlagsrechnung, Mahnung, Gutschrift, Quittung – und dahinter „zu zahlen“ oder „fällig“. Ablago schlägt so die Jahresabrechnung der Stadtwerke als Rechnung vor, auch wenn eine Vertragsnummer darauf steht. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0: dann zählt jede dieser Arten als Überschrift wie der Name „Rechnung“, auch mit „Ihre“ davor.
+
 ## 1.11.0
 
 - **Rücksendefrist aus dem Dokument** (dms-registry #306): An der Bestellung füllt „Aus Dokument ausfüllen“ die Rücksendefrist, wenn „Rücksendung bis“, „Rückgabe bis“ oder „Widerrufsfrist endet am“ davorsteht.

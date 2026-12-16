@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.15.2
+
+- **Fahrzeugpapiere und Hauptuntersuchung erkennen** (dms-registry #337): „Woran man sie erkennt“ nennt vorn EG-Übereinstimmungsbescheinigung, Abmeldebescheinigung und „Bescheinigung über die Außerbetriebsetzung“ bzw. Gasanlagenprüfung und „Prüfprotokoll über eine Sicherheitsprüfung“. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
+
 ## 2.15.1
 
 - **Quellen der Auswahllisten** (dms-registry #280): `quellen.yaml` nennt die XKfz-Codelisten mit ihrer Version. Gibt es im XRepository eine neue, meldet die Registry das von selbst. Im Paket ändert sich sonst nichts.

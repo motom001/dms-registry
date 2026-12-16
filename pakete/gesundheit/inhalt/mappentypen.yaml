@@ -40,9 +40,9 @@
   name: Arztbrief & Befund
   mehrzahl: Arztbriefe & Befunde
   beschreibung: Arztberichte, wichtige Befunde, Labor, Röntgen/MRT, OP-Berichte und Entlassungsbriefe.
-  beschriftungen: { en: { erkennbarAn: "Doctor's letter or findings: diagnosis, examination", name: "Doctor’s letter & findings", mehrzahl: "Doctor’s letters & findings", beschreibung: "Doctor’s reports, important findings, lab results, X-ray/MRI, surgery reports and discharge letters." } }
+  beschriftungen: { en: { erkennbarAn: "Doctor's letter, findings report, lab results or discharge letter: diagnosis, examination", name: "Doctor’s letter & findings", mehrzahl: "Doctor’s letters & findings", beschreibung: "Doctor’s reports, important findings, lab results, X-ray/MRI, surgery reports and discharge letters." } }
   titelVorlage: "{art} – {person_verweis} – {datum}"
-  erkennbarAn: "Arztbrief oder Befund: Diagnose, Untersuchung"
+  erkennbarAn: "Arztbrief, Befundbericht, Laborbefund, Entlassungsbrief, Entlassungsbericht oder Vorläufiger Entlassungsbericht: Diagnose, Untersuchung"
   felder:
     - key: art
       label: Art
@@ -192,9 +192,9 @@
   name: Gesundheitspass
   mehrzahl: Gesundheitspässe
   beschreibung: Impfpass, U-Heft, Mutterpass, Allergie-, Röntgen-, Implantat- oder Brillenpass, Blutspende-, Organspende- und Notfallausweis, Zahn-Bonusheft.
-  beschriftungen: { en: { erkennbarAn: "Vaccination record, maternity record or check-up booklet: entry, stamp", name: "Health card", mehrzahl: "Health cards", beschreibung: "Vaccination card, child check-up booklet, maternity record, allergy, X-ray, implant or glasses pass, blood or organ donor card, emergency card, dental bonus booklet." } }
+  beschriftungen: { en: { erkennbarAn: "Vaccination record, maternity record, check-up booklet, bonus booklet, glasses pass or donor card: entry, stamp", name: "Health card", mehrzahl: "Health cards", beschreibung: "Vaccination card, child check-up booklet, maternity record, allergy, X-ray, implant or glasses pass, blood or organ donor card, emergency card, dental bonus booklet." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Impfpass, Mutterpass oder Untersuchungsheft: Eintrag, Stempel"
+  erkennbarAn: "Impfpass, Impfausweis, Impfbuch, Internationale Bescheinigungen über Impfungen, Mutterpass, Untersuchungsheft, Bonusheft, Brillenpass, Organspendeausweis oder Blutspendeausweis: Eintrag, Stempel"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - key: art
@@ -224,9 +224,9 @@
   name: Impfung
   mehrzahl: Impfungen
   beschreibung: Eine einzelne Impfung – mit Impfstoff und nächster Auffrischung.
-  beschriftungen: { en: { erkennbarAn: "Vaccination with vaccine, batch number, booster", name: "Vaccination", mehrzahl: "Vaccinations", beschreibung: "A single vaccination – with vaccine and next booster." } }
+  beschriftungen: { en: { erkennbarAn: "Vaccination or vaccination certificate with vaccine, batch number, booster", name: "Vaccination", mehrzahl: "Vaccinations", beschreibung: "A single vaccination – with vaccine and next booster." } }
   titelVorlage: "{gegen} – {person_verweis} – {datum}"
-  erkennbarAn: "Impfung mit Impfstoff, Chargennummer, Auffrischung"
+  erkennbarAn: "Impfung, Impfbescheinigung, Impfnachweis oder Bestätigung über eine Schutzimpfung mit Impfstoff, Chargennummer, Auffrischung"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - key: gegen
