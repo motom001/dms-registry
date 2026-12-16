@@ -4,7 +4,7 @@
 schema: 1
 id: sicherung_webdav
 name: Sicherungsziel WebDAV
-version: 1.1.2
+version: 1.2.0
 beschreibung: Bringt jede Sicherung von Ablago außer Haus – auf eine Nextcloud, ein NAS oder einen Speicher beim Hoster (WebDAV) – und prüft, dass sie heil angekommen ist. Das Paket sieht nur die verschlüsselte Sicherung.
 autor:
   name: Thomas Meissner
@@ -22,8 +22,9 @@ kurzanleitung:
     - Under Workbench → Packages → Sicherungsziel WebDAV → Settings, enter address, user, password and folder.
     - Click “Test connection”, then “Back up now” under Workbench → Backup.
     - From then on every backup shows “extern ✓ geprüft” – or why not.
-# 0.158.1: Stand der Kopie in der Antwort auf das Ereignis, Schlüssel nur lesen (DMS #636); seit 0.142.0 Ereignis sicherung.fertig und dms:sicherung-lesen (DMS #585)
-dms: ">=0.158.1"
+# 0.290.0: dms:sicherung-holen – Sicherungen am Ziel auflisten und zurückliefern (DMS #976); seit 0.158.1 Stand der Kopie in der
+# Antwort auf das Ereignis, Schlüssel nur lesen (DMS #636); seit 0.142.0 Ereignis sicherung.fertig und dms:sicherung-lesen (DMS #585)
+dms: ">=0.290.0"
 inhalt: {}
 code:
   sprache: c
@@ -31,12 +32,14 @@ code:
   ereignisse: [sicherung.fertig]
   rechte:
     # Nur die verschlüsselte Sicherung aus dem Ereignis, in Stücken – keine Mappen, keine Dokumente, nie der Schlüssel.
-    schnittstellen: ["dms:sicherung-lesen"]
+    # dms:sicherung-holen (DMS #976): auf Anfrage von Ablago die Sicherungen im eigenen Zielordner auflisten und eine
+    # davon unverändert zurückliefern – am Ziel nur lesen.
+    schnittstellen: ["dms:sicherung-lesen", "dms:sicherung-holen"]
   # Keine feste Adresse: Netz nur zur Adresse, die der Administrator einträgt und bestätigt.
   netz: []
   einstellungen:
     - abschnitt: Ziel
-      hilfe: Wohin die Sicherungen gehen. Nextcloud lädt auch große Sicherungen in Teilen hoch und liest sie zur Prüfung zurück. Eine Nextcloud-Dateiablage („Nur Hochladen“) ist der beste Schutz gegen Erpressersoftware – Ablago kann dort nichts lesen oder löschen –, nimmt aber nur Sicherungen bis 128 MB und lässt sich nicht zurücklesen.
+      hilfe: Wohin die Sicherungen gehen. Nextcloud lädt auch große Sicherungen in Teilen hoch und liest sie zur Prüfung zurück. Eine Nextcloud-Dateiablage („Nur Hochladen“) ist der beste Schutz gegen Erpressersoftware – Ablago kann dort nichts lesen oder löschen –, nimmt aber nur Sicherungen bis 128 MB, lässt sich nicht zurücklesen und Ablago kann Sicherungen von dort nicht selbst zurückholen.
       felder:
         - schluessel: art
           name: Art des Ziels
@@ -89,7 +92,7 @@ code:
           name: Alte Sicherungen am Ziel löschen
           typ: janein
           standard: false
-          hilfe: Aus (Vorgabe) – das Paket listet am Ziel nichts auf und löscht nichts. An – nach jeder geprüften Kopie bleiben am Ziel nur die neuesten (Anzahl darunter).
+          hilfe: Aus (Vorgabe) – das Paket löscht am Ziel nichts. An – nach jeder geprüften Kopie bleiben am Ziel nur die neuesten (Anzahl darunter).
         - schluessel: extern_behalten
           name: Am Ziel behalten (Anzahl)
           typ: zahl

@@ -110,7 +110,7 @@ function sicherung(groesse, name = '2026-11-02_0300-automatisch') {
 }
 
 /** Ein Aufruf wie im Paket-Läufer. erlaubt: bestätigte Adresse; schrittMs: so viel „vergeht“ je Netzanfrage. */
-function aufruf(eingabe, { server, s, speicher, meldungen, erlaubt = BASIS, schrittMs = 0, art = 'ereignis' }) {
+function aufruf(eingabe, { server, s, speicher, meldungen, erlaubt = BASIS, schrittMs = 0, art = 'ereignis', holen = null }) {
   let antwort = new Uint8Array(0), ergebnis = '', spaeter = 0;
   const protokoll = [];
   const memory = new WebAssembly.Memory({ initial: 2, maximum: 4096 });
@@ -130,6 +130,22 @@ function aufruf(eingabe, { server, s, speicher, meldungen, erlaubt = BASIS, schr
       // Seit 1.1.0 (DMS #636) schreibt das Paket nichts: kein PUT mehr, der Schlüssel darf nur lesen.
       if (q.methode !== 'GET') assert.fail(`Das Paket schreibt im DMS: ${q.methode} ${q.pfad}`);
       merke('Nicht gemeldet'); return 403;
+    },
+    // Zurückholen (DMS #976) wie im Kern (nimmStueck): nur die angeforderte Sicherung, lückenlos, höchstens 8 MB je Stück.
+    api_binaer: (p, l, bp, bl) => {
+      const q = JSON.parse(text(p, l));
+      const u = new URL(`http://dms${q.pfad}`);
+      const h = holen;
+      assert.equal(q.methode, 'PUT', `Das Paket schreibt im DMS: ${q.methode} ${q.pfad}`);
+      assert.match(u.pathname, /^\/sicherungen\/[^/]+\/holen$/, `nur PUT /sicherungen/{name}/holen: ${q.pfad}`);
+      const name = decodeURIComponent(u.pathname.split('/')[2]);
+      if (!h || h.name !== name) { merke(JSON.stringify({ fehler: 'Nicht angefordert' })); return 403; }
+      if (bl < 1 || bl > 8 * MB) { merke(JSON.stringify({ fehler: 'Länge' })); return 422; }
+      h.stuecke.push(bl);
+      if (Number(u.searchParams.get('versatz')) !== h.teil.length) { merke(JSON.stringify({ fehler: 'Versatz', details: { versatz: h.teil.length } })); return 409; }
+      if (h.teil.length + bl > h.groesse) { merke(JSON.stringify({ fehler: 'Zu groß' })); return 422; }
+      h.teil = Buffer.concat([h.teil, Buffer.from(u8().slice(bp, bp + bl))]);
+      merke(JSON.stringify({ versatz: h.teil.length, groesse: h.groesse })); return 200;
     },
     netz: (p, l, bp, bl) => {
       const q = JSON.parse(text(p, l));
@@ -165,6 +181,22 @@ function aufruf(eingabe, { server, s, speicher, meldungen, erlaubt = BASIS, schr
     else if (code !== 0) meldungen.push({ ...(meldungen.at(-1) ?? {}), status: code === 2 ? 'fehlgeschlagen' : 'laeuft', grund: ergebnis, ...(code === 2 ? { endgueltig: true } : { endgueltig: undefined }) });
   }
   return { code, ergebnis, protokoll };
+}
+
+/* ---------- Zurückholen (DMS #976): Aktion dms:sicherung-holen ---------- */
+
+const holAuftrag = (einstellungen, x) => ({ aktion: 'dms:sicherung-holen', einstellungen, ...x });
+/** Zurückholen wie der Kern (holeLauf): Aufruf mit dem jeweiligen Stand, bis die Datei vollständig ist oder nichts mehr kommt. */
+function zurueckholen(s, einstellungen, o, h = { name: s.name, groesse: s.daten.length, teil: Buffer.alloc(0), stuecke: [] }) {
+  let aufrufe = 0, stillstand = 0, r;
+  while (h.teil.length < h.groesse && stillstand < 3) {
+    const vorher = h.teil.length;
+    r = aufruf(holAuftrag(einstellungen, { auftrag: 'holen', name: h.name, datei: `${h.name}.dms-sicherung`, versatz: vorher, groesse: h.groesse }), { ...o, art: 'aktion', holen: h });
+    aufrufe++;
+    stillstand = h.teil.length > vorher ? 0 : stillstand + 1;
+    assert.ok(aufrufe < 100);
+  }
+  return { ...r, aufrufe, h };
 }
 
 /** Ein Ereignis mit Fortsetzungen wie im Läufer; gibt den zuletzt gespeicherten Stand (daten) für eine Wiederholung zurück. */
@@ -355,6 +387,168 @@ test('Verbindung testen: mit den gespeicherten Einstellungen, verständliche Ant
   assert.equal(r3.code, 1); assert.match(r3.ergebnis, /Passwort falsch/);
   const r4 = aufruf({ aktion: 'verbindung_testen', einstellungen: { art: 'Nextcloud-Dateiablage', adresse: BASIS, freigabe: 'AbC' } }, { ...o, art: 'aktion' });
   assert.equal(r4.code, 0); assert.match(r4.ergebnis, /Dateiablage .* ist erreichbar/);
+});
+
+test('auflisten: nur *.dms-sicherung im eigenen Ordner, neueste zuerst, meta aus der .json daneben', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL); server.ordner.add(`${ZIEL}/Unterordner`);
+  const a = sicherung(1000, '2026-11-01_0300-automatisch'), b = sicherung(2000, '2026-11-02_0300-automatisch'), c = sicherung(3000, '2026-10-30_0300-von-hand');
+  for (const x of [a, b, c]) server.dateien.set(`${ZIEL}/${x.meta.datei}`, x.daten);
+  server.dateien.set(`${ZIEL}/${a.name}.json`, Buffer.from(JSON.stringify(a.meta)));
+  server.dateien.set(`${ZIEL}/${b.name}.json`, Buffer.from(JSON.stringify({ ...b.meta, zusatz: 'x'.repeat(50) })));
+  server.dateien.set(`${ZIEL}/${c.name}.json`, Buffer.from('kein json'));
+  server.dateien.set(`${ZIEL}/2026-11-03_0300-automatisch.dms-sicherung.teil`, Buffer.from('halb'));
+  server.dateien.set(`${ZIEL}/notizen.txt`, Buffer.from('x'));
+  server.dateien.set(`${ZIEL}/Unterordner/2026-09-01_0300-automatisch.dms-sicherung`, Buffer.from('x'));
+  server.dateien.set('/remote.php/dav/files/lena/Privat/2026-09-02_0300-automatisch.dms-sicherung', Buffer.from('x'));
+  const o = umgebung(server, a);
+  const r = aufruf(holAuftrag(nextcloud(), { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(r.code, 0, r.ergebnis);
+  const liste = JSON.parse(r.ergebnis);
+  assert.equal(liste.ziel, `Nextcloud ${BASIS}${ZIEL}`);
+  assert.deepEqual(liste.sicherungen.map((x) => [x.name, x.groesse]), [[b.name, 2000], [a.name, 1000], [c.name, 3000]]);
+  assert.deepEqual(liste.sicherungen[1].meta, a.meta);
+  assert.deepEqual(liste.sicherungen[0].meta, b.meta, 'nur die Felder, die Ablago braucht');
+  assert.ok(!('meta' in liste.sicherungen[2]), 'ohne lesbare .json kein meta');
+  assert.ok(server.anfragen.some((x) => x === `PROPFIND ${ZIEL}`));
+  assert.ok(server.anfragen.every((x) => /^(PROPFIND|GET) /.test(x)), 'nur lesen');
+  assert.ok(server.anfragen.filter((x) => x.startsWith('GET')).every((x) => x.startsWith(`GET ${ZIEL}/`) && x.endsWith('.json')));
+  // Ordner fehlt am Ziel: leere Liste.
+  const leer = aufruf(holAuftrag(nextcloud({ ordner: 'Gibt-es-nicht' }), { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(leer.code, 0, leer.ergebnis);
+  assert.deepEqual(JSON.parse(leer.ergebnis).sicherungen, []);
+});
+
+test('auflisten: fremde Pfade und Server in der Antwort des Ziels werden übergangen', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL);
+  const gut = `${ZIEL}/2026-11-02_0300-automatisch.dms-sicherung`;
+  const hrefs = [
+    `${ZIEL}/`, gut,
+    `${ZIEL}/../Privat/2026-11-03_0300-automatisch.dms-sicherung`,
+    `${ZIEL}/a%2F..%2F..%2FPrivat%2F2026-11-04_0300-automatisch.dms-sicherung`,
+    '/remote.php/dav/files/lena/Privat/2026-11-05_0300-automatisch.dms-sicherung',
+    `https://anders.example.org${ZIEL}/2026-11-06_0300-automatisch.dms-sicherung`,
+    `${ZIEL}/.versteckt.dms-sicherung`,
+    `${ZIEL}/b%C3%B6se%20name.dms-sicherung`,
+    `${BASIS}${ZIEL}/2026-11-01_0300-automatisch.dms-sicherung`,
+  ];
+  server.stoerung = (m, p, k) => (m === 'PROPFIND' && k.depth === '1'
+    ? { status: 207, text: `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">${hrefs.map((h) => `<D:response><D:href>${h}</D:href><D:propstat><D:prop><D:getcontentlength>42</D:getcontentlength></D:prop></D:propstat></D:response>`).join('')}</D:multistatus>` }
+    : null);
+  const o = umgebung(server, sicherung(10));
+  const r = aufruf(holAuftrag(nextcloud(), { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(r.code, 0, r.ergebnis);
+  assert.deepEqual(JSON.parse(r.ergebnis).sicherungen.map((x) => x.name), ['2026-11-02_0300-automatisch', '2026-11-01_0300-automatisch']);
+});
+
+test('auflisten: höchstens 150, Ergebnis unter 64 KB; nach der Zeit ohne meta weiter', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL);
+  for (let i = 0; i < 200; i++) {
+    const x = sicherung(16, `2026-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}_${String(i).padStart(4, '0')}-automatisch`);
+    server.dateien.set(`${ZIEL}/${x.meta.datei}`, x.daten);
+    server.dateien.set(`${ZIEL}/${x.name}.json`, Buffer.from(JSON.stringify(x.meta)));
+  }
+  const o = umgebung(server, sicherung(10));
+  const r = aufruf(holAuftrag(nextcloud(), { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(r.code, 0, r.ergebnis);
+  const liste = JSON.parse(r.ergebnis).sicherungen;
+  assert.ok(liste.length <= 150 && liste.length >= 100, String(liste.length));
+  assert.ok(Buffer.byteLength(r.ergebnis) < 64 * 1024);
+  assert.ok(liste.every((x) => x.meta));
+  const langsam = aufruf(holAuftrag(nextcloud(), { auftrag: 'auflisten' }), { ...o, art: 'aktion', schrittMs: 3000 });
+  const l2 = JSON.parse(langsam.ergebnis).sicherungen;
+  assert.equal(l2.length, 150);
+  assert.ok(l2.filter((x) => x.meta).length < 10, 'nach etwa 20 s keine .json mehr');
+});
+
+test('holen: in Stücken bis 8 MB, über mehrere Aufrufe, unverändert; 409 setzt an der erwarteten Stelle an', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL);
+  const s = sicherung(20 * MB + 12345);
+  server.dateien.set(`${ZIEL}/${s.meta.datei}`, s.daten);
+  const o = umgebung(server, s);
+  const r = zurueckholen(s, nextcloud(), { ...o, schrittMs: 30000 });
+  assert.equal(r.code, 0, r.ergebnis);
+  assert.ok(r.h.teil.equals(s.daten), 'unverändert');
+  assert.ok(r.aufrufe > 1, 'Fortsetzung nach der halben Zeitgrenze');
+  assert.ok(r.h.stuecke.every((n) => n <= 8 * MB));
+  assert.deepEqual(JSON.parse(r.ergebnis), { versatz: s.daten.length });
+  assert.ok(server.anfragen.every((x) => x === `GET ${ZIEL}/${s.meta.datei}`), 'nur die angeforderte Datei, nur lesen');
+  // Ablago hat schon 8 MB, das Paket wird mit versatz 0 gerufen: 409 nennt die Stelle, dort geht es weiter.
+  const h = { name: s.name, groesse: s.daten.length, teil: Buffer.from(s.daten.subarray(0, 8 * MB)), stuecke: [] };
+  const w = aufruf(holAuftrag(nextcloud(), { auftrag: 'holen', name: s.name, datei: s.meta.datei, versatz: 0, groesse: s.daten.length }), { ...o, art: 'aktion', holen: h });
+  assert.equal(w.code, 0, w.ergebnis);
+  assert.ok(h.teil.equals(s.daten));
+  assert.equal(h.stuecke.length, 3, 'erst 409, dann ab 8 MB weiter');
+  // WebDAV allgemein, kleine Datei am Stück.
+  const dav = new Webdav(); dav.ordner.add('/dav/sicherung');
+  const k = sicherung(300_000); dav.dateien.set(`/dav/sicherung/${k.meta.datei}`, k.daten);
+  const r2 = zurueckholen(k, { art: 'WebDAV allgemein', adresse: `${BASIS}/dav/sicherung`, benutzer: 'lena', passwort: 'geheim', ordner: '' }, umgebung(dav, k));
+  assert.equal(r2.code, 0, r2.ergebnis);
+  assert.ok(r2.h.teil.equals(k.daten));
+});
+
+test('holen: Pfad-Angriffe und ungültige Aufträge abgewiesen, ohne Netz und ohne Stück an Ablago', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL);
+  const s = sicherung(1000);
+  const o = umgebung(server, s);
+  for (const x of [
+    { name: '../Privat/x', datei: '../Privat/x.dms-sicherung' },
+    { name: 'a/b', datei: 'a/b.dms-sicherung' },
+    { name: '..', datei: '...dms-sicherung' },
+    { name: '.versteckt', datei: '.versteckt.dms-sicherung' },
+    { name: s.name, datei: `${s.name}.json` },
+    { name: s.name, datei: '../../Privat/geheim.dms-sicherung' },
+    { name: `${s.name}%2F..`, datei: `${s.name}%2F...dms-sicherung` },
+    { name: s.name, datei: s.meta.datei, versatz: -1 },
+    { name: s.name, datei: s.meta.datei, versatz: 2000 },
+  ]) {
+    const h = { name: x.name, groesse: 1000, teil: Buffer.alloc(0), stuecke: [] };
+    const r = aufruf(holAuftrag(nextcloud(), { auftrag: 'holen', versatz: 0, groesse: 1000, ...x }), { ...o, art: 'aktion', holen: h });
+    assert.equal(r.code, 1, JSON.stringify(x));
+    assert.match(r.ergebnis, /Ungültiger Auftrag/);
+    assert.equal(h.stuecke.length, 0);
+  }
+  assert.deepEqual(server.anfragen, [], 'keine Anfrage ans Ziel');
+  // Nicht am Ziel: verständlich.
+  const r = aufruf(holAuftrag(nextcloud(), { auftrag: 'holen', name: s.name, datei: s.meta.datei, versatz: 0, groesse: 1000 }), { ...o, art: 'aktion' });
+  assert.equal(r.code, 1);
+  assert.match(r.ergebnis, /gibt es am Ziel nicht/);
+});
+
+test('holen ohne Range bei großen Dateien und Dateiablage: verständliche Meldung', () => {
+  const server = new Webdav({ range: false }); server.ordner.add(ZIEL);
+  const s = sicherung(12 * MB); server.dateien.set(`${ZIEL}/${s.meta.datei}`, s.daten);
+  const r = zurueckholen(s, nextcloud(), umgebung(server, s));
+  assert.notEqual(r.code, 0);
+  assert.match(r.ergebnis, /keine Teile einer Datei \(Range\)/);
+  const ablage = new Webdav({ ablage: 'AbCdEf123' });
+  const einst = { art: 'Nextcloud-Dateiablage', adresse: BASIS, freigabe: `${BASIS}/s/AbCdEf123`, passwort: 'geheim' };
+  const o = umgebung(ablage, s);
+  const l = aufruf(holAuftrag(einst, { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(l.code, 1);
+  assert.match(l.ergebnis, /Dateiablage .* lässt sich nicht auflisten/);
+  const h = aufruf(holAuftrag(einst, { auftrag: 'holen', name: s.name, datei: s.meta.datei, versatz: 0, groesse: s.daten.length }), { ...o, art: 'aktion' });
+  assert.equal(h.code, 1);
+  assert.match(h.ergebnis, /Dateiablage .* lässt sich nicht lesen/);
+  assert.deepEqual(ablage.anfragen, [], 'kein Versuch am Ziel');
+});
+
+test('auflisten und holen: keine Zugangsdaten in Antwort, ziel und Protokoll', () => {
+  const server = new Webdav(); server.ordner.add(ZIEL);
+  const s = sicherung(5000); server.dateien.set(`${ZIEL}/${s.meta.datei}`, s.daten);
+  server.dateien.set(`${ZIEL}/${s.name}.json`, Buffer.from(JSON.stringify(s.meta)));
+  const mitZugang = 'https://lena:geheim@cloud.example.org';
+  const o = { ...umgebung(server, s), erlaubt: mitZugang };
+  const einst = nextcloud({ adresse: mitZugang });
+  const l = aufruf(holAuftrag(einst, { auftrag: 'auflisten' }), { ...o, art: 'aktion' });
+  assert.equal(l.code, 0, l.ergebnis);
+  assert.equal(JSON.parse(l.ergebnis).ziel, `Nextcloud ${BASIS}${ZIEL}`);
+  const h = zurueckholen(s, einst, o);
+  assert.equal(h.code, 0, h.ergebnis);
+  const falsch = aufruf(holAuftrag(nextcloud({ passwort: 'falsch' }), { auftrag: 'auflisten' }), { ...umgebung(server, s), art: 'aktion' });
+  assert.equal(falsch.code, 1);
+  assert.match(falsch.ergebnis, /Benutzer oder Passwort falsch/);
+  const alles = JSON.stringify([l, h.ergebnis, h.protokoll, falsch]);
+  for (const geheim of ['geheim', 'falsch@', 'Basic', Buffer.from('lena:geheim').toString('base64'), Buffer.from('lena:falsch').toString('base64')]) assert.ok(!alles.includes(geheim), geheim);
 });
 
 console.log(`1..${tests}`);
