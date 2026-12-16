@@ -134,6 +134,9 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         'code': 'code' in m,
         # Was Ablago darf (motom001/dms#1562, Registry #234): Stufe wie in Ablago (shared/src/pakete/stufe.ts).
         'stufe': paket_stufe(m),
+        # Angaben für die Einordnung (motom001/dms#2022): Ablago ordnet die Pakete im Einrichtungsassistenten damit ein,
+        # ohne jedes Archiv zu laden; beim Installieren vergleicht es sie mit dem Manifest im Archiv.
+        **({'darf': darf_angaben(m)} if isinstance(m.get('code'), dict) else {}),
         'archiv': release_url(pid, m['version']),
         'sha256': hashlib.sha256(daten).hexdigest(),
         'groesse': len(daten),
@@ -154,9 +157,28 @@ def paket_stufe(m: dict) -> str:
     code = m.get('code')
     if not isinstance(code, dict):
         return 'vorlagen'
-    adressen = [f for b in code.get('einstellungen') or [] if isinstance(b, dict)
-                for f in (b.get('felder') or []) if isinstance(f, dict) and f.get('typ') == 'adresse']
-    return 'netz' if code.get('netz') or adressen else 'lokal'
+    return 'netz' if code.get('netz') or adressfelder(code) else 'lokal'
+
+
+def adressfelder(code: dict) -> list[dict]:
+    """Einstellungen vom Typ adresse (Dienst-Adresse, motom001/dms#444) wie abschnittsfelderRoh in Ablago: nur Abschnitte
+    mit felder und ohne liste."""
+    return [f for b in code.get('einstellungen') or [] if isinstance(b, dict) and isinstance(b.get('felder'), list) and 'liste' not in b
+            for f in b['felder'] if isinstance(f, dict) and f.get('typ') == 'adresse']
+
+
+def darf_angaben(m: dict) -> dict:
+    """Was Ablago für „Was Ablago darf“ aus dem Manifest braucht (motom001/dms#2022): feste Ziele im Internet, selbst
+    einzutragende Adressen, Schnittstellen (eingebaute Helfer) und Herausgeber. Nur für Pakete mit Code."""
+    code = m['code']
+    rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
+    return {
+        'netz': [str(n) for n in code.get('netz') or []],
+        'adressen': [{'schluessel': str(f.get('schluessel') or ''), 'name': str(f.get('name') or '') or str(f.get('schluessel') or '')}
+                     for f in adressfelder(code)],
+        'schnittstellen': [str(x) for x in rechte.get('schnittstellen') or []],
+        **({'herausgeber': m['herausgeber']} if m.get('herausgeber') else {}),
+    }
 
 
 def sprache_von(m: dict) -> dict:
