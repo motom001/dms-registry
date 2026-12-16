@@ -98,9 +98,9 @@
   name: Hauptuntersuchung
   mehrzahl: Hauptuntersuchungen
   beschreibung: Prüfbericht der HU oder Sicherheitsprüfung – Ergebnis, Mängel, Nachprüfung und nächste HU.
-  beschriftungen: { en: { erkennbarAn: "Roadworthiness test report: registration number, defects, inspection sticker", name: "Main inspection", mehrzahl: "Main inspections", beschreibung: "Inspection report of the German main inspection (HU) – result, defects, re-inspection and next inspection." } }
+  beschriftungen: { en: { erkennbarAn: "Roadworthiness test report, gas system test or safety inspection report: registration number, defects, inspection sticker", name: "Main inspection", mehrzahl: "Main inspections", beschreibung: "Inspection report of the German main inspection (HU) – result, defects, re-inspection and next inspection." } }
   titelVorlage: "HU {geprueft_am|datum:MM/JJJJ} – {fahrzeug|kurz:25} – {ergebnis}"
-  erkennbarAn: "Prüfbericht der Hauptuntersuchung: Kennzeichen, Mängel, Prüfplakette"
+  erkennbarAn: "Prüfbericht der Hauptuntersuchung, Gasanlagenprüfung oder Prüfprotokoll über eine Sicherheitsprüfung: Kennzeichen, Mängel, Prüfplakette"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - { key: geprueft_am, label: Geprüft am, typ: datum, max: heute, erkennung: { art: datum }, beschriftungen: { en: { label: "Inspected on" } } }
@@ -263,9 +263,9 @@
   name: Fahrzeugpapiere
   mehrzahl: Fahrzeugpapiere
   beschreibung: CoC (Übereinstimmungsbescheinigung), Abmeldebescheinigung oder Fahrzeugschein und -brief von vor 2005.
-  beschriftungen: { en: { erkennbarAn: "Certificate of conformity or deregistration: vehicle, type", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Certificate of conformity (CoC), deregistration certificate or old registration papers from before 2005." } }
+  beschriftungen: { en: { erkennbarAn: "Certificate of conformity, deregistration certificate or deregistration: vehicle, type", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Certificate of conformity (CoC), deregistration certificate or old registration papers from before 2005." } }
   titelVorlage: "{art} – {fahrzeug|kurz:25}"
-  erkennbarAn: "Übereinstimmungsbescheinigung oder Abmeldung: Fahrzeug, Typ"
+  erkennbarAn: "Übereinstimmungsbescheinigung, EG-Übereinstimmungsbescheinigung, Abmeldebescheinigung, Bescheinigung über die Außerbetriebsetzung oder Abmeldung: Fahrzeug, Typ"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - key: art

@@ -1447,17 +1447,37 @@ class ErkennbarAnOffiziell(unittest.TestCase):
     FUELL = set('oder und auch eine einer eines einem einen der die das den dem des mit ohne von vom bis für fuer auf aus als zum '
                 'zur bei nach über ueber unter steht stehen enthält enthaelt meist immer oben unten oft'.split())
 
+    @classmethod
+    def angaben(cls, text):
+        """Angaben wie in Ablago (shared/src/klassifizierung.ts, `angaben`, dms#1793): Abschnitte trennen „:“, „;“ und „mit“.
+        Eine Aufzählung mit „oder“ ganz vorn sind die Dokumentarten und zählt als eine Angabe (dms#2012: jede davon zählt
+        als Überschrift); dahinter ist „IBAN oder Kontonummer“ eine Angabe, sonst zählt jedes Wort für sich."""
+        woerter = lambda x: {w for w in re.split(r'[^\w]+', x) if len(w) >= 4 and w not in cls.FUELL and not w.isdigit()}
+        erg = set()
+        for i, abschnitt in enumerate(re.split(r'[:;]|\s(?:mit|with)\s', text.lower())):
+            oder = re.compile(r'\s(?:oder|or)\s')
+            teile = [abschnitt] if i == 0 and oder.search(abschnitt) else abschnitt.split(',')
+            for teil in teile:
+                if oder.search(teil):
+                    erg.add(tuple(sorted(w for x in re.split(r',|\s(?:oder|or)\s' if i == 0 else oder, teil) for w in woerter(x))))
+                else:
+                    erg.update((w,) for w in woerter(teil))
+        return erg
+
     def test_kurz(self):
-        """Höchstens acht gezählte Wörter: Unter 30 % Treffern spricht der Text gegen den Typ (Registry #267)."""
+        """Höchstens acht Angaben: Unter 30 % Treffern spricht der Text gegen den Typ (Registry #267)."""
         lang = []
         for datei in sorted((WURZEL / 'pakete').glob('*/inhalt/mappentypen.yaml')):
             for t in yaml.safe_load(datei.read_text(encoding='utf-8')) or []:
-                woerter = {w for w in re.split(r'[^\w]+', (t.get('erkennbarAn') or '').lower())
-                           if len(w) >= 4 and w not in self.FUELL and not w.isdigit()}
-                if len(woerter) > 8:
-                    lang.append(f'{datei.parent.parent.name}:{t["schluessel"]} ({len(woerter)})')
-        self.assertEqual(lang, [], 'erkennbarAn mit mehr als acht Wörtern')
+                n = len(self.angaben(t.get('erkennbarAn') or ''))
+                if n > 8:
+                    lang.append(f'{datei.parent.parent.name}:{t["schluessel"]} ({n})')
+        self.assertEqual(lang, [], 'erkennbarAn mit mehr als acht Angaben')
 
+    def test_angaben_wie_ablago(self):
+        self.assertEqual(len(self.angaben('Impfpass, Mutterpass oder Untersuchungsheft: Eintrag, Stempel')), 3)
+        self.assertEqual(len(self.angaben('Kontoauszug mit Kontostand, Buchungen, Saldo und Wertstellung')), 5)
+        self.assertEqual(len(self.angaben('Vertrag mit Vertragsnummer, Beginn oder Laufzeit, Preis oder Tarif, Kündigung')), 5)
 
 
 class AuswahllisteNieAusPost(unittest.TestCase):

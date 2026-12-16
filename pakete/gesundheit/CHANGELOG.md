@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.1
+
+- **Gesundheitspass, Impfung und Befund erkennen** (dms-registry #337): „Woran man ihn erkennt“ nennt vorn die Arten solcher Schreiben – Impfpass, Impfausweis, Impfbuch, Untersuchungsheft, Bonusheft, Brillenpass, Organspende- und Blutspendeausweis; Impfbescheinigung und „Bestätigung über eine Schutzimpfung“; Befundbericht, Laborbefund, Entlassungsbrief. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
+
 ## 1.5.0
 
 - **Verordnungen an der Therapie** (dms-registry #324): Unter „Verordnungen“ hält die Therapie jede Verordnung mit verordnender Praxis, Datum, Anzahl der Behandlungen und den Terminen fest – so, wie sie auf Verordnung und Heilmittelrechnung stehen. Eine Verordnung gehört immer zu ihrer Therapie und erscheint nur dort.

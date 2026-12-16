@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.8.1
+
+- **Arbeitsverhältnis erkennen** (dms-registry #337): „Woran man es erkennt“ nennt vorn Arbeitsvertrag, Verdienst-, Entgelt-, Gehalts- und Lohnabrechnung und Arbeitszeugnis – ein Arbeitsvertrag ist kein Vertrag mit Anbieter. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
+
 ## 5.8.0
 
 - **Mehr aus dem Dokument gefüllt** (dms-registry #336): an der Anschaffung Seriennummer, Kaufpreis und „Garantie bis“; an der Arbeitsmedizin „Nächste Vorsorge“ (jetzt Monat und Jahr, wie auf der Bescheinigung) und der Anlass („Lärmexposition“, „Biostoffe“ …); an der Vorsorge Art und Vertragsnummer.

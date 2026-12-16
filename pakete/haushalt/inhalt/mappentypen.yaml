@@ -18,9 +18,9 @@
   name: Arbeitsverhältnis
   mehrzahl: Arbeitsverhältnisse
   beschreibung: Anstellung, Minijob oder Ausbildung – mit Arbeitsvertrag, Gehaltsabrechnungen und Zeugnis.
-  beschriftungen: { en: { erkennbarAn: "Employer and employee: salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
+  beschriftungen: { en: { erkennbarAn: "Employment contract, payslip or job reference: employer, employee, salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
   titelVorlage: "{person_verweis} – {arbeitgeber|kurz:25} – {beginn|jahr}"
-  erkennbarAn: "Arbeitgeber und Arbeitnehmer: Gehalt, Entgelt, Personalnummer"
+  erkennbarAn: "Arbeitsvertrag, Verdienstabrechnung, Entgeltabrechnung, Gehaltsabrechnung, Lohnabrechnung oder Arbeitszeugnis: Arbeitgeber, Arbeitnehmer, Gehalt, Entgelt, Personalnummer"
   felder:
     - { key: arbeitgeber, label: Arbeitgeber, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Employer" } }  }
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
