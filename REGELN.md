@@ -52,6 +52,7 @@ Vor der Installation zeigt Ablago die Rechte eines Pakets mit Code, die Katalog-
 - „Markiert leere Seiten in neuer Post – löscht nichts; weggelassen werden sie erst, wenn jemand die Post in eine Mappe übernimmt (dms:leerseiten)“ – nur mit `code.rechte.schnittstellen`, `code.rechte.lesen` mit `dms:post` (oder `*`), `dokumente: lesen` und `dms: ">=0.255.0"`; Aufruf im Entwicklerhandbuch unter [Leerseiten markieren](https://help.ablago.app/entwickler/aktuell/pakete-code/#leerseiten)
 - „Archivfassung (PDF/A) ablegen – das Paket liest Dokumente mit ihrem Volltext und den Wortpositionen und legt daneben ein durchsuchbares PDF/A ab; das Original bleibt unverändert, ändern, ersetzen oder löschen kann es nichts (dms:archivfassung): PDF, JPEG, PNG, …“ – nur mit `code.rechte.schnittstellen`, `code.archivfassung`, dem Ereignis `datei.archivfassung`, `dokumente: lesen` und `dms: ">=0.149.0"` (siehe [Archivfassung (PDF/A)](#archivfassung-pdfa))
 - „Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen)“ – nur mit `code.rechte.schnittstellen`, dem Ereignis `sicherung.fertig` und `dms: ">=0.142.0"` (siehe [Sicherung außer Haus](#sicherung-außer-haus))
+- „Sicherungen am Ziel auflisten und verschlüsselt zurückliefern – nur was Ablago anfordert (dms:sicherung-holen)“ – nur zusammen mit `dms:sicherung-lesen` und `dms: ">=0.290.0"` (siehe [Sicherung außer Haus](#sicherung-außer-haus))
 - „kein Zugriff auf Netzwerk und Internet“ bzw. „Zugriff auf Netzwerk/Internet nur zu: …“; mit einer Dienst-Adresse als Einstellung zusätzlich „der Adresse aus der Einstellung „…“ (trägst du ein und bestätigst sie)“
 - „Reagiert auf diese Ereignisse:“ mit einem Ereignis je Zeile
 
@@ -66,6 +67,8 @@ Ablago legt bei der Einrichtung fest, welche Pakete es installieren und aktualis
 | Nur Vorlagen | kein Abschnitt `code` | `vorlagen` |
 | Helfer, die nur hier arbeiten | `code`, aber weder `code.netz` noch eine Dienst-Adresse | `lokal` |
 | Helfer mit Internet | `code.netz` mit Adressen oder eine Einstellung vom Typ `adresse` | `netz` |
+
+Damit Ablago die Pakete im Einrichtungsassistenten einordnen kann, ohne jedes Archiv zu laden, schreibt der Katalog zu jeder Version mit Code unter `darf` die festen Ziele (`code.netz`), die Dienst-Adressen, die Schnittstellen und den Herausgeber aus dem Manifest (motom001/dms#2022). Beim Installieren vergleicht Ablago sie mit dem Manifest im Archiv und bricht ab, wenn sie abweichen.
 
 Die Prüfung lehnt Widersprüche ab: Quellcode unter `code/` ohne Abschnitt `code` im Manifest, und ein Modul, das `dms.netz…` aufruft, ohne dass `code.netz` oder eine Dienst-Adresse ein Ziel nennt. Ein Update, das neu ins Netz geht, hebt das Paket in die Stufe „mit Internet“ – Ablago installiert es nur, wenn das erlaubt ist. Das gehört in den CHANGELOG.
 
@@ -727,8 +730,9 @@ code:
 
 - Das Paket bekommt nur die **verschlüsselte** Sicherung aus seinem Ereignis, in Stücken – nie den Schlüssel, nie Inhalte. Es lädt sie **in Teilen** hoch und lädt sie nie ganz in den Speicher.
 - **Zugangsdaten** nur als `geheim`; das Ziel als Einstellung vom Typ `adresse`.
-- **Löschschutz:** Das Paket listet am Ziel nichts auf und löscht nichts. „Alte Sicherungen extern löschen“ gibt es höchstens als Einstellung mit Vorgabe **aus** und dem Hinweis, dass dafür Löschrechte nötig sind – genau die heben den Schutz gegen Erpressersoftware auf. Das README empfiehlt Zugänge nur mit Schreibrecht (z. B. Nextcloud-Dateiablage, S3 ohne `DeleteObject` mit Object Lock).
+- **Löschschutz:** Das Paket löscht am Ziel nichts und listet dort nichts auf – außer auf Anfrage von Ablago mit `dms:sicherung-holen`. „Alte Sicherungen extern löschen“ gibt es höchstens als Einstellung mit Vorgabe **aus** und dem Hinweis, dass dafür Löschrechte nötig sind – genau die heben den Schutz gegen Erpressersoftware auf. Das README empfiehlt Zugänge nur mit Schreibrecht (z. B. Nextcloud-Dateiablage, S3 ohne `DeleteObject` mit Object Lock).
 - **Ehrlich zurückmelden:** `geprueft` nur, wenn die Prüfsumme bestätigt oder die Datei zurückgelesen ist; sonst `hochgeladen`.
+- **Zurückholen** (DMS #976, ab Ablago 0.290.0): Mit `dms:sicherung-holen` dazu beantwortet das Paket die Aufträge `auflisten` (nur `*.dms-sicherung` im eigenen Zielordner, mit der `<name>.json` daneben, höchstens 150) und `holen` (die angeforderte Datei unverändert in Stücken bis 8 MB per `PUT /sicherungen/{name}/holen`). Am Ziel braucht es dafür nur Leserechte; fremde Pfade und Zugangsdaten gehören nie in die Antwort.
 - Ablauf, Ereignis, Lesen in Stücken und Rückmeldung beschreibt das Entwicklerhandbuch von Ablago unter [Sicherung außer Haus](https://help.ablago.app/entwickler/aktuell/pakete-code/#sicherung-ausser-haus).
 
 ## Ereignisse zu Mappen
@@ -762,3 +766,21 @@ Antwortet der Pfleger auf Fehler oder nötige Anpassungen drei Monate lang nicht
 ## Plaketten
 
 Jedes Paket bekommt im Katalog Plaketten mit objektiven Merkmalen, die die Katalog-CI einmal am Tag neu bestimmt (`werkzeuge/plaketten.py`, Registry #24): **gepflegt** (vom Ablago-Projekt oder von der Community) bzw. **verwaist**, **passt zu Ablago X** (die neueste Ablago-Version liegt im Bereich `dms` der aktuellen Version) und **Tests grün/rot** (die aktuelle Version läuft fehlerfrei durch den Installer dieser Ablago-Version, `pakete-pruefen`). Es gibt keine Bewertungen und keine Meldungen aus Ablago: Alles stammt aus diesem Repository und der Prüfung in der CI.
+
+## Amtliche Quellen { #amtliche-quellen }
+
+Übernimmt ein Paket Werte aus einer amtlichen Codeliste oder liest es ein amtliches Datenformat, nennt es die Quelle in `quellen.yaml` im Paketordner (Schema: `schema/quellen.schema.json`, Registry #280). Der Workflow „Codelisten prüfen“ (`werkzeuge/codelisten.py`) fragt jeden Montag nach dem aktuellen Stand und legt bei einer Abweichung ein Issue an, je Quelle höchstens eines. Ist eine Quelle nicht erreichbar, gibt es erst nach drei Fehlversuchen hintereinander ein Issue.
+
+```yaml
+# Codeliste im XRepository: Kennung ohne Version und die Version, deren Werte das Paket übernommen hat
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:typderuntersuchung
+  version: "2.0"
+  felder: [Hauptuntersuchung → Untersuchung]   # optional, erscheint im Issue
+# Elektronischer CoC bei EUCARIS: die Dateinamen (XSD, Messagebook) im Ordner der Dokumentation
+- art: eucaris-ecoc
+  ordner: IVI 2.0 Release documentation
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+```
+
+Andere Schnittstellen, etwa der Abruf beim KBA, fragt der Workflow nicht ab. Nach dem Anpassen an die neue Version die Angabe in `quellen.yaml` nachziehen; wie jede Änderung braucht das eine neue Paketversion.

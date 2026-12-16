@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator
 WURZEL = Path(__file__).resolve().parent.parent
 SCHEMA_MANIFEST = json.loads((WURZEL / 'schema/manifest.schema.json').read_text())
 SCHEMA_INHALT = json.loads((WURZEL / 'schema/inhalt.schema.json').read_text())
+SCHEMA_QUELLEN = json.loads((WURZEL / 'schema/quellen.schema.json').read_text())
 PFLICHT = ['manifest.yaml', 'README.md', 'LICENSE', 'CHANGELOG.md', 'tests']
 VERBOTEN = re.compile(r'\.(wasm|so|dll|dylib|exe|jar|class|bin|o|a|pyc|node)$', re.I)
 MAX_GROESSE = 2 * 1024 * 1024  # je Datei; Bilder fürs README gern kleiner
@@ -73,6 +74,27 @@ def lies_yaml(pfad: Path, fehler: list[str]):
 
 def schema_fehler(validator: Draft202012Validator, daten, datei: str) -> list[str]:
     return [f"{datei}: {'/'.join(map(str, e.absolute_path)) or '(oben)'}: {e.message}" for e in validator.iter_errors(daten)]
+
+
+def pruefe_quellen(ordner: Path) -> list[str]:
+    """quellen.yaml (#280): amtliche Codelisten und Datenformate, deren neue Versionen werkzeuge/codelisten.py meldet."""
+    pfad = ordner / 'quellen.yaml'
+    if not pfad.exists():
+        return []
+    fehler: list[str] = []
+    q = lies_yaml(pfad, fehler)
+    if fehler:
+        return fehler
+    fehler += schema_fehler(Draft202012Validator(SCHEMA_QUELLEN), q, 'quellen.yaml')
+    if fehler:
+        return fehler
+    gesehen: set[str] = set()
+    for i, e in enumerate(q):
+        k = e.get('kennung') or e.get('ordner')
+        if k in gesehen:
+            fehler.append(f'quellen.yaml[{i}]: „{k}“ steht doppelt')
+        gesehen.add(k)
+    return fehler
 
 
 def version_von(git_ref: str, manifest: Path) -> str | None:
@@ -185,6 +207,8 @@ DMS_TEXTERKENNUNG_AB = (0, 133, 0)
 DMS_UMWANDELN_AB = (0, 137, 0)
 # Schnittstelle dms:sicherung-lesen und Ereignis sicherung.fertig (DMS #585): Sicherung außer Haus, ab DMS 0.142.0.
 DMS_SICHERUNG_AB = (0, 142, 0)
+# Schnittstelle dms:sicherung-holen (DMS #976): Sicherungen am Ziel auflisten und zurückliefern, ab DMS 0.290.0.
+DMS_SICHERUNG_HOLEN_AB = (0, 290, 0)
 # Schnittstelle dms:volltext, code.volltext und Ereignis datei.volltext (DMS #614): Volltext aus Paketen ohne Schreibrecht
 # auf Dokumente, ab DMS 0.145.0.
 DMS_VOLLTEXT_AB = (0, 145, 0)
@@ -370,6 +394,12 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
         fehler.append('code.ereignisse: sicherung.fertig gibt es nur mit code.rechte.schnittstellen: [dms:sicherung-lesen]')
     if (sichern or fertig) and (ab is None or ab < DMS_SICHERUNG_AB):
         fehler.append('code.rechte.schnittstellen: dms:sicherung-lesen kennt das DMS erst ab 0.142.0 – bitte dms: ">=0.142.0" angeben')
+    # dms:sicherung-holen (DMS #976): ab 0.290.0, nur zusammen mit dms:sicherung-lesen.
+    if 'dms:sicherung-holen' in (rechte.get('schnittstellen') or []):
+        if not sichern:
+            fehler.append('code.rechte.schnittstellen: dms:sicherung-holen gibt es nur zusammen mit dms:sicherung-lesen')
+        if ab is None or ab < DMS_SICHERUNG_HOLEN_AB:
+            fehler.append('code.rechte.schnittstellen: dms:sicherung-holen kennt Ablago erst ab 0.290.0 – bitte dms: ">=0.290.0" angeben')
     adressen = [f for b in code.get('einstellungen') or [] if isinstance(b, dict) for f in (b.get('felder') or []) if isinstance(f, dict) and f.get('typ') == 'adresse']
     if adressen and vor_antworten:
         fehler.append('code.einstellungen: Einstellungen vom Typ adresse kennt das DMS erst ab 0.124.0 – bitte dms: ">=0.124.0" angeben')
@@ -2808,6 +2838,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     if not isinstance(m, dict):
         return fehler + ['manifest.yaml: leer oder kein Objekt']
     fehler += schema_fehler(Draft202012Validator(SCHEMA_MANIFEST), m, 'manifest.yaml')
+    fehler += pruefe_quellen(ordner)
     if m.get('id') == 'dms':
         fehler.append('manifest.yaml: id „dms“ ist reserviert (Verweise auf Mappentypen des DMS)')
     if not vorlage and m.get('id') != ordner.name:

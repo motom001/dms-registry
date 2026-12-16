@@ -52,6 +52,7 @@ Before installation, Ablago shows the permissions of a package with code, and th
 - „Markiert leere Seiten in neuer Post – löscht nichts; weggelassen werden sie erst, wenn jemand die Post in eine Mappe übernimmt (dms:leerseiten)“ (marks blank pages in new post – deletes nothing; they are only left out when someone files the post into a folder) – only with `code.rechte.schnittstellen`, `code.rechte.lesen` with `dms:post` (or `*`), `dokumente: lesen` and `dms: ">=0.255.0"`; the call is in the developer manual under [Marking blank pages](https://help.ablago.app/entwickler/aktuell/pakete-code/#leerseiten)
 - „Archivfassung (PDF/A) ablegen – das Paket liest Dokumente mit ihrem Volltext und den Wortpositionen und legt daneben ein durchsuchbares PDF/A ab; das Original bleibt unverändert, ändern, ersetzen oder löschen kann es nichts (dms:archivfassung): PDF, JPEG, PNG, …“ (store an archival copy (PDF/A) – the package reads documents with their full text and word positions and stores a searchable PDF/A next to them; the original stays unchanged, it cannot change, replace or delete anything) – only with `code.rechte.schnittstellen`, `code.archivfassung`, the event `datei.archivfassung`, `dokumente: lesen` and `dms: ">=0.149.0"` (see [Archival copy (PDF/A)](#archival-copy-pdfa))
 - „Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen)“ (read the encrypted backup to copy it off-site – cannot open it: no key, no contents) – only with `code.rechte.schnittstellen`, the event `sicherung.fertig` and `dms: ">=0.142.0"` (see [Off-site backup](#off-site-backup))
+- „Sicherungen am Ziel auflisten und verschlüsselt zurückliefern – nur was Ablago anfordert (dms:sicherung-holen)“ (list backups at the destination and deliver them back encrypted – only what Ablago requests) – only together with `dms:sicherung-lesen` and `dms: ">=0.290.0"` (see [Off-site backup](#off-site-backup))
 - „kein Zugriff auf Netzwerk und Internet“ (no access to network and internet) or „Zugriff auf Netzwerk/Internet nur zu: …“ (access to network/internet only to: …); with a service address as a setting additionally „der Adresse aus der Einstellung „…“ (trägst du ein und bestätigst sie)“ (the address from the setting „…“, which you enter and confirm)
 - „Reagiert auf diese Ereignisse:“ (reacts to these events) with one event per line
 
@@ -66,6 +67,8 @@ During setup, Ablago decides which packages it may install and update (motom001/
 | Templates only | no `code` section | `vorlagen` |
 | Helpers that only work here | `code`, but neither `code.netz` nor a service address | `lokal` |
 | Helpers with internet | `code.netz` with addresses or a setting of type `adresse` | `netz` |
+
+So that Ablago can sort the packages in the setup assistant without downloading every archive, the catalog lists for every version with code, under `darf`, the fixed targets (`code.netz`), the service addresses, the interfaces and the publisher from the manifest (motom001/dms#2022). When installing, Ablago compares them with the manifest in the archive and stops if they differ.
 
 The check rejects contradictions: source code under `code/` without a `code` section in the manifest, and a module that calls `dms.netz…` while neither `code.netz` nor a service address names a target. An update that newly goes online moves the package to “with internet” – Ablago only installs it if that is allowed. Say so in the CHANGELOG.
 
@@ -673,8 +676,9 @@ code:
 
 - The package only gets the **encrypted** backup from its event, in chunks – never the key, never contents. It uploads it **in parts** and never loads it into memory as a whole.
 - **Credentials** only as `geheim`; the target as a setting of type `adresse`.
-- **Deletion protection:** the package lists nothing on the target and deletes nothing. “Delete old backups on the target” may at most be a setting that is **off** by default, with the note that it needs delete permissions – exactly what removes the protection against ransomware. The README recommends write-only access (e.g. Nextcloud file drop, S3 without `DeleteObject` with Object Lock).
+- **Deletion protection:** the package deletes nothing on the target and lists nothing there – except when Ablago asks, with `dms:sicherung-holen`. “Delete old backups on the target” may at most be a setting that is **off** by default, with the note that it needs delete permissions – exactly what removes the protection against ransomware. The README recommends write-only access (e.g. Nextcloud file drop, S3 without `DeleteObject` with Object Lock).
 - **Report honestly:** `geprueft` only when the checksum is confirmed or the file was read back; otherwise `hochgeladen`.
+- **Fetching back** (DMS #976, from Ablago 0.290.0): with `dms:sicherung-holen` in addition, the package answers the requests `auflisten` (only `*.dms-sicherung` in its own target folder, with the `<name>.json` next to it, at most 150) and `holen` (the requested file unchanged in chunks of up to 8 MB via `PUT /sicherungen/{name}/holen`). It only needs read access on the target for this; foreign paths and credentials never go into the answer.
 - Flow, event, chunked reading and reporting are described in Ablago developer manual under [Sicherung außer Haus](https://help.ablago.app/entwickler/aktuell/pakete-code/#sicherung-ausser-haus) (German).
 
 ## Events on folders
@@ -706,3 +710,21 @@ If the maintainer of a package does not respond to bugs or necessary adjustments
 ## Badges
 
 Every package gets badges in the catalogue with objective facts that the catalogue CI determines once a day (`werkzeuge/plaketten.py`, registry #24): **maintained** (by the Ablago project or by the community) or **orphaned**, **fits Ablago X** (the newest Ablago version lies within the `dms` range of the current version) and **tests green/red** (the current version passes the installer of that Ablago version, `pakete-pruefen`, without errors). There are no ratings and no reports from Ablago: everything comes from this repository and the check in the CI.
+
+## Official sources { #official-sources }
+
+If a package takes values from an official code list or reads an official data format, it names the source in `quellen.yaml` in the package folder (schema: `schema/quellen.schema.json`, registry #280). The workflow “Codelisten prüfen” (`werkzeuge/codelisten.py`) asks for the current state every Monday and opens an issue when it differs, at most one per source. If a source cannot be reached, an issue follows only after three failed attempts in a row.
+
+```yaml
+# Code list in the XRepository: identifier without version, and the version whose values the package took over
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:typderuntersuchung
+  version: "2.0"
+  felder: [Hauptuntersuchung → Untersuchung]   # optional, shown in the issue
+# Electronic CoC at EUCARIS: the file names (XSD, message book) in the folder of the documentation
+- art: eucaris-ecoc
+  ordner: IVI 2.0 Release documentation
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+```
+
+Other interfaces, such as the query at the KBA, are not checked. After adapting to the new version, update `quellen.yaml`; like every change, this needs a new package version.

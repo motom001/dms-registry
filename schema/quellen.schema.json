@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/motom001/dms-registry/schema/quellen.schema.json",
+  "title": "quellen.yaml eines Pakets: amtliche Quellen, deren neue Versionen werkzeuge/codelisten.py wöchentlich meldet (#280)",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["art"],
+    "properties": { "art": { "enum": ["xrepository", "eucaris-ecoc"] } },
+    "oneOf": [
+      {
+        "description": "Codeliste im XRepository: gefragt wird /api/codeliste/<kennung>/gueltigeVersion",
+        "additionalProperties": false,
+        "required": ["art", "kennung", "version"],
+        "properties": {
+          "art": { "const": "xrepository" },
+          "kennung": { "type": "string", "pattern": "^urn:xoev-de:[a-z0-9-]+(:[a-z0-9._-]+)*:codeliste:[a-z0-9._-]+$", "description": "Kennung der Codeliste ohne Version, z. B. urn:xoev-de:bund:kba:codeliste:typderuntersuchung" },
+          "version": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Die Version, deren Werte das Paket übernommen hat" },
+          "link": { "type": "string", "pattern": "^https://", "description": "Seite der Codeliste, für Menschen" },
+          "felder": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 }, "description": "Wo im Paket die Werte stehen, z. B. „Hauptuntersuchung → Untersuchung“" }
+        }
+      },
+      {
+        "description": "Datenformat des elektronischen CoC bei EUCARIS: die Dateinamen in einem Ordner der Dokumentation",
+        "additionalProperties": false,
+        "required": ["art", "ordner", "dateien"],
+        "properties": {
+          "art": { "const": "eucaris-ecoc" },
+          "ordner": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "dateien": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+          "link": { "type": "string", "pattern": "^https://" },
+          "felder": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 } }
+        }
+      }
+    ]
+  }
+}

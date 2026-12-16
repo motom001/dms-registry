@@ -46,11 +46,11 @@ class Stufe(unittest.TestCase):
         self.assertEqual(katalog.paket_stufe({'code': {'netz': [], **dienst}}), 'netz')
 
     def test_offizielle_pakete(self):
-        # Nur KI-Assistent, Sicherung (WebDAV) und der Abruf beim KBA (fahrzeuge.kba, #278: nur nach Klick, nur zu
+        # Nur KI-Assistent, Sicherung (WebDAV, S3) und der Abruf beim KBA (fahrzeuge.kba, #278: nur nach Klick, nur zu
         # www.kba-online.de) nutzen das Internet; alle anderen Helfer arbeiten nur hier.
         manifeste = {d.name: yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
                      for d in (katalog.WURZEL / 'pakete').iterdir() if (d / 'manifest.yaml').exists()}
-        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'ki_assistent', 'sicherung_webdav'])
+        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'ki_assistent', 'sicherung_s3', 'sicherung_webdav'])
 
 
 
@@ -89,3 +89,39 @@ class Zurueckgezogen(unittest.TestCase):
 
     def test_liste_im_repository(self):
         self.assertIn('rechnungen-v1.3.0', katalog.zurueckgezogen())
+
+
+class Darf(unittest.TestCase):
+    """Angaben für „Was Ablago darf“ im Katalog (motom001/dms#2022)."""
+
+    def test_angaben(self):
+        m = {'herausgeber': 'app.ablago', 'code': {
+            'netz': ['https://api.example.org'],
+            'rechte': {'schnittstellen': ['dms:texterkennung']},
+            'einstellungen': [
+                {'abschnitt': 'A', 'felder': [{'schluessel': 'url', 'name': 'Server', 'typ': 'adresse'}, {'schluessel': 'x', 'typ': 'text'}]},
+                {'abschnitt': 'L', 'liste': 'eintraege', 'felder': [{'schluessel': 'y', 'typ': 'adresse'}]},
+            ],
+        }}
+        self.assertEqual(katalog.darf_angaben(m), {
+            'netz': ['https://api.example.org'],
+            'adressen': [{'schluessel': 'url', 'name': 'Server'}],
+            'schnittstellen': ['dms:texterkennung'],
+            'herausgeber': 'app.ablago',
+        })
+
+    def test_name_faellt_auf_schluessel_zurueck(self):
+        m = {'code': {'einstellungen': [{'felder': [{'schluessel': 'url', 'typ': 'adresse'}]}]}}
+        self.assertEqual(katalog.darf_angaben(m), {'netz': [], 'adressen': [{'schluessel': 'url', 'name': 'url'}], 'schnittstellen': []})
+
+    def test_alle_offiziellen_pakete_passen_zum_schema(self):
+        import json
+        from jsonschema import Draft202012Validator
+        schema = json.loads((katalog.WURZEL / 'schema/katalog.schema.json').read_text(encoding='utf-8'))
+        darf = Draft202012Validator({**schema['$defs']['paketversion']['properties']['darf'], '$defs': schema['$defs']})
+        for d in (katalog.WURZEL / 'pakete').iterdir():
+            if not (d / 'manifest.yaml').exists():
+                continue
+            m = yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
+            if isinstance(m.get('code'), dict):
+                self.assertEqual(list(darf.iter_errors(katalog.darf_angaben(m))), [], d.name)

@@ -1,0 +1,7 @@
+# Amtliche Datenformate, die dieses Paket liest. Ändert sich eines, legt der wöchentliche Workflow
+# „Codelisten prüfen“ ein Issue an (REGELN.md, „Amtliche Quellen“; dms-registry #280).
+# Elektronischer CoC (IVI 2.0): Die Versionsnummer bleibt bei neuen Werten „2.0“, nur das Datum der XSD ändert sich.
+- art: eucaris-ecoc
+  ordner: IVI 2.0 Release documentation
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd", "IVI 2.0 - Messagebook Excelformat - V3.3.xlsx"]
+  link: https://ecoc.eucaris.net/documentation

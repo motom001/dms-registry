@@ -1,0 +1,14 @@
+# Amtliche Codelisten, deren Werte dieses Paket übernimmt. Gibt es eine neue Version, legt der wöchentliche Workflow
+# „Codelisten prüfen“ ein Issue an (REGELN.md, „Amtliche Quellen“; dms-registry #280).
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:artdesgutachtens
+  version: "2.0"
+  felder: [Gutachten / Abnahme → Art]
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:prueforganisation
+  version: "2.0"
+  felder: [Gutachten / Abnahme → Prüforganisation]
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:typderuntersuchung
+  version: "2.0"
+  felder: [Hauptuntersuchung → Untersuchung]

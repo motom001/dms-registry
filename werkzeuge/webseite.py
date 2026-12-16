@@ -441,6 +441,8 @@ SCHNITTSTELLEN = {
     'dms:umwandeln': ('Dateien umwandeln, die Ablago nicht selbst lesen kann – das Paket liest die Originaldatei und liefert eine Fassung (PDF, PNG oder JPEG) für Vorschaubild und Volltext; das Original bleibt unverändert (dms:umwandeln)', 'recht-umwandeln', 'Dateien umwandeln'),
     # DMS #585, ab 0.142.0
     'dms:sicherung-lesen': ('Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen)', 'recht-sicherung-lesen', 'Sicherung lesen'),
+    # DMS #976, ab 0.290.0 – nur zusammen mit dms:sicherung-lesen
+    'dms:sicherung-holen': ('Sicherungen am Ziel auflisten und verschlüsselt zurückliefern – nur was Ablago anfordert (dms:sicherung-holen)', 'recht-sicherung-lesen', 'Sicherung lesen'),
     # DMS #614, ab 0.145.0 – dahinter die Dateitypen aus code.volltext
     'dms:volltext': ('Volltext für Dateien liefern, die Ablago nicht selbst lesen kann – das Paket liest die Datei und schreibt nur ihren Volltext; Dokumente ändern, ersetzen oder löschen kann es nicht (dms:volltext)', 'recht-volltext', 'Volltext liefern'),
     # DMS #631, ab 0.149.0 – dahinter die Dateitypen aus code.archivfassung.typen

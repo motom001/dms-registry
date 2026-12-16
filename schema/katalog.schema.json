@@ -38,6 +38,19 @@
         },
         "code": { "type": "boolean" },
         "stufe": { "enum": ["vorlagen", "lokal", "netz"], "description": "Stufe für „Was Ablago darf“ (motom001/dms#1562), aus dem Manifest abgeleitet wie in Ablago (Registry #234)" },
+        "darf": {
+          "description": "Optional (motom001/dms#2022): Angaben für „Was Ablago darf“ aus dem Manifest, nur bei Paketen mit Code. Ablago ordnet die Pakete im Einrichtungsassistenten damit ein, ohne die Archive zu laden, und bricht eine Installation ab, wenn das Manifest im Archiv anders lautet. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object", "additionalProperties": false, "required": ["netz", "adressen", "schnittstellen"],
+          "properties": {
+            "netz": { "type": "array", "items": { "type": "string", "pattern": "^https://" }, "description": "code.netz: feste Ziele im Internet" },
+            "adressen": {
+              "type": "array", "description": "Einstellungen vom Typ adresse: Adressen, die man selbst einträgt",
+              "items": { "type": "object", "additionalProperties": false, "required": ["schluessel", "name"], "properties": { "schluessel": { "type": "string" }, "name": { "type": "string" } } }
+            },
+            "schnittstellen": { "type": "array", "items": { "type": "string" }, "description": "code.rechte.schnittstellen, z. B. dms:texterkennung (eingebauter Helfer)" },
+            "herausgeber": { "type": "string", "description": "herausgeber aus dem Manifest dieser Version" }
+          }
+        },
         "archiv": { "type": "string", "description": "Adresse des Archivs – absolut (Release-Datei, #156) oder, in älteren Katalogen, relativ zu katalog.json; Ablago löst sie relativ zur Katalog-Adresse auf" },
         "spiegel": { "type": "string", "pattern": "^archive/[a-z][a-z0-9_]{1,39}(\\.[a-z][a-z0-9_]{0,19})?-\\d+\\.\\d+\\.\\d+\\.zip$", "description": "Optional (#133): Kopie des Archivs auf GitHub Pages, relativ zu katalog.json – nur für die letzten Versionen je Paket; daraus stellt die Webseite die Sammeldatei zusammen. Ablago liest das Feld nicht." },
         "downloads": { "type": "integer", "minimum": 0, "description": "Optional (#156): Downloads dieser Version laut GitHub (Release-Datei), inklusive Updates und Tests. Ablago liest das Feld nicht." },

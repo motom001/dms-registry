@@ -10,6 +10,8 @@ Bitte **kein öffentliches Issue** für Sicherheitslücken. Melde sie vertraulic
 
 Betrifft die Lücke Ablago selbst, melde sie bitte direkt im Repository [motom001/dms](https://github.com/motom001/dms/security/advisories/new).
 
+**Keine Belohnungen.** Dieses Projekt pflegt eine Person in ihrer Freizeit; es gibt kein Bug-Bounty-Programm. Für Meldungen gibt es kein Geld und keine Sachleistungen. Wer möchte, wird mit Einverständnis in den Release-Notes bzw. im Advisory genannt. Anfragen, die eine Zahlung zur Bedingung machen, beantworten wir nicht.
+
 ## Was automatisch geprüft wird
 
 | Was | Womit | Wann |

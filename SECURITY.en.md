@@ -10,6 +10,8 @@ Please **do not open a public issue** for security vulnerabilities. Report them 
 
 If the vulnerability affects Ablago itself, please report it directly in the repository [motom001/dms](https://github.com/motom001/dms/security/advisories/new).
 
+**No rewards.** This project is maintained by one person in their spare time and has no bug bounty programme. We do not pay money or give rewards in kind for reports. If you like, we credit you in the release notes or the advisory. We do not answer requests that make a payment a condition.
+
 ## What is checked automatically
 
 | What | With | When |

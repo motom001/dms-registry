@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- **Quelle des eCoC-Formats** (dms-registry #280): `quellen.yaml` nennt die Dateien der IVI-2.0-Dokumentation bei EUCARIS. Ändert sich dort die XSD oder das Messagebook, meldet die Registry das von selbst. Im Paket ändert sich sonst nichts.
+
 ## 1.1.0
 
 - **Abruf schon beim Zuordnen** (#320): Steht der QR-Code des Digitalen Untersuchungsberichts auf neuer Post, zeigt Ablago im Hinweis „… Felder als Vorschlag eingetragen“ den Knopf **Beim KBA abrufen**. Die Werte vom KBA kommen als Vorschläge, das Fahrzeug sucht Ablago über die Fahrzeug-Identnummer. Gespeichert wird erst mit „Mappe anlegen“. Fehlt im Link etwas, fragt ein kurzer Dialog nach Such-ID, Prüfberichtsnummer und Kennnummer.
