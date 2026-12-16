@@ -18,3 +18,9 @@
   wenn: { art: datum, typ: impfung, feld: naechste_auffrischung, vorlauf: 30, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Auffrischung am {datum}: {titel}" }
+- schluessel: therapie_faellig
+  name: Therapie bald fällig
+  beschreibung: 30 Tage bevor eine wiederkehrende Therapie wieder ansteht – Zeit, einen Termin zu vereinbaren.
+  wenn: { art: datum, typ: therapie, feld: naechste_faellig, vorlauf: 30, einheit: tage, uhrzeit: "07:00" }
+  dann:
+    - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Therapie fällig am {datum} – Termin vereinbaren: {titel}" }

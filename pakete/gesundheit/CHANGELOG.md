@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.5.0
+
+- **Verordnungen an der Therapie** (dms-registry #324): Unter „Verordnungen“ hält die Therapie jede Verordnung mit verordnender Praxis, Datum, Anzahl der Behandlungen und den Terminen fest – so, wie sie auf Verordnung und Heilmittelrechnung stehen. Eine Verordnung gehört immer zu ihrer Therapie und erscheint nur dort.
+- **Therapienummer:** Steht auf jeder Rechnung („Therapie 2026-0815 für …“). Ablago findet die Therapie darüber in Rechnungen wieder und schlägt sie unter „Gehört zu“ vor; „Aus Dokument ausfüllen“ liest sie aus dem Dokument.
+- **Wiederkehrende Therapien:** „Turnus (Monate)“ und „Nächste fällig“ wie bei der Wartung im Paket Haus. Die neue Automatisierung „Therapie bald fällig“ erinnert 30 Tage vorher, einen Termin zu vereinbaren. „Nächste fällig“ trägst du nach jeder Runde selbst ein – Ablago rechnet es (noch) nicht aus.
+- Beispiel: Toms Krankengymnastik mit Therapienummer, Turnus und einer Verordnung der Hausarztpraxis.
+
 ## 1.4.0
 
 - **Arbeitsunfähigkeit aus dem Dokument** (dms-registry #336, dms#2009): „Von“ hinter „arbeitsunfähig seit“, „Bis“ hinter „voraussichtlich arbeitsunfähig bis einschließlich“, dazu Erst- oder Folgebescheinigung (ab Ablago 0.355 zählt das angekreuzte Kästchen).
