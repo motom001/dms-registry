@@ -14,7 +14,7 @@
   titelVorlage: "{art} – {bank|kurz:25} – {inhaber_verweis}"
   erkennbarAn: "Kontoeröffnung, Kontovertrag oder Kreditkarte: Kontoinhaber, IBAN"
   felder:
-    - { key: bank, label: Bank, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: Bank oder Anbieter, z. B. auch PayPal, beschriftungen: { en: { label: "Bank", hilfe: "Bank or provider, e.g. also PayPal" } } }
+    - { key: bank, label: Bank, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Bank oder Anbieter, z. B. auch PayPal", beschriftungen: { en: { label: "Bank", hilfe: "Bank or provider, e.g. also PayPal" } } }
     - key: art
       erkennung: { art: auswahl }
       label: Art
@@ -24,7 +24,7 @@
       hilfe: PayPal und ähnliche Dienste – das Konto oder die Karte dahinter
       optionen: [Girokonto, Sparkonto, Tagesgeld, Depot, Kreditkarte, Kredit, Bausparvertrag]
     # Im Betrieb ist der Inhaber die Firma (Organisation), privat eine oder mehrere Personen.
-    - { key: inhaber_verweis, label: Inhaber, typ: referenz, ziel: ["basis:person", "basis:organisation"], mehrfach: true, verweisart: bezug, hilfe: Wem das Konto gehört – beim Gemeinschaftskonto mehrere Personen, im Betrieb die Firma, beschriftungen: { en: { label: "Holder", hilfe: "Who owns the account – several people for a joint account, the company for a business" } } }
+    - { key: inhaber_verweis, label: Inhaber, typ: referenz, ziel: ["basis:person", "basis:organisation"], mehrfach: true, verweisart: bezug, hilfe: "Wem das Konto gehört – beim Gemeinschaftskonto mehrere Personen, im Betrieb die Firma", beschriftungen: { en: { label: "Holder", hilfe: "Who owns the account – several people for a joint account, the company for a business" } } }
     - key: iban
       label: IBAN
       beschriftungen: { en: { label: "IBAN", hilfe: "Spaces allowed, e.g. DE89 3704 0044 0532 0130 00" } }
@@ -34,9 +34,9 @@
       format: iban
       erkennung: { art: iban }
       hilfe: Leerzeichen erlaubt, z. B. DE89 3704 0044 0532 0130 00
-    - { key: kontonummer, label: Konto- oder Kartennummer, typ: text, maxLen: 40, wiederfinden: true, hilfe: Wenn es keine IBAN gibt, z. B. Depot oder Kreditkarte (nur die letzten Ziffern), beschriftungen: { en: { label: "Account or card number", hilfe: "If there is no IBAN, e.g. securities account or credit card (last digits only)" } } }
-    - { key: online_zugang, label: Online-Zugang, typ: passwort, hilfe: Zugangsdaten zum Online-Banking; nur wer die Mappe bearbeiten darf, sieht sie, beschriftungen: { en: { label: "Online access", hilfe: "Online banking login; only for those who may edit the folder" } } }
-    - { key: eroeffnet_am, label: Eröffnet am, typ: datum, beschriftungen: { en: { label: "Opened on" } } }
+    - { key: kontonummer, label: Konto- oder Kartennummer, typ: text, maxLen: 40, wiederfinden: true, hilfe: "Wenn es keine IBAN gibt, z. B. Depot oder Kreditkarte (nur die letzten Ziffern)", beschriftungen: { en: { label: "Account or card number", hilfe: "If there is no IBAN, e.g. securities account or credit card (last digits only)" } } }
+    - { key: online_zugang, label: Online-Zugang, typ: passwort, hilfe: "Zugangsdaten zum Online-Banking; nur wer die Mappe bearbeiten darf, sieht sie", beschriftungen: { en: { label: "Online access", hilfe: "Online banking login; only for those who may edit the folder" } } }
+    - { key: eroeffnet_am, label: Eröffnet am, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Opened on" } } }
     - { key: gekuendigt_am, label: Gekündigt am, typ: datum, beschriftungen: { en: { label: "Closed on" } } }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo der Kontovertrag auf Papier liegt, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the paper account agreement is kept" } } }
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
@@ -60,7 +60,7 @@
   erkennbarAn: "Kontoauszug mit Kontostand, Buchungen, Saldo und Wertstellung"
   felder:
     - { key: konto, label: Konto, typ: referenz, ziel: konto, pflicht: true, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Account" } } }
-    - { key: nummer, label: Auszugsnummer, typ: text, maxLen: 20, wiederfinden: true, erkennung: { art: nummer }, hilfe: z. B. 3/2026, beschriftungen: { en: { label: "Statement number", hilfe: "e.g. 3/2026" } } }
+    - { key: nummer, label: Auszugsnummer, typ: text, maxLen: 20, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Kontoauszug Nr., Kontoauszug Nummer, Kontoauszug, Auszug Nr., Auszugsnummer, Auszug-Nr.] } }, hilfe: z. B. 3/2026, beschriftungen: { en: { label: "Statement number", hilfe: "e.g. 3/2026" } } }
     # Jahresbelege der Bank (dms-registry #248): Art, Zeitraum Jahr und Steuerjahr – das Konto läuft über viele Jahre,
     # der Beleg gehört zu genau einem; über „steuerjahr“ steht er unter „Belege“ am Steuerjahr.
     - key: art
@@ -159,7 +159,7 @@
     - { key: ende, label: Zeitraum bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Period to" } } }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: steuerjahr, ausDatum: { datumFeld: ende, zielFeld: jahr }, pflicht: true, verweisart: zugehoerigkeit, hilfe: Dann steht der Nachweis unter „Belege“ am Steuerjahr, beschriftungen: { en: { label: "Tax year", hilfe: "The certificate then appears under “Receipts” on the tax year" } } }
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, hilfe: Für wen – bei Ehepaaren ggf. beide, beschriftungen: { en: { label: "Person", hilfe: "For whom – both for married couples if applicable" } } }
-    - { key: von, label: Ausgestellt von, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, hilfe: Arbeitgeber, Versicherung, Verein, Hausverwaltung …, beschriftungen: { en: { label: "Issued by", hilfe: "Employer, insurer, association, property manager …" } } }
+    - { key: von, label: Ausgestellt von, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, hilfe: "Arbeitgeber, Versicherung, Verein, Hausverwaltung …", beschriftungen: { en: { label: "Issued by", hilfe: "Employer, insurer, association, property manager …" } } }
     - key: betrifft
       label: Betrifft
       typ: referenz
@@ -167,8 +167,8 @@
       verweisart: bezug
       hilfe: Wozu der Nachweis gehört – Arbeitsverhältnis, Vertrag, Vorsorge oder Wohnung; dort steht er dann unter „Verknüpfungen“
       beschriftungen: { en: { label: "Concerns", hilfe: "What the certificate belongs to – employment, contract, pension or flat; it then appears there under “Links”" } }
-    - { key: betrag, label: Betrag, typ: betrag, erkennung: { art: betrag }, hilfe: Der bescheinigte Betrag – Beitrag, Spende oder Kosten im Jahr, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Beitragsbescheinigung, Altersvorsorge, Spendenquittung, "Haushaltsnahe Dienstleistungen", Kinderbetreuung, Sonstige] } } }] }, beschriftungen: { en: { label: "Amount", hilfe: "The certified amount – contribution, donation or costs for the year" } } }
-    - { key: bruttolohn, label: Bruttoarbeitslohn, typ: betrag, hilfe: Optional – die Werte meldet der Arbeitgeber ohnehin ans Finanzamt, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Lohnsteuerbescheinigung] } } }] }, beschriftungen: { en: { label: "Gross wages", hilfe: "Optional – the employer reports the figures to the tax office anyway" } } }
+    - { key: betrag, label: Betrag, typ: betrag, erkennung: { art: betrag }, hilfe: "Der bescheinigte Betrag – Beitrag, Spende oder Kosten im Jahr", anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Beitragsbescheinigung, Altersvorsorge, Spendenquittung, "Haushaltsnahe Dienstleistungen", Kinderbetreuung, Sonstige] } } }] }, beschriftungen: { en: { label: "Amount", hilfe: "The certified amount – contribution, donation or costs for the year" } } }
+    - { key: bruttolohn, label: Bruttoarbeitslohn, typ: betrag, erkennung: { art: betrag, woerter: { vor: [Bruttoarbeitslohn, Bruttoarbeitslohn einschl. Sachbezüge] } }, hilfe: Optional – die Werte meldet der Arbeitgeber ohnehin ans Finanzamt, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Lohnsteuerbescheinigung] } } }] }, beschriftungen: { en: { label: "Gross wages", hilfe: "Optional – the employer reports the figures to the tax office anyway" } } }
     - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, max: heute, erkennung: { art: datum }, beschriftungen: { en: { label: "Issued on" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, steuerjahr, person_verweis, von, betrifft, beginn, ende, betrag, bruttolohn, ausgestellt_am], beschriftungen: { en: { name: "General" } } }

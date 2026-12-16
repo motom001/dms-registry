@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.0
+
+- **Mehr aus dem Dokument gefüllt** (dms-registry #336): „Gestellt am“ beim Antrag, „Ausgestellt am“ bei Bescheinigung und Urkunde (Datum des Schreibens), „Datum des Ereignisses“ an der Urkunde („ist am …“, „wurde am …“, „Tag der Eheschließung“), „Registernummer“ hinter „Nr.“, die Art des Bescheids an Wörtern wie „Einkommensteuer“, „Kindergeld“ oder „Gebührenbescheid“ und die Art des Widerspruchs.
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 1.4.0
 
 - **„Woran man ihn erkennt“ kürzer** (dms-registry #267): je Mappentyp vier bis sechs Wörter, die fast jedes Dokument dieses Typs enthält, statt langer Listen. Lange Listen sprachen bei Ablago oft gegen den richtigen Typ, weil jedes Dokument nur wenige ihrer Wörter enthält. Ein Update übernimmt den Text, solange ihr ihn nicht selbst geändert habt.

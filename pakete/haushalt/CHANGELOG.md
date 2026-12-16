@@ -1,5 +1,10 @@
 # Änderungen
 
+## 5.8.0
+
+- **Mehr aus dem Dokument gefüllt** (dms-registry #336): an der Anschaffung Seriennummer, Kaufpreis und „Garantie bis“; an der Arbeitsmedizin „Nächste Vorsorge“ (jetzt Monat und Jahr, wie auf der Bescheinigung) und der Anlass („Lärmexposition“, „Biostoffe“ …); an der Vorsorge Art und Vertragsnummer.
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 5.7.0
 
 - **Fristen unter „Fristen“** (dms-registry #231): Die Fristen-Ansichten dieses Pakets stehen in neuen Ablagen unter dem Ordner „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets. In bestehenden Ablagen bleiben sie, wo sie sind: Ein Update verschiebt keine Ansicht. Braucht Basis 1.13.0 und Ablago 0.341.0.

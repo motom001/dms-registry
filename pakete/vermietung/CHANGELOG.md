@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.6.1
+
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Wo Kaufvertrag“ statt „Wo Kaufvertrag, Grundbuchauszug und Teilungserklärung auf Papier liegen“) – jetzt ganz.
+
 ## 2.6.0
 
 - **Fristen unter „Fristen“** (dms-registry #231): Die Fristen-Ansichten dieses Pakets stehen in neuen Ablagen unter dem Ordner „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets. In bestehenden Ablagen bleiben sie, wo sie sind: Ein Update verschiebt keine Ansicht. Braucht Basis 1.13.0 und Ablago 0.341.0.

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 3.5.0
+
+- **Mehr aus dem Dokument gefüllt** (dms-registry #336, dms#2008): Auszugsnummer hinter „Kontoauszug“ oder „Auszug Nr.“, „Eröffnet am“ am Konto (Datum des Schreibens), Bruttoarbeitslohn auf der Lohnsteuerbescheinigung.
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 3.4.1
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.

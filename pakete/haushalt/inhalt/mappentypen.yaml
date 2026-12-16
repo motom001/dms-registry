@@ -49,7 +49,7 @@
     - { key: datum, label: Datum der Vorsorge, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Date of the check" } } }
     - { key: arzt, label: Ärztin/Arzt, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, hilfe: Betriebsarzt oder arbeitsmedizinischer Dienst, beschriftungen: { en: { label: "Doctor", hilfe: "Company doctor or occupational health service" } } }
     - key: anlass
-      erkennung: { art: auswahl }
+      erkennung: { art: auswahl, woerter: { jeOption: { Lärm: [Lärmexposition, Lärmeinwirkung], Biostoffe: [Biostoffen, biologischen Arbeitsstoffen], Atemschutz: [Atemschutzgeräten, Atemschutzgeräte], Gefahrstoffe: [Gefahrstoffen, Holzstaub, Hartholzstaub], Bildschirmarbeit: [Bildschirmgeräten, Bildschirmarbeitsplatz], Feuchtarbeit: [Feuchtarbeiten], Hitze: [Hitzearbeiten, Hitzebelastung] } } }
       label: Anlass
       beschriftungen: { en: { label: "Reason", optionen: { "Bildschirmarbeit": "Screen work", "Lärm": "Noise", "Atemschutz": "Respiratory protection", "Feuchtarbeit": "Wet work", "Biostoffe": "Biological agents", "Gefahrstoffe": "Hazardous substances", "Hitze": "Heat", "Sonstiges": "Other" } } }
       typ: auswahl
@@ -66,6 +66,8 @@
       label: Nächste Vorsorge
       beschriftungen: { en: { label: "Next check", hilfe: "Leave empty if no further check is needed. The included automation reminds you 6 weeks before." } }
       typ: datum
+      genauigkeit: monat
+      erkennung: { woerter: { vor: [Nächster Vorsorgetermin, Nächste Vorsorge, Nächster Termin] } }
       hilfe: Leer lassen, wenn keine weitere Vorsorge nötig ist. Die mitgelieferte Automatisierung erinnert 6 Wochen vorher.
       frist: { vorlauf: 6, einheit: wochen }
   register:
@@ -87,10 +89,11 @@
       label: Art
       beschriftungen: { en: { label: "Type", optionen: { "gesetzliche Rente": "state pension", "betriebliche Altersvorsorge": "company pension", "Riester": "Riester", "Rürup": "Rürup", "private Rente": "private pension", "Sonstige": "Other" } } }
       typ: auswahl
+      erkennung: { art: auswahl, woerter: { jeOption: { gesetzliche Rente: [Gesetzliche Rentenversicherung, Deutsche Rentenversicherung, Renteninformation], betriebliche Altersvorsorge: [Betriebsrente, Direktversicherung, Pensionskasse, Zusatzversorgung, Zusatzrente], Riester: [Riester-Rente, Altersvorsorgevertrag], Rürup: [Rürup-Rente, Basisrente], private Rente: [Private Rentenversicherung] } } }
       pflicht: true
       optionen: [gesetzliche Rente, betriebliche Altersvorsorge, Riester, Rürup, private Rente, Sonstige]
     - { key: anbieter, label: Anbieter, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Provider" } }  }
-    - { key: vertragsnummer, label: Vertragsnummer, typ: text, maxLen: 60, hilfe: Bei der gesetzlichen Rente die Versicherungsnummer, erkennung: { art: nummer }, beschriftungen: { en: { label: "Contract number", hilfe: "For the state pension, the insurance number" } }  }
+    - { key: vertragsnummer, label: Vertragsnummer, typ: text, maxLen: 60, hilfe: Bei der gesetzlichen Rente die Versicherungsnummer, erkennung: { art: nummer, woerter: { vor: [Vertragsnummer, Vertrags-Nr., Versicherungsnummer, Versicherungs-Nr.] } }, beschriftungen: { en: { label: "Contract number", hilfe: "For the state pension, the insurance number" } }  }
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
     - { key: beginn, label: Beginn, typ: datum, beschriftungen: { en: { label: "Start" } }  }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the originals are" } }  }
@@ -112,12 +115,13 @@
     - { key: gegenstand, label: Gegenstand, typ: text, pflicht: true, maxLen: 120, beschriftungen: { en: { label: "Item" } }  }
     - { key: haendler, label: Händler, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Retailer" } }  }
     - { key: kaufdatum, label: Kaufdatum, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Purchase date" } }  }
-    - { key: preis, label: Preis, typ: betrag, min: 0, waehrung: EUR, beschriftungen: { en: { label: "Price" } }  }
-    - { key: seriennummer, label: Seriennummer, typ: text, maxLen: 80, beschriftungen: { en: { label: "Serial number" } }  }
+    - { key: preis, label: Preis, typ: betrag, erkennung: { art: betrag, woerter: { vor: [Kaufpreis, Gesamtpreis] } }, min: 0, waehrung: EUR, beschriftungen: { en: { label: "Price" } }  }
+    - { key: seriennummer, label: Seriennummer, typ: text, erkennung: { art: nummer, woerter: { vor: [Seriennummer, Serien-Nr., Seriennr., "S/N", Gerätenummer] } }, maxLen: 80, beschriftungen: { en: { label: "Serial number" } }  }
     - key: garantie_bis
       label: Garantie bis
       beschriftungen: { en: { label: "Warranty until", hilfe: "Statutory or manufacturer’s warranty. The included automation reminds you 30 days before." } }
       typ: datum
+      erkennung: { art: datum, woerter: { vor: [Garantie bis, Garantie gültig bis, Garantieschutz bis, also bis einschließlich, also bis] } }
       hilfe: Gewährleistung oder Herstellergarantie. Die mitgelieferte Automatisierung erinnert 30 Tage vorher.
       frist: { vorlauf: 30, einheit: tage }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: kaufdatum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Anschaffung absetzt, z. B. Arbeitsmittel", beschriftungen: { en: { label: "Tax year", hilfe: "If you deduct the purchase, e.g. work equipment" } }  }
@@ -154,7 +158,7 @@
     - { key: von, label: Von, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "From" } }  }
     - { key: bis, label: Bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Until" } }  }
     - { key: abschluss, label: Abschluss, typ: text, maxLen: 120, hilfe: "z. B. „Abitur“ oder „Bachelor of Arts“", beschriftungen: { en: { label: "Qualification", hilfe: "e.g. “Abitur” or “Bachelor of Arts”" } }  }
-    - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: bis, zielFeld: jahr }, verweisart: bezug, hilfe: Wenn du Kosten absetzt, z. B. Fortbildung, beschriftungen: { en: { label: "Tax year", hilfe: "If you deduct costs" } }  }
+    - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: bis, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du Kosten absetzt, z. B. Fortbildung", beschriftungen: { en: { label: "Tax year", hilfe: "If you deduct costs, e.g. further training" } }  }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo Zeugnisse und Urkunden auf Papier liegen, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where paper certificates are kept" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [person_verweis, art, einrichtung, von, bis, abschluss, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }

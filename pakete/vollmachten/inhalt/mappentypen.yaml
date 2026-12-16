@@ -25,7 +25,7 @@
       optionen: [einzeln, gemeinsam]
       hilfe: Darf jede bevollmächtigte Person allein handeln oder nur alle zusammen?
       beschriftungen: { en: { label: "Acting", hilfe: "May each attorney act alone, or only all of them together?", optionen: { "einzeln": "individually", "gemeinsam": "jointly" } } }
-    - { key: ersatzbevollmaechtigt, label: Ersatzbevollmächtigt, typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, hilfe: Wer einspringt, wenn die bevollmächtigte Person ausfällt, beschriftungen: { en: { label: "Substitute attorney(s)", hilfe: "Who steps in if the attorney cannot act" } } }
+    - { key: ersatzbevollmaechtigt, label: Ersatzbevollmächtigt, typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, hilfe: "Wer einspringt, wenn die bevollmächtigte Person ausfällt", beschriftungen: { en: { label: "Substitute attorney(s)", hilfe: "Who steps in if the attorney cannot act" } } }
     - { key: gegenueber, label: Gegenüber, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Für wen sie gilt, z. B. Bank, Pflegekasse, Schule. Leer = allgemein", beschriftungen: { en: { label: "Towards", hilfe: "Whom it applies to, e.g. bank, care insurance, school. Empty = general" } } }
     - key: betrifft
       label: Betrifft

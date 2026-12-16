@@ -104,9 +104,9 @@
     # Gleiche Feldart wie der Umsatzsteuersatz an Rechnung und Position – dort übernimmt Ablago den Satz beim Auswählen.
     - { key: satz, label: Satz, typ: prozent, nachkomma: 1, pflicht: true, beschriftungen: { en: { label: "Rate" } } }
     - { key: gueltig_ab, label: Gültig ab, typ: datum, hilfe: Sätze ändern sich – ab wann dieser gilt, beschriftungen: { en: { label: "Valid from", hilfe: "Rates change – from when this one applies" } } }
-    - { key: gueltig_bis, label: Gültig bis, typ: datum, hilfe: Leer, solange er gilt, beschriftungen: { en: { label: "Valid until", hilfe: "Empty while it applies" } } }
+    - { key: gueltig_bis, label: Gültig bis, typ: datum, hilfe: "Leer, solange er gilt", beschriftungen: { en: { label: "Valid until", hilfe: "Empty while it applies" } } }
     # Die Abbildung auf die Schlüssel der Buchhaltung passiert beim Übertragen (#213).
-    - { key: kennzeichen, label: Kennzeichen für die Buchhaltung, typ: text, maxLen: 20, hilfe: Der Schlüssel in eurer Buchhaltung, falls ihr einen nutzt, beschriftungen: { en: { label: "Code for the accountants", hilfe: "The code in your accounting system, if you use one" } } }
+    - { key: kennzeichen, label: Kennzeichen für die Buchhaltung, typ: text, maxLen: 20, hilfe: "Der Schlüssel in eurer Buchhaltung, falls ihr einen nutzt", beschriftungen: { en: { label: "Code for the accountants", hilfe: "The code in your accounting system, if you use one" } } }
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, satz, gueltig_ab, gueltig_bis, kennzeichen, notiz], beschriftungen: { en: { name: "General" } } }

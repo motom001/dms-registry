@@ -14,7 +14,7 @@
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. „Bandscheibenvorfall L5“ oder „Vorsorge Zahnarzt“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Slipped disc L5” or “Dental check-up”" } } }
-    - { key: icd, label: ICD-Code, typ: text, maxLen: 10, hilfe: Steht oft auf Überweisung oder AU-Bescheinigung, z. B. M51.2, beschriftungen: { en: { label: "ICD code", hilfe: "Often on the referral or sick note, e.g. M51.2" } } }
+    - { key: icd, label: ICD-Code, typ: text, maxLen: 10, hilfe: "Steht oft auf Überweisung oder AU-Bescheinigung, z. B. M51.2", beschriftungen: { en: { label: "ICD code", hilfe: "Often on the referral or sick note, e.g. M51.2" } } }
     - key: fachgebiet
       label: Fachgebiet
       beschriftungen: { en: { label: "Speciality", optionen: { "Allgemeinmedizin": "General practice", "Innere Medizin": "Internal medicine", "Kinder- und Jugendmedizin": "Paediatrics", "Frauenheilkunde": "Gynaecology", "Orthopädie": "Orthopaedics", "HNO": "ENT", "Augenheilkunde": "Ophthalmology", "Hautarzt": "Dermatology", "Neurologie": "Neurology", "Psychiatrie und Psychotherapie": "Psychiatry and psychotherapy", "Zahnmedizin": "Dentistry", "Sonstiges": "Other" } } }
@@ -48,6 +48,7 @@
       label: Art
       beschriftungen: { en: { label: "Type", optionen: { "Arztbrief": "Doctor’s letter", "Befund": "Findings", "Labor": "Lab results", "Röntgen/MRT/CT": "X-ray/MRI/CT", "OP-Bericht": "Surgery report", "Entlassungsbrief": "Discharge letter", "Sonstiges": "Other" } } }
       typ: auswahl
+      erkennung: { art: auswahl, woerter: { jeOption: { Labor: [Laborbefund, Laborwerte, Laborbericht], Röntgen/MRT/CT: [Röntgen, Röntgenbefund, MRT, Kernspintomographie, Computertomographie], OP-Bericht: [Operationsbericht], Entlassungsbrief: [Entlassungsbericht, Reha-Entlassungsbericht], Arztbrief: [Arztbrief] } } }
       pflicht: true
       optionen: [Arztbrief, Befund, Labor, Röntgen/MRT/CT, OP-Bericht, Entlassungsbrief, Sonstiges]
     - { key: datum, label: Datum, typ: datum, max: heute, erkennung: { art: datum }, beschriftungen: { en: { label: "Date" } } }
@@ -82,7 +83,7 @@
     - { key: verordnet_von, label: Verordnet von, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, beschriftungen: { en: { label: "Prescribed by" } } }
     - { key: beginn, label: Von, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "From" } } }
     - { key: ende, label: Bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Until" } } }
-    - { key: einheiten, label: Einheiten, typ: zahl, min: 0, hilfe: z. B. Anzahl der Behandlungen, beschriftungen: { en: { label: "Units", hilfe: "e.g. number of sessions" } } }
+    - { key: einheiten, label: Einheiten, typ: zahl, erkennung: { woerter: { vor: ["Krankengymnastik (KG)", "Manuelle Therapie (MT)", Anzahl der Behandlungen, Behandlungseinheiten, Verordnungsmenge] } }, min: 0, hilfe: z. B. Anzahl der Behandlungen, beschriftungen: { en: { label: "Units", hilfe: "e.g. number of sessions" } } }
     - key: verordnung_bis
       label: Verordnung gültig bis
       beschriftungen: { en: { label: "Prescription valid until", hilfe: "The included automation reminds you 7 days before." } }
@@ -112,12 +113,13 @@
   erkennbarAn: "Arbeitsunfähigkeitsbescheinigung: arbeitsunfähig seit, voraussichtlich bis"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
-    - { key: beginn, label: Von, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "From" } } }
-    - { key: ende, label: Bis, typ: datum, beschriftungen: { en: { label: "Until" } } }
+    - { key: beginn, label: Von, typ: datum, erkennung: { art: datum, woerter: { vor: [arbeitsunfähig seit, AU seit, Beginn der Arbeitsunfähigkeit] } }, beschriftungen: { en: { label: "From" } } }
+    - { key: ende, label: Bis, typ: datum, erkennung: { art: datum, woerter: { vor: [voraussichtlich arbeitsunfähig bis einschließlich, arbeitsunfähig bis einschließlich, voraussichtlich arbeitsunfähig bis, arbeitsunfähig bis] } }, beschriftungen: { en: { label: "Until" } } }
     - key: bescheinigung
       label: Bescheinigung
       beschriftungen: { en: { label: "Certificate", optionen: { "Erstbescheinigung": "first certificate", "Folgebescheinigung": "follow-up certificate" } } }
       typ: auswahl
+      erkennung: { art: auswahl }
       optionen: [Erstbescheinigung, Folgebescheinigung]
     - { key: arbeitsunfall, label: Arbeitsunfall, typ: janein, standard: false, beschriftungen: { en: { label: "Accident at work" } } }
     - { key: arzt, label: Ärztin/Arzt, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, beschriftungen: { en: { label: "Doctor" } } }

@@ -30,7 +30,7 @@
     # Firma. Das bisherige Feld bleibt für Gesellschaften, Erbengemeinschaften und die Hausverwaltung (Kennung unverändert).
     - { key: eigentuemer_person, label: Eigentümer/Vermieter (Person), typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, hilfe: "Wem die Immobilie gehört – z. B. ihr beide; bei Miete die Vermieterin oder der Vermieter", beschriftungen: { en: { label: "Owner/landlord (person)", hilfe: "Who owns the property – e.g. the two of you; if rented, the landlord" } }  }
     - { key: eigentuemer, label: Eigentümer/Vermieter (Organisation), typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Gesellschaft, Erbengemeinschaft oder bei Miete die Hausverwaltung", beschriftungen: { en: { label: "Owner/landlord (organisation)", hilfe: "Company, community of heirs or, if rented, the property management" } }  }
-    - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo Grundbuchauszug, Kauf- oder Mietvertrag auf Papier liegen, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the land register extract is" } }  }
+    - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: "Wo Grundbuchauszug, Kauf- oder Mietvertrag auf Papier liegen", beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the land register extract, purchase or rental contract are kept on paper" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, strasse, hausnummer, plz, ort, land, baujahr, wohnflaeche, grundstueck, eigentuemer_person, eigentuemer, verbleib_original], beschriftungen: { en: { name: "General" } }  }
     - key: wartungen
@@ -72,6 +72,7 @@
       label: Nächste fällig
       beschriftungen: { en: { label: "Next due", hilfe: "“Last on” plus interval. Enter again after each maintenance. The included automation reminds you 30 days before." } }
       typ: datum
+      erkennung: { art: datum, woerter: { vor: [nächste bis, nächste Wartung, nächste Prüfung, nächster Termin, fällig bis] } }
       hilfe: "„Zuletzt am“ plus Turnus. Nach jeder Wartung neu eintragen. Die mitgelieferte Automatisierung erinnert 30 Tage vorher."
       frist: { vorlauf: 30, einheit: tage }
     - { key: notiz, label: Notiz, typ: langtext, hilfe: "Was gemacht wurde, Auffälliges, Ersatzteile", beschriftungen: { en: { label: "Note", hilfe: "What was done, anything unusual, spare parts" } }  }
