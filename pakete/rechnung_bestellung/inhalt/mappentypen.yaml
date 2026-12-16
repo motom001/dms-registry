@@ -197,6 +197,7 @@
     - key: ruecksendefrist
       label: Rücksendefrist bis
       typ: datum
+      erkennung: { art: datum, woerter: { vor: [Rücksendung bis, Rückgabe bis, zurücksenden bis, Rückgabefrist bis, Widerrufsfrist endet am] } }
       hilfe: Bis wann du zurückschicken kannst. Die mitgelieferte Automatisierung erinnert 3 Tage vorher.
       frist: { vorlauf: 3, einheit: tage }
       beschriftungen: { en: { label: "Return by", hilfe: "Last day you can send it back. The included automation reminds you 3 days before." } }

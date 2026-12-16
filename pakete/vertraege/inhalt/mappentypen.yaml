@@ -141,12 +141,14 @@
       label: Danach
       beschriftungen: { en: { label: "Afterwards", optionen: { "verlängert sich um": "renews for", "läuft unbefristet weiter": "continues indefinitely", "endet": "ends" } } }
       typ: auswahl
+      erkennung: { art: auswahl, woerter: { jeOption: { verlängert sich um: [verlängert sich jeweils um, verlängert sich automatisch um, verlängert sich stillschweigend um], läuft unbefristet weiter: [auf unbestimmte Zeit, unbefristet, unbestimmte Zeit verlängert], endet: [endet automatisch, endet ohne Kündigung, ohne dass es einer Kündigung bedarf] } } }
       optionen: [verlängert sich um, läuft unbefristet weiter, endet]
       hilfe: Was nach der Mindestlaufzeit passiert. Viele Verbraucherverträge laufen seit März 2022 danach unbefristet weiter.
     - key: verlaengerung_um
       label: Verlängert sich um
       beschriftungen: { en: { label: "Renews for" } }
       typ: zeitraum
+      erkennung: { art: zeitraum, woerter: { vor: [verlängert sich um, verlängert sich jeweils um, verlängert sich automatisch um, verlängert sich stillschweigend um, Verlängerung um] } }
       anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: verlaengerung, op: einerVon, wert: { art: fest, wert: [verlängert sich um] } } }] }
     - key: vertragsende
       label: Vertragsende
@@ -165,6 +167,7 @@
       label: Kündigung zum
       beschriftungen: { en: { label: "Cancellation effective", optionen: { "Laufzeitende": "end of term", "Monatsende": "end of month", "Quartalsende": "end of quarter", "Jahresende": "end of year", "jederzeit": "any day" } } }
       typ: auswahl
+      erkennung: { art: auswahl, woerter: { jeOption: { Laufzeitende: [zum Ende der Laufzeit, zum Ablauf der Laufzeit, zum Ende der Mindestlaufzeit, zum Ablauf der Vertragslaufzeit], Monatsende: [zum Monatsende, zum Ende eines Monats, zum Ende des Monats, zum Ende eines jeden Monats], Quartalsende: [zum Quartalsende, zum Ende eines Quartals, zum Ende des Quartals, zum Ende eines Kalendervierteljahres], Jahresende: [zum Jahresende, zum Ende des Jahres, zum Ende eines Kalenderjahres, zum Ende des Kalenderjahres, zum Ende des Versicherungsjahres], jederzeit: [jederzeit kündbar, jederzeit kündigen, monatlich kündbar] } } }
       optionen: [Laufzeitende, Monatsende, Quartalsende, Jahresende, jederzeit]
     - key: gekuendigt_am
       label: Gekündigt am
