@@ -40,12 +40,35 @@ def inhalt_validator(art: str) -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
+def abgeschnittene_texte(daten) -> list[str]:
+    """Texte, die YAML am Komma abgeschnitten hat: In `{ hilfe: Standesamt, Gericht oder Pfarramt }` ist „Gericht oder
+    Pfarramt“ ein eigener Schlüssel ohne Wert, und Ablago zeigt nur „Standesamt“. Solche Schlüssel (mit Leerraum, Wert
+    leer) gibt es sonst nicht."""
+    funde: list[str] = []
+
+    def lauf(o) -> None:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if isinstance(k, str) and v is None and any(c.isspace() for c in k):
+                    funde.append(k)
+                lauf(v)
+        elif isinstance(o, list):
+            for x in o:
+                lauf(x)
+
+    lauf(daten)
+    return funde
+
+
 def lies_yaml(pfad: Path, fehler: list[str]):
     try:
-        return yaml.safe_load(pfad.read_text(encoding='utf-8'))
+        daten = yaml.safe_load(pfad.read_text(encoding='utf-8'))
     except Exception as e:  # noqa: BLE001
         fehler.append(f'{pfad.name}: kein gültiges YAML ({e})')
         return None
+    for k in abgeschnittene_texte(daten):
+        fehler.append(f'{pfad.name}: Text vor „{k}“ ist am Komma abgeschnitten – den ganzen Text in Anführungszeichen setzen')
+    return daten
 
 
 def schema_fehler(validator: Draft202012Validator, daten, datei: str) -> list[str]:
@@ -443,16 +466,19 @@ _TEXTARTEN = {'name', 'vorname', 'nachname', 'funktion', 'nummer', 'iban', 'usti
 # Erkennungsart code (DMS #1723, ab 0.337.0): Inhalt eines QR-Codes oder Barcodes, nur an Text und Langtext; dazu
 # codeart (Art wie im Paket Barcodes) und muster (regulärer Ausdruck auf den ganzen Inhalt, höchstens 200 Zeichen).
 DMS_CODE_ERKENNUNG_AB = (0, 337, 0)
+# Zeitraum und Prozent (DMS #1035, ab 0.227.0): „Aus Dokument ausfüllen“ liest „3 Monate“ und „19 %“.
+DMS_ZEITRAUM_ERKENNUNG_AB = (0, 227, 0)
 ERKENNUNG_ARTEN = {
     'text': _TEXTARTEN | {'code'}, 'langtext': _TEXTARTEN | {'code'}, 'zahl': {'nummer', 'plz', 'hausnummer', 'betrag'},
     'betrag': {'betrag'}, 'datum': {'datum'}, 'auswahl': {'auswahl'}, 'referenz': {'verweis'},
+    'zeitraum': {'zeitraum'}, 'prozent': {'prozent'},
 }
 
 
 def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
     """erkennung an Feldern: nur bei geeigneten Feldarten, Art passend zur Feldart; braucht dms: ">=0.113.0"."""
     fehler: list[str] = []
-    benutzt = code = False
+    benutzt = code = zeitraum = False
     for t in typen:
         if not isinstance(t, dict):
             continue
@@ -462,6 +488,7 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
             wo = f'mappentypen/{t.get("schluessel")}/{f.get("key")}'
             e, typ = f['erkennung'], f.get('typ')
             benutzt = True
+            zeitraum = zeitraum or typ in ('zeitraum', 'prozent')
             if isinstance(e, dict):
                 if e.get('art') == 'code':
                     code = True
@@ -482,6 +509,8 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
             fehler.append('mappentypen: erkennung kennt das DMS erst ab 0.113.0 – bitte dms: ">=0.113.0" angeben')
         elif code and ab < DMS_CODE_ERKENNUNG_AB:
             fehler.append('mappentypen: erkennung.art code kennt das DMS erst ab 0.337.0 – bitte dms: ">=0.337.0" angeben')
+        elif zeitraum and ab < DMS_ZEITRAUM_ERKENNUNG_AB:
+            fehler.append('mappentypen: erkennung an Zeitraum und Prozent kennt das DMS erst ab 0.227.0 – bitte dms: ">=0.227.0" angeben')
     return fehler
 
 

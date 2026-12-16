@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.1
+
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 1.2.0
 
 - **Nicht aus Post** (dms-registry #254): Organisationseinheit, Kostenstelle, Kostenträger, Sachkonto und Steuerschlüssel sind Stammdaten – die Erkennung bietet sie für neue Post nicht mehr an.

@@ -32,7 +32,7 @@
     - { key: verwalter, label: Hausverwaltung, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: Bei Eigentumswohnungen die WEG-Verwaltung, beschriftungen: { en: { label: "Property management", hilfe: "For owned flats, the owners’ association management" } }  }
     # Für die Erkennung (DMS 0.113): Post mit diesem Aktenzeichen gehört zu diesem Mietobjekt.
     - { key: grundsteuer_az, label: Aktenzeichen Grundsteuer, typ: text, maxLen: 40, hilfe: Steht auf dem Grundsteuerbescheid, erkennung: { art: nummer }, beschriftungen: { en: { label: "Property tax reference", hilfe: "Shown on the property tax assessment" } }  }
-    - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo Kaufvertrag, Grundbuchauszug und Teilungserklärung auf Papier liegen, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the purchase contract is" } }  }
+    - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: "Wo Kaufvertrag, Grundbuchauszug und Teilungserklärung auf Papier liegen", beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the purchase contract, land register extract and declaration of division are kept on paper" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, strasse, hausnummer, plz, ort, land, baujahr, einheiten, immobilie, verwalter, grundsteuer_az, verbleib_original], beschriftungen: { en: { name: "General" } }  }
     - key: wohnungen
@@ -113,11 +113,11 @@
       frist: { vorlauf: 60, einheit: tage }
     - { key: versendet_am, label: Versendet am, typ: datum, max: heute, beschriftungen: { en: { label: "Sent on" } }  }
     - { key: kosten, label: Umlagefähige Kosten gesamt, typ: betrag, waehrung: EUR, beschriftungen: { en: { label: "Total rechargeable costs" } }  }
-    - { key: ergebnis, label: Nachzahlungen/Guthaben gesamt, typ: betrag, waehrung: EUR, hilfe: Summe über alle Mieter – Nachzahlungen positiv, Guthaben negativ. Die Abrechnung je Wohnung liegt als Dokument dabei., beschriftungen: { en: { label: "Total back payments/credits", hilfe: "Sum over all tenants – back payments positive" } }  }
+    - { key: ergebnis, label: Nachzahlungen/Guthaben gesamt, typ: betrag, waehrung: EUR, hilfe: "Summe über alle Mieter – Nachzahlungen positiv, Guthaben negativ. Die Abrechnung je Wohnung liegt als Dokument dabei.", beschriftungen: { en: { label: "Total back payments/credits", hilfe: "Sum over all tenants – back payments positive, credits negative. The statement for each flat is attached as a document." } }  }
     # Ab 2.0.0 ohne Abhängigkeit von Haushalt: das Steuerjahr, wenn Haushalt installiert ist (zielOptional, DMS #1036).
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, zielOptional: ["finanzen:steuerjahr"], ausDatum: { datumFeld: bis, zielFeld: jahr }, verweisart: bezug, hilfe: Für die Anlage V, beschriftungen: { en: { label: "Tax year", hilfe: "For the rental income form (Anlage V)" } }  }
     # Ab 2.0.0: die Rechnungen, die in diese Abrechnung eingeflossen sind (Paket Rechnungen).
-    - { key: rechnungen, label: Rechnungen, typ: referenz, ziel: "rechnung_bestellung:rechnung", mehrfach: true, verweisart: bezug, hilfe: Die umgelegten Rechnungen dieses Jahres – Grundsteuer, Versicherung, Müll …, beschriftungen: { en: { label: "Invoices", hilfe: "The recharged invoices of this year – property tax, insurance, waste …" } }  }
+    - { key: rechnungen, label: Rechnungen, typ: referenz, ziel: "rechnung_bestellung:rechnung", mehrfach: true, verweisart: bezug, hilfe: "Die umgelegten Rechnungen dieses Jahres – Grundsteuer, Versicherung, Müll …", beschriftungen: { en: { label: "Invoices", hilfe: "The recharged invoices of this year – property tax, insurance, waste …" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [mietobjekt, jahr, von, bis, versenden_bis, versendet_am, kosten, ergebnis, steuerjahr, rechnungen], beschriftungen: { en: { name: "General" } }  }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }

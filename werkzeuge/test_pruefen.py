@@ -459,6 +459,20 @@ class Inhalt(unittest.TestCase):
             (ziel / 'LICENSE').write_text((ziel / 'LICENSE').read_text(encoding='utf-8').replace('<Name>', 'Test').replace('<Jahr>', '2026'), encoding='utf-8')
             return pruefen.pruefe(ziel, None)
 
+    def test_text_am_komma_abgeschnitten(self):
+        # Hilfetext mit Komma ohne Anführungszeichen: YAML macht aus dem Rest einen Schlüssel ohne Wert.
+        with tempfile.TemporaryDirectory() as tmp:
+            pfad = Path(tmp) / 'mappentypen.yaml'
+            pfad.write_text('- { key: stelle, label: Stelle, typ: text, hilfe: Standesamt, Gericht oder Pfarramt }\n', encoding='utf-8')
+            fehler: list[str] = []
+            pruefen.lies_yaml(pfad, fehler)
+            self.assertEqual(len(fehler), 1)
+            self.assertIn('Gericht oder Pfarramt', fehler[0])
+            pfad.write_text('- { key: stelle, label: Stelle, typ: text, hilfe: "Standesamt, Gericht oder Pfarramt" }\n', encoding='utf-8')
+            fehler = []
+            pruefen.lies_yaml(pfad, fehler)
+            self.assertEqual(fehler, [])
+
     def test_dms_typen_ohne_abhaengigkeit(self):
         self.assertEqual(self.paket('dms:ablageort'), [])
         self.assertEqual(self.paket('dms:benutzer'), [])
@@ -624,6 +638,17 @@ class Erkennung(unittest.TestCase):
 
     def test_braucht_dms_0_110(self):
         self.assertTrue(any('erst ab 0.113.0' in f for f in self.paket({'bezeichnung': {}}, dms='>=0.79.0')))
+
+    def test_zeitraum_und_prozent(self):
+        # Zeitraum und Prozent (DMS #1035, ab 0.227.0): „3 Monate“, „19 %“ aus dem Dokument.
+        typen = [{'schluessel': 'x', 'felder': [
+            {'key': 'frist', 'label': 'Frist', 'typ': 'zeitraum', 'erkennung': {'art': 'zeitraum'}},
+            {'key': 'satz', 'label': 'Satz', 'typ': 'prozent', 'erkennung': {}},
+        ]}]
+        self.assertEqual(pruefen.pruefe_erkennung(typen, '>=0.227.0'), [])
+        self.assertTrue(any('erst ab 0.227.0' in f for f in pruefen.pruefe_erkennung(typen, '>=0.200.0')))
+        typen[0]['felder'][0]['erkennung'] = {'art': 'datum'}
+        self.assertTrue(any('passt nicht zur Feldart „zeitraum“' in f for f in pruefen.pruefe_erkennung(typen, '>=0.227.0')))
         self.assertEqual(self.paket({}, dms='>=0.79.0'), [], 'ohne erkennung reicht die alte Version')
 
     def test_art_code(self):

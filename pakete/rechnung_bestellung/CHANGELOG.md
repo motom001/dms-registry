@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.10.0
+
+- **Mahnstufe aus der Überschrift** (dms-registry #336, dms#1901): „Zahlungserinnerung“, „1. Mahnung“, „2. Mahnung“ oder „Inkasso“ als Überschrift auf der ersten Seite – nicht irgendwo im Text.
+- **Mehr aus dem Dokument gefüllt:** Bestellnummer hinter „Auftragsbestätigung“ oder „Bestellung“, gefundene Kunden- und Vertragskontonummer hinter „Kd.-Nr.“ und „Vertragskonto“.
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Brutto“ statt „Brutto, wie bestellt“) – jetzt ganz. Auch die Beschreibung der Sicht „Rechnungen und Bestellungen“.
+
 ## 1.9.0
 
 - **Datum und Faktor an Positionen** (dms#1899): Arzt- und Zahnarztrechnungen nennen je Zeile, wann die Leistung war und mit welchem Faktor (GOÄ/GOZ) sie berechnet ist. Ab dem nächsten Ablago-Release nach 0.351.0 liest Ablago solche Tabellen auch ohne E-Rechnung und füllt die beiden Felder.

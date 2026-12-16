@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0
+
+- **Arbeitsunfähigkeit aus dem Dokument** (dms-registry #336, dms#2009): „Von“ hinter „arbeitsunfähig seit“, „Bis“ hinter „voraussichtlich arbeitsunfähig bis einschließlich“, dazu Erst- oder Folgebescheinigung (ab Ablago 0.355 zählt das angekreuzte Kästchen).
+- **Mehr aus dem Dokument gefüllt:** Art des Befunds („Laborbefund“, „Röntgen“, „Entlassungsbericht“) und Einheiten einer Verordnung („Krankengymnastik (KG) 6“).
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 1.3.1
 
 - README: Rechnungen *gehören zu* einem Behandlungsfall oder einer Therapie (Rechnungen und Bestellungen ab 1.8.0, dms-registry #296), statt ihn zu *betreffen*.

@@ -19,7 +19,7 @@
       pflicht: true
       optionen: [Kindergeld, Elterngeld, Wohngeld, Pflegegrad, BAföG, Rente, Sonstiges]
     - { key: an, label: Für, typ: referenz, ziel: ["basis:person", "basis:organisation"], verweisart: bezug, beschriftungen: { en: { label: "For" } } }
-    - { key: gestellt_am, label: Gestellt am, typ: datum, max: heute, beschriftungen: { en: { label: "Submitted on" } } }
+    - { key: gestellt_am, label: Gestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Submitted on" } } }
     - { key: aktenzeichen, label: Aktenzeichen, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Reference" } } }
     - key: status
       label: Status
@@ -49,7 +49,7 @@
   erkennbarAn: "Bescheid mit Aktenzeichen und Rechtsbehelfsbelehrung, festgesetzt"
   felder:
     - key: art
-      erkennung: { art: auswahl }
+      erkennung: { art: auswahl, woerter: { jeOption: { Steuer: [Einkommensteuer, Einkommensteuerbescheid, Steuerbescheid], Grundsteuer: [Grundsteuerbescheid, Grundsteuermessbescheid, Grundsteuerwert, Grundsteuerwerte], Kfz-Steuer: [Kraftfahrzeugsteuer, Kfz-Steuerbescheid], Rente: [Rentenbescheid, Rentenanpassung, Altersrente], Pflege: [Pflegebedürftigkeit, Pflegegrad, Pflegegrades], Familienleistung: [Kindergeld, Elterngeld, Familienkasse], Gebühren: [Gebührenbescheid], Bußgeld: [Bußgeldbescheid, Verwarnungsgeld] } } }
       label: Art
       beschriftungen: { en: { label: "Type", optionen: { "Steuer": "Tax", "Grundsteuer": "Property tax", "Kfz-Steuer": "Vehicle tax", "Rente": "Pension", "Pflege": "Care", "Beiträge Sozialversicherung": "Social security contributions", "Familienleistung": "Family benefit", "Sozialleistung": "Social benefit", "Gebühren": "Fees", "Bußgeld": "Fine", "Sonstiges": "Other" } } }
       typ: auswahl
@@ -114,7 +114,7 @@
       label: Art
       beschriftungen: { en: { label: "Type", optionen: { "Einspruch beim Finanzamt": "Objection (tax office)", "Widerspruch": "Appeal" } } }
       typ: auswahl
-      erkennung: {}
+      erkennung: { art: auswahl, woerter: { jeOption: { Widerspruch: [Widerspruch], Einspruch beim Finanzamt: [Einspruch] } } }
       pflicht: true
       optionen: [Einspruch beim Finanzamt, Widerspruch]
     - { key: bescheid, label: Gegen Bescheid, typ: referenz, ziel: bescheid, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Against notice" } } }
@@ -194,11 +194,11 @@
       pflicht: true
       optionen: [Geburtsurkunde, Heiratsurkunde, Lebenspartnerschaftsurkunde, Scheidungsurteil, Sterbeurkunde, Taufurkunde, Konfirmation, Kommunion/Firmung, Namensänderung, Sonstige]
     - { key: personen, label: Personen, typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, beschriftungen: { en: { label: "People" } } }
-    - { key: ereignis_am, label: Datum des Ereignisses, typ: datum, max: heute, beschriftungen: { en: { label: "Date of the event" } } }
+    - { key: ereignis_am, label: Datum des Ereignisses, typ: datum, erkennung: { art: datum, woerter: { vor: [Tag der Eheschließung, Datum der Eheschließung, ist am, wurde am, Tag der Geburt, Tag des Todes, Sterbedatum] } }, max: heute, beschriftungen: { en: { label: "Date of the event" } } }
     - { key: ort, label: Ort, typ: text, maxLen: 80, beschriftungen: { en: { label: "Place" } } }
-    - { key: stelle, label: Ausstellende Stelle, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: Standesamt, Gericht oder Pfarramt, beschriftungen: { en: { label: "Issued by", hilfe: "Registry office, court or parish office" } } }
-    - { key: registernummer, label: Registernummer, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Register number" } } }
-    - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, max: heute, beschriftungen: { en: { label: "Issued on" } } }
+    - { key: stelle, label: Ausstellende Stelle, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Standesamt, Gericht oder Pfarramt", beschriftungen: { en: { label: "Issued by", hilfe: "Registry office, court or parish office" } } }
+    - { key: registernummer, label: Registernummer, typ: text, maxLen: 60, erkennung: { art: nummer, woerter: { vor: [Registernummer, Register-Nr., Eintrag Nr., Nr.] } }, beschriftungen: { en: { label: "Register number" } } }
+    - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Issued on" } } }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the originals are" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, personen, ereignis_am, ort, stelle, registernummer, ausgestellt_am, verbleib_original], beschriftungen: { en: { name: "General" } } }
@@ -225,7 +225,7 @@
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: nummer, label: Nummer, typ: text, maxLen: 60, erkennung: { art: nummer }, hilfe: So findest du sie über die Suche, beschriftungen: { en: { label: "Number", hilfe: "So you can find it with the search" } } }
     - { key: behoerde, label: Behörde, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Authority" } } }
-    - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, max: heute, beschriftungen: { en: { label: "Issued on" } } }
+    - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Issued on" } } }
     - { key: anschrift, label: Anschrift, typ: langtext, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Meldebescheinigung] } } }] }, beschriftungen: { en: { label: "Address" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, person_verweis, nummer, behoerde, ausgestellt_am, anschrift], beschriftungen: { en: { name: "General" } } }

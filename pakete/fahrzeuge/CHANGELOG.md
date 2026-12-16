@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.15.0
+
+- **Mehr aus dem Dokument gefüllt** (dms-registry #336): Am Fahrzeug Fahrzeug-Identnummer, Kennzeichen (auch mit Leerzeichen wie „AF-MW 714“, ab Ablago 0.355), Erstzulassung und „HU fällig“ hinter den Wörtern aus Fahrzeugschein und Prüfbericht.
+- **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.
+
 ## 2.14.0
 
 - **Fristen unter „Fristen“** (dms-registry #231): Die Fristen-Ansichten dieses Pakets stehen in neuen Ablagen unter dem Ordner „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets. In bestehenden Ablagen bleiben sie, wo sie sind: Ein Update verschiebt keine Ansicht. Braucht Basis 1.13.0 und Ablago 0.341.0.

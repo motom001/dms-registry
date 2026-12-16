@@ -45,12 +45,13 @@
     # #212: von welchem Konto bezahlt bzw. auf welches eingegangen – „Bezahlt per“ bleibt daneben.
     - { key: konto, label: Konto, typ: referenz, ziel: "finanzen:konto", verweisart: bezug, hilfe: Von welchem Konto bezahlt oder auf welches eingegangen, beschriftungen: { en: { label: "Account", hilfe: "Which account it was paid from or into" } } }
     # Ab 1.9.0 (dms#1901, Thomas 7.12.2026): bei allen Rechnungen oben, nicht nur bei Ausgangsrechnungen – auch eine Mahnung
-    # vom Arzt oder Dienstleister zeigt, wie weit es ist. Erkennung aus der Überschrift („1. Mahnung“) folgt mit Ablago 0.352.0
-    # (erkennung.ueberschrift); ohne sie stünde „keine“ oder „Erinnerung“ aus dem Fließtext da.
+    # vom Arzt oder Dienstleister zeigt, wie weit es ist. Ab 1.10.0 (#336): Erkennung aus der Überschrift („1. Mahnung“,
+    # erkennung.ueberschrift, ab Ablago 0.352.0) – aus dem Fließtext stünde „keine“ oder „Erinnerung“ da.
     - key: mahnstufe
       label: Mahnstufe
       beschriftungen: { en: { label: "Dunning level", optionen: { "keine": "none", "Erinnerung": "reminder", "1. Mahnung": "1st reminder", "2. Mahnung": "2nd reminder", "Inkasso": "collection" } } }
       typ: auswahl
+      erkennung: { art: auswahl, ueberschrift: true, woerter: { jeOption: { Erinnerung: [Zahlungserinnerung, Erinnerung], 1. Mahnung: ["1. Mahnung", Erste Mahnung, Mahnung], 2. Mahnung: ["2. Mahnung", Zweite Mahnung, Letzte Mahnung], Inkasso: [Inkasso, Inkassoauftrag] } } }
       optionen: [keine, Erinnerung, 1. Mahnung, 2. Mahnung, Inkasso]
     # Einzelheiten
     # Ab 1.8.0 (#296, Thomas 27.11.2026): „Betrifft“ = Gegenstand (wofür das Geld ist), „Gehört zu“ = Vorgang (aufgrund
@@ -82,7 +83,7 @@
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: datum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Kosten absetzen willst. Vorschlag aus dem Rechnungsdatum – bei Zahlung erst im neuen Jahr zählt steuerlich meist das Jahr der Zahlung, dann bitte anpassen", beschriftungen: { en: { label: "Tax year", hilfe: "If you want to deduct the costs. Suggested from the invoice date – if paid only in the new year, the year of payment usually counts for tax, then please adjust" } } }
     # Fahrzeug – wenn „betrifft“ ein Fahrzeug ist
     - { key: kilometerstand, label: Kilometerstand, typ: zahl, beschriftungen: { en: { label: "Mileage" } } }
-    - { key: arbeiten, label: Arbeiten, typ: langtext, hilfe: z. B. Inspektion, Bremsen vorne, beschriftungen: { en: { label: "Work done", hilfe: "e.g. service, front brakes" } } }
+    - { key: arbeiten, label: Arbeiten, typ: langtext, hilfe: "z. B. Inspektion, Bremsen vorne", beschriftungen: { en: { label: "Work done", hilfe: "e.g. service, front brakes" } } }
     # Vermietung – wenn „betrifft“ ein Mietobjekt oder eine Wohnung ist
     - { key: umlagefaehig, label: Umlagefähig, typ: janein, hilfe: Gehört in die Nebenkostenabrechnung, beschriftungen: { en: { label: "Recoverable", hilfe: "Belongs in the service charge statement" } } }
     - key: kostenart
@@ -117,8 +118,8 @@
     # Archiv (#208): was auf dem Beleg stand – die Kundennummer gehört eigentlich zum Rechnungssteller, die
     # Vertragskontonummer zum Vertrag. Hilft beim Zuordnen.
     - { key: verbleib_original, label: Verbleib Original, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the original is" } } }
-    - { key: gefundene_kundennummer, label: Gefundene Kundennummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Customer number found", hilfe: "As printed on the document" } } }
-    - { key: gefundene_vertragskontonummer, label: Gefundene Vertragskontonummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Contract account number found", hilfe: "As printed on the document" } } }
+    - { key: gefundene_kundennummer, label: Gefundene Kundennummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Kundennummer, Kunden-Nr., Kd.-Nr., Kd-Nr., Kundennr.] } }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Customer number found", hilfe: "As printed on the document" } } }
+    - { key: gefundene_vertragskontonummer, label: Gefundene Vertragskontonummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Vertragskontonummer, Vertragskonto-Nr., Vertragskonto] } }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Contract account number found", hilfe: "As printed on the document" } } }
   register:
     - key: rechnung
       name: Rechnung
@@ -160,7 +161,7 @@
     - { key: rechnung, label: Rechnung, typ: referenz, ziel: rechnung, pflicht: true, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Invoice" } } }
     # Übernimmt beim Auswählen den Satz (nur in ein leeres Feld); Ziele aus dem Paket Kontierung, nur beruflich.
     - { key: steuerschluessel, label: Steuerschlüssel, typ: referenz, zielOptional: ["kontierung:steuerschluessel"], verweisart: bezug, vorbelegen: [{ von: satz, nach: satz }], anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, beschriftungen: { en: { label: "Tax code" } } }
-    - { key: satz, label: Satz, typ: prozent, nachkomma: 1, pflicht: true, hilfe: z. B. 19, 7 oder 0, beschriftungen: { en: { label: "Rate", hilfe: "e.g. 19, 7 or 0" } } }
+    - { key: satz, label: Satz, typ: prozent, nachkomma: 1, pflicht: true, hilfe: "z. B. 19, 7 oder 0", beschriftungen: { en: { label: "Rate", hilfe: "e.g. 19, 7 or 0" } } }
     - { key: netto, label: Netto, typ: betrag, negativ: true, beschriftungen: { en: { label: "Net" } } }
     - { key: steuer, label: Steuerbetrag, typ: betrag, negativ: true, hilfe: Leer lassen – dann rechnet das Paket Netto × Satz, beschriftungen: { en: { label: "VAT amount", hilfe: "Leave empty – the package then calculates net × rate" } } }
     # Woher die Zeile kommt: Zeilen „aus Positionen“ hält das Paket aktuell, „von Hand“ fasst es nie an.
@@ -184,9 +185,9 @@
   erkennbarAn: "Bestellung oder Auftragsbestätigung: Bestellnummer, Artikel, Lieferung"
   felder:
     - { key: von, label: Händler oder Lieferant, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, beschriftungen: { en: { label: "Shop or supplier" } } }
-    - { key: bestellnummer, label: Bestellnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, hilfe: Steht meist auf Bestätigung, Lieferschein und Rechnung, beschriftungen: { en: { label: "Order number", hilfe: "Usually on the confirmation, delivery note and invoice" } } }
+    - { key: bestellnummer, label: Bestellnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Bestellnummer, Bestell-Nr., Auftragsnummer, Auftrags-Nr., Auftragsbestätigung Nr., Auftragsbestätigung, deine Bestellung, Ihre Bestellung, Order number, PO number] } }, hilfe: "Steht meist auf Bestätigung, Lieferschein und Rechnung", beschriftungen: { en: { label: "Order number", hilfe: "Usually on the confirmation, delivery note and invoice" } } }
     - { key: datum, label: Bestelldatum, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Order date" } } }
-    - { key: betrag, label: Betrag, typ: betrag, hilfe: Brutto, wie bestellt, erkennung: { art: betrag }, beschriftungen: { en: { label: "Amount", hilfe: "Gross, as ordered" } } }
+    - { key: betrag, label: Betrag, typ: betrag, hilfe: "Brutto, wie bestellt", erkennung: { art: betrag }, beschriftungen: { en: { label: "Amount", hilfe: "Gross, as ordered" } } }
     - key: lieferstand
       label: Lieferstand
       typ: auswahl

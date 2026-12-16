@@ -3,8 +3,8 @@
 # seine Ansicht diesen Namen – zwei gleich benannte Ansichten auf der obersten Ebene lässt Ablago nicht zu.
 # Ab 1.2.0 (Thomas, 20.11.2026): darunter je Mappentyp eine Ansicht mit Symbol – Rechnungen (mit „Offen“), Bestellungen
 # (mit „Unterwegs“), Lieferscheine; „Dieses Jahr“ entfällt.
-- { schluessel: rechnungen, name: Rechnungen und Bestellungen, beschreibung: Alle Rechnungen, Quittungen, Gutschriften, Bestellungen und Lieferscheine, symbol: receipt, typen: [rechnung, bestellung, lieferschein], beschriftungen: { en: { name: "Invoices and orders", beschreibung: "All invoices, receipts, credit notes, orders and delivery notes" } } }
-- { schluessel: rechnungen_liste, name: Rechnungen, symbol: receipt-euro, beschreibung: Rechnungen, Quittungen und Gutschriften, eltern: rechnungen, typen: [rechnung], beschriftungen: { en: { name: "Invoices", beschreibung: "Invoices, receipts and credit notes" } } }
+- { schluessel: rechnungen, name: Rechnungen und Bestellungen, beschreibung: "Alle Rechnungen, Quittungen, Gutschriften, Bestellungen und Lieferscheine", symbol: receipt, typen: [rechnung, bestellung, lieferschein], beschriftungen: { en: { name: "Invoices and orders", beschreibung: "All invoices, receipts, credit notes, orders and delivery notes" } } }
+- { schluessel: rechnungen_liste, name: Rechnungen, symbol: receipt-euro, beschreibung: "Rechnungen, Quittungen und Gutschriften", eltern: rechnungen, typen: [rechnung], beschriftungen: { en: { name: "Invoices", beschreibung: "Invoices, receipts and credit notes" } } }
 - schluessel: offen
   name: Offen
   beschreibung: Noch nicht bezahlt

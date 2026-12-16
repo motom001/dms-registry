@@ -164,33 +164,33 @@
 
 # ---------- Mein Konto ----------
 - anker: konto.abwesenheit
-  seite: /profil/abwesenheit
+  seite: /profil
   beschreibung: Bereich „Abwesenheit“ in der Liste von Mein Konto
   handy: true
   clients: false
 - anker: konto.schrift
-  seite: /profil/darstellung
-  beschreibung: Schriftgröße unter Mein Konto → Darstellung
+  seite: /profil/darstellung/schrift
+  beschreibung: Schriftgröße unter Mein Konto → Darstellung → Schriftgröße
   handy: true
   clients: false
 - anker: konto.startseite
-  seite: /profil/darstellung
-  beschreibung: Abschnitt „Startseite“ unter Mein Konto → Darstellung
+  seite: /profil/darstellung/startseite
+  beschreibung: Abschnitt „Startseite“ unter Mein Konto → Darstellung → Startseite und Tipps
   handy: true
   clients: false
 - anker: konto.tipps
-  seite: /profil/darstellung
-  beschreibung: Schalter „Tipps auf der Startseite zeigen“ unter Mein Konto → Darstellung
+  seite: /profil/darstellung/startseite
+  beschreibung: Schalter „Tipps auf der Startseite zeigen“ unter Mein Konto → Darstellung → Startseite und Tipps
   handy: true
   clients: false
 - anker: konto.tab-neues
-  seite: /profil/darstellung
-  beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung (#1625)
+  seite: /profil/darstellung/hervorheben
+  beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung → Neues hervorheben (#1625)
   handy: true
   clients: false
 - anker: konto.zusammenfassung
-  seite: /profil/benachrichtigungen
-  beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen
+  seite: /profil/benachrichtigungen/zusammenfassung
+  beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen → Tägliche Zusammenfassung
   handy: true
   clients: false
 - anker: konto.zurueck
@@ -199,7 +199,7 @@
   handy: true
   clients: false
 - anker: konto.bereich:<seite>
-  beschreibung: Bereich in der Leiste von Mein Konto, z. B. konto.bereich:darstellung (konto, sicherheit, darstellung, benachrichtigungen, fehler-melden)
+  beschreibung: Bereich in der Leiste von Mein Konto (links), z. B. konto.bereich:darstellung (konto, sicherheit, darstellung, benachrichtigungen, schnittstellen, meine-daten, fehler-melden)
   handy: true
   clients: false
 
@@ -254,6 +254,27 @@
 - anker: werkbank.sichten.suche
   seite: /werkbank/sichten
   beschreibung: Suchfeld mit Filter „Paket“ über der Liste der Ansichten
+  handy: true
+  clients: false
+- anker: werkbank.sichten.neu
+  seite: /werkbank/sichten
+  beschreibung: Knopf „+ Ansicht“ über der Liste der Ansichten (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.grunddaten
+  beschreibung: Bereich „Grunddaten“ einer Ansicht – Name, Platz im Baum, Beschreibung (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.mappentypen
+  beschreibung: Bereich „Mappentypen“ einer Ansicht (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.bedingungen
+  beschreibung: Bereich „Bedingungen“ einer Ansicht, z. B. „Bezahlt am“ ist leer (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.speichern
+  beschreibung: Leiste unten im Formular einer Ansicht – Ansicht speichern (#1520)
   handy: true
   clients: false
 - anker: werkbank.nummernkreise.suche
@@ -319,5 +340,20 @@
 - anker: werkbank.aufgaben.automatisierungen
   seite: /werkbank/aufgaben
   beschreibung: Satz mit Link „Wer wann benachrichtigt wird, stellst du unter Automatisierungen ein.“ über der Liste der Aufgaben
+  handy: true
+  clients: false
+- anker: werkbank.erkennung.neuepost
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Warum liegt das in Neue Post?“ unter „Text aus PDF und Texterkennung“ – woran es hängt, wenn Post liegen bleibt (#1879)
+  handy: true
+  clients: false
+- anker: werkbank.erkennung.selbsttest
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Selbsttest“ im Expertenmodus unter „Text aus PDF und Texterkennung“ – Erkennung an der eigenen Ablage messen (#1675)
+  handy: true
+  clients: false
+- anker: werkbank.erkennung.trefferquote
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Trefferquote“ unter „Text aus PDF und Texterkennung“ – wie oft Vorschläge beim Zuordnen gepasst haben (#1676)
   handy: true
   clients: false
