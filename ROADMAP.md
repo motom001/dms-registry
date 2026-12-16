@@ -17,7 +17,7 @@ Zusammengehörige Wünsche werden zu einer **Etappe** gebündelt – zum Beispie
 
 ## Eine Etappe nach der anderen
 
-- In den Katalog kommt nur, was der Maintainer mit dem Label **`freigegeben`** versieht – in der Regel die Issues der aktuellen Etappe.
+- In den Katalog kommt nur, was im Status **Backlog** oder weiter steht – in der Regel die Issues der aktuellen Etappe.
 - Die nächste Etappe ist schon beschrieben und sortiert, wird aber erst freigegeben, wenn die aktuelle fertig ist. So bauen spätere Pakete auf dem auf, was Ablago dann wirklich kann.
 - Korrekturen an bestehenden Paketen (neue Patch-Version) gehen jederzeit dazwischen.
 

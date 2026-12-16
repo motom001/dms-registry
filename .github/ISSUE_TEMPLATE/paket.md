@@ -16,7 +16,7 @@ labels: paket
 ### Akzeptanzkriterien · Acceptance criteria
 - [ ] …
 
-<!-- Aufgenommen wird erst, wenn der Maintainer das Label „freigegeben“ gesetzt hat.
+<!-- Aufgenommen wird erst, wenn das Issue vom Status „Draft“ nach „Backlog“ geschoben ist.
      Regeln: https://github.com/motom001/dms-registry/blob/main/REGELN.md
-     Work starts only after the maintainer has set the label "freigegeben" (approved).
+     Work starts only after the issue has moved from status "Draft" to "Backlog".
      Rules: https://github.com/motom001/dms-registry/blob/main/REGELN.en.md -->
