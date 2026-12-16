@@ -1,0 +1,142 @@
+# Paket Sicherungsziel S3-kompatibel (DMS #585, dms-registry #71, Stufe 2): jede Sicherung außer Haus in einen Bucket
+# eines S3-kompatiblen Speichers – in Teilen hochladen, mit der Prüfsumme des Ziels prüfen, Ablago je Sicherung
+# zurückmelden. Löschschutz: listet und löscht am Ziel nichts.
+# Schema: schema/manifest.schema.json
+schema: 1
+id: sicherung_s3
+name: Sicherungsziel S3-kompatibel
+version: 1.0.0
+beschreibung: Bringt jede Sicherung von Ablago außer Haus in einen Online-Speicher mit S3-Schnittstelle – beim Anbieter, auf dem NAS oder dem eigenen Server – und prüft, dass sie heil angekommen ist. Das Paket sieht nur die verschlüsselte Sicherung und löscht dort nichts.
+autor:
+  name: Thomas Meissner
+  github: motom001
+herausgeber: app.ablago
+lizenz: Apache-2.0
+kurzanleitung:
+  de:
+    - Lege beim Speicher einen Bucket mit Object Lock (oder Versionen) an und einen Schlüssel, der nur hochladen und prüfen darf (README).
+    - Trag unter Werkbank → Pakete → Sicherungsziel S3-kompatibel → Einstellungen Endpunkt, Bucket, Access Key und Secret Key ein.
+    - Klicke „Verbindung testen“ und danach unter Werkbank → Sicherung „Jetzt sichern“.
+    - Ab dann zeigt jede Sicherung „extern ✓ geprüft“ – oder warum nicht.
+  en:
+    - At the storage provider, create a bucket with Object Lock (or versioning) and a key that may only upload and verify (README).
+    - Under Workbench → Packages → Sicherungsziel S3-kompatibel → Settings, enter endpoint, bucket, access key and secret key.
+    - Click “Test connection”, then “Back up now” under Workbench → Backup.
+    - From then on every backup shows “extern ✓ geprüft” – or why not.
+kategorien: [sicherung]
+symbol: cloud-upload
+# 0.158.1: Stand der Kopie in der Antwort auf das Ereignis, Schlüssel nur lesen (DMS #636); seit 0.142.0 Ereignis sicherung.fertig und dms:sicherung-lesen (DMS #585)
+dms: ">=0.158.1"
+inhalt: {}
+code:
+  sprache: c
+  quelle: code/
+  ereignisse: [sicherung.fertig]
+  rechte:
+    # Nur die verschlüsselte Sicherung aus dem Ereignis, in Stücken – keine Mappen, keine Dokumente, nie der Schlüssel.
+    schnittstellen: ["dms:sicherung-lesen"]
+  # Keine feste Adresse: Netz nur zum Endpunkt, den der Administrator einträgt und bestätigt.
+  netz: []
+  einstellungen:
+    - abschnitt: Ziel
+      hilfe: Wohin die Sicherungen gehen – ein Bucket bei einem Anbieter mit S3-Schnittstelle oder auf einem eigenen Server. Am besten mit Object Lock und einem Schlüssel, der nur hochladen und prüfen darf (siehe README).
+      beschriftungen:
+        en:
+          abschnitt: Target
+          hilfe: Where the backups go – a bucket at a provider with an S3 interface or on your own server. Ideally with Object Lock and a key that may only upload and verify (see README).
+      felder:
+        - schluessel: adresse
+          name: Endpunkt
+          typ: adresse
+          pflicht: true
+          hilfe: "Die Adresse des Speichers, z. B. https://s3.example.org oder http://nas.example.org:9000 im eigenen Netz. Beim Adressstil „Virtual Host“ mit dem Bucket vorn: https://<bucket>.s3.example.org. Nur dorthin darf das Paket ins Netz."
+          beschriftungen:
+            en:
+              name: Endpoint
+              hilfe: "The address of the storage, e.g. https://s3.example.org or http://nas.example.org:9000 in your own network. With the address style “Virtual Host”, with the bucket in front: https://<bucket>.s3.example.org. This is the only place the package may reach."
+        - schluessel: bucket
+          name: Bucket
+          typ: text
+          pflicht: true
+          hilfe: Der Name des Buckets. Das Paket legt ihn nicht an – lege ihn beim Speicher an, am besten mit Object Lock.
+          beschriftungen:
+            en:
+              hilfe: The name of the bucket. The package does not create it – create it at the storage, ideally with Object Lock.
+        - schluessel: stil
+          name: Adressstil
+          typ: auswahl
+          optionen: [Pfad, Virtual Host]
+          standard: Pfad
+          hilfe: Pfad – der Bucket steht hinter dem Endpunkt (…/bucket/…), das können fast alle. Virtual Host – der Bucket steht vorn im Endpunkt; nur, wenn dein Anbieter das verlangt.
+          beschriftungen:
+            en:
+              name: Address style
+              hilfe: Path – the bucket follows the endpoint (…/bucket/…), almost every storage supports it. Virtual Host – the bucket is in front of the endpoint; only if your provider requires it.
+              optionen: { Pfad: Path }
+        - schluessel: region
+          name: Region
+          typ: text
+          hilfe: Die Region des Buckets, wie der Anbieter sie nennt. Leer bedeutet us-east-1 – das nehmen viele eigene Server.
+          beschriftungen:
+            en:
+              hilfe: The region of the bucket as your provider names it. Empty means us-east-1 – what many self-hosted servers use.
+        - schluessel: zugang
+          name: Access Key
+          typ: text
+          pflicht: true
+          hilfe: Die Kennung des Schlüssels. Am besten ein eigener Schlüssel nur für die Sicherungen, mit den Rechten aus dem README.
+          beschriftungen:
+            en:
+              hilfe: The ID of the key. Ideally a separate key just for the backups, with the permissions from the README.
+        - schluessel: geheim
+          name: Secret Key
+          typ: geheim
+          pflicht: true
+          hilfe: Das Geheimnis zum Access Key. Ablago speichert es verschlüsselt und zeigt es nicht mehr an.
+          beschriftungen:
+            en:
+              hilfe: The secret for the access key. Ablago stores it encrypted and does not show it again.
+        - schluessel: praefix
+          name: Ordner im Bucket
+          typ: text
+          standard: Ablago-Sicherung
+          hilfe: Unter diesem Präfix legt das Paket die Sicherungen ab (leer = oberste Ebene des Buckets).
+          beschriftungen:
+            en:
+              name: Folder in the bucket
+              hilfe: The package stores the backups under this prefix (empty = top level of the bucket).
+    - abschnitt: Hochladen und Prüfen
+      beschriftungen:
+        en:
+          abschnitt: Upload and verify
+      felder:
+        - schluessel: teil_mb
+          name: Teilgröße (MB)
+          typ: zahl
+          min: 5
+          max: 8
+          standard: 8
+          hilfe: So groß ist jeder Teil beim Hochladen. Bei einem langsamen Anschluss kleiner – jeder Teil muss innerhalb von etwa 2 Minuten oben sein. Mit 8 MB gehen Sicherungen bis etwa 78 GB.
+          beschriftungen:
+            en:
+              name: Part size (MB)
+              hilfe: The size of each part when uploading. Smaller on a slow connection – each part must be up within about 2 minutes. With 8 MB, backups up to about 78 GB work.
+        - schluessel: voll_mb
+          name: Vollständig zurücklesen bis (MB)
+          typ: zahl
+          min: 0
+          max: 1000000
+          standard: 2048
+          hilfe: Nur für Speicher, die ihre Prüfsumme nicht nennen – dann liest das Paket die Sicherung zurück, bis zu dieser Größe ganz, darüber mit 8 Stichproben und einmal im Monat ganz.
+          beschriftungen:
+            en:
+              name: Read back completely up to (MB)
+              hilfe: Only for storage that does not report its checksum – then the package reads the backup back, completely up to this size, above it with 8 samples and completely once a month.
+  aktionen:
+    - schluessel: verbindung_testen
+      name: Verbindung testen
+      hilfe: Meldet sich mit den gespeicherten Einstellungen an und probiert das Hochladen, ohne etwas abzulegen (ein Probe-Upload wird begonnen und wieder aufgegeben).
+      beschriftungen:
+        en:
+          name: Test connection
+          hilfe: Signs in with the saved settings and tries an upload without storing anything (a test upload is started and abandoned again).
