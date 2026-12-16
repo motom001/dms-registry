@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.15.1
+
+- **Quellen der Auswahllisten** (dms-registry #280): `quellen.yaml` nennt die XKfz-Codelisten mit ihrer Version. Gibt es im XRepository eine neue, meldet die Registry das von selbst. Im Paket ändert sich sonst nichts.
+
 ## 2.15.0
 
 - **Mehr aus dem Dokument gefüllt** (dms-registry #336): Am Fahrzeug Fahrzeug-Identnummer, Kennzeichen (auch mit Leerzeichen wie „AF-MW 714“, ab Ablago 0.355), Erstzulassung und „HU fällig“ hinter den Wörtern aus Fahrzeugschein und Prüfbericht.

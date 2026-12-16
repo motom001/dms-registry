@@ -706,3 +706,21 @@ If the maintainer of a package does not respond to bugs or necessary adjustments
 ## Badges
 
 Every package gets badges in the catalogue with objective facts that the catalogue CI determines once a day (`werkzeuge/plaketten.py`, registry #24): **maintained** (by the Ablago project or by the community) or **orphaned**, **fits Ablago X** (the newest Ablago version lies within the `dms` range of the current version) and **tests green/red** (the current version passes the installer of that Ablago version, `pakete-pruefen`, without errors). There are no ratings and no reports from Ablago: everything comes from this repository and the check in the CI.
+
+## Official sources { #official-sources }
+
+If a package takes values from an official code list or reads an official data format, it names the source in `quellen.yaml` in the package folder (schema: `schema/quellen.schema.json`, registry #280). The workflow “Codelisten prüfen” (`werkzeuge/codelisten.py`) asks for the current state every Monday and opens an issue when it differs, at most one per source. If a source cannot be reached, an issue follows only after three failed attempts in a row.
+
+```yaml
+# Code list in the XRepository: identifier without version, and the version whose values the package took over
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:typderuntersuchung
+  version: "2.0"
+  felder: [Hauptuntersuchung → Untersuchung]   # optional, shown in the issue
+# Electronic CoC at EUCARIS: the file names (XSD, message book) in the folder of the documentation
+- art: eucaris-ecoc
+  ordner: IVI 2.0 Release documentation
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+```
+
+Other interfaces, such as the query at the KBA, are not checked. After adapting to the new version, update `quellen.yaml`; like every change, this needs a new package version.
