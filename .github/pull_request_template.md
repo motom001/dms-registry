@@ -3,7 +3,7 @@
 
 Closes #
 
-- [ ] Issue ist `freigegeben` · issue is approved (`freigegeben`)
+- [ ] Issue steht im Status Backlog oder weiter, nicht im Draft · issue is in status Backlog or later, not Draft
 - [ ] `python3 werkzeuge/pruefen.py pakete/<id>` läuft durch · passes
 - [ ] Version in `manifest.yaml` erhöht, Eintrag in `CHANGELOG.md` · version in `manifest.yaml` increased, entry in `CHANGELOG.md`
 - [ ] Rechte und Netzadressen so knapp wie möglich, im README erklärt · permissions and network addresses as narrow as possible, explained in the README
