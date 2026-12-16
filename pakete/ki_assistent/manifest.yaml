@@ -4,7 +4,7 @@
 schema: 1
 id: ki_assistent
 name: KI-Assistent
-version: 1.5.4
+version: 1.5.5
 beschreibung: Beantwortet Fragen an deine Ablage, füllt Felder aus Dokumenten aus und schlägt vor, wohin neue Post gehört. Dafür brauchst du einen KI-Dienst, den du selbst wählst, z. B. Ollama auf deinem Heimserver – das Paket stellt nur die Verbindung her.
 autor:
   name: Thomas Meissner
@@ -86,7 +86,7 @@ code:
       felder:
         - { schluessel: ki_typen, name: Mappentypen, typ: ki_mappentypen }
     - abschnitt: Frag deine Ablage
-      hilfe: Wie viel aus deiner Ablage der KI-Dienst je Frage höchstens bekommt. Weniger heißt weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“.
+      hilfe: Wie viel aus deiner Ablage der KI-Dienst je Frage höchstens bekommt. Weniger heißt weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“. Fragt jemand nur in einer Mappe, einem Dokument oder einer Ansicht, kommen die Ausschnitte nur von dort; bei einem einzelnen Dokument dürfen mehr Stellen aus ihm mit (ab Ablago mit „Frag deine Ablage im Zusammenhang“).
       felder:
         - { schluessel: fragen_grenzen, name: Höchstmenge je Frage, typ: fragen_grenzen }
     - abschnitt: Aus Dokument ausfüllen

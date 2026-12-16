@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.5
+
+- **Frag deine Ablage im Zusammenhang** (DMS #1553): Die Hilfe zur Höchstmenge nennt, dass Ablago bei einer Frage in einer Mappe, einem Dokument oder einer Ansicht nur Ausschnitte von dort mitgibt und bei einem einzelnen Dokument mehr Stellen aus ihm. Den Hinweis an den KI-Dienst dazu bringt Ablago mit; am Code des Pakets ändert sich nichts.
+
 ## 1.5.4
 
 - **Claude: Platz fürs Nachdenken.** Neuere Claude-Modelle denken vor jeder Antwort, und das zählt in die Obergrenze der Antwort. Bei „Wohin gehört das?“ (512 Token) konnte das Denken die Grenze aufbrauchen, dann kam keine Antwort und Ablago schlug den Typ ohne KI vor. Für Claude legt das Paket jetzt 4 096 Token obendrauf. Bezahlt wird nur, was das Modell wirklich schreibt. Für OpenAI-kompatible Dienste ändert sich nichts.
