@@ -18,6 +18,7 @@ body:
     attributes:
       label: Welches Paket? · Which package?
       options:
+        - Auskunftsersuchen (auskunft)
         - Barcodes (barcodes)
         - Basis (basis)
         - Benachrichtigungen (benachrichtigungen)

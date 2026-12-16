@@ -1,0 +1,33 @@
+# Paket Auskunftsersuchen (dms-registry #107). Schema: schema/manifest.schema.json
+# Kein Code: Die Verbindung zur Werkbank machen zwei mitgelieferte Automatisierungen mit der Karte
+# „Auskunftsanfrage melden“ und der Wenn-Karte „Zustand einer Auskunft geändert“ (Ablago #669).
+schema: 1
+id: auskunft
+name: Auskunftsersuchen
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: 'Anfragen nach Art. 15 DSGVO erfassen, wenn sie am Telefon, per Brief oder E-Mail ankommen: Die Frist läuft ab dem Eingang, die Anfrage landet bei der Verwaltung, und die Mappe zeigt den Stand.'
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+kategorien: [vorlagen]
+symbol: message-circle-question-mark
+# 0.350.0: Karte „Auskunftsanfrage melden“ und Wenn-Karte „Zustand einer Auskunft geändert“ (Ablago #669).
+dms: ">=0.350.0"
+kurzanleitung:
+  de:
+    - Kommt eine Anfrage nach Art. 15 DSGVO an, leg unter „+ Neu“ ein Auskunftsersuchen an – mit Person, Eingang und Kanal.
+    - Trag ein, wie du geprüft hast, dass die Anfrage wirklich von der Person kommt.
+    - Die Verwaltung bekommt die Antwortfrist als Aufgabe und erstellt die Auskunft in der Werkbank. Den Stand siehst du in der Mappe.
+  en:
+    - When a GDPR access request arrives, create an access request under “+ New” – with person, date received and channel.
+    - Note how you checked that the request really comes from that person.
+    - The administrators get the response deadline as a task and create the report in the workbench. The folder shows the status.
+abhaengigkeiten:
+  basis: ">=1.12.0"
+inhalt:
+  mappentypen: inhalt/mappentypen.yaml
+  sichten: inhalt/sichten.yaml
+  beispiele: inhalt/beispiele.yaml
+  automatisierungen: inhalt/automatisierungen.yaml

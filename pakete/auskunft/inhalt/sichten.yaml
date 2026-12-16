@@ -1,0 +1,26 @@
+# Ansichten des Pakets Auskunftsersuchen (#107). Schema: schema/inhalt.schema.json
+- schluessel: auskunftsersuchen
+  name: Auskunftsersuchen
+  beschreibung: Alle Anfragen nach Art. 15 DSGVO
+  beschriftungen: { en: { name: "Access requests", beschreibung: "All requests under Art. 15 GDPR" } }
+  symbol: shield-check
+  typen: [auskunftsersuchen]
+- schluessel: offene_auskunftsersuchen
+  name: Offene
+  beschreibung: Gemeldet, aber noch nicht zugestellt
+  beschriftungen: { en: { name: "Open", beschreibung: "Reported, not delivered yet" } }
+  eltern: auskunftsersuchen
+  symbol: clock
+  typen: [auskunftsersuchen]
+  bedingungen:
+    - { feld: zustand, operator: einerVon, wert: { art: fest, wert: [angefragt, Auskunft erstellt] } }
+- schluessel: auskunft_frist_bald
+  name: Frist in 7 Tagen oder vorbei
+  beschreibung: Offen und vor mehr als drei Wochen eingegangen
+  beschriftungen: { en: { name: "Due within 7 days or overdue", beschreibung: "Open and received more than three weeks ago" } }
+  eltern: auskunftsersuchen
+  symbol: alarm-clock
+  typen: [auskunftsersuchen]
+  bedingungen:
+    - { feld: zustand, operator: einerVon, wert: { art: fest, wert: [angefragt, Auskunft erstellt] } }
+    - { feld: eingang, operator: kleiner, wert: { art: heute, versatz: -23, einheit: tage } }
