@@ -141,15 +141,17 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) r |= datei(argv[i]);
     return r;
   }
-  pruefe("sauber", "DMS-TRENNEN", 4, 0, 200, 0, 0, 0);
-  pruefe("schief 3°", "DMS-TRENNEN", 4, 3, 200, 0, 8, 0);
-  pruefe("schief -7°", "DMS-TRENNEN", 3, -7, 220, 0, 8, 1);
-  pruefe("verrauscht", "DMS-TRENNEN", 3, 1.5, 200, 0, 30, 0);
-  pruefe("verlaufene Tinte", "DMS-TRENNEN", 2.5, 2, 160, 0.35, 15, 0);
-  pruefe("unscharf", "DMS-TRENNEN", 2.5, 2, 160, 0, 15, 1);
-  pruefe("unscharf und Tinte", "DMS-TRENNEN", 3.5, 2, 160, 0.35, 15, 1);
-  pruefe("auf dem Kopf", "DMS-TRENNEN", 3, 181, 200, 0, 10, 0);
-  pruefe("quer", "DMS-TRENNEN", 3, 90.5, 200, 0, 10, 0);
+  pruefe("sauber", "ABLAGO-TRENNEN", 4, 0, 200, 0, 0, 0);
+  pruefe("schief 3°", "ABLAGO-TRENNEN", 4, 3, 200, 0, 8, 0);
+  pruefe("schief -7°", "ABLAGO-TRENNEN", 3, -7, 220, 0, 8, 1);
+  pruefe("verrauscht", "ABLAGO-TRENNEN", 3, 1.5, 200, 0, 30, 0);
+  pruefe("verlaufene Tinte", "ABLAGO-TRENNEN", 2.5, 2, 160, 0.35, 15, 0);
+  pruefe("unscharf", "ABLAGO-TRENNEN", 2.5, 2, 160, 0, 15, 1);
+  pruefe("unscharf und Tinte", "ABLAGO-TRENNEN", 3.5, 2, 160, 0.35, 15, 1);
+  pruefe("auf dem Kopf", "ABLAGO-TRENNEN", 3, 181, 200, 0, 10, 0);
+  pruefe("quer", "ABLAGO-TRENNEN", 3, 90.5, 200, 0, 10, 0);
+  pruefe("Anlagen-Trennblatt", "ABLAGO-ANLAGE", 4, 2, 200, 0, 8, 0);
+  pruefe("Anlagen-Trennblatt schief und unscharf", "ABLAGO-ANLAGE", 3, -5, 200, 0, 15, 1);
   pruefe("Archivnummer 300 dpi (0,19 mm)", "DMS-ASN:A-000123", 2.25, 1, 130, 0, 10, 0);
   pruefe("Archivnummer kleinster Aufkleber (0,15 mm)", "DMS-ASN:A-000123", 1.75, 0.5, 130, 0, 6, 0);
   pruefe("Archivnummer schief", "DMS-ASN:2026-0042", 2.5, -4, 140, 0.2, 12, 1);

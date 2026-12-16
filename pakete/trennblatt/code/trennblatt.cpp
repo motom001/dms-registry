@@ -4,6 +4,9 @@
 // Code-128-Barcodes suchen (code/barcode.c) → an jedem Trennblatt teilen (POST /dokumente/{id}/seiten mit
 // teile: je Teil eine neue Post, die Ausgangspost ist danach erledigt). Trennblätter und ihre leeren Rückseiten
 // fallen weg (leer wie beim Paket Leerseiten, gemeinsam/leerseite/leerseite.h). Ein Aufkleber „DMS-ASN:<nummer>“ auf einer Seite setzt die Archivnummer des jeweiligen Teils.
+// Anlagen (dms-registry #152, Ablago #998): Ein Anlagen-Trennblatt (zweiter Barcode) beginnt eine Anlage zum Hauptdokument
+// davor (anlagen im selben Aufruf, Recht dms:anlagen). Am Anfang eines Dokuments gilt es als normales Trennblatt; die Post
+// bekommt dann einen Hinweis (dms:hinweise). Post aus dem E-Mail-Postfach teilt das Paket nie (Ablago #999).
 // Kein Netz, kein Dateisystem.
 #include <cctype>
 #include <cstdint>
@@ -30,6 +33,10 @@ namespace {
 
 enum Stufe { DEBUG = 0, INFO = 1, WARNUNG = 2, FEHLER = 3 };
 const char *const ASN_PRAEFIX = "DMS-ASN:";
+const char *const STANDARD_TRENNEN = "ABLAGO-TRENNEN";
+const char *const STANDARD_ANLAGE = "ABLAGO-ANLAGE";
+const char *const HINWEIS_SCHLUESSEL = "anlage_am_anfang";
+const char *const HINWEIS_ANFANG = "Anlagen-Trennblatt am Anfang – als neues Dokument behandelt";
 
 void log(int stufe, const std::string &t) { dms_log(stufe, t.data(), (int32_t)t.size()); }
 void ergebnis(const std::string &t) { dms_ergebnis(t.data(), (int32_t)t.size()); }
@@ -78,7 +85,7 @@ std::string grossOhneRand(const std::string &s) {
 // Einstellung „Nur Post aus diesen Kanälen“ → Kanal der Post (Feld kanal, siehe POST_KANAL im DMS).
 std::string kanalVon(const std::string &wahl) {
   if (wahl == "Eingangsordner") return "Ordner";
-  if (wahl == "E-Mail-Postfach") return "E-Mail";
+  if (wahl == "E-Mail-Postfach") return "E-Mail"; // aus älteren Einstellungen; geteilt wird E-Mail nie
   return wahl; // Hochgeladen, Scan, Import, API, WebDAV
 }
 
@@ -112,40 +119,68 @@ bool pgm(const std::string &b, int &w, int &h, size_t &start) {
 
 struct Seite {
   int nr = 0;
-  bool trenn = false;
+  bool trenn = false;  // normales Trennblatt: neues Dokument
+  bool anlage = false; // Anlagen-Trennblatt: neue Anlage zum Hauptdokument davor
   bool leer = false;
   std::string asn;
 };
 
-struct Teil {
+// Ein Stück eines Teils: das Hauptdokument (erstes) oder eine Anlage.
+struct Abschnitt {
   std::vector<int> seiten;
   bool inhalt = false; // hat mindestens eine Seite, die kein Trennblatt ist
-  std::string asn;
 };
 
-// Die Seiten auf die Teile verteilen. Ein Trennblatt beginnt einen neuen Teil; behalten = es bleibt dessen erste Seite.
+struct Teil {
+  std::vector<Abschnitt> abschnitte = std::vector<Abschnitt>(1); // [0] Hauptdokument, dahinter Anlage 1, 2, …
+  std::string asn;
+  bool anlageAmAnfang = false; // begann mit einem Anlagen-Trennblatt – wie ein normales behandelt
+  bool inhalt() const { return abschnitte[0].inhalt; }
+  size_t seitenzahl() const { size_t n = 0; for (const Abschnitt &a : abschnitte) n += a.seiten.size(); return n; }
+};
+
+// Die Seiten auf Teile und Anlagen verteilen. Ein Trennblatt beginnt einen neuen Teil, ein Anlagen-Trennblatt eine neue
+// Anlage – ohne Hauptdokument davor (am Anfang oder direkt nach einem Trennblatt) zählt es wie ein Trennblatt.
+// behalten = jedes Trennblatt bleibt die erste Seite seines Abschnitts.
 std::vector<Teil> verteile(const std::vector<Seite> &seiten, bool behalten, bool rueckseite) {
   std::vector<Teil> teile(1);
   bool rueckseitePruefen = false;
   for (const Seite &s : seiten) {
-    if (s.trenn) {
-      if (teile.back().inhalt) teile.emplace_back();
-      if (behalten) teile.back().seiten.push_back(s.nr);
-      if (!s.asn.empty() && teile.back().asn.empty()) teile.back().asn = s.asn; // Aufkleber auf dem Trennblatt: gilt für den nächsten Brief
+    if (s.trenn || s.anlage) {
+      if (s.anlage && teile.back().inhalt()) {
+        if (teile.back().abschnitte.back().inhalt) teile.back().abschnitte.emplace_back(); // sonst: leere Anlage davor fällt weg
+      } else {
+        if (teile.back().inhalt()) teile.emplace_back();
+        if (s.anlage) teile.back().anlageAmAnfang = true;
+      }
+      Teil &t = teile.back();
+      if (behalten) t.abschnitte.back().seiten.push_back(s.nr);
+      if (!s.asn.empty() && t.asn.empty()) t.asn = s.asn; // Aufkleber auf dem Trennblatt: gilt für den nächsten Brief
       rueckseitePruefen = rueckseite && !behalten;
       continue;
     }
     if (rueckseitePruefen && s.leer) { rueckseitePruefen = false; continue; }
     rueckseitePruefen = false;
-    teile.back().seiten.push_back(s.nr);
-    teile.back().inhalt = true;
-    if (!s.asn.empty() && teile.back().asn.empty()) teile.back().asn = s.asn;
+    Teil &t = teile.back();
+    t.abschnitte.back().seiten.push_back(s.nr);
+    t.abschnitte.back().inhalt = true;
+    if (!s.asn.empty() && t.asn.empty()) t.asn = s.asn;
   }
+  // Anlagen ohne eigene Seiten (Anlagen-Trennblatt ohne Seiten dahinter) fallen weg; ein behaltenes Trennblatt
+  // bleibt beim Abschnitt davor.
+  for (Teil &t : teile)
+    for (size_t i = t.abschnitte.size() - 1; i > 0; i--)
+      if (!t.abschnitte[i].inhalt) {
+        std::vector<int> &davor = t.abschnitte[i - 1].seiten;
+        davor.insert(davor.end(), t.abschnitte[i].seiten.begin(), t.abschnitte[i].seiten.end());
+        t.abschnitte.erase(t.abschnitte.begin() + (long)i);
+      }
   // Am Ende nur noch Trennblätter (behalten): an den letzten Brief hängen; ganz ohne Seiten: weglassen.
-  if (teile.size() > 1 && !teile.back().inhalt) {
+  if (teile.size() > 1 && !teile.back().inhalt()) {
     Teil rest = teile.back();
     teile.pop_back();
-    teile.back().seiten.insert(teile.back().seiten.end(), rest.seiten.begin(), rest.seiten.end());
+    std::vector<int> &davor = teile.back().abschnitte.back().seiten;
+    davor.insert(davor.end(), rest.abschnitte[0].seiten.begin(), rest.abschnitte[0].seiten.end());
   }
   return teile;
 }
@@ -153,6 +188,13 @@ std::vector<Teil> verteile(const std::vector<Seite> &seiten, bool behalten, bool
 std::string mehrzahl(size_t n, const char *eins, const char *viele) { return zahl((long)n) + " " + (n == 1 ? eins : viele); }
 
 // Archivnummer setzen; 409 (Nummer schon vergeben) und andere Fehler nur ins Protokoll – das Teilen ist schon geschehen.
+// Hinweis an der Post (dms:hinweise): nur Text, Fehler nur ins Protokoll.
+void setzeHinweis(const std::string &mappe, const std::string &text) {
+  if (!sichereId(mappe)) return;
+  Antwort a = api("PUT", "/mappen/" + mappe + "/hinweise/" + HINWEIS_SCHLUESSEL, "{\"text\":" + jsonText(text) + "}");
+  if (a.status != 200) log(WARNUNG, "Hinweis an Post " + mappe + " nicht gesetzt (HTTP " + zahl(a.status) + "): " + a.body.substr(0, 200));
+}
+
 bool setzeAsn(const std::string &dok, const std::string &asn) {
   if (!sichereId(dok)) return false;
   Antwort a = api("PUT", "/dokumente/" + dok + "/archivnummer", "{\"archivnummer\":" + jsonText(asn) + "}");
@@ -184,6 +226,7 @@ int verarbeite(const Json &e) {
   if (auswahl(w["stand"]) != "Neu") { ergebnis("Post ist nicht mehr neu"); return 0; }
   if (auswahl(w["richtung"]) == "Ausgehend") { ergebnis("ausgehende Post"); return 0; }
   const std::string kanal = auswahl(w["kanal"]);
+  if (kanal == "E-Mail") { ergebnis("Post aus dem E-Mail-Postfach – eine E-Mail bleibt eine Post"); return 0; }
   if (!kanalErlaubt(einst, kanal)) { ergebnis("Kanal „" + kanal + "“ nicht gewählt"); return 0; }
   const Json &doks = md["dokumente"];
   bool dabei = false;
@@ -202,7 +245,21 @@ int verarbeite(const Json &e) {
     return 0;
   }
 
-  const std::string code = grossOhneRand(einst["barcode"].text("DMS-TRENNEN"));
+  const std::string code = grossOhneRand(einst["barcode"].text(STANDARD_TRENNEN));
+  std::string anlageCode = grossOhneRand(einst["barcode_anlage"].text(STANDARD_ANLAGE));
+  // Ablago prüft beim Speichern das Muster (kein „DMS-ASN:“ vorn); dass beide verschieden sind, prüft das Paket hier.
+  if (code.empty() || code.rfind(ASN_PRAEFIX, 0) == 0) {
+    log(FEHLER, "Barcode auf dem Trennblatt „" + code + "“ ist leer oder beginnt mit " + ASN_PRAEFIX + " – bitte in den Einstellungen ändern");
+    ergebnis("Barcode auf dem Trennblatt ungültig – nicht geteilt");
+    return 0;
+  }
+  std::string ohneAnlagen;
+  if (anlageCode.rfind(ASN_PRAEFIX, 0) == 0) ohneAnlagen = "Barcode für Anlagen beginnt mit " + std::string(ASN_PRAEFIX);
+  else if (anlageCode == code) ohneAnlagen = "Barcode für Anlagen ist derselbe wie auf dem Trennblatt";
+  if (!ohneAnlagen.empty()) {
+    log(WARNUNG, ohneAnlagen + " – ohne Anlagen geteilt, bitte in den Einstellungen ändern");
+    anlageCode.clear();
+  }
   const bool behalten = einst["behalten"].wahr(false);
   const bool rueckseite = einst["rueckseite"].wahr(true);
   const bool mitAsn = einst["archivnummer"].wahr(true);
@@ -210,7 +267,7 @@ int verarbeite(const Json &e) {
   const int schritt = std::max(2, dpi / 60); // etwa alle 0,4 mm eine Abtastlinie
 
   std::vector<Seite> seiten;
-  int trennblaetter = 0;
+  int trennblaetter = 0, anlagenblaetter = 0;
   for (int nr = 1; nr <= anzahl; nr++) {
     Antwort bild = api("GET", "/dokumente/" + dok + "/seiten/" + zahl(nr) + "/scan?dpi=" + zahl(dpi));
     if (bild.status != 200) { log(FEHLER, "Seite " + zahl(nr) + ": HTTP " + zahl(bild.status) + " " + bild.body.substr(0, 200)); return 3; }
@@ -226,50 +283,76 @@ int verarbeite(const Json &e) {
       std::string text = funde[i].text, gross = grossOhneRand(text);
       gesehen += (gesehen.empty() ? "" : ", ") + text;
       if (gross == code) s.trenn = true;
+      else if (!anlageCode.empty() && gross == anlageCode) s.anlage = true;
       else if (mitAsn && s.asn.empty() && gross.rfind(ASN_PRAEFIX, 0) == 0)
         s.asn = ohneRand(ohneRand(text).substr(strlen(ASN_PRAEFIX))); // Aufkleber: „DMS-ASN:<nummer>“
     }
     // Leere Rückseite nur direkt nach einem Trennblatt prüfen (beidseitiger Scan) – mit derselben Erkennung wie das
     // Paket Leerseiten (gemeinsam/leerseite/), Stufe „vorsichtig“: Bleistift, Stempel und Durchscheinendes bleiben.
-    if (!s.trenn && !seiten.empty() && seiten.back().trenn) s.leer = ls_pruefe(px, bw, bh, bw, dpi, LS_VORSICHTIG, nullptr) == 1;
+    if (s.trenn) s.anlage = false; // beide auf einer Seite: das Trennblatt zählt
+    if (!s.trenn && !s.anlage && !seiten.empty() && (seiten.back().trenn || seiten.back().anlage)) s.leer = ls_pruefe(px, bw, bh, bw, dpi, LS_VORSICHTIG, nullptr) == 1;
     if (s.trenn) trennblaetter++;
+    if (s.anlage) anlagenblaetter++;
     if (n) log(DEBUG, "Seite " + zahl(nr) + ": " + gesehen);
     seiten.push_back(s);
   }
 
   std::vector<Teil> teile = verteile(seiten, behalten, rueckseite);
   std::vector<Teil> mitInhalt;
-  for (const Teil &x : teile) if (!x.seiten.empty()) mitInhalt.push_back(x);
+  size_t anlagen = 0;
+  bool amAnfang = false;
+  for (const Teil &x : teile)
+    if (x.seitenzahl()) {
+      mitInhalt.push_back(x);
+      anlagen += x.abschnitte.size() - 1;
+      amAnfang = amAnfang || x.anlageAmAnfang;
+    }
   size_t asnGesetzt = 0;
+  std::string blaetter = trennblaetter ? mehrzahl((size_t)trennblaetter, "Trennblatt", "Trennblätter") : "";
+  if (anlagenblaetter) blaetter += (blaetter.empty() ? "" : ", ") + mehrzahl((size_t)anlagenblaetter, "Anlagen-Trennblatt", "Anlagen-Trennblätter");
 
-  if (trennblaetter == 0 || mitInhalt.size() < 2) {
+  if (trennblaetter + anlagenblaetter == 0 || (mitInhalt.size() < 2 && anlagen == 0)) {
     // Nichts zu teilen; eine Archivnummer gilt dann für das ganze Dokument.
     std::string asn;
     for (const Teil &x : teile) if (asn.empty()) asn = x.asn;
     if (!asn.empty() && setzeAsn(dok, asn)) asnGesetzt++;
-    std::string meldung = trennblaetter ? "Trennblatt gefunden, aber nur ein Brief – nicht geteilt" : "kein Trennblatt";
+    if (amAnfang) setzeHinweis(mappe, HINWEIS_ANFANG);
+    std::string meldung = trennblaetter + anlagenblaetter ? blaetter + " gefunden, aber nur ein Brief – nicht geteilt" : "kein Trennblatt";
+    if (amAnfang) meldung += "; " + std::string(HINWEIS_ANFANG);
     if (asnGesetzt) meldung += ", Archivnummer " + asn;
+    if (!ohneAnlagen.empty()) meldung += "; " + ohneAnlagen;
     ergebnis(meldung);
     return 0;
   }
 
-  // Teilen: seiten = alle verbleibenden Seiten in Reihenfolge, teile = Positionen, an denen ein neuer Teil beginnt.
-  std::string sl, tl;
+  // Teilen: seiten = alle verbleibenden Seiten in Reihenfolge, teile = Positionen, an denen ein neuer Teil beginnt,
+  // anlagen = Positionen, an denen eine Anlage zum Hauptdokument davor beginnt (nie am Anfang eines Teils).
+  std::string sl, tl, al;
   size_t pos = 0;
-  for (size_t i = 0; i < mitInhalt.size(); i++) {
-    if (i) tl += (tl.empty() ? "" : ",") + zahl((long)pos);
-    for (int nr : mitInhalt[i].seiten) { sl += (sl.empty() ? "" : ",") + std::string("{\"nr\":") + zahl(nr) + "}"; pos++; }
-  }
-  Antwort r = api("POST", "/dokumente/" + dok + "/seiten", "{\"seiten\":[" + sl + "],\"teile\":[" + tl + "]}");
+  for (size_t i = 0; i < mitInhalt.size(); i++)
+    for (size_t j = 0; j < mitInhalt[i].abschnitte.size(); j++) {
+      if (j) al += (al.empty() ? "" : ",") + zahl((long)pos);
+      else if (i) tl += (tl.empty() ? "" : ",") + zahl((long)pos);
+      for (int nr : mitInhalt[i].abschnitte[j].seiten) { sl += (sl.empty() ? "" : ",") + std::string("{\"nr\":") + zahl(nr) + "}"; pos++; }
+    }
+  Antwort r = api("POST", "/dokumente/" + dok + "/seiten", "{\"seiten\":[" + sl + "],\"teile\":[" + tl + "]" + (al.empty() ? "" : ",\"anlagen\":[" + al + "]") + "}");
   if (r.status != 201) { log(FEHLER, "Teilen: HTTP " + zahl(r.status) + " " + r.body.substr(0, 300)); return 4; }
   Json erg = lies(r);
-  const Json &neueDoks = erg["dokumente"];
-  for (size_t i = 0; i < mitInhalt.size() && i < neueDoks.l.size(); i++)
-    if (!mitInhalt[i].asn.empty() && setzeAsn(neueDoks.l[i]["id"].text(), mitInhalt[i].asn)) asnGesetzt++;
+  // dokumente: je Teil das Hauptdokument, dahinter seine Anlagen (anlageZu gesetzt).
+  std::vector<std::string> haupt;
+  for (const Json &x : erg["dokumente"].l) if (x["anlageZu"].text().empty()) haupt.push_back(x["id"].text());
+  for (size_t i = 0; i < mitInhalt.size() && i < haupt.size(); i++)
+    if (!mitInhalt[i].asn.empty() && setzeAsn(haupt[i], mitInhalt[i].asn)) asnGesetzt++;
+  const Json &neuePosten = erg["posten"];
+  for (size_t i = 0; i < mitInhalt.size() && i < neuePosten.l.size(); i++)
+    if (mitInhalt[i].anlageAmAnfang) setzeHinweis(neuePosten.l[i]["id"].text(), HINWEIS_ANFANG);
 
-  size_t posten = erg["posten"].l.size();
-  std::string meldung = "in " + mehrzahl(posten ? posten : mitInhalt.size(), "Post", "Posts") + " geteilt (" + mehrzahl((size_t)trennblaetter, "Trennblatt", "Trennblätter") + ")";
+  size_t posten = neuePosten.l.size() ? neuePosten.l.size() : mitInhalt.size();
+  std::string meldung = (posten == 1 ? std::string("neue Post") : "in " + mehrzahl(posten, "Post", "Posts") + " geteilt") + " (" + blaetter + ")";
+  if (anlagen) meldung += ", " + mehrzahl(anlagen, "Anlage", "Anlagen");
   if (asnGesetzt) meldung += ", " + mehrzahl(asnGesetzt, "Archivnummer", "Archivnummern");
+  if (amAnfang) meldung += "; " + std::string(HINWEIS_ANFANG);
+  if (!ohneAnlagen.empty()) meldung += "; " + ohneAnlagen;
   log(INFO, "Dokument " + dok + ": " + meldung);
   ergebnis(meldung);
   return 0;

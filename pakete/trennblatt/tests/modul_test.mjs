@@ -48,9 +48,18 @@ function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'appl
       return 200;
     }
     if (methode === 'POST' && pfad === '/dokumente/dok-1/seiten') {
-      const n = (body.teile?.length ?? 0) + 1;
-      return json(201, { dokumente: Array.from({ length: n }, (_, i) => ({ id: `neu-${i + 1}` })), posten: Array.from({ length: n }, (_, i) => ({ id: `post-neu-${i + 1}` })) });
+      // Wie Ablago: je Teil das Hauptdokument, dahinter seine Anlagen (anlageZu); eine Anlage nie am Anfang eines Teils.
+      const starts = [0, ...(body.teile ?? [])];
+      const anlagen = body.anlagen ?? [];
+      if (anlagen.some((a) => starts.includes(a) || a <= 0 || a >= body.seiten.length)) return json(422, { fehler: 'Anlage am Anfang eines Teils' });
+      if (anlagen.length && werte.kanal === 'E-Mail') return json(409, { fehler: 'E-Mail' });
+      const dokumente = starts.flatMap((s, i) => {
+        const bis = starts[i + 1] ?? body.seiten.length;
+        return [{ id: `neu-${i + 1}`, anlageZu: null }, ...anlagen.filter((a) => a > s && a < bis).map((_, j) => ({ id: `neu-${i + 1}-anlage-${j + 1}`, anlageZu: `neu-${i + 1}`, anlageNr: j + 1 }))];
+      });
+      return json(201, { dokumente, posten: starts.map((_, i) => ({ id: `post-neu-${i + 1}` })) });
     }
+    if (methode === 'PUT' && (m = /^\/mappen\/([\w-]+)\/hinweise\/([a-z0-9_]+)$/.exec(pfad))) return json(200, { paket: 'trennblatt', schluessel: m[2], text: body.text });
     if (methode === 'PUT' && (m = /^\/dokumente\/([\w-]+)\/archivnummer$/.exec(pfad))) return json(200, { id: m[1], archivnummer: body.archivnummer });
     return json(404, { fehler: `unbekannt: ${methode} ${pfad}` });
   };
@@ -82,7 +91,7 @@ function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'appl
     art: 'dokument.hochgeladen', id: 'e-1', versuch: 1, erstellt: new Date().toISOString(),
     daten: { dokument: 'dok-1', mappe: 'post-1', name: pdf, mime, groesse: 1, volltextGeplant: true },
     paket: { id: 'trennblatt', version: '1.0.0' },
-    einstellungen: { barcode: 'DMS-TRENNEN', behalten: false, rueckseite: true, kanaele: [], archivnummer: true, dpi: 300, max_seiten: 60, ...einstellungen },
+    einstellungen: { barcode: 'ABLAGO-TRENNEN', barcode_anlage: 'ABLAGO-ANLAGE', behalten: false, rueckseite: true, kanaele: [], archivnummer: true, dpi: 300, max_seiten: 60, ...einstellungen },
   }));
   const p = inst.exports.dms_puffer(ereignis.length);
   u8().set(ereignis, p);
@@ -94,14 +103,17 @@ function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'appl
 let fehler = 0;
 function pruefe(name, r, erwartet) {
   const teilen = r.aufrufe.find((a) => a.methode === 'POST');
-  const asn = r.aufrufe.filter((a) => a.methode === 'PUT').map((a) => `${a.pfad.split('/')[2]}=${a.body.archivnummer}`);
+  const asn = r.aufrufe.filter((a) => a.methode === 'PUT' && a.pfad.endsWith('/archivnummer')).map((a) => `${a.pfad.split('/')[2]}=${a.body.archivnummer}`);
+  const hinweise = r.aufrufe.filter((a) => a.methode === 'PUT' && a.pfad.includes('/hinweise/')).map((a) => `${a.pfad.split('/')[2]}: ${a.body.text}`);
   const ist = {
     code: r.code,
     seiten: teilen ? teilen.body.seiten.map((s) => s.nr) : null,
     teile: teilen ? teilen.body.teile : null,
+    anlagen: teilen?.body.anlagen ?? null,
     asn,
+    hinweise,
   };
-  const ok = JSON.stringify(ist) === JSON.stringify({ code: 0, seiten: null, teile: null, asn: [], ...erwartet });
+  const ok = JSON.stringify(ist) === JSON.stringify({ code: 0, seiten: null, teile: null, anlagen: null, asn: [], hinweise: [], ...erwartet });
   if (!ok) { fehler++; console.log(`✗ ${name}: ${JSON.stringify(ist)} – erwartet ${JSON.stringify(erwartet)}\n  ${r.ergebnis}\n  ${r.protokoll.join('\n  ')}`); }
   else console.log(`✓ ${name}: ${r.ergebnis} (${r.ms} ms)`);
 }
@@ -122,6 +134,24 @@ try {
   pruefe('Post mit zwei Dokumenten', lauf({ pdf: 'sammelscan.pdf', dokumente: 2 }), {});
   pruefe('Zu viele Seiten', lauf({ pdf: 'sammelscan.pdf', einstellungen: { max_seiten: 4 } }), {});
   pruefe('Kein PDF', lauf({ pdf: 'sammelscan.pdf', mime: 'image/jpeg' }), {});
+  pruefe('Alter Barcode DMS-TRENNEN eingestellt: nur genau der zählt', lauf({ pdf: 'sammelscan.pdf', einstellungen: { barcode: 'DMS-TRENNEN', archivnummer: false } }), {});
+
+  // Anlagen (dms-registry #152): A = Anlagen-Trennblatt, T = Trennblatt.
+  const HINWEIS = 'Anlagen-Trennblatt am Anfang – als neues Dokument behandelt';
+  pruefe('Nur Hauptdokument', lauf({ pdf: 'nur-hauptdokument.pdf' }), {});
+  pruefe('Werkstatt: Hauptdokument + 3 Anlagen', lauf({ pdf: 'werkstatt.pdf' }), { seiten: [1, 3, 5, 7], teile: [], anlagen: [1, 2, 3] });
+  pruefe('Werkstatt: A ohne Seiten am Ende fällt weg', lauf({ pdf: 'werkstatt-a-am-ende.pdf' }), { seiten: [1, 3, 5, 7], teile: [], anlagen: [1, 2, 3] });
+  pruefe('Werkstatt: Trennblatt behalten gilt auch für A', lauf({ pdf: 'werkstatt.pdf', einstellungen: { behalten: true } }), { seiten: [1, 2, 3, 4, 5, 6, 7], teile: [], anlagen: [1, 3, 5] });
+  // Aufkleber auf einer Anlage: die Archivnummer bekommt das Hauptdokument des Teils.
+  pruefe('Zwei Dokumente mit je Anlagen', lauf({ pdf: 'zwei-mit-anlagen.pdf' }), { seiten: [1, 3, 5, 7, 9], teile: [2], anlagen: [1, 3, 4], asn: ['neu-2=A-000123'] });
+  pruefe('Anfang mit Anlagen-Trennblatt: wie T, Hinweis an der Post', lauf({ pdf: 'anfang-anlage.pdf' }), { seiten: [2, 4, 6], teile: [2], anlagen: [1], hinweise: [`post-neu-1: ${HINWEIS}`] });
+  pruefe('Anfang mit A, nur ein Brief: nicht geteilt, Hinweis', lauf({ pdf: 'anfang-anlage-ein-brief.pdf' }), { hinweise: [`post-1: ${HINWEIS}`] });
+  pruefe('Beidseitiger Scan: leere Rückseiten nach T und A fallen weg', lauf({ pdf: 'werkstatt-gescannt.pdf' }), { seiten: [1, 4, 5, 8, 11], teile: [4], anlagen: [1, 3] });
+  pruefe('Beidseitiger Scan, Rückseiten behalten', lauf({ pdf: 'werkstatt-gescannt.pdf', einstellungen: { rueckseite: false } }), { seiten: [1, 3, 4, 5, 7, 8, 10, 11], teile: [6], anlagen: [1, 4] });
+  pruefe('Beide Barcodes gleich: ohne Anlagen', lauf({ pdf: 'zwei-mit-anlagen.pdf', einstellungen: { barcode_anlage: 'ablago-trennen' } }), { seiten: [1, 2, 3, 5, 6, 7, 8, 9], teile: [3], asn: ['neu-2=A-000123'] });
+  pruefe('Eigener Barcode für Anlagen', lauf({ pdf: 'werkstatt.pdf', einstellungen: { barcode_anlage: 'ANDERS' } }), {});
+  pruefe('E-Mail-Postfach: nie teilen', lauf({ pdf: 'werkstatt.pdf', werte: { kanal: 'E-Mail' } }), {});
+  pruefe('E-Mail-Postfach auch, wenn als Kanal gewählt', lauf({ pdf: 'sammelscan.pdf', werte: { kanal: 'E-Mail' }, einstellungen: { kanaele: ['E-Mail-Postfach'] } }), {});
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

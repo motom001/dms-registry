@@ -147,6 +147,8 @@ DMS_ERKENNEN_AB = (0, 125, 0)
 DMS_KLASSIFIZIEREN_AB = (0, 226, 0)
 # Schnittstelle dms:leerseiten (leere Seiten in Post markieren, DMS #997): ab der nächsten Minor nach 0.254.0.
 DMS_LEERSEITEN_AB = (0, 255, 0)
+# Schnittstelle dms:anlagen (Anlagen beim Teilen einer Post, DMS #998): ab 0.264.0.
+DMS_ANLAGEN_AB = (0, 264, 0)
 # Schnittstelle dms:codes (QR-Codes und Strichcodes eines Dokuments, DMS #1723): ab 0.337.0.
 DMS_CODES_AB = (0, 337, 0)
 # Ansicht unter der Ansicht einer Abhängigkeit (eltern: "basis:fristen") und Ordner ohne typen (DMS #1517, #1518), ab 0.341.0.
@@ -308,6 +310,12 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
             fehler.append('code.rechte.schnittstellen: dms:leerseiten braucht code.rechte.lesen mit dms:post (oder „*“) und code.rechte.dokumente: lesen – markiert wird nur in Post, die das Paket lesen darf')
         if ab is None or ab < DMS_LEERSEITEN_AB:
             fehler.append('code.rechte.schnittstellen: dms:leerseiten kennt das DMS erst ab 0.255.0 – bitte dms: ">=0.255.0" angeben')
+    # dms:anlagen (DMS #998): ab 0.264.0; Anlagen entstehen nur beim Teilen einer Post – braucht Post lesen und schreiben, Dokumente schreiben.
+    if 'dms:anlagen' in (rechte.get('schnittstellen') or []):
+        if rechte.get('dokumente') != 'schreiben' or not all(any(v in ('dms:post', ALLE_TYPEN) for v in (rechte.get(art) or [])) for art in ('lesen', 'schreiben')):
+            fehler.append('code.rechte.schnittstellen: dms:anlagen braucht code.rechte.lesen und code.rechte.schreiben mit dms:post (oder „*“) und code.rechte.dokumente: schreiben – Anlagen entstehen nur beim Teilen einer Post')
+        if ab is None or ab < DMS_ANLAGEN_AB:
+            fehler.append('code.rechte.schnittstellen: dms:anlagen kennt das DMS erst ab 0.264.0 – bitte dms: ">=0.264.0" angeben')
     # dms:codes (DMS #1723): ab 0.337.0; das Paket liest die Seitenbilder selbst – braucht Lesen von Mappen und Dokumenten.
     if 'dms:codes' in (rechte.get('schnittstellen') or []):
         if rechte.get('dokumente', 'keine') == 'keine' or not (rechte.get('lesen') or []):
