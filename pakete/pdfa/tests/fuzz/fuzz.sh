@@ -11,7 +11,7 @@
 #
 # Findet libFuzzer etwas, liegt die Eingabe als crash-…, timeout-… oder oom-… in $AUSGABE (Standard: $BAU/funde);
 # nachstellen mit  "$BAU/htmlsatz_fuzz" <datei>. Behoben wird im Paket (Grenze in htmlsatz.h) oder mit einem Patch für
-# litehtml/gumbo; die Eingabe kommt dann als Regressionstest nach tests/fuzz/funde/.
+# litehtml/gumbo (code/patches/, gilt für Modul und Fuzzing); die Eingabe kommt dann als Regressionstest nach tests/fuzz/funde/.
 set -euo pipefail
 FUZZ="$(cd "$(dirname "$0")" && pwd)"
 PAKET="$(cd "$FUZZ/../.." && pwd)"
@@ -29,13 +29,14 @@ SAN="-fsanitize=address,undefined -fno-sanitize=enum -fno-sanitize-recover=undef
 FLAGS="-g -O1 -w -DLITEHTML_NO_THREADS $SAN"
 mkdir -p "$BAU"
 
-# litehtml mit gumbo, wie in code/bauen.sh (ohne Threads, ohne Ausnahmen), dazu die Abdeckung für libFuzzer.
-if [ "$(cat "$BAU/stand-litehtml" 2>/dev/null)" != "$LITEHTML-2" ]; then
+# litehtml mit gumbo, wie in code/bauen.sh (ohne Threads, ohne Ausnahmen, mit code/patches/), dazu die Abdeckung für libFuzzer.
+PATCHES=$(cat "$PAKET"/code/patches/litehtml-*.patch 2>/dev/null | sha256sum | cut -c1-12)
+if [ "$(cat "$BAU/stand-litehtml" 2>/dev/null)" != "$LITEHTML-2-$PATCHES" ]; then
   rm -rf "$BAU/litehtml" "$BAU/litehtml-o" && git init -q "$BAU/litehtml"
   git -C "$BAU/litehtml" fetch -q --depth 1 https://github.com/litehtml/litehtml "$LITEHTML"
   git -C "$BAU/litehtml" -c advice.detachedHead=false checkout -q FETCH_HEAD
   [ "$(git -C "$BAU/litehtml" rev-parse HEAD)" = "$LITEHTML" ] || { echo "litehtml: falscher Commit" >&2; exit 1; }
-  for p in "$FUZZ"/patches/*.patch; do [ -e "$p" ] && git -C "$BAU/litehtml" apply "$p"; done
+  for p in "$PAKET"/code/patches/litehtml-*.patch; do [ -e "$p" ] && git -C "$BAU/litehtml" apply "$p"; done
   mkdir -p "$BAU/litehtml-o"
   L="$BAU/litehtml"
   for f in "$L"/src/gumbo/*.c; do
@@ -47,7 +48,7 @@ if [ "$(cat "$BAU/stand-litehtml" 2>/dev/null)" != "$LITEHTML-2" ]; then
   done
   wait
   rm -f "$BAU/liblitehtml.a" && ar rcs "$BAU/liblitehtml.a" "$BAU"/litehtml-o/*.o
-  echo "$LITEHTML-2" > "$BAU/stand-litehtml"
+  echo "$LITEHTML-2-$PATCHES" > "$BAU/stand-litehtml"
 fi
 
 L="$BAU/litehtml"
@@ -55,8 +56,9 @@ $CXX $FLAGS -fsanitize=fuzzer -std=c++17 -fno-exceptions -Wall -Werror -DHTMLSAT
   -I "$PAKET/code" -I "$GEMEINSAM" -isystem "$L/include" -isystem "$L/include/litehtml" -isystem "$L/src/gumbo/include" \
   "$FUZZ/htmlsatz_fuzz.cpp" "$BAU/liblitehtml.a" -lz -o "$BAU/htmlsatz_fuzz"
 
-# Grenzen wie im Läufer, nur strenger bei der Zeit: Was nativ mit Sanitizern länger als 20 s braucht, hängt.
-OPT=(-timeout=20 -rss_limit_mb=2048 -max_len=65536 -dict="$FUZZ/html.dict")
+# Zeit: Mit den Sanitizern läuft litehtml etwa 50-mal langsamer als nativ mit -O2 (Tabellen über zehn Ebenen, die
+# Grenze im Modul: rund 0,5 s nativ, hier fast 30 s). Über 60 s gilt als Hänger – nativ also über etwa eine Sekunde.
+OPT=(-timeout=60 -rss_limit_mb=2048 -max_len=65536 -dict="$FUZZ/html.dict")
 if [ "${1:-}" = --funde ]; then
   ls "$FUZZ"/funde/* >/dev/null 2>&1 || { echo "keine Fundstücke"; exit 0; }
   "$BAU/htmlsatz_fuzz" "${OPT[@]}" "$FUZZ"/funde/*

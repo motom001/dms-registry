@@ -31,7 +31,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/dms-registry
-          key: fuzz-${{ hashFiles('werkzeuge/wasi-sdk.sh', 'pakete/pdfa/code/bauen.sh', 'pakete/pdfa/tests/fuzz/fuzz.sh', 'pakete/pdfa/tests/fuzz/patches/**') }}
+          key: fuzz-${{ hashFiles('werkzeuge/wasi-sdk.sh', 'pakete/pdfa/code/bauen.sh', 'pakete/pdfa/tests/fuzz/fuzz.sh', 'pakete/pdfa/code/patches/**') }}
           restore-keys: fuzz-
       - name: Paket bauen (Schriften nach code/daten/)
         run: WASI_SDK=$(werkzeuge/wasi-sdk.sh) python3 werkzeuge/bauen.py pakete/pdfa

@@ -151,7 +151,7 @@ Die Konformität prüft **veraPDF** (Profil PDF/A-2b) in der CI an allen Testdat
 | [`code/htmlsatz.h`](code/htmlsatz.h) | gestaltete HTML-Mails: Zeichenschicht für litehtml (Schriften, Text, Flächen, Rahmen, Bilder, nichts aus dem Netz), Grenzen für den Rückfall auf den schlichten Satz |
 | [`code/schrift.h`](code/schrift.h) | TrueType lesen (cmap, hmtx, glyf) und eine Teilmenge schreiben |
 | [`gemeinsam/mail/`](../../gemeinsam/mail/) | der Mail-Zerleger, gemeinsam mit „Office und E-Mail“ |
-| [`code/bauen.sh`](code/bauen.sh) | Bau: zlib 1.3.1, libjpeg-turbo 3.1.2 und stb_image aus den Quellen (feste Commits, wie im Paket Bildformate), litehtml 0.9 mit gumbo (fester Commit), Schriften und Farbprofil mit Prüfsumme nach `code/daten/` |
+| [`code/bauen.sh`](code/bauen.sh) | Bau: zlib 1.3.1, libjpeg-turbo 3.1.2 und stb_image aus den Quellen (feste Commits, wie im Paket Bildformate), litehtml 0.9 mit gumbo (fester Commit, Patches aus `code/patches/`), Schriften und Farbprofil mit Prüfsumme nach `code/daten/` |
 | [`code/lizenzen/`](code/lizenzen/) | Lizenztexte der Bibliotheken und Daten |
 | [`tests/`](tests/) | `beispiele.py` (erfundene Testdateien – E-Mails nur mit der Standardbibliothek – und Prüfung: Seiten, jedes Wort an seiner Stelle, qpdf), `modul_test.mjs` (das Modul mit einer Nachbildung von Ablago; bei Mails Text, Schriften und Bilder der Seiten, bei gestalteten Mails Farben, Seitenumbruch, Verkleinerung und Rückfall), `vergleich/` (Vergleichsbilder gestalteter Mails, 40 dpi grau; neu schreiben mit `beispiele.py vergleichsbilder <ordner>`), `verapdf.sh` (veraPDF, PDF/A-2b), `ci.sh` (CI), `pruefen.sh` (alles lokal), `fuzz/` (Fuzzing des gestalteten Satzes, siehe unten) |
 
@@ -167,7 +167,7 @@ pakete/pdfa/tests/fuzz/fuzz.sh 300        # 5 Minuten fuzzen (braucht clang mit 
 pakete/pdfa/tests/fuzz/fuzz.sh --funde    # nur die Fundstücke aus tests/fuzz/funde/ nachprüfen
 ```
 
-Was als Absturz, Hänger (über 20 s) oder zu großer Speicherbedarf auffällt, wird im Paket abgefangen (eine Grenze in `htmlsatz.h`, die Mail wird dann schlicht gesetzt) oder mit einem Patch für litehtml/gumbo behoben (`tests/fuzz/patches/`, als Vorschlag auch an litehtml); die auslösende Eingabe kommt als Regressionstest nach `tests/fuzz/funde/` und damit auch in den Startkorpus.
+Was als Absturz, Hänger (über 60 s mit den Sanitizern, nativ etwa eine Sekunde) oder zu großer Speicherbedarf auffällt, wird im Paket abgefangen (eine Grenze in `htmlsatz.h`, die Mail wird dann schlicht gesetzt) oder mit einem Patch für litehtml/gumbo behoben (`code/patches/`, gilt für Modul und Fuzzing); die auslösende Eingabe kommt als Regressionstest nach `tests/fuzz/funde/` und damit auch in den Startkorpus.
 
 Die Schnittstelle beschreibt das Entwicklerhandbuch von Ablago unter [Archivfassung ablegen](https://help.ablago.app/entwickler/aktuell/pakete-code/#archivfassung).
 

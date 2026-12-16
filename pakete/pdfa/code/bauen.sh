@@ -86,8 +86,12 @@ if ! fertig jpeg "$JPEG"; then
 fi
 
 # litehtml (HTML- und CSS-Layout ohne Browser, #144): ohne Threads, ohne Ausnahmen; gumbo liest das HTML.
-if ! fertig litehtml "$LITEHTML-2"; then
+# Patches aus code/patches/ (Funde des Fuzzings, tests/fuzz/): Der Stand zählt sie mit, damit eine neue Patch-Datei neu baut.
+PATCHES=$(cat "$CODE"/patches/litehtml-*.patch 2>/dev/null | sha256sum | cut -c1-12)
+if ! fertig litehtml "$LITEHTML-2-$PATCHES"; then
   hole litehtml https://github.com/litehtml/litehtml "$LITEHTML"
+  git -C "$BAU/litehtml" checkout -q -- . && git -C "$BAU/litehtml" clean -qfd
+  for p in "$CODE"/patches/litehtml-*.patch; do [ -e "$p" ] && git -C "$BAU/litehtml" apply "$p"; done
   rm -rf "$BAU/litehtml-o" && mkdir -p "$BAU/litehtml-o"
   for f in "$BAU"/litehtml/src/gumbo/*.c; do
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -O2 -w -I "$BAU/litehtml/src/gumbo/include" -I "$BAU/litehtml/src/gumbo/include/gumbo" \
@@ -104,7 +108,7 @@ if ! fertig litehtml "$LITEHTML-2"; then
   rm -rf "$PREFIX/litehtml" && mkdir -p "$PREFIX/litehtml/litehtml"
   cp "$BAU/litehtml/include/litehtml.h" "$PREFIX/litehtml/" && cp "$BAU"/litehtml/include/litehtml/*.h "$PREFIX/litehtml/litehtml/"
   mkdir -p "$PREFIX/litehtml/gumbo" && cp "$BAU/litehtml/src/gumbo/include/gumbo.h" "$PREFIX/litehtml/" && cp "$BAU/litehtml/src/gumbo/include/gumbo/tag_enum.h" "$PREFIX/litehtml/gumbo/"
-  echo "$LITEHTML-2" > "$PREFIX/stand-litehtml"
+  echo "$LITEHTML-2-$PATCHES" > "$PREFIX/stand-litehtml"
 fi
 
 # stb_image (PNG und – nur für CMYK und Co. – JPEG lesen): eine Kopfdatei.
