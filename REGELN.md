@@ -762,3 +762,21 @@ Antwortet der Pfleger auf Fehler oder nötige Anpassungen drei Monate lang nicht
 ## Plaketten
 
 Jedes Paket bekommt im Katalog Plaketten mit objektiven Merkmalen, die die Katalog-CI einmal am Tag neu bestimmt (`werkzeuge/plaketten.py`, Registry #24): **gepflegt** (vom Ablago-Projekt oder von der Community) bzw. **verwaist**, **passt zu Ablago X** (die neueste Ablago-Version liegt im Bereich `dms` der aktuellen Version) und **Tests grün/rot** (die aktuelle Version läuft fehlerfrei durch den Installer dieser Ablago-Version, `pakete-pruefen`). Es gibt keine Bewertungen und keine Meldungen aus Ablago: Alles stammt aus diesem Repository und der Prüfung in der CI.
+
+## Amtliche Quellen { #amtliche-quellen }
+
+Übernimmt ein Paket Werte aus einer amtlichen Codeliste oder liest es ein amtliches Datenformat, nennt es die Quelle in `quellen.yaml` im Paketordner (Schema: `schema/quellen.schema.json`, Registry #280). Der Workflow „Codelisten prüfen“ (`werkzeuge/codelisten.py`) fragt jeden Montag nach dem aktuellen Stand und legt bei einer Abweichung ein Issue an, je Quelle höchstens eines. Ist eine Quelle nicht erreichbar, gibt es erst nach drei Fehlversuchen hintereinander ein Issue.
+
+```yaml
+# Codeliste im XRepository: Kennung ohne Version und die Version, deren Werte das Paket übernommen hat
+- art: xrepository
+  kennung: urn:xoev-de:bund:kba:codeliste:typderuntersuchung
+  version: "2.0"
+  felder: [Hauptuntersuchung → Untersuchung]   # optional, erscheint im Issue
+# Elektronischer CoC bei EUCARIS: die Dateinamen (XSD, Messagebook) im Ordner der Dokumentation
+- art: eucaris-ecoc
+  ordner: IVI 2.0 Release documentation
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+```
+
+Andere Schnittstellen, etwa der Abruf beim KBA, fragt der Workflow nicht ab. Nach dem Anpassen an die neue Version die Angabe in `quellen.yaml` nachziehen; wie jede Änderung braucht das eine neue Paketversion.

@@ -1,0 +1,51 @@
+# Fragt jeden Montag, ob es zu den amtlichen Quellen der Pakete (pakete/*/quellen.yaml) neue Versionen gibt, und legt
+# dann ein Issue an – je Quelle höchstens eines (#280). Ist eine Quelle nicht erreichbar, bleibt der Lauf grün; erst
+# nach drei Fehlversuchen hintereinander gibt es ein Issue. Die Fehlversuche wandern im Cache von Lauf zu Lauf.
+# Von Hand: Actions → „Codelisten prüfen“ → Run workflow; mit „trocken“ wird nur gezeigt, was gemeldet würde.
+name: Codelisten prüfen
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      trocken:
+        description: 'Nur zeigen, keine Issues anlegen'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet --require-hashes -r werkzeuge/requirements.txt
+      - name: Fehlversuche des letzten Laufs holen
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: codelisten-zustand.json
+          key: codelisten-${{ github.run_id }}
+          restore-keys: codelisten-
+      - name: Quellen abfragen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TROCKEN: ${{ inputs.trocken && '--trocken' || '' }}
+        run: python3 werkzeuge/codelisten.py $TROCKEN --zustand codelisten-zustand.json
+      - name: Fehlversuche für den nächsten Lauf merken
+        if: ${{ !inputs.trocken }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: codelisten-zustand.json
+          key: codelisten-${{ github.run_id }}
