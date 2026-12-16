@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.11.0
+
+- **Rücksendefrist aus dem Dokument** (dms-registry #306): An der Bestellung füllt „Aus Dokument ausfüllen“ die Rücksendefrist, wenn „Rücksendung bis“, „Rückgabe bis“ oder „Widerrufsfrist endet am“ davorsteht.
+
 ## 1.10.0
 
 - **Mahnstufe aus der Überschrift** (dms-registry #336, dms#1901): „Zahlungserinnerung“, „1. Mahnung“, „2. Mahnung“ oder „Inkasso“ als Überschrift auf der ersten Seite – nicht irgendwo im Text.

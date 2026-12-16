@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.16.0
+
+- **Laufzeit und Kündigung aus dem Dokument** (dms-registry #306): „Danach“ (verlängert sich, läuft unbefristet weiter, endet), „Verlängert sich um“ und „Kündigung zum“ (Monatsende, Quartalsende, Jahresende, Laufzeitende, jederzeit) füllt „Aus Dokument ausfüllen“ jetzt, wenn die üblichen Wendungen im Vertrag stehen („verlängert sich jeweils um 12 Monate“, „zum Ende eines Kalendervierteljahres“). Berechnete Felder wie „Kündigen bis“ bleiben berechnet.
+
 ## 1.15.0
 
 - **Mehr aus dem Dokument gefüllt** (dms-registry #336): Vertragsnummer auch hinter „Versicherungsnummer“, „Versicherungsschein-Nr.“ oder „Garantienummer“, Zahlweise, Kündigungsfrist („mit einer Frist von 3 Monaten“), Mindestlaufzeit, Kaltmiete („Grundmiete“), Vorauszahlung, Kaution, Selbstbeteiligung, Hauptfälligkeit und Art der Versicherung. Stehen die Wörter nicht im Dokument, bleibt das Feld leer, statt zu raten (ab Ablago 0.355).
