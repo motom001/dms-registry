@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.2.0
+
+- **Sicherungen zurückholen** (dms-registry #147, motom001/dms#976): Mit dem neuen Recht `dms:sicherung-holen` zeigt Werkbank → Sicherung auch Sicherungen, die es nur noch am Ziel gibt, und holt sie auf Wunsch zurück. Das Paket listet dafür auf Anfrage von Ablago die `*.dms-sicherung` im eigenen Zielordner (mit der `.json` daneben, höchstens 150) und liefert die angeforderte Datei unverändert in Stücken bis 8 MB. Am Ziel braucht es dafür nur Leserechte; Dateien außerhalb des eigenen Ordners nimmt es nie. Die Nextcloud-Dateiablage kann nicht gelesen werden – dort sagt das Paket das verständlich.
+- Braucht Ablago ab 0.290.0.
+
 ## 1.1.2
 
 - Kurzbeschreibung in Alltagssprache, ohne Fachwörter (dms-registry #80).

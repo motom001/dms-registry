@@ -185,6 +185,8 @@ DMS_TEXTERKENNUNG_AB = (0, 133, 0)
 DMS_UMWANDELN_AB = (0, 137, 0)
 # Schnittstelle dms:sicherung-lesen und Ereignis sicherung.fertig (DMS #585): Sicherung außer Haus, ab DMS 0.142.0.
 DMS_SICHERUNG_AB = (0, 142, 0)
+# Schnittstelle dms:sicherung-holen (DMS #976): Sicherungen am Ziel auflisten und zurückliefern, ab DMS 0.290.0.
+DMS_SICHERUNG_HOLEN_AB = (0, 290, 0)
 # Schnittstelle dms:volltext, code.volltext und Ereignis datei.volltext (DMS #614): Volltext aus Paketen ohne Schreibrecht
 # auf Dokumente, ab DMS 0.145.0.
 DMS_VOLLTEXT_AB = (0, 145, 0)
@@ -370,6 +372,12 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
         fehler.append('code.ereignisse: sicherung.fertig gibt es nur mit code.rechte.schnittstellen: [dms:sicherung-lesen]')
     if (sichern or fertig) and (ab is None or ab < DMS_SICHERUNG_AB):
         fehler.append('code.rechte.schnittstellen: dms:sicherung-lesen kennt das DMS erst ab 0.142.0 – bitte dms: ">=0.142.0" angeben')
+    # dms:sicherung-holen (DMS #976): ab 0.290.0, nur zusammen mit dms:sicherung-lesen.
+    if 'dms:sicherung-holen' in (rechte.get('schnittstellen') or []):
+        if not sichern:
+            fehler.append('code.rechte.schnittstellen: dms:sicherung-holen gibt es nur zusammen mit dms:sicherung-lesen')
+        if ab is None or ab < DMS_SICHERUNG_HOLEN_AB:
+            fehler.append('code.rechte.schnittstellen: dms:sicherung-holen kennt Ablago erst ab 0.290.0 – bitte dms: ">=0.290.0" angeben')
     adressen = [f for b in code.get('einstellungen') or [] if isinstance(b, dict) for f in (b.get('felder') or []) if isinstance(f, dict) and f.get('typ') == 'adresse']
     if adressen and vor_antworten:
         fehler.append('code.einstellungen: Einstellungen vom Typ adresse kennt das DMS erst ab 0.124.0 – bitte dms: ">=0.124.0" angeben')
