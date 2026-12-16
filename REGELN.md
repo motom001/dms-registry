@@ -67,6 +67,8 @@ Ablago legt bei der Einrichtung fest, welche Pakete es installieren und aktualis
 | Helfer, die nur hier arbeiten | `code`, aber weder `code.netz` noch eine Dienst-Adresse | `lokal` |
 | Helfer mit Internet | `code.netz` mit Adressen oder eine Einstellung vom Typ `adresse` | `netz` |
 
+Damit Ablago die Pakete im Einrichtungsassistenten einordnen kann, ohne jedes Archiv zu laden, schreibt der Katalog zu jeder Version mit Code unter `darf` die festen Ziele (`code.netz`), die Dienst-Adressen, die Schnittstellen und den Herausgeber aus dem Manifest (motom001/dms#2022). Beim Installieren vergleicht Ablago sie mit dem Manifest im Archiv und bricht ab, wenn sie abweichen.
+
 Die Prüfung lehnt Widersprüche ab: Quellcode unter `code/` ohne Abschnitt `code` im Manifest, und ein Modul, das `dms.netz…` aufruft, ohne dass `code.netz` oder eine Dienst-Adresse ein Ziel nennt. Ein Update, das neu ins Netz geht, hebt das Paket in die Stufe „mit Internet“ – Ablago installiert es nur, wenn das erlaubt ist. Das gehört in den CHANGELOG.
 
 ## Pflicht

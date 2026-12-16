@@ -67,6 +67,8 @@ During setup, Ablago decides which packages it may install and update (motom001/
 | Helpers that only work here | `code`, but neither `code.netz` nor a service address | `lokal` |
 | Helpers with internet | `code.netz` with addresses or a setting of type `adresse` | `netz` |
 
+So that Ablago can sort the packages in the setup assistant without downloading every archive, the catalog lists for every version with code, under `darf`, the fixed targets (`code.netz`), the service addresses, the interfaces and the publisher from the manifest (motom001/dms#2022). When installing, Ablago compares them with the manifest in the archive and stops if they differ.
+
 The check rejects contradictions: source code under `code/` without a `code` section in the manifest, and a module that calls `dms.netz…` while neither `code.netz` nor a service address names a target. An update that newly goes online moves the package to “with internet” – Ablago only installs it if that is allowed. Say so in the CHANGELOG.
 
 ## Mandatory
