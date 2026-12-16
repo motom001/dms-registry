@@ -52,6 +52,7 @@ Vor der Installation zeigt Ablago die Rechte eines Pakets mit Code, die Katalog-
 - „Markiert leere Seiten in neuer Post – löscht nichts; weggelassen werden sie erst, wenn jemand die Post in eine Mappe übernimmt (dms:leerseiten)“ – nur mit `code.rechte.schnittstellen`, `code.rechte.lesen` mit `dms:post` (oder `*`), `dokumente: lesen` und `dms: ">=0.255.0"`; Aufruf im Entwicklerhandbuch unter [Leerseiten markieren](https://help.ablago.app/entwickler/aktuell/pakete-code/#leerseiten)
 - „Archivfassung (PDF/A) ablegen – das Paket liest Dokumente mit ihrem Volltext und den Wortpositionen und legt daneben ein durchsuchbares PDF/A ab; das Original bleibt unverändert, ändern, ersetzen oder löschen kann es nichts (dms:archivfassung): PDF, JPEG, PNG, …“ – nur mit `code.rechte.schnittstellen`, `code.archivfassung`, dem Ereignis `datei.archivfassung`, `dokumente: lesen` und `dms: ">=0.149.0"` (siehe [Archivfassung (PDF/A)](#archivfassung-pdfa))
 - „Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen)“ – nur mit `code.rechte.schnittstellen`, dem Ereignis `sicherung.fertig` und `dms: ">=0.142.0"` (siehe [Sicherung außer Haus](#sicherung-außer-haus))
+- „Sicherungen am Ziel auflisten und verschlüsselt zurückliefern – nur was Ablago anfordert (dms:sicherung-holen)“ – nur zusammen mit `dms:sicherung-lesen` und `dms: ">=0.290.0"` (siehe [Sicherung außer Haus](#sicherung-außer-haus))
 - „kein Zugriff auf Netzwerk und Internet“ bzw. „Zugriff auf Netzwerk/Internet nur zu: …“; mit einer Dienst-Adresse als Einstellung zusätzlich „der Adresse aus der Einstellung „…“ (trägst du ein und bestätigst sie)“
 - „Reagiert auf diese Ereignisse:“ mit einem Ereignis je Zeile
 
@@ -729,8 +730,9 @@ code:
 
 - Das Paket bekommt nur die **verschlüsselte** Sicherung aus seinem Ereignis, in Stücken – nie den Schlüssel, nie Inhalte. Es lädt sie **in Teilen** hoch und lädt sie nie ganz in den Speicher.
 - **Zugangsdaten** nur als `geheim`; das Ziel als Einstellung vom Typ `adresse`.
-- **Löschschutz:** Das Paket listet am Ziel nichts auf und löscht nichts. „Alte Sicherungen extern löschen“ gibt es höchstens als Einstellung mit Vorgabe **aus** und dem Hinweis, dass dafür Löschrechte nötig sind – genau die heben den Schutz gegen Erpressersoftware auf. Das README empfiehlt Zugänge nur mit Schreibrecht (z. B. Nextcloud-Dateiablage, S3 ohne `DeleteObject` mit Object Lock).
+- **Löschschutz:** Das Paket löscht am Ziel nichts und listet dort nichts auf – außer auf Anfrage von Ablago mit `dms:sicherung-holen`. „Alte Sicherungen extern löschen“ gibt es höchstens als Einstellung mit Vorgabe **aus** und dem Hinweis, dass dafür Löschrechte nötig sind – genau die heben den Schutz gegen Erpressersoftware auf. Das README empfiehlt Zugänge nur mit Schreibrecht (z. B. Nextcloud-Dateiablage, S3 ohne `DeleteObject` mit Object Lock).
 - **Ehrlich zurückmelden:** `geprueft` nur, wenn die Prüfsumme bestätigt oder die Datei zurückgelesen ist; sonst `hochgeladen`.
+- **Zurückholen** (DMS #976, ab Ablago 0.290.0): Mit `dms:sicherung-holen` dazu beantwortet das Paket die Aufträge `auflisten` (nur `*.dms-sicherung` im eigenen Zielordner, mit der `<name>.json` daneben, höchstens 150) und `holen` (die angeforderte Datei unverändert in Stücken bis 8 MB per `PUT /sicherungen/{name}/holen`). Am Ziel braucht es dafür nur Leserechte; fremde Pfade und Zugangsdaten gehören nie in die Antwort.
 - Ablauf, Ereignis, Lesen in Stücken und Rückmeldung beschreibt das Entwicklerhandbuch von Ablago unter [Sicherung außer Haus](https://help.ablago.app/entwickler/aktuell/pakete-code/#sicherung-ausser-haus).
 
 ## Ereignisse zu Mappen

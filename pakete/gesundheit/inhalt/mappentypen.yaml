@@ -80,6 +80,9 @@
       pflicht: true
       optionen: [Medikament, Physiotherapie, Operation, Reha, Psychotherapie, Hilfsmittel, Sonstiges]
     - { key: bezeichnung, label: Bezeichnung, typ: text, maxLen: 120, hilfe: "z. B. „Krankengymnastik 6 ×“ oder der Name des Medikaments", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Physio 6 ×” or the name of the medicine" } } }
+    # dms-registry #324: Nummer, die auf jeder Rechnung steht („Therapie 4711 für …“) – Ablago findet die Therapie darüber
+    # in Rechnungen wieder und schlägt sie unter „Gehört zu“ vor.
+    - { key: therapienummer, label: Therapienummer, typ: text, maxLen: 40, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Therapienummer, Therapie-Nr., Therapie Nr., Therapie] } }, hilfe: "Steht auf Verordnung und Rechnungen, z. B. „Therapie 2026-0815“ – Ablago findet die Therapie darüber in Rechnungen wieder", beschriftungen: { en: { label: "Therapy number", hilfe: "Printed on prescriptions and invoices, e.g. “Therapie 2026-0815” – Ablago uses it to find the treatment in invoices" } } }
     - { key: verordnet_von, label: Verordnet von, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, beschriftungen: { en: { label: "Prescribed by" } } }
     - { key: beginn, label: Von, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "From" } } }
     - { key: ende, label: Bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Until" } } }
@@ -91,6 +94,19 @@
       erkennung: { art: datum }
       hilfe: Die mitgelieferte Automatisierung erinnert 7 Tage vorher.
       frist: { vorlauf: 7, einheit: tage }
+    # dms-registry #324: Wiederkehrende Therapie – wie die Wartung im Paket Haus (turnus in Monaten, naechste_faellig).
+    - { key: turnus, label: Turnus (Monate), typ: zahl, min: 1, max: 120, nachkomma: 0, hilfe: "Alle wie viele Monate sich die Therapie wiederholt, z. B. 6 für halbjährlich", beschriftungen: { en: { label: "Interval (months)", hilfe: "Every how many months the treatment recurs, e.g. 6 for twice a year" } } }
+    - key: naechste_faellig
+      label: Nächste fällig
+      beschriftungen: { en: { label: "Next due", hilfe: "Last treatment plus interval. Enter again after each round. The included automation reminds you 30 days before, in time to book an appointment." } }
+      typ: datum
+      hilfe: "Letzte Behandlung plus Turnus. Nach jeder Runde neu eintragen. Die mitgelieferte Automatisierung erinnert 30 Tage vorher – rechtzeitig, um einen Termin zu vereinbaren."
+      frist: { vorlauf: 30, einheit: tage }
+    - key: verordnungen
+      label: Verordnungen
+      beschriftungen: { en: { label: "Prescriptions" } }
+      typ: tabelle
+      quelle: { typ: verordnung, feld: therapie, trefferliste: standard, neu: "+ Verordnung" }
     - key: status
       label: Status
       beschriftungen: { en: { label: "Status", optionen: { "geplant": "planned", "läuft": "ongoing", "abgeschlossen": "completed", "abgebrochen": "stopped" } } }
@@ -98,11 +114,32 @@
       standard: geplant
       optionen: [geplant, läuft, abgeschlossen, abgebrochen]
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [behandlungsfall, art, bezeichnung, verordnet_von, beginn, ende, einheiten, verordnung_bis, status], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [behandlungsfall, art, bezeichnung, therapienummer, verordnet_von, beginn, ende, einheiten, verordnung_bis, turnus, naechste_faellig, status, verordnungen], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [art, bezeichnung, behandlungsfall, beginn, status]
+
+# dms-registry #324: Verordnung als Teil der Therapie – mit Arzt, Datum, Anzahl und Terminen, wie sie auf Verordnung und
+# Heilmittelrechnung stehen („Verordnung vom …“, „Behandlung an folgenden Terminen …“). Erscheint nur an ihrer Therapie.
+- schluessel: verordnung
+  name: Verordnung
+  mehrzahl: Verordnungen
+  beschreibung: Eine Verordnung zu einer Therapie – mit Arzt, Datum, Anzahl der Behandlungen und Terminen. Gehört immer zu ihrer Therapie und erscheint nur dort.
+  beschriftungen: { en: { name: "Prescription", mehrzahl: "Prescriptions", beschreibung: "A prescription for a treatment – with doctor, date, number of sessions and appointments. Always belongs to its treatment and only appears there." } }
+  titelVorlage: "Verordnung vom {datum}"
+  gehoertZu: therapie
+  felder:
+    - { key: therapie, label: Therapie, typ: referenz, ziel: therapie, pflicht: true, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Treatment" } } }
+    - { key: verordnet_von, label: Verordnet von, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, hilfe: "Ärztin, Arzt oder Praxis, die verordnet hat", beschriftungen: { en: { label: "Prescribed by", hilfe: "Doctor or practice who prescribed it" } } }
+    - { key: datum, label: Datum, typ: datum, max: heute, erkennung: { art: datum, woerter: { vor: [Verordnung vom, Verordnungsdatum, ausgestellt am] } }, beschriftungen: { en: { label: "Date" } } }
+    - { key: einheiten, label: Anzahl Behandlungen, typ: zahl, min: 0, nachkomma: 0, erkennung: { woerter: { vor: [Anzahl der Behandlungen, Behandlungseinheiten, Verordnungsmenge] } }, beschriftungen: { en: { label: "Number of sessions" } } }
+    - { key: termine, label: Termine, typ: langtext, hilfe: "Ein Datum je Zeile, z. B. 16.02.2026 – so wie auf der Rechnung unter „Behandlung an folgenden Terminen“", beschriftungen: { en: { label: "Appointments", hilfe: "One date per line, e.g. 16.02.2026 – as listed on the invoice under the treatment dates" } } }
+    - { key: notiz, label: Notiz, typ: langtext, beschriftungen: { en: { label: "Note" } } }
+  register:
+    - { key: verordnung, name: Verordnung, art: felder, felder: [therapie, verordnet_von, datum, einheiten, termine, notiz], beschriftungen: { en: { name: "Prescription" } } }
+    - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
+  trefferliste: [datum, verordnet_von, einheiten]
 
 - schluessel: arbeitsunfaehigkeit
   name: Arbeitsunfähigkeit

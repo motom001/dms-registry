@@ -14,4 +14,7 @@
 - typ: befund
   werte: { art: Befund, datum: "2026-02-09", person_verweis: { beispiel: "basis:tom" }, praxis: { beispiel: "basis:praxis" }, behandlungsfall: { beispiel: ruecken_tom }, wichtig: true }
 - typ: therapie
-  werte: { behandlungsfall: { beispiel: ruecken_tom }, art: Physiotherapie, bezeichnung: Krankengymnastik 6 ×, beginn: "2026-02-16", einheiten: 6, status: läuft }
+  schluessel: kg_tom
+  werte: { behandlungsfall: { beispiel: ruecken_tom }, art: Physiotherapie, bezeichnung: Krankengymnastik 6 ×, therapienummer: "2026-0815", verordnet_von: { beispiel: "basis:praxis" }, beginn: "2026-02-16", einheiten: 6, turnus: 6, naechste_faellig: "2026-08-16", status: läuft }
+- typ: verordnung
+  werte: { therapie: { beispiel: kg_tom }, verordnet_von: { beispiel: "basis:praxis" }, datum: "2026-02-09", einheiten: 6, termine: "16.02.2026\n19.02.2026\n23.02.2026\n26.02.2026\n02.03.2026\n05.03.2026" }

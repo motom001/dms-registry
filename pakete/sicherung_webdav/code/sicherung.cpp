@@ -2,6 +2,9 @@
  * Sicherungsziel WebDAV (DMS-Paket-ABI 1, DMS #585): bringt jede Sicherung des DMS auf einen WebDAV-Speicher –
  * Nextcloud, viele NAS, viele Hoster – und prüft dort, dass sie heil angekommen ist.
  *
+ * Aktion dms:sicherung-holen (DMS #976): Auftrag „auflisten“ (Sicherungen im eigenen Zielordner mit ihrer <name>.json) und
+ * „holen“ (eine Sicherung unverändert in Stücken zurück an Ablago, PUT /sicherungen/{name}/holen) – siehe unten.
+ *
  * Ereignis sicherung.fertig { name, datei, groesse, sha256, beginn, format, schlank, verschluesselung }
  *   1. „läuft“ melden, Ordner anlegen (MKCOL, wo nötig)
  *   2. die verschlüsselte Sicherung in Stücken lesen (GET /sicherungen/{name}/datei) und in Teilen hochladen:
@@ -35,6 +38,7 @@
 
 #define DMS(name) __attribute__((import_module("dms"), import_name(#name)))
 DMS(api) int32_t dms_api(const char *json, int32_t len);
+DMS(api_binaer) int32_t dms_api_binaer(const char *json, int32_t len, const char *body, int32_t blen);
 DMS(netz) int32_t dms_netz(const char *json, int32_t len, const char *body, int32_t blen);
 DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
 DMS(antwort_lesen) int32_t dms_antwort_lesen(char *ziel, int32_t max);
@@ -194,10 +198,12 @@ struct Ziel {
   }
   std::string dateiUrl(const std::string &d) const { return ordnerUrl() + "/" + kodiere(d); }
   std::string uploadsUrl(const std::string &name) const { return adresse + "/remote.php/dav/uploads/" + kodiere(benutzer) + "/dms-" + kodiere(name); }
-  /** Ziel in Worten für das DMS (ohne Zugangsdaten). */
+  /** Ziel in Worten für das DMS (ohne Zugangsdaten – auch nicht, wenn jemand benutzer:passwort@ in die Adresse schreibt). */
   std::string text() const {
-    if (art == DATEIABLAGE) return "Nextcloud-Dateiablage " + adresse;
-    return std::string(art == NEXTCLOUD ? "Nextcloud " : "WebDAV ") + ordnerUrl();
+    std::string t = art == DATEIABLAGE ? "Nextcloud-Dateiablage " + adresse : std::string(art == NEXTCLOUD ? "Nextcloud " : "WebDAV ") + ordnerUrl();
+    size_t a = t.find("://"), at = a == std::string::npos ? a : t.find('@', a + 3), slash = a == std::string::npos ? a : t.find('/', a + 3);
+    if (at != std::string::npos && (slash == std::string::npos || at < slash)) t.erase(a + 3, at - a - 2);
+    return t;
   }
   std::string anmeldung() const {
     if (art == DATEIABLAGE) return freigabe.empty() ? "" : "Basic " + base64(freigabe + ":" + passwort);
@@ -621,6 +627,199 @@ static int verbindungTesten(const Json &e) {
   return 1;
 }
 
+/* ---------- Aktion dms:sicherung-holen (DMS #976): auflisten und zurückholen ---------- */
+
+static const std::string ENDUNG = ".dms-sicherung";
+/** So viele Einträge nimmt Ablago höchstens; das Ergebnis eines Aufrufs hat 64 KB. */
+static const size_t LISTE_MAX = 150;
+static const size_t ERGEBNIS_MAX = 60000;
+/** „auflisten“ hat 30 s; die <name>.json holt das Paket nur so lange. */
+static const double LISTE_BUDGET_MS = 20000;
+
+/** Name einer Sicherung, wie Ablago ihn annimmt: Buchstaben, Ziffern, _ . -, nicht mit Punkt am Anfang. */
+static bool gueltigerName(const std::string &n) {
+  if (n.empty() || n.size() > 120 || n[0] == '.') return false;
+  for (unsigned char c : n) if (!isalnum(c) && c != '_' && c != '.' && c != '-') return false;
+  return true;
+}
+static std::string dekodiere(const std::string &s) {
+  std::string r;
+  for (size_t i = 0; i < s.size(); i++) {
+    if (s[i] == '%' && i + 2 < s.size() && isxdigit((unsigned char)s[i + 1]) && isxdigit((unsigned char)s[i + 2])) { r += (char)strtol(s.substr(i + 1, 2).c_str(), nullptr, 16); i += 2; }
+    else r += s[i];
+  }
+  return r;
+}
+/** Pfad einer Adresse oder eines href, dekodiert, ohne Schrägstrich am Ende. */
+static std::string pfadVon(const std::string &u) {
+  std::string p = u;
+  size_t a = p.find("://");
+  if (a != std::string::npos) { size_t s = p.find('/', a + 3); p = s == std::string::npos ? "/" : p.substr(s); }
+  size_t q = p.find_first_of("?#");
+  if (q != std::string::npos) p.erase(q);
+  p = dekodiere(p);
+  while (p.size() > 1 && p.back() == '/') p.pop_back();
+  return p;
+}
+/** Lokaler Name eines XML-Tags ab '<' (ohne Präfix wie d: oder D:); leer bei </…>, <?…?> usw. */
+static std::string tagName(const std::string &x, size_t p) {
+  size_t e = p + 1;
+  while (e < x.size() && !isspace((unsigned char)x[e]) && x[e] != '>' && x[e] != '/') e++;
+  std::string n = x.substr(p + 1, e - p - 1);
+  if (n.empty() || !isalpha((unsigned char)n[0])) return "";
+  size_t k = n.find(':');
+  return k == std::string::npos ? n : n.substr(k + 1);
+}
+/** Text im ersten Element mit diesem lokalen Namen im Ausschnitt; false, wenn es fehlt. */
+static bool elementText(const std::string &x, const std::string &name, std::string &aus) {
+  for (size_t p = x.find('<'); p != std::string::npos; p = x.find('<', p + 1)) {
+    if (tagName(x, p) != name) continue;
+    size_t a = x.find('>', p);
+    if (a == std::string::npos || x[a - 1] == '/') { aus.clear(); return a != std::string::npos; }
+    size_t e = x.find('<', a);
+    if (e == std::string::npos) return false;
+    aus = x.substr(a + 1, e - a - 1);
+    return true;
+  }
+  return false;
+}
+
+static int listeFehler(const std::string &grund) {
+  log(2, "Auflisten: " + grund);
+  ergebnis(grund);
+  return 1;
+}
+
+/** Die schlanken Metadaten vom Ziel – nur die Felder, die Ablago braucht (es prüft sie selbst noch einmal). */
+static std::string metaAus(const std::string &text, const std::string &name, uint64_t groesse) {
+  if (text.empty() || text.size() > 8192) return "";
+  Json m = JsonLeser::lies(text.data(), text.size());
+  const Json &v = m["verschluesselung"];
+  if (m.art != Json::OBJEKT || m["datei"].text() != name + ENDUNG || m["groesse"].zahl(-1) != (double)groesse) return "";
+  std::string sha = m["sha256"].text(), beginn = m["beginn"].text();
+  if (sha.size() != 64 || beginn.empty() || beginn.size() > 40 || v.art != Json::OBJEKT) return "";
+  std::string verfahren = v["verfahren"].text(), finger = v["fingerabdruck"].text();
+  if (verfahren.size() > 200 || finger.size() > 200) return "";
+  return "{\"format\":" + zahl((uint64_t)m["format"].zahl(1)) + ",\"schlank\":true,\"datei\":" + jsonText(name + ENDUNG) + ",\"groesse\":" + zahl(groesse) +
+    ",\"sha256\":" + jsonText(sha) + ",\"beginn\":" + jsonText(beginn) + ",\"verschluesselung\":{\"verfahren\":" + jsonText(verfahren) + ",\"fingerabdruck\":" + jsonText(finger) + "}}";
+}
+
+/** Auftrag „auflisten“: PROPFIND Depth 1 im eigenen Zielordner, nur *.dms-sicherung direkt darin, neueste zuerst. */
+static int auflisten(const Json &e) {
+  Ziel z = zielAus(e);
+  if (!z.fehler.empty()) return listeFehler(z.fehler);
+  if (z.art == DATEIABLAGE)
+    return listeFehler("Eine Nextcloud-Dateiablage („Nur Hochladen“) lässt sich nicht auflisten und nicht lesen – Ablago kann Sicherungen von dort nicht zurückholen. Lade sie in der Nextcloud selbst herunter und lege sie mit ihrer .json in den Sicherungsordner.");
+  double start = jetztMs();
+  static const char *koerper = "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\"><d:prop><d:getcontentlength/><d:resourcetype/></d:prop></d:propfind>";
+  Antwort a = netz(z, "PROPFIND", z.ordnerUrl(), {{"depth", "1"}, {"content-type", "application/xml"}}, koerper, strlen(koerper));
+  std::string ziel = jsonText(z.text());
+  if (a.status == 404) { ergebnis("{\"ziel\":" + ziel + ",\"sicherungen\":[]}"); return 0; }  // Ordner (noch) nicht da: nichts am Ziel.
+  if (a.status != 207) return listeFehler(problem(z, "Auflisten", a).grund);
+  // Einträge: je <response> ein href und die Größe; nur Dateien direkt im eigenen Ordner.
+  const std::string ordner = pfadVon(z.ordnerUrl());
+  const std::string url = z.ordnerUrl();
+  const size_t schema = url.find("://");
+  const std::string herkunft = url.substr(0, std::min(url.size(), url.find('/', schema == std::string::npos ? 0 : schema + 3)));
+  std::vector<size_t> starts;
+  for (size_t p = a.text.find('<'); p != std::string::npos; p = a.text.find('<', p + 1))
+    if (tagName(a.text, p) == "response") starts.push_back(p);
+  std::vector<std::pair<std::string, uint64_t>> funde;
+  for (size_t i = 0; i < starts.size(); i++) {
+    std::string teil = a.text.substr(starts[i], (i + 1 < starts.size() ? starts[i + 1] : a.text.size()) - starts[i]), href, laenge, typ;
+    if (!elementText(teil, "href", href) || !elementText(teil, "getcontentlength", laenge)) continue;
+    if (elementText(teil, "resourcetype", typ) && typ.find("collection") != std::string::npos) continue;
+    if (href.find("://") != std::string::npos && href.compare(0, herkunft.size() + 1, herkunft + "/") != 0) continue;  // anderer Server
+    std::string pfad = pfadVon(href);
+    size_t s = pfad.find_last_of('/');
+    if (s == std::string::npos || pfad.substr(0, s) != (ordner == "/" ? "" : ordner)) continue;  // nicht im eigenen Ordner
+    std::string datei = pfad.substr(s + 1);
+    if (datei.size() <= ENDUNG.size() || datei.compare(datei.size() - ENDUNG.size(), ENDUNG.size(), ENDUNG) != 0) continue;
+    std::string name = datei.substr(0, datei.size() - ENDUNG.size());
+    if (!gueltigerName(name) || name.find("..") != std::string::npos) continue;
+    char *ende = nullptr;
+    unsigned long long g = strtoull(laenge.c_str(), &ende, 10);
+    if (laenge.empty() || (ende && *ende && !isspace((unsigned char)*ende))) continue;
+    bool doppelt = false;
+    for (auto &f : funde) doppelt = doppelt || f.first == name;
+    if (!doppelt) funde.push_back({ name, (uint64_t)g });
+  }
+  // Namen beginnen mit Datum und Uhrzeit: absteigend = neueste zuerst.
+  std::sort(funde.begin(), funde.end(), [](const std::pair<std::string, uint64_t> &x, const std::pair<std::string, uint64_t> &y) { return x.first > y.first; });
+  std::string liste;
+  size_t n = 0, ohneMeta = 0;
+  std::string kopf = "{\"ziel\":" + ziel + ",\"sicherungen\":[";
+  for (auto &f : funde) {
+    if (n >= LISTE_MAX) break;
+    std::string meta;
+    if (jetztMs() - start < LISTE_BUDGET_MS) {
+      Antwort m = netz(z, "GET", z.dateiUrl(f.first + ".json"), {});
+      if (m.status == 200) meta = metaAus(m.text, f.first, f.second);
+    }
+    if (meta.empty()) ohneMeta++;
+    std::string eintrag = "{\"name\":" + jsonText(f.first) + ",\"groesse\":" + zahl(f.second) + (meta.empty() ? "" : ",\"meta\":" + meta) + "}";
+    if (kopf.size() + liste.size() + eintrag.size() + 4 > ERGEBNIS_MAX) break;
+    liste += (n ? "," : "") + eintrag;
+    n++;
+  }
+  log(1, "Auflisten: " + zahl(n) + " Sicherungen am Ziel" + (ohneMeta ? " (" + zahl(ohneMeta) + " ohne lesbare .json)" : "") + ".");
+  ergebnis(kopf + liste + "]}");
+  return 0;
+}
+
+/** Auftrag „holen“: die Datei am Ziel ab versatz lesen (Range) und unverändert in Stücken an Ablago geben. */
+static int holen(const Json &e) {
+  Ziel z = zielAus(e);
+  if (!z.fehler.empty()) { ergebnis(z.fehler); return 1; }
+  std::string name = e["name"].text(), datei = e["datei"].text();
+  double v = e["versatz"].zahl(-1), g = e["groesse"].zahl(-1);
+  if (!gueltigerName(name) || name.find("..") != std::string::npos || datei != name + ENDUNG || v < 0 || g <= 0 || v > g || v != (double)(uint64_t)v || g != (double)(uint64_t)g) {
+    log(2, "Holen: ungültiger Auftrag.");
+    ergebnis("Ungültiger Auftrag zum Zurückholen (Name, Datei, Versatz oder Größe).");
+    return 1;
+  }
+  if (z.art == DATEIABLAGE) {
+    ergebnis("Eine Nextcloud-Dateiablage („Nur Hochladen“) lässt sich nicht lesen – Ablago kann die Sicherung von dort nicht zurückholen. Lade sie in der Nextcloud selbst herunter.");
+    return 1;
+  }
+  uint64_t versatz = (uint64_t)v, groesse = (uint64_t)g;
+  double start = jetztMs();
+  const std::string url = z.dateiUrl(datei);
+  while (versatz < groesse) {
+    uint64_t n = std::min(STUECK, groesse - versatz);
+    Antwort a = netz(z, "GET", url, {{"range", "bytes=" + zahl(versatz) + "-" + zahl(versatz + n - 1)}});
+    std::string stueck;
+    if (a.status == 206) stueck = std::move(a.text);
+    else if (a.status == 200 && a.text.size() == groesse) stueck = a.text.substr((size_t)versatz, (size_t)n);  // Server übergeht Range, Datei klein genug
+    else {
+      std::string grund = a.status == 200 || a.status == -3 ? "Das Ziel liefert keine Teile einer Datei (Range) – zurückholen geht dort nicht."
+        : a.status == 404 ? "Die Sicherung gibt es am Ziel nicht (mehr) (HTTP 404)." : problem(z, "Zurückholen", a).grund;
+      log(2, "Holen " + name + ": " + grund);
+      ergebnis(grund);
+      return 1;
+    }
+    if (stueck.size() != n) {
+      ergebnis("Das Ziel lieferte " + zahl(stueck.size()) + " statt " + zahl(n) + " Bytes – die Datei am Ziel passt nicht zur erwarteten Größe.");
+      return 1;
+    }
+    std::string q = "{\"methode\":\"PUT\",\"pfad\":" + jsonText("/sicherungen/" + name + "/holen?versatz=" + zahl(versatz)) + "}";
+    int s = dms_api_binaer(q.data(), (int32_t)q.size(), stueck.data(), (int32_t)stueck.size());
+    std::string t = antwort();
+    Json r = JsonLeser::lies(t.data(), t.size());
+    // 409: Ablago erwartet eine andere Stelle ({"fehler": …, "details": {"versatz": …}}) – dort weiter, aber nie im Kreis.
+    double erwartet = r["details"]["versatz"].zahl(r["versatz"].zahl(-1));
+    if (s == 409 && erwartet >= 0 && erwartet <= (double)groesse && (uint64_t)erwartet != versatz) { versatz = (uint64_t)erwartet; continue; }
+    if (s != 200 || r["versatz"].zahl(-1) < 0) {
+      ergebnis("Ablago nimmt das Stück nicht an (HTTP " + zahl((uint64_t)(s < 0 ? 0 : s)) + "): " + kurz(t, 200));
+      return 1;
+    }
+    versatz = (uint64_t)r["versatz"].zahl(0);
+    if (jetztMs() - start > BUDGET_MS) break;  // halbe Zeitgrenze: Ablago ruft mit dem neuen versatz gleich wieder auf
+  }
+  ergebnis("{\"versatz\":" + zahl(versatz) + "}");
+  return 0;
+}
+
 /* ---------- Exporte ---------- */
 
 static char *eingang = nullptr;
@@ -642,6 +841,13 @@ extern "C" __attribute__((export_name("dms_aktion"))) int32_t dms_aktion(char *j
   Json e = JsonLeser::lies(json, (size_t)len);
   std::string a = e["aktion"].text();
   if (a == "verbindung_testen") return verbindungTesten(e);
+  if (a == "dms:sicherung-holen") {
+    std::string auftrag = e["auftrag"].text();
+    if (auftrag == "auflisten") return auflisten(e);
+    if (auftrag == "holen") return holen(e);
+    ergebnis("Unbekannter Auftrag.");
+    return 1;
+  }
   log(2, "Unbekannte Aktion: " + kurz(a, 60));
   ergebnis("Unbekannte Aktion.");
   return 1;

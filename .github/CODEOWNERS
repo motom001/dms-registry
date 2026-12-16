@@ -20,6 +20,7 @@
 /werkzeuge/signieren.py  @motom001
 /.github/workflows/katalog.yml  @motom001
 /pakete/sicherung_webdav/  @motom001
+/pakete/sicherung_s3/  @motom001
 /pakete/sprache_fr/  @motom001
 /pakete/sprache_nl/  @motom001
 /pakete/sprache_es/  @motom001

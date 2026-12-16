@@ -371,6 +371,16 @@ class Einstellungen(unittest.TestCase):
         ohne = copy.deepcopy(c)
         ohne['rechte'] = {}
         self.assertTrue(any('sicherung.fertig gibt es nur mit' in f for f in self.paket(ohne, dms='>=0.142.0')))
+        # dms:sicherung-holen (DMS #976): ab 0.290.0, nur zusammen mit dms:sicherung-lesen.
+        holen = copy.deepcopy(c)
+        holen['rechte'] = {'schnittstellen': ['dms:sicherung-lesen', 'dms:sicherung-holen']}
+        self.assertEqual(self.paket(holen, dms='>=0.290.0'), [])
+        alt = self.paket(holen, dms='>=0.289.0')
+        self.assertTrue(any('dms:sicherung-holen kennt Ablago erst ab 0.290.0' in f for f in alt), alt)
+        allein = copy.deepcopy(holen)
+        allein['rechte'] = {'schnittstellen': ['dms:sicherung-holen']}
+        allein['ereignisse'] = []
+        self.assertTrue(any('dms:sicherung-holen gibt es nur zusammen mit dms:sicherung-lesen' in f for f in self.paket(allein, dms='>=0.290.0')))
 
     def test_mappen_ereignisse(self):
         # Ereignisse zu Mappen (DMS #670): ab 0.153.0, nur mit code.mappentypen (eigene, lesbare Typen) und umgekehrt.
