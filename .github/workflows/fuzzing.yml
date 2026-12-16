@@ -1,0 +1,55 @@
+# Fuzzing des gestalteten Satzes von HTML-Mails im Paket PDF/A (#317): litehtml und gumbo nativ mit libFuzzer,
+# AddressSanitizer und UndefinedBehaviorSanitizer (pakete/pdfa/tests/fuzz/fuzz.sh). Nur von Hand – kein Pflicht-Check
+# bei Pull Requests. Funde liegen danach als Artefakt „fuzz-funde“ am Lauf.
+name: Fuzzing PDF/A (HTML-Mails)
+
+on:
+  workflow_dispatch:
+    inputs:
+      minuten:
+        description: 'So lange fuzzen (Minuten)'
+        default: '10'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzzing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet --require-hashes -r werkzeuge/requirements.txt
+      # WASI-SDK, Bibliotheken und Schriften wie in „Pakete prüfen“; dazu litehtml nativ für das Fuzzing.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/dms-registry
+          key: fuzz-${{ hashFiles('werkzeuge/wasi-sdk.sh', 'pakete/pdfa/code/bauen.sh', 'pakete/pdfa/tests/fuzz/fuzz.sh', 'pakete/pdfa/code/patches/**') }}
+          restore-keys: fuzz-
+      - name: Paket bauen (Schriften nach code/daten/)
+        run: WASI_SDK=$(werkzeuge/wasi-sdk.sh) python3 werkzeuge/bauen.py pakete/pdfa
+      - name: libFuzzer installieren
+        run: sudo apt-get install -y -qq clang libclang-rt-dev zlib1g-dev >/dev/null
+      - name: Fundstücke (Regression)
+        run: pakete/pdfa/tests/fuzz/fuzz.sh --funde
+      - name: Fuzzing
+        env:
+          MINUTEN: ${{ inputs.minuten }}
+          AUSGABE: ${{ runner.temp }}/funde
+        run: |
+          case "$MINUTEN" in ''|*[!0-9]*) echo "::error::minuten muss eine Zahl sein"; exit 1 ;; esac
+          [ "$MINUTEN" -le 60 ] || { echo "::error::höchstens 60 Minuten"; exit 1; }
+          pakete/pdfa/tests/fuzz/fuzz.sh $((MINUTEN * 60))
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-funde
+          path: ${{ runner.temp }}/funde
+          if-no-files-found: ignore

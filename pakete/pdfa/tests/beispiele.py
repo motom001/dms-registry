@@ -6,6 +6,7 @@ Archivfassungen.
     python3 tests/beispiele.py erzeuge <ordner>      # Testdateien anlegen (je Datei ggf. <name>.woerter.json)
     python3 tests/beispiele.py vergleiche <ordner>   # Archivfassungen (<name>.pdfa.pdf) prüfen
     python3 tests/beispiele.py vergleichsbilder <ordner>   # Vergleichsbilder (tests/vergleich/) neu schreiben
+    python3 tests/beispiele.py htmlkorpus <ordner>   # Startkorpus für das Fuzzing des gestalteten Satzes (tests/fuzz/)
 
 Gestaltete HTML-Mails (dms-registry #144) vergleicht vergleiche() zusätzlich mit tests/vergleich/<mail>-<seite>.png: jede
 Seite in Graustufen mit 40 dpi, im Mittel höchstens VERGLEICH_MAX Grauwerte daneben (kleine Unterschiede der Kantenglättung
@@ -300,6 +301,17 @@ def hoch():
     return '<html><body><div style="height:5000000px">Oben in einem sehr hohen Block.</div></body></html>'
 
 
+def htmlkorpus(ordner: Path):
+    """Startkorpus für tests/fuzz/fuzz.sh (#317): das HTML der Test-Mails, je Datei eine Mail, dazu die Fundstücke."""
+    ordner.mkdir(parents=True, exist_ok=True)
+    for name, html in (('html', HTML), ('gestaltet', RECHNUNG), ('gestaltet-lang', newsletter_lang()), ('gestaltet-breit', breit()),
+                       ('gestaltet-tief', tief()), ('gestaltet-tabellen', tabellen_tief()), ('gestaltet-endtags', endtags()),
+                       ('gestaltet-hoch', hoch())):
+        (ordner / f'{name}.html').write_text(html, encoding='utf-8')
+    for fund in sorted((Path(__file__).parent / 'fuzz' / 'funde').glob('*')):
+        shutil.copy(fund, ordner / f'fund-{fund.name}')
+
+
 def mails(ordner: Path):
     """Die Test-E-Mails (alles erfunden): nur Standardbibliothek."""
     # Reine Text-Mail mit Zitat, langer Adresse und einem sehr langen Wort.
@@ -497,11 +509,13 @@ def vergleiche(ordner: Path) -> int:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3 or sys.argv[1] not in ('erzeuge', 'vergleiche', 'vergleichsbilder'):
+    if len(sys.argv) != 3 or sys.argv[1] not in ('erzeuge', 'vergleiche', 'vergleichsbilder', 'htmlkorpus'):
         print(__doc__)
         sys.exit(2)
     if sys.argv[1] == 'erzeuge':
         erzeuge(Path(sys.argv[2]))
+    elif sys.argv[1] == 'htmlkorpus':
+        htmlkorpus(Path(sys.argv[2]))
     elif sys.argv[1] == 'vergleichsbilder':
         vergleichsbilder(Path(sys.argv[2]))
     else:

@@ -1,0 +1,16 @@
+litehtml 0.9: ein leeres @import am Ende eines <style> las ein Zeichen vor dem Text (iStr[-1]); gefunden mit tests/fuzz/ (dms-registry #317).
+Neuere litehtml-Versionen haben einen neuen CSS-Leser und sind nicht betroffen.
+
+diff --git a/src/stylesheet.cpp b/src/stylesheet.cpp
+index 8c4b784..05c1b4a 100644
+--- a/src/stylesheet.cpp
++++ b/src/stylesheet.cpp
+@@ -147,7 +147,7 @@ void litehtml::css::parse_atrule(const string& text, const char* baseurl, const
+ 		int sPos = 7;
+ 		string iStr;
+ 		iStr = text.substr(sPos);
+-		if(iStr[iStr.length() - 1] == ';')
++		if(!iStr.empty() && iStr[iStr.length() - 1] == ';')
+ 		{
+ 			iStr.erase(iStr.length() - 1);
+ 		}
