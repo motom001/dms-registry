@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.3.0
+
+- **Anlagen-Trennblatt** (dms-registry #152, Ablago #998): Neue Einstellung **„Barcode für Anlagen“** (Vorgabe `ABLAGO-ANLAGE`). Ein Anlagen-Trennblatt beginnt eine Anlage zum Brief davor; mehrere hintereinander ergeben Anlage 1, 2, 3 … – zum Beispiel ein Werkstattbesuch: Zusammenfassung mit HU/AU-Protokoll, Arbeiten und Teilebestellung als Anlagen. Zum Ausdrucken: `vorlage/anlagen-trennblatt.pdf` (gestreifter Rand oben).
+- Ein Anlagen-Trennblatt am Anfang (ohne Brief davor) zählt wie ein normales Trennblatt; die Post bekommt den Hinweis „Anlagen-Trennblatt am Anfang – als neues Dokument behandelt“. Ein Anlagen-Trennblatt ohne Seiten dahinter fällt weg.
+- „Trennblatt behalten“ und „Leere Rückseite mit entfernen“ gelten für beide Blätter.
+- **Vorgabe für das Trennblatt jetzt `ABLAGO-TRENNEN`** statt `DMS-TRENNEN` (auch auf `vorlage/trennblatt.pdf`). Gesucht wird genau nach dem Wert in den Einstellungen: Wer `DMS-TRENNEN` eingestellt hat, behält ihn und seine Blätter.
+- Prüfung beim Speichern: Keiner der beiden Barcodes darf mit `DMS-ASN:` beginnen (Archivnummer-Aufkleber). Sind beide gleich, teilt das Paket ohne Anlagen und schreibt das ins Protokoll.
+- **Post aus dem E-Mail-Postfach teilt das Paket nie** (Ablago #999) – eine E-Mail bleibt eine Post. „E-Mail-Postfach“ steht deshalb nicht mehr unter „Nur Post aus diesen Kanälen“.
+- Neue Rechte: **Anlagen beim Teilen anlegen** (`dms:anlagen`) und **Hinweise an Mappen setzen** (`dms:hinweise`, nur für den Hinweis oben). Ablago-Version unverändert (0.286.0).
+
 ## 1.2.1
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.

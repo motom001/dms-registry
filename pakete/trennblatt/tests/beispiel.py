@@ -10,6 +10,17 @@ Legt an:
                            Seiten; jede Seite als Bild (300 dpi), leicht schief, grauer Hintergrund, Staub
   ohne-trennblatt.pdf      Brief A · Brief B (mit Aufkleber) – nichts zu teilen
   rueckseite-notiz.pdf     gescannt: Brief A · Trennblatt · Rückseite mit Bleistiftnotiz · Brief B – die Notiz bleibt
+
+Anlagen (dms-registry #152), A = Anlagen-Trennblatt, T = Trennblatt:
+  nur-hauptdokument.pdf    Brief mit zwei Seiten, kein Trennblatt – bleibt, wie er ist
+  werkstatt.pdf            Zusammenfassung · A · HU/AU-Protokoll · A · Arbeiten · A · Teilebestellung
+                           → ein Hauptdokument mit Anlage 1–3
+  werkstatt-a-am-ende.pdf  dasselbe mit einem A ganz am Ende (ohne Seiten dahinter – fällt weg)
+  zwei-mit-anlagen.pdf     Brief A · A · Anlage A1 · T · Brief B · A · Anlage B1 (Aufkleber) · A · Anlage B2
+  anfang-anlage.pdf        A · Brief A · A · Anlage A1 · T · Brief B – das erste A zählt wie ein T
+  anfang-anlage-ein-brief.pdf  A · Brief A – nichts zu teilen, nur ein Hinweis
+  werkstatt-gescannt.pdf   beidseitig gescannt: Zusammenfassung · A · leer · HU/AU (2 Seiten) · A · leer · Arbeiten ·
+                           T · leer · Brief B
 """
 import random
 import subprocess
@@ -20,7 +31,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER.parent / 'vorlage'))
 from pdf import A4, MM, Seite, code128b, schreibe  # noqa: E402
-from trennblatt import trennblatt  # noqa: E402
+from trennblatt import anlagen_trennblatt, trennblatt  # noqa: E402
 
 ASN = 'A-000123'
 
@@ -76,6 +87,38 @@ def gescannt_vorlage() -> list[Seite]:
     return [brief('Stadtwerke Beispiel', 'Jahresabrechnung Strom'), trennblatt(), leer(),
             brief('Versicherung Muster AG', 'Beitragsrechnung', asn=ASN), trennblatt(), leer(),
             brief('Praxis Dr. Beispiel', 'Rechnung'), brief('Praxis Dr. Beispiel', 'Rechnung', seite=2)]
+
+
+def werkstatt() -> list[Seite]:
+    """Beispiel Werkstatt: ein Hauptdokument und drei Anlagen."""
+    w = 'Autohaus Beispiel GmbH'
+    return [brief(w, 'Zusammenfassung Ihres Werkstattbesuchs'), anlagen_trennblatt(),
+            brief('Prüfstelle Muster', 'Protokoll Hauptuntersuchung und Abgasuntersuchung'), anlagen_trennblatt(),
+            brief(w, 'Durchgeführte Arbeiten'), anlagen_trennblatt(),
+            brief(w, 'Teilebestellung')]
+
+
+def zwei_mit_anlagen() -> list[Seite]:
+    return [brief('Stadtwerke Beispiel', 'Jahresabrechnung Strom'), anlagen_trennblatt(),
+            brief('Stadtwerke Beispiel', 'Verbrauchsübersicht'), trennblatt(),
+            brief('Versicherung Muster AG', 'Beitragsrechnung'), anlagen_trennblatt(),
+            brief('Versicherung Muster AG', 'Versicherungsbedingungen', asn=ASN), anlagen_trennblatt(),
+            brief('Versicherung Muster AG', 'Produktinformationsblatt')]
+
+
+def anfang_anlage() -> list[Seite]:
+    return [anlagen_trennblatt(), brief('Stadtwerke Beispiel', 'Jahresabrechnung Strom'), anlagen_trennblatt(),
+            brief('Stadtwerke Beispiel', 'Verbrauchsübersicht'), trennblatt(),
+            brief('Versicherung Muster AG', 'Beitragsrechnung')]
+
+
+def werkstatt_gescannt_vorlage() -> list[Seite]:
+    w = 'Autohaus Beispiel GmbH'
+    hu = 'Protokoll Hauptuntersuchung und Abgasuntersuchung'
+    return [brief(w, 'Zusammenfassung Ihres Werkstattbesuchs'), anlagen_trennblatt(), leer(),
+            brief('Prüfstelle Muster', hu), brief('Prüfstelle Muster', hu, seite=2), anlagen_trennblatt(), leer(),
+            brief(w, 'Durchgeführte Arbeiten'), trennblatt(), leer(),
+            brief('Versicherung Muster AG', 'Beitragsrechnung')]
 
 
 def pgm(pfad: Path) -> tuple[int, int, bytes]:
@@ -135,6 +178,14 @@ def main():
     (ziel / 'sammelscan-gescannt.pdf').write_bytes(schreibe(scanne(gescannt_vorlage(), ziel), 'Sammelscan gescannt'))
     notiz_vorlage = [brief('Stadtwerke Beispiel', 'Jahresabrechnung Strom'), trennblatt(), notiz(), brief('Versicherung Muster AG', 'Beitragsrechnung')]
     (ziel / 'rueckseite-notiz.pdf').write_bytes(schreibe(scanne(notiz_vorlage, ziel), 'Rückseite mit Notiz'))
+    (ziel / 'nur-hauptdokument.pdf').write_bytes(schreibe(
+        [brief('Praxis Dr. Beispiel', 'Rechnung'), brief('Praxis Dr. Beispiel', 'Rechnung', seite=2)], 'Nur Hauptdokument'))
+    (ziel / 'werkstatt.pdf').write_bytes(schreibe(werkstatt(), 'Werkstatt'))
+    (ziel / 'werkstatt-a-am-ende.pdf').write_bytes(schreibe(werkstatt() + [anlagen_trennblatt()], 'Werkstatt, Anlagen-Trennblatt am Ende'))
+    (ziel / 'zwei-mit-anlagen.pdf').write_bytes(schreibe(zwei_mit_anlagen(), 'Zwei Briefe mit Anlagen'))
+    (ziel / 'anfang-anlage.pdf').write_bytes(schreibe(anfang_anlage(), 'Anfang mit Anlagen-Trennblatt'))
+    (ziel / 'anfang-anlage-ein-brief.pdf').write_bytes(schreibe(anfang_anlage()[:2], 'Anfang mit Anlagen-Trennblatt, ein Brief'))
+    (ziel / 'werkstatt-gescannt.pdf').write_bytes(schreibe(scanne(werkstatt_gescannt_vorlage(), ziel), 'Werkstatt gescannt'))
     print(ziel)
 
 

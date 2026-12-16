@@ -450,6 +450,10 @@ SCHNITTSTELLEN = {
     'dms:klassifizieren': ('Mappentyp vorschlagen („Wohin gehört das?“) – nur aus dem Anfang des Dokuments und der Liste der Mappentypen, die Ablago mitgibt (dms:klassifizieren)', 'recht-klassifizieren', 'Mappentyp vorschlagen'),
     # DMS #997, ab 0.255.0
     'dms:leerseiten': ('Markiert leere Seiten in neuer Post – löscht nichts; weggelassen werden sie erst, wenn jemand die Post in eine Mappe übernimmt (dms:leerseiten)', 'recht-leerseiten', 'Leerseiten markieren'),
+    # DMS #998, ab 0.264.0
+    'dms:anlagen': ('Legt beim Teilen einer Post Anlagen an – nur in den Posts, die dabei entstehen, an deren Dokument (z. B. für ein Trennblatt mit zweitem Barcode) (dms:anlagen)', 'recht-anlagen', 'Anlagen beim Teilen anlegen'),
+    # DMS #1034, ab 0.231.0
+    'dms:hinweise': ('Setzt Hinweise an Mappen, die es schreiben darf (z. B. „Die Positionen ergeben 118,40 €“) – nur Text, immer mit dem Namen des Pakets; Speichern hindern sie nie (dms:hinweise)', 'recht-hinweise', 'Hinweise an Mappen setzen'),
     'dms:archivfassung': ('Archivfassung (PDF/A) ablegen – das Paket liest Dokumente mit ihrem Volltext und den Wortpositionen und legt daneben ein durchsuchbares PDF/A ab; das Original bleibt unverändert, ändern, ersetzen oder löschen kann es nichts (dms:archivfassung)', 'recht-archivfassung', 'Archivfassung ablegen'),
 }
 # Kurze Namen der Dateitypen hinter dms:umwandeln, dms:volltext und dms:archivfassung (wie DATEITYP_NAMEN im DMS,

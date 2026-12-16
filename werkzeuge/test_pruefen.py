@@ -177,6 +177,21 @@ class Einstellungen(unittest.TestCase):
         fremd['rechte'] = {'lesen': ['basis:person'], 'dokumente': 'lesen', 'schnittstellen': ['dms:leerseiten']}
         self.assertTrue(any('dms:leerseiten braucht' in f for f in self.paket(fremd, dms='>=0.255.0')))
 
+    def test_schnittstelle_anlagen(self):
+        # dms:anlagen (DMS #998, Trennblatt #152): ab DMS 0.264.0, nur mit Post lesen und schreiben und Dokumente schreiben.
+        import copy
+        c = copy.deepcopy(GUELTIG)
+        c['rechte'] = {'lesen': ['dms:post'], 'schreiben': ['dms:post'], 'dokumente': 'schreiben', 'schnittstellen': ['dms:anlagen']}
+        self.assertEqual(self.paket(c, dms='>=0.264.0'), [])
+        alt = self.paket(c, dms='>=0.263.0')
+        self.assertTrue(any('dms:anlagen kennt das DMS erst ab 0.264.0' in f for f in alt), alt)
+        for rechte in ({'lesen': ['dms:post'], 'schreiben': ['dms:post'], 'dokumente': 'lesen'},
+                       {'lesen': ['dms:post'], 'dokumente': 'schreiben'},
+                       {'lesen': ['basis:person'], 'schreiben': ['basis:person'], 'dokumente': 'schreiben'}):
+            ohne = copy.deepcopy(c)
+            ohne['rechte'] = {**rechte, 'schnittstellen': ['dms:anlagen']}
+            self.assertTrue(any('dms:anlagen braucht' in f for f in self.paket(ohne, dms='>=0.264.0')), rechte)
+
     def test_schnittstelle_codes(self):
         # dms:codes (DMS #1723, Barcodes #294): ab DMS 0.337.0, nur mit Lesen von Mappen und Dokumenten.
         import copy

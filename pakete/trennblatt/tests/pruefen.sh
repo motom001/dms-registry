@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Alle Tests des Pakets: Modul bauen (mit Test des Barcode-Lesers), Beispiel-PDFs erzeugen, das Modul mit einer
-# Nachbildung des DMS laufen lassen und prüfen, ob vorlage/trennblatt.pdf zum Skript passt.
+# Nachbildung des DMS laufen lassen und prüfen, ob vorlage/trennblatt.pdf und vorlage/anlagen-trennblatt.pdf zum Skript passen.
 #
 #   pakete/trennblatt/tests/pruefen.sh
 #
@@ -17,8 +17,11 @@ python3 -B "$PAKET/tests/beispiel.py" "$TMP" >/dev/null
 node "$PAKET/tests/modul_test.mjs" "$TMP"
 
 python3 -B "$PAKET/vorlage/trennblatt.py" "$TMP/trennblatt.pdf" >/dev/null
-if ! cmp -s "$TMP/trennblatt.pdf" "$PAKET/vorlage/trennblatt.pdf"; then
-  echo "✗ vorlage/trennblatt.pdf passt nicht zu vorlage/trennblatt.py – neu erzeugen: python3 vorlage/trennblatt.py"
-  exit 1
-fi
-echo "✓ vorlage/trennblatt.pdf ist aktuell"
+python3 -B "$PAKET/vorlage/trennblatt.py" --anlage "$TMP/anlagen-trennblatt.pdf" >/dev/null
+for f in trennblatt.pdf anlagen-trennblatt.pdf; do
+  if ! cmp -s "$TMP/$f" "$PAKET/vorlage/$f"; then
+    echo "✗ vorlage/$f passt nicht zu vorlage/trennblatt.py – neu erzeugen: python3 vorlage/trennblatt.py (--anlage)"
+    exit 1
+  fi
+  echo "✓ vorlage/$f ist aktuell"
+done

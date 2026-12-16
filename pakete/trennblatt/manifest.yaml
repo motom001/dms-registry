@@ -2,8 +2,8 @@
 schema: 1
 id: trennblatt
 name: Trennblatt
-version: 1.2.1
-beschreibung: Teilt einen Stapel Briefe, die du in einem Rutsch gescannt hast, an ausgedruckten Trennblättern in einzelne Post auf; die Trennblätter fallen weg. Ein Aufkleber mit Archivnummer auf einem Brief trägt die Nummer gleich ein. Ohne Internet.
+version: 1.3.0
+beschreibung: Teilt einen Stapel Briefe, die du in einem Rutsch gescannt hast, an ausgedruckten Trennblättern in einzelne Post auf; ein Anlagen-Trennblatt macht die Seiten danach zur Anlage des Briefs davor. Ein Archivnummer-Aufkleber trägt die Nummer gleich ein. Ohne Internet.
 autor:
   name: Thomas Meissner
   github: motom001
@@ -13,17 +13,18 @@ kategorien: [post]
 symbol: scan-barcode
 kurzanleitung:
   de:
-    - Drucke das Trennblatt aus vorlage/trennblatt.pdf (A4, 100 %) ein paar Mal aus.
-    - Lege zwischen je zwei Briefe ein Trennblatt und scanne den ganzen Stapel in ein PDF.
-    - Bring das PDF wie jede Post in Ablago – über den Eingangsordner, das E-Mail-Postfach oder „+ Post“.
-    - Nach ein paar Sekunden ist jeder Brief eine eigene Post mit Stand „Neu“; die Trennblätter sind weg.
+    - Drucke das Trennblatt aus vorlage/trennblatt.pdf und das Anlagen-Trennblatt aus vorlage/anlagen-trennblatt.pdf (A4, 100 %) ein paar Mal aus.
+    - Lege zwischen je zwei Briefe ein Trennblatt und vor jede Anlage eines Briefs ein Anlagen-Trennblatt; scanne den ganzen Stapel in ein PDF.
+    - Bring das PDF wie jede Post in Ablago – über den Eingangsordner, „+ Post“, den Scanner, WebDAV oder die API. Post aus dem E-Mail-Postfach teilt das Paket nicht.
+    - Nach ein paar Sekunden ist jeder Brief eine eigene Post mit Stand „Neu“, seine Anlagen hängen als Anlage 1, 2, 3 daran; die Trennblätter sind weg.
   en:
-    - Print the separator sheet from vorlage/trennblatt.pdf (A4, 100 %) a few times.
-    - Put a separator sheet between every two letters and scan the whole stack into one PDF.
-    - Bring the PDF into Ablago like any post – via the inbox folder, the email mailbox or “+ Post”.
-    - After a few seconds every letter is a post of its own with status “New”; the separator sheets are gone.
+    - Print the separator sheet from vorlage/trennblatt.pdf and the attachment separator sheet from vorlage/anlagen-trennblatt.pdf (A4, 100 %) a few times.
+    - Put a separator sheet between every two letters and an attachment separator sheet in front of every attachment of a letter; scan the whole stack into one PDF.
+    - Bring the PDF into Ablago like any post – via the inbox folder, “+ Post”, the scanner, WebDAV or the API. Post from the email mailbox is never split.
+    - After a few seconds every letter is a post of its own with status “New”, its attachments hang on it as attachment 1, 2, 3; the separator sheets are gone.
 # 0.88.0: Paket-Läufer, Seite als Graustufenbild, PDF teilen per API (Post teilen), Archivnummer per API
 # 0.94.0: Recht nur für Post (dms:post in code.rechte)
+# 0.264.0: Anlagen beim Teilen (dms:anlagen), 0.231.0: Hinweise (dms:hinweise), 0.286.0: Prüfregel am Barcode
 dms: ">=0.286.0"
 inhalt: {}
 code:
@@ -36,6 +37,9 @@ code:
     lesen: ["dms:post"]
     schreiben: ["dms:post"]
     dokumente: schreiben  # Seiten als Bild lesen, PDF teilen, Archivnummer setzen
+    # dms:anlagen (Ablago #998): beim Teilen Anlagen anlegen, nur in den neuen Posts.
+    # dms:hinweise (Ablago #1034): Hinweis an der Post, wenn der Scan mit einem Anlagen-Trennblatt beginnt.
+    schnittstellen: ["dms:anlagen", "dms:hinweise"]
   netz: []
   einstellungen:
     - abschnitt: Trennblatt
@@ -44,26 +48,35 @@ code:
           name: Barcode auf dem Trennblatt
           typ: text
           pflicht: true
-          standard: DMS-TRENNEN
+          standard: ABLAGO-TRENNEN
           laenge_max: 40
-          muster: "[ -~]+"
-          meldung: Bitte nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie - oder _ – mehr steht in einem Code-128-Barcode nicht.
-          hilfe: Inhalt des Barcodes (Code 128), an dem das Paket teilt. Groß- und Kleinschreibung zählen nicht. Ein Trennblatt mit eigenem Inhalt erzeugt vorlage/trennblatt.py.
+          muster: "(?! *[Dd][Mm][Ss]-[Aa][Ss][Nn]:)[ -~]+"
+          meldung: Bitte nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie - oder _ – mehr steht in einem Code-128-Barcode nicht. „DMS-ASN:“ am Anfang gehört dem Archivnummer-Aufkleber.
+          hilfe: Inhalt des Barcodes (Code 128), an dem das Paket teilt – hier beginnt ein neuer Brief. Groß- und Kleinschreibung zählen nicht. Ein Trennblatt mit eigenem Inhalt erzeugt vorlage/trennblatt.py.
+        - schluessel: barcode_anlage
+          name: Barcode für Anlagen
+          typ: text
+          pflicht: true
+          standard: ABLAGO-ANLAGE
+          laenge_max: 40
+          muster: "(?! *[Dd][Mm][Ss]-[Aa][Ss][Nn]:)[ -~]+"
+          meldung: Bitte nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie - oder _ – mehr steht in einem Code-128-Barcode nicht. „DMS-ASN:“ am Anfang gehört dem Archivnummer-Aufkleber.
+          hilfe: Inhalt des Barcodes auf dem Anlagen-Trennblatt – die Seiten danach werden eine Anlage zum Brief davor (Anlage 1, 2, 3 …). Groß- und Kleinschreibung zählen nicht. Muss sich vom Barcode auf dem Trennblatt unterscheiden, sonst teilt das Paket ohne Anlagen. Ein Blatt mit eigenem Inhalt erzeugt vorlage/trennblatt.py --anlage.
         - schluessel: behalten
           name: Trennblatt behalten
           typ: janein
           standard: false
-          hilfe: Nein – die Trennblätter fallen weg. Ja – jedes Trennblatt bleibt als erste Seite der neuen Post.
+          hilfe: Nein – Trennblätter und Anlagen-Trennblätter fallen weg. Ja – jedes Trennblatt bleibt als erste Seite der neuen Post, jedes Anlagen-Trennblatt als erste Seite seiner Anlage.
         - schluessel: rueckseite
           name: Leere Rückseite mit entfernen
           typ: janein
           standard: true
-          hilfe: Beim beidseitigen Scan folgt auf jedes Trennblatt seine leere Rückseite. Ja – eine leere Seite direkt nach einem Trennblatt fällt mit weg (erkannt wie beim Paket Leerseiten, Stufe „vorsichtig“ – eine Bleistiftnotiz oder ein Stempel bleiben). Leere Seiten an anderen Stellen markiert das Paket Leerseiten.
+          hilfe: Beim beidseitigen Scan folgt auf jedes Trennblatt und Anlagen-Trennblatt seine leere Rückseite. Ja – eine leere Seite direkt nach einem der beiden fällt mit weg (erkannt wie beim Paket Leerseiten, Stufe „vorsichtig“ – eine Bleistiftnotiz oder ein Stempel bleiben). Leere Seiten an anderen Stellen markiert das Paket Leerseiten.
         - schluessel: kanaele
           name: Nur Post aus diesen Kanälen
           typ: mehrfachauswahl
-          optionen: [Eingangsordner, E-Mail-Postfach, Hochgeladen, Scan, WebDAV, API, Import]
-          hilfe: Leer – Post aus allen Kanälen. Geteilt wird nur neue Post mit genau einem PDF.
+          optionen: [Eingangsordner, Hochgeladen, Scan, WebDAV, API, Import]
+          hilfe: Leer – Post aus allen Kanälen. Geteilt wird nur neue Post mit genau einem PDF. Post aus dem E-Mail-Postfach teilt das Paket nie – eine E-Mail bleibt eine Post.
     - abschnitt: Archivnummer
       felder:
         - schluessel: archivnummer
