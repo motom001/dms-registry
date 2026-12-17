@@ -620,16 +620,20 @@ def pruefe_zeitraum(typen: list, dms_bereich: str) -> list[str]:
 DMS_ERKENNUNGSWOERTER_AB = (0, 335, 0)
 # Nur Überschriften (DMS #1901, ab 0.352.0): erkennung.ueberschrift an Auswahlfeldern (Mahnstufe).
 DMS_UEBERSCHRIFT_AB = (0, 352, 0)
+# Standard (DMS #1903, ab 0.352.0): erkennung.standard an Verweisfeldern – das Ja/Nein-Feld des Zieltyps (etwa „Standard
+# für Überweisungen“ am Konto), wenn: ein Auswahlfeld dieses Typs mit einer seiner Optionen.
+DMS_STANDARD_AB = (0, 352, 0)
 DMS_DATUM_MONAT_AB = (0, 336, 0)
 
 
 def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
     """erkennung.woerter passend zur Feldart und zu den Optionen; genauigkeit nur an Datumsfeldern; Mindestversionen."""
     fehler: list[str] = []
-    woerter = monat = ueberschrift = False
+    woerter = monat = ueberschrift = standard = False
     for t in typen:
         if not isinstance(t, dict):
             continue
+        felder = {g.get('key'): g for g in t.get('felder') or [] if isinstance(g, dict)}
         for f in t.get('felder') or []:
             if not isinstance(f, dict):
                 continue
@@ -646,6 +650,9 @@ def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
                     fehler.append(f'{wo}: erkennung.ueberschrift gibt es nur bei Feldart „auswahl“')
                 elif not ((e.get('woerter') or {}).get('jeOption') if isinstance(e.get('woerter'), dict) else None):
                     fehler.append(f'{wo}: erkennung.ueberschrift zählt nur Wörter aus woerter.jeOption – bitte welche angeben')
+            if isinstance(e, dict) and 'standard' in e:
+                standard = True
+                fehler += _pruefe_standard(wo, f, e['standard'], felder, typen)
             w = e.get('woerter') if isinstance(e, dict) else None
             if not isinstance(w, dict):
                 continue
@@ -662,13 +669,41 @@ def pruefe_woerter_und_genauigkeit(typen: list, dms_bereich: str) -> list[str]:
             for o in (je if isinstance(je, dict) else {}):
                 if o not in optionen:
                     fehler.append(f'{wo}: erkennung.woerter.jeOption nennt „{o}“, das ist keine Option des Felds')
-    ab = dms_untergrenze(dms_bereich) if (woerter or monat or ueberschrift) else None
+    ab = dms_untergrenze(dms_bereich) if (woerter or monat or ueberschrift or standard) else None
     if woerter and (ab is None or ab < DMS_ERKENNUNGSWOERTER_AB):
         fehler.append('mappentypen: erkennung.woerter kennt das DMS erst ab 0.335.0 – bitte dms: ">=0.335.0" angeben')
     if ueberschrift and (ab is None or ab < DMS_UEBERSCHRIFT_AB):
         fehler.append('mappentypen: erkennung.ueberschrift kennt das DMS erst ab 0.352.0 – bitte dms: ">=0.352.0" angeben')
     if monat and (ab is None or ab < DMS_DATUM_MONAT_AB):
         fehler.append('mappentypen: genauigkeit monat kennt das DMS erst ab 0.336.0 – bitte dms: ">=0.336.0" angeben')
+    if standard and (ab is None or ab < DMS_STANDARD_AB):
+        fehler.append('mappentypen: erkennung.standard kennt das DMS erst ab 0.352.0 – bitte dms: ">=0.352.0" angeben')
+    return fehler
+
+
+def _pruefe_standard(wo: str, f: dict, st: object, felder: dict, typen: list) -> list[str]:
+    """erkennung.standard: nur an Verweisfeldern mit einem Zieltyp; feld ist (im selben Paket prüfbar) dort ein Ja/Nein-Feld;
+    wenn nennt ein Auswahlfeld dieses Typs und eine seiner Optionen."""
+    if f.get('typ') != 'referenz':
+        return [f'{wo}: erkennung.standard gibt es nur an Verweisfeldern']
+    ziele = f.get('ziel') if isinstance(f.get('ziel'), list) else [f.get('ziel')]
+    if len(ziele) != 1 or not isinstance(ziele[0], str):
+        return [f'{wo}: erkennung.standard braucht genau einen Zieltyp (ziel)']
+    if not isinstance(st, dict):
+        return []
+    fehler: list[str] = []
+    ziel = next((t for t in typen if isinstance(t, dict) and t.get('schluessel') == ziele[0]), None)
+    if ziel is not None:
+        zf = next((g for g in ziel.get('felder') or [] if isinstance(g, dict) and g.get('key') == st.get('feld')), None)
+        if zf is None or zf.get('typ') != 'janein':
+            fehler.append(f'{wo}: erkennung.standard.feld „{st.get("feld")}“ ist kein Ja/Nein-Feld von „{ziele[0]}“')
+    wenn = st.get('wenn')
+    if isinstance(wenn, dict):
+        wf = felder.get(wenn.get('feld'))
+        if wf is None or wf.get('typ') != 'auswahl':
+            fehler.append(f'{wo}: erkennung.standard.wenn.feld „{wenn.get("feld")}“ ist kein Auswahlfeld dieses Mappentyps')
+        elif str(wenn.get('wert')) not in {str(o) for o in wf.get('optionen') or []}:
+            fehler.append(f'{wo}: erkennung.standard.wenn.wert „{wenn.get("wert")}“ ist keine Option von „{wenn.get("feld")}“')
     return fehler
 
 
