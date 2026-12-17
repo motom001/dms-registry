@@ -42,6 +42,7 @@ Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *
 
 - **Mahnstufe:** steht bei jeder Rechnung oben – bei einer Mahnung trägst du ein, wie weit es ist (Erinnerung, 1. oder 2. Mahnung, Inkasso).
 - **Konto:** Gehört die Rechnung zu einem Vertrag mit „Abbuchung von Konto“, schlägt Ablago dieses Konto vor (ab Version 1.9.1 des Pakets).
+- **Standardkonto:** Wird per Überweisung bezahlt, schlägt „Aus Dokument ausfüllen“ das Konto mit „Standard für Überweisungen“ vor (Paket Finanzen ab 3.6.0) – das der Person, an die die Rechnung geht, sonst das des Haushalts (ab Version 1.12.0 des Pakets).
 - **Status:** „offen – fällig am 15.11.2026“, „überfällig seit 01.11.2026“, „bezahlt am 09.11.2026“; bei Gutschriften „Gutschrift – noch nicht erhalten“ bzw. „Gutschrift erhalten am …“; bei Ausgangsrechnungen zählt der Zahlungseingang. Neu bei jeder Änderung und jeden Morgen über die mitgelieferte Automatisierung **„Rechnungen täglich prüfen“** (gleich eingeschaltet, änderbar unter Automatisierungen).
 - **Positionen:** Ist der Gesamtpreis leer, füllt das Paket Menge × Einzelpreis ein – was du selbst einträgst, bleibt. Mit Umsatzsteuersatz gelten die Preise netto, das Paket rechnet die Umsatzsteuer aus. Bei Arzt- und Zahnarztrechnungen stehen je Position auch Datum und Faktor (GOÄ/GOZ).
 - **Summenprüfung der Positionen:** Ergeben die Positionen (mit Umsatzsteuer) etwas anderes als der Betrag, steht an der Rechnung „Die Positionen ergeben 118,97 €, die Rechnung sagt 120,80 €.“ Bis 1 Cent je Position zählt als Rundung.

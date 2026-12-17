@@ -2026,6 +2026,31 @@ class Etappe15(unittest.TestCase):
         t[0]['felder'][0]['typ'] = 'text'
         self.assertTrue(any('nur bei Feldart' in x for x in pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
 
+    def test_standard(self):
+        """dms#1903: erkennung.standard nur an Verweisfeldern mit einem Ziel; feld Ja/Nein am Ziel, wenn eine Option; ab 0.352.0."""
+        konto = {'schluessel': 'konto', 'felder': [{'key': 'standard_ueberweisung', 'typ': 'janein'}]}
+        rechnung = {'schluessel': 'rechnung', 'felder': [
+            {'key': 'zahlweise', 'typ': 'auswahl', 'optionen': ['Überweisung', 'bar']},
+            {'key': 'konto', 'typ': 'referenz', 'ziel': 'konto',
+             'erkennung': {'standard': {'feld': 'standard_ueberweisung', 'wenn': {'feld': 'zahlweise', 'wert': 'Überweisung'}}}}]}
+        t = [konto, rechnung]
+        self.assertEqual(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0'), [])
+        self.assertTrue(any('0.352.0' in x for x in pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.351.0')))
+        # Ziel in einem anderen Paket: feld lässt sich hier nicht prüfen
+        self.assertEqual(pruefen.pruefe_woerter_und_genauigkeit([rechnung], '>=0.352.0'), [])
+        st = rechnung['felder'][1]['erkennung']['standard']
+        st['wenn']['wert'] = 'Karte'
+        st['feld'] = 'gibtsnicht'
+        f = '\n'.join(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0'))
+        self.assertIn('kein Ja/Nein-Feld', f)
+        self.assertIn('keine Option', f)
+        st['wenn']['feld'] = 'konto'
+        self.assertIn('kein Auswahlfeld', '\n'.join(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
+        rechnung['felder'][1]['ziel'] = ['konto', 'depot']
+        self.assertIn('genau einen Zieltyp', '\n'.join(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
+        rechnung['felder'][1]['typ'] = 'text'
+        self.assertIn('nur an Verweisfeldern', '\n'.join(pruefen.pruefe_woerter_und_genauigkeit(t, '>=0.352.0')))
+
     def test_vorbelegen_mehrere_ziele(self):
         """dms#1904: Ein Paar gilt für Zieltypen, die das Feld haben – wie im Kern; ein eigener Zieltyp ohne das Feld ist kein Fehler."""
         import copy

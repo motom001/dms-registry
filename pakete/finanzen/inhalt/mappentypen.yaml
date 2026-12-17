@@ -25,6 +25,9 @@
       optionen: [Girokonto, Sparkonto, Tagesgeld, Depot, Kreditkarte, Kredit, Bausparvertrag]
     # Im Betrieb ist der Inhaber die Firma (Organisation), privat eine oder mehrere Personen.
     - { key: inhaber_verweis, label: Inhaber, typ: referenz, ziel: ["basis:person", "basis:organisation"], mehrfach: true, verweisart: bezug, hilfe: "Wem das Konto gehört – beim Gemeinschaftskonto mehrere Personen, im Betrieb die Firma", beschriftungen: { en: { label: "Holder", hilfe: "Who owns the account – several people for a joint account, the company for a business" } } }
+    # dms#1903: Rechnungen und Bestellungen schlägt bei „Bezahlt per: Überweisung“ dieses Konto vor (erkennung.standard am Feld
+    # „Konto“). Ablago hält je Person und für den Haushalt einen Standard: Setzt man es hier, geht es an den anderen aus.
+    - { key: standard_ueberweisung, label: Standard für Überweisungen, typ: janein, hilfe: "Dieses Konto schlägt Ablago bei Rechnungen vor, die per Überweisung bezahlt werden – je Person und für den Haushalt eins", beschriftungen: { en: { label: "Default for transfers", hilfe: "Ablago suggests this account for invoices paid by bank transfer – one per person and one for the household" } } }
     - key: iban
       label: IBAN
       beschriftungen: { en: { label: "IBAN", hilfe: "Spaces allowed, e.g. DE89 3704 0044 0532 0130 00" } }
@@ -41,7 +44,7 @@
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo der Kontovertrag auf Papier liegt, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the paper account agreement is kept" } } }
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [bank, art, inhaber_verweis, iban, kontonummer, online_zugang, eroeffnet_am, gekuendigt_am, verbleib_original, notiz], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [bank, art, inhaber_verweis, standard_ueberweisung, iban, kontonummer, online_zugang, eroeffnet_am, gekuendigt_am, verbleib_original, notiz], beschriftungen: { en: { name: "General" } } }
     - { key: kontoauszuege, name: Kontoauszüge, art: verknuepfungen, quellen: [{ typ: kontoauszug, feld: konto }], beschriftungen: { en: { name: "Bank statements" } } }
     # #212: alles, was auf das Konto zeigt – Verträge über „Abbuchung von Konto“, Rechnungen über „Konto“, Kautionen. Hilft beim Kontowechsel.
     - { key: laeuft_ueber, name: "Was läuft über dieses Konto?", art: verknuepfungen, beschriftungen: { en: { name: "What runs through this account?" } } }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.6.0
+
+- **Standard für Überweisungen** (dms#1903): Neues Ja/Nein-Feld am Konto. Das Paket Rechnungen und Bestellungen schlägt bei „Bezahlt per: Überweisung“ dieses Konto vor – das der Person, an die der Brief geht, sonst das des Haushalts. Je Person und für den Haushalt gilt einer; dass Ablago ihn beim Setzen an den anderen Konten ausschaltet, kommt mit dem nächsten Ablago-Release nach 0.354.0.
+
 ## 3.5.1
 
 - **Steuernachweis erkennen** (dms-registry #337): „Woran man ihn erkennt“ nennt vorn Lohnsteuerbescheinigung, Zuwendungsbestätigung, Sammelbestätigung, „Bescheinigung für das Finanzamt“, „Bescheinigung über Beiträge“ und „Bescheinigung über haushaltsnahe …“ – solche Schreiben landen nicht mehr bei der Bescheinigung. Beim Konto heißt es „Kreditkartenvertrag“ statt „Kreditkarte“, damit eine Kreditkartenabrechnung kein Konto vorschlägt. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
