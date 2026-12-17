@@ -6,7 +6,7 @@ schema: 1
 id: finanzen
 name: Finanzen
 herausgeber: app.ablago
-version: 3.6.0
+version: 3.7.0
 beschreibung: Konten, Kontoauszüge samt Jahresbelegen der Bank (Entgeltaufstellung, Steuerbescheinigung), Freistellungsaufträge, Steuerjahre und Steuernachweise (Lohnsteuerbescheinigung, Beitragsbescheinigung, Spendenquittung …) an einem Ort – privat wie im Betrieb. Ablago legt die Unterlagen ab, es bucht nicht.
 autor:
   name: Thomas Meissner
@@ -27,7 +27,8 @@ kurzanleitung:
     - With “used for business”, the tax year also has VAT, trade tax and the annual accounts.
 # 0.285.0: Rundgänge und Tipps (dms-registry #132); darin enthalten Anzeige-Bedingungen mit Merkmal (beruflich) und frist.
 # 0.293.2: Texte der Rundgänge und Tipps in texte/<sprache>/entdecken.json (Ablago #1307)
-dms: ">=0.335.0"
+# 0.355.0: Aktion „Für die Steuer herunterladen“ (dialog dms:belege-zip, beschriftungen an Mappenaktionen, dms#2005)
+dms: ">=0.355.0"
 abhaengigkeiten:
   basis: ">=1.7.0"
 inhalt:
@@ -35,3 +36,13 @@ inhalt:
   sichten: inhalt/sichten.yaml
   tipps: inhalt/tipps.yaml
   wortlisten: inhalt/wortlisten.yaml
+# Aktion im Menü „Mappe“ (dms#2005): Ablago packt die Belege des Steuerjahrs (Register „Belege“) mit einer Übersicht
+# (CSV und PDF) in eine ZIP-Datei – ohne Code, mit dem Recht „herausgeben“ der Person wie beim Exportieren.
+mappenaktionen:
+  - schluessel: steuer_herunterladen
+    name: Für die Steuer herunterladen
+    beschreibung: Alle Belege dieses Jahrs mit Übersicht als ZIP-Datei – für den Steuerberater oder die eigene Steuererklärung
+    mappentypen: [steuerjahr]
+    rechte: [herausgeben]
+    dialog: dms:belege-zip
+    beschriftungen: { en: { name: "Download for your taxes", beschreibung: "All receipts of this year with an overview as a ZIP file – for your tax adviser or your own tax return" } }
