@@ -1,0 +1,10 @@
+# Mitgelieferte Automatisierung (Ablago #712, „Paket nach Zeitplan ausführen“ DMS #1082). Ablago macht daraus je
+# verbundener Person einen eigenen Abgleich (DMS #2166) – so bleibt der Kalender auch ohne Änderung aktuell, etwa wenn
+# Termine aus dem Zeitraum fallen oder neu hineinrücken. Uhrzeit und Tage kann der Admin ändern.
+- schluessel: naechtlich_abgleichen
+  name: Kalender nachts abgleichen
+  beschreibung: Jede Nacht gleicht das Paket die Kalender aller verbundenen Personen ab. Änderungen in Ablago kommen ohnehin nach ein paar Minuten an; der nächtliche Lauf hält den Zeitraum (30 Tage zurück, ein Jahr voraus) aktuell.
+  eingeschaltet: true
+  wenn: { art: zeitplan, uhrzeit: "03:00", tage: [1, 2, 3, 4, 5, 6, 7] }
+  dann:
+    - { art: paket, aufgabe: abgleich }

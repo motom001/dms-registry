@@ -1266,6 +1266,58 @@ class Angebote(unittest.TestCase):
 
 
 
+class Benutzereinstellungen(unittest.TestCase):
+    """Einstellungen je Benutzer und Aufträge je Person (Ablago #2163–#2166, Registry #361)."""
+
+    def be(self, **mehr):
+        return {
+            'name': 'Kalender',
+            'titelFeld': 'titel',
+            'einstellungen': [{'abschnitt': 'Verbindung', 'felder': [
+                {'schluessel': 'adresse', 'name': 'Adresse', 'typ': 'adresse', 'pflicht': True},
+                {'schluessel': 'kennwort', 'name': 'Kennwort', 'typ': 'geheim'},
+                {'schluessel': 'titel', 'name': 'Titel', 'typ': 'janein', 'standard': False},
+            ]}],
+            'aktionen': [{'schluessel': 'pruefen', 'name': 'Prüfen'}],
+            **mehr,
+        }
+
+    def fehler(self, code: dict, dms: str = '>=0.355.0') -> list[str]:
+        return pruefen.pruefe_benutzereinstellungen({'sprache': 'c', 'quelle': 'code/', 'rechte': {}, **code}, 'probe', set(), set(), dms)
+
+    def test_gueltig(self):
+        self.assertEqual(self.fehler({'benutzereinstellungen': self.be(), 'ereignisse': ['kalender.abgleich', 'kalender.aufraeumen']}), [])
+
+    def test_auftraege_nur_mit_benutzereinstellungen(self):
+        f = self.fehler({'ereignisse': ['kalender.abgleich']})
+        self.assertTrue(any('nur mit code.benutzereinstellungen' in x for x in f), f)
+        self.assertEqual(self.fehler({'ereignisse': ['zeitplan.ausgefuehrt']}), [])
+
+    def test_dms_version(self):
+        f = self.fehler({'benutzereinstellungen': self.be()}, '>=0.354.0')
+        self.assertTrue(any('erst ab 0.355.0' in x for x in f), f)
+
+    def test_keine_feldtypen_der_ablage(self):
+        be = self.be()
+        be['einstellungen'][0]['felder'].append({'schluessel': 'typ', 'name': 'Typ', 'typ': 'mappentyp'})
+        self.assertTrue(any('mappentyp gibt es je Benutzer nicht' in x for x in self.fehler({'benutzereinstellungen': be})))
+
+    def test_regeln_wie_einstellungen_mit_ort(self):
+        be = self.be()
+        be['einstellungen'][0]['felder'].append({'schluessel': 'zweite', 'name': 'Zweite', 'typ': 'adresse'})
+        be['einstellungen'][0]['felder'][1]['standard'] = 'x'
+        f = self.fehler({'benutzereinstellungen': be})
+        self.assertIn('code.benutzereinstellungen: höchstens eine Einstellung vom Typ adresse je Paket', f)
+        self.assertTrue(any(x.startswith('code.benutzereinstellungen/Verbindung/kennwort: geheim hat keine Vorgabe') for x in f), f)
+
+    def test_titelfeld_ist_janein(self):
+        f = self.fehler({'benutzereinstellungen': self.be(titelFeld='kennwort')})
+        self.assertTrue(any('titelFeld: „kennwort“ muss ein Ja/Nein-Feld' in x for x in f), f)
+
+    def test_paket_kalender(self):
+        self.assertEqual(pruefen.pruefe(WURZEL / 'pakete' / 'kalender_caldav', None), [])
+
+
 class Stufe(unittest.TestCase):
     """Widersprüche zur Stufe für „Was Ablago darf“ (Registry #234)."""
 

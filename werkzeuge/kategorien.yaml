@@ -13,6 +13,7 @@ kategorien:
   - { kennung: suche, de: Suche, en: Search }
   - { kennung: post, de: Post und Scannen, en: Mail and scanning }
   - { kennung: sicherung, de: Sicherung, en: Backup }
+  - { kennung: anbindungen, de: Anbindungen an andere Dienste, en: Connections to other services }
   - { kennung: entwickler, de: Für Entwickler, en: For developers }
 pakete:
   basis: [vorlagen]

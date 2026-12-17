@@ -310,6 +310,7 @@
     "symbol": {
       "description": "Optional (#98, #80 Stufe 2): Symbol im Katalog statt des Anfangsbuchstabens – Name eines Lucide-Symbols aus werkzeuge/symbole/ (REGELN.md, „Symbol“). Ein neues Symbol kommt nur über ein Issue dazu. Das DMS liest das Feld nicht.",
       "enum": [
+        "calendar-days",
         "car",
         "clipboard-check",
         "cloud-upload",
@@ -353,6 +354,7 @@
           "suche",
           "post",
           "sicherung",
+          "anbindungen",
           "entwickler"
         ]
       }
@@ -526,7 +528,9 @@
               "mappe.geloescht",
               "mappe.wiederhergestellt",
               "frist.erreicht",
-              "zeitplan.ausgefuehrt"
+              "zeitplan.ausgefuehrt",
+              "kalender.abgleich",
+              "kalender.aufraeumen"
             ]
           },
           "uniqueItems": true
@@ -718,6 +722,37 @@
               },
               "beschriftungen": { "$ref": "#/$defs/beschriftungen_aktion" }
             }
+          }
+        },
+        "benutzereinstellungen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "einstellungen"],
+          "description": "Ablago #2163, ab 0.355.0: Einstellungen, die jede Person für sich in Mein Konto → Schnittstellen einträgt (z. B. Zugangsdaten zum eigenen Kalender); ohne Feldtypen der Ablage, höchstens eine Adresse je Benutzer",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Name des Bereichs in Mein Konto" },
+            "hilfe": { "type": "string", "maxLength": 500 },
+            "beschriftungen": { "$ref": "#/$defs/beschriftungen_aktion" },
+            "einstellungen": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "oneOf": [{ "$ref": "#/$defs/abschnitt" }, { "$ref": "#/$defs/liste" }] }
+            },
+            "aktionen": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["schluessel", "name"],
+                "properties": {
+                  "schluessel": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,59}$" },
+                  "name": { "type": "string", "minLength": 1 },
+                  "hilfe": { "type": "string" },
+                  "beschriftungen": { "$ref": "#/$defs/beschriftungen_aktion" }
+                }
+              }
+            },
+            "titelFeld": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,59}$", "description": "Ablago #2165: Ja/Nein-Feld, mit dem die Person Titel und Mappennamen mitschicken lässt; ohne bekommt das Paket bei Terminen nie Titel" }
           }
         },
         "einstellungen_pruefen": {

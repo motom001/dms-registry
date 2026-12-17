@@ -1521,6 +1521,39 @@ def pruefe_einstellung_beschriftungen(b, wo: str, optionen: list | None = None, 
     return fehler
 
 
+# Einstellungen je Benutzer (Ablago #2163): keine Feldtypen der Ablage, keine Feldarten des Kerns.
+NICHT_JE_BENUTZER = ('mappentyp', 'feld', 'benutzer', 'rolle', 'sicht', *KERN_FELDARTEN)
+# Aufträge für eine Person (Ablago #2166): nur mit Einstellungen je Benutzer.
+JE_BENUTZER_EREIGNISSE = ('kalender.abgleich', 'kalender.aufraeumen')
+
+
+def pruefe_benutzereinstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_bereich: str = '') -> list[str]:
+    """code.benutzereinstellungen (Ablago #2163–#2166) über das Schema hinaus; dazu die Aufträge je Benutzer."""
+    fehler: list[str] = []
+    be = code.get('benutzereinstellungen')
+    je_benutzer = [e for e in code.get('ereignisse') or [] if e in JE_BENUTZER_EREIGNISSE]
+    if not isinstance(be, dict):
+        if je_benutzer:
+            fehler.append(f'code.ereignisse: {", ".join(je_benutzer)} gibt es nur mit code.benutzereinstellungen – der Auftrag läuft für eine Person')
+        return fehler
+    ab = dms_untergrenze(dms_bereich)
+    if ab is None or ab < DMS_BENUTZEREINSTELLUNGEN_AB:
+        v = version_text(DMS_BENUTZEREINSTELLUNGEN_AB)
+        fehler.append(f'code.benutzereinstellungen kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
+    abschnitte = [b for b in be.get('einstellungen') or [] if isinstance(b, dict)]
+    alle = [(b, f) for b in abschnitte for f in (b.get('felder') or []) if isinstance(f, dict)]
+    for _, f in alle:
+        if f.get('typ') in NICHT_JE_BENUTZER:
+            fehler.append(f'code.benutzereinstellungen/{f.get("schluessel")}: {f.get("typ")} gibt es je Benutzer nicht – das betrifft die Ablage, nicht die Person')
+    # Dieselben Regeln wie code.einstellungen; die Meldungen nennen den Ort je Benutzer.
+    innen = pruefe_einstellungen({'einstellungen': be.get('einstellungen'), 'aktionen': be.get('aktionen')}, paket_id, typen, abh, dms_bereich)
+    fehler += [x.replace('code.einstellungen', 'code.benutzereinstellungen').replace('code.aktionen', 'code.benutzereinstellungen.aktionen') for x in innen]
+    t = be.get('titelFeld')
+    if t is not None and not any(f.get('schluessel') == t and f.get('typ') == 'janein' and 'liste' not in b for b, f in alle):
+        fehler.append(f'code.benutzereinstellungen.titelFeld: „{t}“ muss ein Ja/Nein-Feld eines Abschnitts sein')
+    return fehler
+
+
 def pruefe_einstellungen(code: dict, paket_id: str, typen: set, abh: set, dms_bereich: str = '') -> list[str]:
     """Einstellungen und Aktionen im Manifest (code.einstellungen, code.aktionen) über das Schema hinaus."""
     fehler: list[str] = []
@@ -2295,6 +2328,7 @@ DMS_UMBAU_AB = (0, 243, 0)            # #1041 umbau im Manifest
 DMS_UMBAU_ZUORDNUNG_AB = (0, 248, 0)  # #1125 setzen mit Zeitraum, Auswahl/Text → Verweis über den Titel
 DMS_MAPPENAKTIONEN_AB = (0, 245, 0)   # #1039 mappenaktionen (oberste Ebene)
 DMS_ANGEBOTE_AB = (0, 339, 0)         # #1724 code.angebote (Angebote beim Ausfüllen)
+DMS_BENUTZEREINSTELLUNGEN_AB = (0, 355, 0)  # #2163–#2166 code.benutzereinstellungen, kalender.abgleich, kalender.aufraeumen
 AKTION_RECHTE = ('lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben')
 KERN_DIALOGE = ('dms:vorlage',)
 FELDART_AB = {'zeitraum': DMS_FELDARTEN_AB, 'prozent': DMS_FELDARTEN_AB, 'tabelle': DMS_TABELLE_AB,
@@ -3071,6 +3105,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
 
     if isinstance(m.get('code'), dict):
         fehler += pruefe_einstellungen(m['code'], str(m.get('id')), typen, abh, str(m.get('dms', '')))
+        fehler += pruefe_benutzereinstellungen(m['code'], str(m.get('id')), typen, abh, str(m.get('dms', '')))
         fehler += pruefe_rechte(m['code'], str(m.get('dms', '')))
         fehler += pruefe_mappentypen(m['code'], str(m.get('id')), typen, str(m.get('dms', '')))
     # Stufe für „Was Ablago darf“ (motom001/dms#1562, Registry #234): Ablago leitet sie aus dem Manifest ab
@@ -3104,7 +3139,9 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             # Netz ohne Ziele (Registry #234): Das Modul ruft dms.netz*, das Manifest nennt aber weder code.netz noch eine
             # Dienst-Adresse – Ablago führt es als „nur hier“ und würde jeden Aufruf ablehnen.
             netzrufe = sorted(wasm.dms_importe(modul.read_bytes()) & {'netz', 'netz_strom', 'netz_weiter'})
-            if netzrufe and not (m['code'].get('netz') or [f for b in m['code'].get('einstellungen') or [] if isinstance(b, dict)
+            # Adresse je Benutzer (Ablago #2164) zählt wie eine Dienst-Adresse.
+            je_benutzer = (m['code'].get('benutzereinstellungen') or {}).get('einstellungen') if isinstance(m['code'].get('benutzereinstellungen'), dict) else None
+            if netzrufe and not (m['code'].get('netz') or [f for b in [*(m['code'].get('einstellungen') or []), *(je_benutzer or [])] if isinstance(b, dict)
                                                          for f in (b.get('felder') or []) if isinstance(f, dict) and f.get('typ') == 'adresse']):
                 fehler.append(f'code/modul.wasm: nutzt {", ".join(netzrufe)}, aber code.netz nennt keine Ziele und es gibt keine Dienst-Adresse – '
                               'bitte die Adressen in code.netz angeben')
