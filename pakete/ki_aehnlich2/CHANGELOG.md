@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.1.0
+
+- **Ohne Kopf** (DMS #1712): Das Paket rechnet mit dem Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile (`textOhneKopf`), beim Ereignis wie bei „Wohin gehört das?“. Offline am Satz „Lebensläufe“: „Wohin gehört das?“ 60,3 → 63,4 %, Suche Top 5 74,6 → 86,0 %, mit 200 Kontoauszügen fälschlich Kontoauszug 16 → 13 (README, Messung).
+- Neue Modellkennung `…-ohne-kopf`: Ablago rechnet die Vektoren des Bestands einmal neu.
+- Braucht Ablago ab 0.355.0.
+
 ## 1.0.2
 
 - Nur Doku: Der Satz „Lebensläufe“ liegt jetzt öffentlich in motom001/dms-grundlagen (Ordner `demodaten/`); Verweis und Beispielpfad angepasst.
