@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.7.0
+
+- **Für die Steuer herunterladen** (dms#2005): Am Steuerjahr im Menü „Mappe“ – alle Belege des Jahrs als eine ZIP-Datei mit Übersicht, je Art ein Ordner. Auf Englisch heißt die Aktion „Download for your taxes“. Braucht Ablago ab 0.355.0.
+
 ## 3.6.0
 
 - **Standard für Überweisungen** (dms#1903): Neues Ja/Nein-Feld am Konto. Das Paket Rechnungen und Bestellungen schlägt bei „Bezahlt per: Überweisung“ dieses Konto vor – das der Person, an die der Brief geht, sonst das des Haushalts. Je Person und für den Haushalt gilt einer; dass Ablago ihn beim Setzen an den anderen Konten ausschaltet, kommt mit dem nächsten Ablago-Release nach 0.354.0.

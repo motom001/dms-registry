@@ -2435,7 +2435,8 @@ DMS_UMBAU_ZUORDNUNG_AB = (0, 248, 0)  # #1125 setzen mit Zeitraum, Auswahl/Text 
 DMS_MAPPENAKTIONEN_AB = (0, 245, 0)   # #1039 mappenaktionen (oberste Ebene)
 DMS_ANGEBOTE_AB = (0, 339, 0)         # #1724 code.angebote (Angebote beim Ausfüllen)
 AKTION_RECHTE = ('lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben')
-KERN_DIALOGE = ('dms:vorlage',)
+KERN_DIALOGE = ('dms:vorlage', 'dms:belege-zip')
+DMS_BELEGE_ZIP_AB = (0, 355, 0)         # dms#2005 dialog dms:belege-zip und mappenaktionen[].beschriftungen
 FELDART_AB = {'zeitraum': DMS_FELDARTEN_AB, 'prozent': DMS_FELDARTEN_AB, 'tabelle': DMS_TABELLE_AB,
               'zusammengesetzt': DMS_ZUSAMMENGESETZT_AB}
 # Operatoren je Feldart in Bedingungen – wie OPERATOREN_JE_ART in shared/src/sichten.ts.
@@ -2797,8 +2798,16 @@ def pruefe_etappe15(ordner: Path, m: dict, typen: list, vorgaben: list, beispiel
         dialog = a.get('dialog')
         if dialog is None and not code:
             fehler.append(f'{wo}: Ohne Code (code:) geht nur eine Aktion mit dialog ({", ".join(KERN_DIALOGE)})')
-        if dialog is not None and ('dokument_hinzufuegen' not in aktion_rechte or any(r not in ('dokument_hinzufuegen', 'herausgeben') for r in aktion_rechte)):
+        if dialog is not None and dialog not in KERN_DIALOGE:
+            fehler.append(f'{wo}: dialog „{dialog}“ gibt es nicht (möglich: {", ".join(KERN_DIALOGE)})')
+        elif dialog == 'dms:vorlage' and ('dokument_hinzufuegen' not in aktion_rechte or any(r not in ('dokument_hinzufuegen', 'herausgeben') for r in aktion_rechte)):
             fehler.append(f'{wo}: dialog dms:vorlage braucht das Recht dokument_hinzufuegen (dazu höchstens herausgeben)')
+        elif dialog == 'dms:belege-zip':
+            braucht(DMS_BELEGE_ZIP_AB, 'dialog dms:belege-zip')
+            if 'herausgeben' not in aktion_rechte or any(r not in ('herausgeben', 'lesen') for r in aktion_rechte):
+                fehler.append(f'{wo}: dialog dms:belege-zip braucht das Recht herausgeben (dazu höchstens lesen)')
+        if a.get('beschriftungen') is not None:
+            braucht(DMS_BELEGE_ZIP_AB, 'mappenaktionen mit beschriftungen')
         for v in [str(x) for x in a.get('mappentypen') or []] + anlegen:
             p, k = (v.split(':', 1) if ':' in v else (pid, v))
             if p == pid and k not in eigene:
