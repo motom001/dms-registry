@@ -68,7 +68,7 @@ pruefe('ohne Art: langer Text gilt als Dokument', kos(vektor(lang).vektor, vekto
 
 // 4. Modellabfrage ohne Text: Kennung und Schwelle, ohne das Modell zu laden.
 const leer = vektor('');
-pruefe('Modellabfrage ohne Text', leer.modell === 'multilingual-e5-small/384-int8-256' && leer.schwelle === 0.85 && !leer.vektor && leer.ms < 50, `${leer.ms} ms`);
+pruefe('Modellabfrage ohne Text', leer.modell === 'multilingual-e5-small/384-int8-256-ohne-kopf' && leer.schwelle === 0.85 && !leer.vektor && leer.ms < 50, `${leer.ms} ms`);
 
 // 5. Ereignis volltext.fertig: Volltext holen, Vektor speichern.
 const id = '0f0e0d0c-0b0a-4908-8706-050403020100';
@@ -76,6 +76,18 @@ const ev = lauf({ art: 'volltext.fertig', daten: { dokument: id } }, {
   ereignis: true,
   api: (q2) => q2.methode === 'GET' ? [200, JSON.stringify({ text: 'Rechnung über die Wartung der Gastherme' })] : [200, '{}'],
 });
+// Text ohne Kopf (DMS #1712): Mit textOhneKopf in der Antwort zählt er, beim Ereignis wie bei der Aktion.
+const ev2 = lauf({ art: 'volltext.fertig', daten: { dokument: id } }, {
+  ereignis: true,
+  api: (q2) => q2.methode === 'GET' ? [200, JSON.stringify({ text: 'Beispiel GmbH · Weg 1\nRechnung über die Wartung der Gastherme', textOhneKopf: 'Rechnung über die Wartung der Gastherme' })] : [200, '{}'],
+});
+const put2 = ev2.aufrufe.find((a) => a.methode === 'PUT');
+pruefe('volltext.fertig fragt nach dem Text ohne Kopf', ev2.aufrufe[0]?.pfad === `/dokumente/${id}/volltext?fuer=vektor`, ev2.aufrufe[0]?.pfad);
+pruefe('volltext.fertig rechnet mit textOhneKopf', kos(put2.body.vektor, vektor('Rechnung über die Wartung der Gastherme', 'dokument').vektor) > 0.9999);
+const mitKopf = { ...lauf({ aktion: 'dms:vektor', text: 'Beispiel GmbH · Weg 1\nWartung der Gastherme', art: 'dokument', textOhneKopf: 'Wartung der Gastherme' }) };
+pruefe('dms:vektor (Dokument) rechnet mit textOhneKopf', kos(JSON.parse(mitKopf.ergebnis).vektor, vektor('Wartung der Gastherme', 'dokument').vektor) > 0.9999);
+const sucheMit = JSON.parse(lauf({ aktion: 'dms:vektor', text: 'Gastherme', art: 'suche', textOhneKopf: 'anders' }).ergebnis).vektor;
+pruefe('dms:vektor (Suche) nimmt nie textOhneKopf', kos(sucheMit, vektor('Gastherme', 'suche').vektor) > 0.9999);
 const put = ev.aufrufe.find((a) => a.methode === 'PUT');
 pruefe('volltext.fertig speichert einen Vektor mit 384 Werten', ev.code === 0 && put?.pfad === `/dokumente/${id}/vektor` && put.body.vektor.length === 384 && put.body.modell === leer.modell, ev.ergebnis);
 pruefe('volltext.fertig rechnet als Dokument', kos(put.body.vektor, vektor('Rechnung über die Wartung der Gastherme', 'dokument').vektor) > 0.9999);
