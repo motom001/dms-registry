@@ -253,6 +253,10 @@ DMS_ENTDECKEN_TEXTE_AB = (0, 293, 2)
 DMS_TIPP_HANDBUCH_AB = (0, 305, 0)
 DMS_PAKETREITER_AB = (0, 286, 0)
 DMS_PAKETDATEN_AB = (0, 287, 0)
+# Eigene Wenn-Karten aus Paketen (Ablago #1318): code.wenn_karten
+DMS_WENN_KARTEN_AB = (0, 355, 0)
+# Namen, die in Automatisierungen schon Platzhalter sind – ein Wert einer Wenn-Karte darf sie nicht überdecken.
+WENN_RESERVIERT = ('heute', 'automatisierung', 'zeitpunkt', 'titel', 'mappentyp', 'datum', 'tage', 'benutzer', 'paket')
 KERN_FELDARTEN = ('ki_mappentypen', 'fragen_grenzen', 'erkennung_standard', 'mappenaktionen')
 
 
@@ -417,6 +421,7 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
     if adressen and vor_antworten:
         fehler.append('code.einstellungen: Einstellungen vom Typ adresse kennt das DMS erst ab 0.124.0 – bitte dms: ">=0.124.0" angeben')
     fehler += pruefe_paketreiter(code, ab)
+    fehler += pruefe_wenn_karten(code, ab)
     # Einrichtung und Nachweise lesen (DMS #1054, ab 0.287.0): nie zusammen mit Netz – weder code.netz noch Dienst-Adresse.
     paketdaten = [k for k in ('einrichtung', 'nachweise') if rechte.get(k)]
     if paketdaten:
@@ -460,6 +465,33 @@ def pruefe_paketreiter(code: dict, ab: tuple[int, ...] | None) -> list[str]:
         if ab is None or ab < DMS_PAKETDATEN_AB:
             v = version_text(DMS_PAKETDATEN_AB)
             fehler.append(f'code.karten kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
+    return fehler
+
+
+def pruefe_wenn_karten(code: dict, ab: tuple[int, ...] | None) -> list[str]:
+    """code.wenn_karten (Ablago #1318): Schlüssel und Werte nicht doppelt, keine festen Platzhalter, nur lesbare Mappentypen."""
+    karten = [k for k in code.get('wenn_karten') or [] if isinstance(k, dict)]
+    if not karten:
+        return []
+    fehler: list[str] = []
+    rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
+    lesen = set(rechte.get('lesen') or []) | set(rechte.get('schreiben') or [])
+    schluessel = [k.get('schluessel') for k in karten]
+    for s in sorted({x for x in schluessel if schluessel.count(x) > 1}, key=str):
+        fehler.append(f'code.wenn_karten: Den Schlüssel „{s}“ gibt es doppelt')
+    for k in karten:
+        wo = f'code.wenn_karten „{k.get("schluessel")}“'
+        werte = [w.get('schluessel') for w in k.get('werte') or [] if isinstance(w, dict)]
+        for s in sorted({x for x in werte if werte.count(x) > 1}, key=str):
+            fehler.append(f'{wo}: Den Wert „{s}“ gibt es doppelt')
+        for s in sorted({x for x in werte if x in WENN_RESERVIERT}, key=str):
+            fehler.append(f'{wo}: „{s}“ ist schon ein fester Platzhalter in Automatisierungen – bitte einen anderen Schlüssel')
+        for t in k.get('mappentypen') or []:
+            if t == '*' or not ({t, t.split(':')[-1], '*'} & lesen):
+                fehler.append(f'{wo}: Den Mappentyp „{t}“ muss das Paket lesen dürfen (code.rechte), und „*“ geht nicht')
+    if ab is None or ab < DMS_WENN_KARTEN_AB:
+        v = version_text(DMS_WENN_KARTEN_AB)
+        fehler.append(f'code.wenn_karten kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     return fehler
 
 
