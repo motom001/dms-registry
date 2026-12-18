@@ -151,6 +151,9 @@ DMS_LEERSEITEN_AB = (0, 255, 0)
 DMS_ANLAGEN_AB = (0, 264, 0)
 # Schnittstelle dms:codes (QR-Codes und Strichcodes eines Dokuments, DMS #1723): ab 0.337.0.
 DMS_CODES_AB = (0, 337, 0)
+# Schnittstelle dms:nach-aussen („URL aufrufen“ und „E-Mail senden“, DMS #1564): ab 0.355.0, nur das Paket nach_aussen.
+DMS_NACH_AUSSEN_AB = (0, 355, 0)
+NACH_AUSSEN_PAKET = 'nach_aussen'
 # Ansicht unter der Ansicht einer Abhängigkeit (eltern: "basis:fristen") und Ordner ohne typen (DMS #1517, #1518), ab 0.341.0.
 DMS_ORDNER_AB = (0, 341, 0)
 # Wortlisten (inhalt.wortlisten, DMS #356): gleichbedeutende Wörter für die Suche, ab DMS 0.127.0.
@@ -316,6 +319,10 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
             fehler.append('code.rechte.schnittstellen: dms:anlagen braucht code.rechte.lesen und code.rechte.schreiben mit dms:post (oder „*“) und code.rechte.dokumente: schreiben – Anlagen entstehen nur beim Teilen einer Post')
         if ab is None or ab < DMS_ANLAGEN_AB:
             fehler.append('code.rechte.schnittstellen: dms:anlagen kennt das DMS erst ab 0.264.0 – bitte dms: ">=0.264.0" angeben')
+    # dms:nach-aussen (DMS #1564): ab 0.355.0; welches Paket sie nennen darf, prüft pruefe_nach_aussen.
+    if 'dms:nach-aussen' in (rechte.get('schnittstellen') or []) and (ab is None or ab < DMS_NACH_AUSSEN_AB):
+        v = version_text(DMS_NACH_AUSSEN_AB)
+        fehler.append(f'code.rechte.schnittstellen: dms:nach-aussen kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     # dms:codes (DMS #1723): ab 0.337.0; das Paket liest die Seitenbilder selbst – braucht Lesen von Mappen und Dokumenten.
     if 'dms:codes' in (rechte.get('schnittstellen') or []):
         if rechte.get('dokumente', 'keine') == 'keine' or not (rechte.get('lesen') or []):
@@ -456,6 +463,14 @@ def pruefe_paketreiter(code: dict, ab: tuple[int, ...] | None) -> list[str]:
             v = version_text(DMS_PAKETDATEN_AB)
             fehler.append(f'code.karten kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     return fehler
+
+
+def pruefe_nach_aussen(code: dict, paket_id: str) -> list[str]:
+    """dms:nach-aussen (DMS #1564): „URL aufrufen“ und „E-Mail senden“ schaltet nur das offizielle Paket nach_aussen frei."""
+    rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
+    if 'dms:nach-aussen' in (rechte.get('schnittstellen') or []) and paket_id != NACH_AUSSEN_PAKET:
+        return [f'code.rechte.schnittstellen: dms:nach-aussen gibt es nur im Paket {NACH_AUSSEN_PAKET} – Ablago installiert kein anderes Paket damit']
+    return []
 
 
 def pruefe_mappentypen(code: dict, paket_id: str, typen: set, dms_bereich: str) -> list[str]:
@@ -3072,6 +3087,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     if isinstance(m.get('code'), dict):
         fehler += pruefe_einstellungen(m['code'], str(m.get('id')), typen, abh, str(m.get('dms', '')))
         fehler += pruefe_rechte(m['code'], str(m.get('dms', '')))
+        fehler += pruefe_nach_aussen(m['code'], str(m.get('id')))
         fehler += pruefe_mappentypen(m['code'], str(m.get('id')), typen, str(m.get('dms', '')))
     # Stufe für „Was Ablago darf“ (motom001/dms#1562, Registry #234): Ablago leitet sie aus dem Manifest ab
     # (werkzeuge/katalog.py paket_stufe). Widersprüche lehnt die Prüfung ab, damit Katalog und Ablago dasselbe sagen.
