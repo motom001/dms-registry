@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.16.0
+
+- **Nächste SP springt nicht mehr weg** (dms-registry #365): „Nächste Sicherheitsprüfung“ steht wie „Nächste HU“ als Monat und Jahr und ist zu sehen, wenn das Fahrzeug laut Bericht über 7,5 t wiegt oder der Bericht eine Sicherheitsprüfung ist – nicht mehr nur bei Art „Sicherheitsprüfung“. So verschwindet der Termin nicht, wenn der KBA-Abruf die Art auf „Hauptuntersuchung“ setzt. Erkannt wird er an „Nächste SP“.
+
 ## 2.15.2
 
 - **Fahrzeugpapiere und Hauptuntersuchung erkennen** (dms-registry #337): „Woran man sie erkennt“ nennt vorn EG-Übereinstimmungsbescheinigung, Abmeldebescheinigung und „Bescheinigung über die Außerbetriebsetzung“ bzw. Gasanlagenprüfung und „Prüfprotokoll über eine Sicherheitsprüfung“. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.
