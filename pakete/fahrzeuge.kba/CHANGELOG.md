@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.2.0
+
+- **Prüfstelle als Verweis** (dms-registry #366): Beim Abruf aus neuer Post schickt das Paket die Prüfstelle laut KBA als Verweis statt als Notiz. Ablago sucht die Organisation über den Namen (nach 0.354.0 auch, wenn ihr Name nur ein Teil davon ist) und schlägt sonst „neu anlegen“ vor; bei „Alles erledigen, ich prüfe danach“ legt es sie an. Prüfplakette und Kosten kamen schon mit; ein nie angefasster Haken „Prüfplakette zugeteilt“ wird ab dem nächsten Ablago-Release gefüllt (motom001/dms#2190).
+- **Von selbst abrufen** (motom001/dms#2185): Die Kurzanleitung sagt, wann Ablago ohne Klick abruft.
+
 ## 1.1.1
 
 - **Quelle des eCoC-Formats** (dms-registry #280): `quellen.yaml` nennt die Dateien der IVI-2.0-Dokumentation bei EUCARIS. Ändert sich dort die XSD oder das Messagebook, meldet die Registry das von selbst. Im Paket ändert sich sonst nichts.

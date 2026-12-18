@@ -122,9 +122,14 @@ assert.deepEqual(r.aufrufe.map((a) => a.methode + ' ' + a.url.replace(/^.*\/api/
 assert.equal(r.ergebnis.vorschlaege.naechste_hu, '2028-11-01');
 assert.equal(r.ergebnis.vorschlaege.kilometerstand, 81234);
 assert.equal(r.ergebnis.vorschlaege.pruefbericht_nr, 'X000000000001');
-assert.deepEqual(r.ergebnis.verweise, { fahrzeug: { fin: 'WVWZZZ1KZAW000001', kennzeichen: 'MU ST 123' } });
+assert.deepEqual(r.ergebnis.verweise, {
+  fahrzeug: { fin: 'WVWZZZ1KZAW000001', kennzeichen: 'MU ST 123' },
+  pruefstelle: { name: 'Prüfstelle Musterstadt' },
+});
+assert.equal(r.ergebnis.vorschlaege.pruefplakette, true);
+assert.deepEqual(r.ergebnis.vorschlaege.kosten, { betrag: 122.5, waehrung: 'EUR' });
 assert.equal(r.ergebnis.ergebnis, undefined);
-ok('Angebot: vollständiger Link → gleich abrufen, Werte als Vorschläge, Fahrzeug über FIN');
+ok('Angebot: vollständiger Link → gleich abrufen, Werte als Vorschläge, Fahrzeug über FIN, Prüfstelle über den Namen');
 
 r = aktion(angebot('https://www.kba-online.de/dub/?suchid=ABCD12EFG3H4'), kbaOk);
 assert.equal(r.aufrufe.length, 0);
