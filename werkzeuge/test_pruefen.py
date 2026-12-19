@@ -1241,6 +1241,25 @@ class Mappenaktionen(unittest.TestCase):
         self.assertEqual(self.pruefe(a, code=False), [])
 
 
+    def test_belege_zip(self):
+        """dms#2005: dialog dms:belege-zip mit Recht herausgeben (dazu höchstens lesen), beschriftungen, ab 0.355.0."""
+        a = [{'schluessel': 'steuer', 'name': 'Für die Steuer herunterladen', 'mappentypen': ['rechnung'], 'rechte': ['herausgeben'],
+              'dialog': 'dms:belege-zip', 'beschriftungen': {'en': {'name': 'Download for your taxes'}}}]
+        self.assertEqual(self.pruefe(a, code=False, dms='>=0.355.0'), [])
+        f = self.pruefe(a, code=False, dms='>=0.354.0')
+        self.assertTrue(any('0.355.0' in x and 'dms:belege-zip' in x for x in f), f)
+        a[0]['rechte'] = ['herausgeben', 'aendern']
+        self.assertTrue(any('dms:belege-zip braucht das Recht herausgeben' in x for x in self.pruefe(a, code=False, dms='>=0.355.0')))
+        a[0]['dialog'] = 'dms:gibtsnicht'
+        self.assertTrue(any('„dms:gibtsnicht“ gibt es nicht' in x for x in self.pruefe(a, code=False, dms='>=0.355.0')))
+
+    def test_beschriftungen_version(self):
+        a = [{'schluessel': 'v', 'name': 'Vorlage', 'mappentypen': ['rechnung'], 'rechte': ['dokument_hinzufuegen'], 'dialog': 'dms:vorlage',
+              'beschriftungen': {'en': {'name': 'Template'}}}]
+        f = self.pruefe(a, code=False, dms='>=0.300.0')
+        self.assertTrue(any('beschriftungen' in x and '0.355.0' in x for x in f), f)
+
+
 class Angebote(unittest.TestCase):
     """motom001/dms#1724, dms-registry #320: code.angebote (Angebote beim Ausfüllen)."""
 
