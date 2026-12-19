@@ -6,6 +6,11 @@
 - typ: gesundheitspass
   schluessel: impfpass_lena
   werte: { person_verweis: { beispiel: "basis:lena" }, art: Impfpass, ausgestellt_am: "1988-06-01", letzter_eintrag_am: "2024-03-05" }
+- typ: "basis:ablageort"
+  schluessel: geldboerse_tom
+  werte: { name: "Geldbörse Tom" }
+- typ: gesundheitspass
+  werte: { person_verweis: { beispiel: "basis:tom" }, art: Organspendeausweis, ausgestellt_am: "2023-09-01", verbleib_original: { beispiel: geldboerse_tom } }
 - typ: impfung
   werte: { person_verweis: { beispiel: "basis:lena" }, gegen: Tetanus, datum: "2024-03-05", impfstoff: Tdap-Kombinationsimpfstoff, naechste_auffrischung: "2034-03-05", gesundheitspass: { beispiel: impfpass_lena } }
 - typ: behandlungsfall
