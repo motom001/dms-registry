@@ -2,7 +2,7 @@
 
 ## 1.6.0
 
-- **Im Notfall** (dms-registry #372): Organspende- und Notfallausweis erscheinen auf der Seite „Im Notfall“ an der Person, mit Ort des Originals. Braucht Ablago 0.355.0.
+- **Im Notfall** (dms-registry #372): Organspende- und Notfallausweis erscheinen auf der Seite „Im Notfall“ an der Person, mit Ort des Originals. Neues Beispiel: Toms Organspendeausweis in der Geldbörse. Braucht Ablago 0.355.0.
 
 ## 1.5.1
 
