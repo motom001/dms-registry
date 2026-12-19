@@ -2526,6 +2526,25 @@ class ManifestFelder202(unittest.TestCase):
         self.assertTrue(self.paket({**k, 'karten': [{'schluessel': 'x'}]}))
         self.assertTrue(self.paket({**k, 'karten': [{'schluessel': f'k{i}', 'name': 'K'} for i in range(21)]}))
 
+    def test_wenn_karten(self):
+        w = {'rechte': {'lesen': ['*']}, 'wenn_karten': [
+            {'schluessel': 'rechnung_erkannt', 'name': 'Neue Rechnung erkannt', 'beschreibung': 'Wenn eine Rechnung erkannt ist.',
+             'werte': [{'schluessel': 'betrag', 'name': 'Betrag', 'typ': 'zahl'}, {'schluessel': 'bezahlt', 'name': 'Bezahlt', 'typ': 'janein'}],
+             'mappentypen': ['basis:vertrag']},
+            {'schluessel': 'tageslauf', 'name': 'Tageslauf fertig'}]}
+        neu = '>=0.355.0'
+        self.assertEqual(self.paket(w, dms=neu), [])
+        self.assertIn('erst ab 0.355.0', self.fehler(w, dms='>=0.354.0'))
+        self.assertIn('Den Schlüssel „tageslauf“ gibt es doppelt', self.fehler({**w, 'wenn_karten': w['wenn_karten'] + [w['wenn_karten'][1]]}, dms=neu))
+        doppelt = {'schluessel': 'x', 'name': 'X', 'werte': [{'schluessel': 'a', 'name': 'A', 'typ': 'text'}] * 2}
+        self.assertIn('Den Wert „a“ gibt es doppelt', self.fehler({**w, 'wenn_karten': [doppelt]}, dms=neu))
+        fest = {'schluessel': 'x', 'name': 'X', 'werte': [{'schluessel': 'titel', 'name': 'Titel', 'typ': 'text'}]}
+        self.assertIn('fester Platzhalter', self.fehler({**w, 'wenn_karten': [fest]}, dms=neu))
+        self.assertIn('muss das Paket lesen dürfen', self.fehler({'rechte': {'lesen': ['dms:post']}, 'wenn_karten': [{'schluessel': 'x', 'name': 'X', 'mappentypen': ['basis:vertrag']}]}, dms=neu))
+        self.assertTrue(self.paket({**w, 'wenn_karten': [{'schluessel': 'x', 'name': 'X', 'mappentypen': ['*']}]}, dms=neu))
+        self.assertTrue(self.paket({**w, 'wenn_karten': [{'schluessel': 'x', 'name': 'X', 'werte': [{'schluessel': 'a', 'name': 'A', 'typ': 'datum'}]}]}, dms=neu))
+        self.assertTrue(self.paket({**w, 'wenn_karten': [{'schluessel': f'k{i}', 'name': 'K'} for i in range(11)]}, dms=neu))
+
     # ---------- Einrichtung und Nachweise ----------
 
     def test_einrichtung_und_nachweise(self):
