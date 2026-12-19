@@ -1,10 +1,13 @@
 # Pull Requests nur zu geklärten Issues: Steht ein per „Closes #…“ verknüpftes Issue noch im Status „Draft“,
 # geht der Pull Request zurück in den Entwurf (Workflow aus motom001/dms, CONTRIBUTING „Wo ein Issue steht“).
+# Ausgelöst vom Workflow „PR-Ereignis“ (pull_request), weil GitHub pull_request_target in öffentlichen
+# Repositories sperrt.
 name: Issue-Status
 
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, edited]
+  workflow_run:
+    workflows: [PR-Ereignis]
+    types: [completed]
 
 permissions: {}
 
