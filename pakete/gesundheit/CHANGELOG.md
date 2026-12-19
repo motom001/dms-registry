@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.0
+
+- **Im Notfall** (dms-registry #372): Organspende- und Notfallausweis erscheinen auf der Seite „Im Notfall“ an der Person, mit Ort des Originals. Braucht Ablago 0.355.0.
+
 ## 1.5.1
 
 - **Gesundheitspass, Impfung und Befund erkennen** (dms-registry #337): „Woran man ihn erkennt“ nennt vorn die Arten solcher Schreiben – Impfpass, Impfausweis, Impfbuch, Untersuchungsheft, Bonusheft, Brillenpass, Organspende- und Blutspendeausweis; Impfbescheinigung und „Bestätigung über eine Schutzimpfung“; Befundbericht, Laborbefund, Entlassungsbrief. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.

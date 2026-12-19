@@ -3,7 +3,7 @@ schema: 1
 id: vollmachten
 name: Vollmachten
 herausgeber: app.ablago
-version: 1.0.1
+version: 1.1.0
 beschreibung: 'Vollmachten im Haushalt an einem Ort: wer wen bevollmächtigt hat, gegenüber wem, wie lange und wo das Original liegt – von der Vorsorgevollmacht bis zur Postvollmacht.'
 autor:
   name: Thomas Meissner
@@ -11,7 +11,8 @@ autor:
 lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: key-round
-dms: ">=0.323.0"
+# 0.355.0: Notfall-Übersicht „Im Notfall“ (inhalt.notfall, Ablago #2279)
+dms: ">=0.355.0"
 kurzanleitung:
   de:
     - Leg für jede Vollmacht eine Mappe an – Art, wer sie gegeben hat und wer bevollmächtigt ist.
@@ -29,3 +30,4 @@ inhalt:
   beispiele: inhalt/beispiele.yaml
   wortlisten: inhalt/wortlisten.yaml
   automatisierungen: inhalt/automatisierungen.yaml
+  notfall: inhalt/notfall.yaml

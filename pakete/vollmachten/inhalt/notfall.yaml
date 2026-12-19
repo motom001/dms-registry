@@ -1,0 +1,14 @@
+# Notfall-Übersicht (dms-registry #372, Ablago #2279): was die Seite „Im Notfall“ an einer Person zeigt.
+# Nur Vollmachten, die im Ernstfall zählen; widerrufene fehlen. Bevollmächtigte stehen mit Telefon unter „Wen anrufen“.
+- typ: vollmacht
+  person: [vollmachtgeber]
+  felder: [art, bevollmaechtigt, ersatzbevollmaechtigt, vertretung, gueltig_bis, form, vorsorgeregister, verbleib_original]
+  kontakte: [bevollmaechtigt, ersatzbevollmaechtigt]
+  ohne: [widerrufen_am]
+  nur:
+    feld: art
+    werte: [Vorsorgevollmacht, Generalvollmacht, Kontovollmacht, Vollmacht Kranken- oder Pflegekasse, Schweigepflichtentbindung, Postvollmacht]
+  hinweis: "Formular des Bundesjustizministeriums: [Vorsorgevollmacht](https://www.bmjv.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html). Keine Rechtsberatung."
+  beschriftungen:
+    en:
+      hinweis: "Form from the German Federal Ministry of Justice: [lasting power of attorney](https://www.bmjv.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html). No legal advice."
