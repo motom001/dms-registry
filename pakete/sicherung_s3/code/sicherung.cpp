@@ -16,8 +16,13 @@
  *      WebDAV-Paket (vollständig bzw. Stichproben) – und meldet ehrlich „hochgeladen“, wenn auch das nicht geht.
  *   5. Stand melden: als „extern“ in der Antwort auf jeden Aufruf (DMS #636) – das Paket schreibt im DMS nichts
  *
- * Löschschutz: Das Paket listet keine Objekte auf und löscht keine. Es braucht nur s3:PutObject,
- * s3:ListMultipartUploadParts und s3:GetObjectAttributes (README: minimale Policy, Object Lock, Lebensdauer-Regel).
+ * Aktion dms:sicherung-holen (DMS #976, dms-registry #370): Auftrag „auflisten“ (ListObjectsV2 im eigenen Präfix, mit
+ * der <name>.json daneben) und „holen“ (GetObject mit Range, unverändert in Stücken zurück an Ablago,
+ * PUT /sicherungen/{name}/holen) – siehe unten.
+ *
+ * Löschschutz: Das Paket löscht keine Objekte. Es braucht nur s3:PutObject, s3:ListMultipartUploadParts,
+ * s3:GetObjectAttributes und s3:GetObject, zum Auflisten fürs Zurückholen s3:ListBucket (README: minimale Policy,
+ * Object Lock, Lebensdauer-Regel).
  *
  * Signatur: AWS Signature Version 4, hier selbst gerechnet (SHA-256 und HMAC-SHA-256) – keine fremde Bibliothek.
  * Lange Arbeit verteilt das Paket auf mehrere Aufrufe ({"weiter": {…}}); eine Wiederholung setzt an der letzten
@@ -35,6 +40,7 @@
 
 #define DMS(name) __attribute__((import_module("dms"), import_name(#name)))
 DMS(api) int32_t dms_api(const char *json, int32_t len);
+DMS(api_binaer) int32_t dms_api_binaer(const char *json, int32_t len, const char *body, int32_t blen);
 DMS(netz) int32_t dms_netz(const char *json, int32_t len, const char *body, int32_t blen);
 DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
 DMS(antwort_lesen) int32_t dms_antwort_lesen(char *ziel, int32_t max);
@@ -732,11 +738,14 @@ static int sicherungFertig(const Json &e) {
   }
 }
 
+static std::string schluesselPraefix(const Ziel &z);
+
 /* ---------- Aktion „Verbindung testen“ ---------- */
 
 /**
  * Meldet sich an und probiert genau das, was eine Sicherung braucht, ohne ein Objekt anzulegen: einen Multipart Upload
- * beginnen (Schreibrecht, Bucket, Unterschrift), seine Teile abfragen (ListParts) und ihn wieder aufgeben.
+ * beginnen (Schreibrecht, Bucket, Unterschrift), seine Teile abfragen (ListParts) und ihn wieder aufgeben. Dazu, ob
+ * das Paket auflisten darf (fürs Zurückholen).
  */
 static int verbindungTesten(const Json &e) {
   Ziel z = zielAus(e);
@@ -754,8 +763,181 @@ static int verbindungTesten(const Json &e) {
   if (!okXml(teile)) { text += " Aber: " + problem(z, "Teile abfragen", teile).grund + " Ohne dieses Recht (s3:ListMultipartUploadParts) gehen nur Sicherungen bis zur Teilgröße."; rc = 1; }
   else if (element(teile.text, "ChecksumAlgorithm").empty()) text += " Das Ziel nennt keine Prüfsummen – zum Prüfen liest das Paket zurück (dafür braucht der Schlüssel s3:GetObject).";
   if (!ok(weg.status)) text += " Den Probe-Upload aufzugeben ist nicht erlaubt (s3:AbortMultipartUpload) – die Lebensdauer-Regel für unvollständige Uploads räumt ihn weg.";
+  // Zurückholen (dms-registry #370): Auflisten braucht s3:ListBucket – ohne geht das Sichern, Ablago sieht aber nicht, was am Ziel liegt.
+  Antwort liste = netz(z, "GET", z.basisPfad.empty() ? "/" : z.basisPfad, "delimiter=%2F&list-type=2&max-keys=1&prefix=" + kodiere(schluesselPraefix(z)), {});
+  if (!okXml(liste))
+    text += " Auflisten ist nicht erlaubt (s3:ListBucket) – Sichern geht, aber Ablago sieht nicht, welche Sicherungen am Ziel liegen, und kann sie nach einem Verlust nicht selbst zurückholen (README, „Minimale Rechte“).";
   ergebnis(text);
   return rc;
+}
+
+/* ---------- Aktion dms:sicherung-holen (DMS #976, dms-registry #370): auflisten und zurückholen ---------- */
+
+static const std::string ENDUNG = ".dms-sicherung";
+/** So viele Einträge nimmt Ablago höchstens; das Ergebnis eines Aufrufs hat 64 KB. */
+static const size_t LISTE_MAX = 150;
+static const size_t ERGEBNIS_MAX = 60000;
+/** „auflisten“ hat 30 s; Seiten der Liste und die <name>.json holt das Paket nur so lange. */
+static const double LISTE_BUDGET_MS = 20000;
+/** Höchstens so viele Seiten ListObjectsV2 (je 1000 Schlüssel). */
+static const int LISTE_SEITEN = 20;
+
+/** Name einer Sicherung, wie Ablago ihn annimmt: Buchstaben, Ziffern, _ . -, nicht mit Punkt am Anfang. */
+static bool gueltigerName(const std::string &n) {
+  if (n.empty() || n.size() > 120 || n[0] == '.' || n.find("..") != std::string::npos) return false;
+  for (unsigned char c : n) if (!isalnum(c) && c != '_' && c != '.' && c != '-') return false;
+  return true;
+}
+
+/** Präfix der Schlüssel im Bucket, unkodiert, wie objektPfad ihn bildet: „a/b/“ (leer = oberste Ebene). */
+static std::string schluesselPraefix(const Ziel &z) {
+  std::string r, teil;
+  for (size_t i = 0; i <= z.praefix.size(); i++) {
+    if (i == z.praefix.size() || z.praefix[i] == '/') { if (!teil.empty() && teil != "." && teil != "..") r += teil + "/"; teil.clear(); }
+    else teil += z.praefix[i];
+  }
+  return r;
+}
+
+static int listeFehler(const std::string &grund) {
+  log(2, "Auflisten: " + grund);
+  ergebnis(grund);
+  return 1;
+}
+
+/** Die schlanken Metadaten vom Ziel – nur die Felder, die Ablago braucht (es prüft sie selbst noch einmal). */
+static std::string metaAus(const std::string &text, const std::string &name, uint64_t groesse) {
+  if (text.empty() || text.size() > 8192) return "";
+  Json m = JsonLeser::lies(text.data(), text.size());
+  const Json &v = m["verschluesselung"];
+  if (m.art != Json::OBJEKT || m["datei"].text() != name + ENDUNG || m["groesse"].zahl(-1) != (double)groesse) return "";
+  std::string sha = m["sha256"].text(), beginn = m["beginn"].text();
+  if (sha.size() != 64 || beginn.empty() || beginn.size() > 40 || v.art != Json::OBJEKT) return "";
+  std::string verfahren = v["verfahren"].text(), finger = v["fingerabdruck"].text();
+  if (verfahren.size() > 200 || finger.size() > 200) return "";
+  return "{\"format\":" + zahl((uint64_t)m["format"].zahl(1)) + ",\"schlank\":true,\"datei\":" + jsonText(name + ENDUNG) + ",\"groesse\":" + zahl(groesse) +
+    ",\"sha256\":" + jsonText(sha) + ",\"beginn\":" + jsonText(beginn) + ",\"verschluesselung\":{\"verfahren\":" + jsonText(verfahren) + ",\"fingerabdruck\":" + jsonText(finger) + "}}";
+}
+
+/**
+ * Auftrag „auflisten“: ListObjectsV2 unter dem eigenen Präfix (mit Trennzeichen „/“, also nur direkt darin), nur
+ * *.dms-sicherung, neueste zuerst, mit der <name>.json daneben. Braucht s3:ListBucket (nur lesen, siehe README).
+ */
+static int auflisten(const Json &e) {
+  Ziel z = zielAus(e);
+  if (!z.fehler.empty()) return listeFehler(z.fehler);
+  double start = jetztMs();
+  const std::string praefix = schluesselPraefix(z);
+  const std::string bucketPfad = z.basisPfad.empty() ? "/" : z.basisPfad;
+  std::vector<std::pair<std::string, uint64_t>> funde;
+  std::string weiter;
+  for (int seite = 0; seite < LISTE_SEITEN; seite++) {
+    // Query kodiert und nach Namen sortiert (SigV4).
+    std::string query = (weiter.empty() ? "" : "continuation-token=" + kodiere(weiter) + "&") + "delimiter=%2F&list-type=2&prefix=" + kodiere(praefix);
+    Antwort a = netz(z, "GET", bucketPfad, query, {});
+    if (!okXml(a)) {
+      Problem p = problem(z, "Auflisten", a);
+      std::string code = fehlerCodeVon(a);
+      if (code == "AccessDenied" || (a.status == 403 && code != "SignatureDoesNotMatch" && code != "InvalidAccessKeyId" && code != "RequestTimeTooSkewed"))
+        return listeFehler("Der Schlüssel darf am Ziel nicht auflisten (s3:ListBucket) – Ablago sieht deshalb nicht, welche Sicherungen dort liegen. "
+                           "Zum Zurückholen dem Schlüssel s3:ListBucket für den Ordner im Bucket geben (siehe README, „Minimale Rechte“); löschen kann er damit weiterhin nicht.");
+      return listeFehler(p.grund);
+    }
+    size_t ab = 0, ende = 0;
+    for (;;) {
+      std::string eintrag = element(a.text, "Contents", ab, &ende);
+      if (ende == std::string::npos) break;
+      ab = ende;
+      std::string key = element(eintrag, "Key"), groesse = element(eintrag, "Size");
+      if (key.size() <= praefix.size() || key.compare(0, praefix.size(), praefix) != 0) continue;   // nicht unter dem eigenen Präfix
+      std::string datei = key.substr(praefix.size());
+      if (datei.find('/') != std::string::npos) continue;                                            // nicht direkt darin
+      if (datei.size() <= ENDUNG.size() || datei.compare(datei.size() - ENDUNG.size(), ENDUNG.size(), ENDUNG) != 0) continue;
+      std::string name = datei.substr(0, datei.size() - ENDUNG.size());
+      if (!gueltigerName(name)) continue;
+      char *rest = nullptr;
+      unsigned long long g = strtoull(groesse.c_str(), &rest, 10);
+      if (groesse.empty() || (rest && *rest)) continue;
+      bool doppelt = false;
+      for (auto &f : funde) doppelt = doppelt || f.first == name;
+      if (!doppelt) funde.push_back({ name, (uint64_t)g });
+    }
+    weiter = element(a.text, "NextContinuationToken");
+    if (element(a.text, "IsTruncated") != "true" || weiter.empty() || jetztMs() - start > LISTE_BUDGET_MS) break;
+  }
+  // Namen beginnen mit Datum und Uhrzeit: absteigend = neueste zuerst.
+  std::sort(funde.begin(), funde.end(), [](const std::pair<std::string, uint64_t> &x, const std::pair<std::string, uint64_t> &y) { return x.first > y.first; });
+  std::string kopf = "{\"ziel\":" + jsonText(z.text()) + ",\"sicherungen\":[", liste;
+  size_t n = 0, ohneMeta = 0;
+  for (auto &f : funde) {
+    if (n >= LISTE_MAX) break;
+    std::string meta;
+    if (jetztMs() - start < LISTE_BUDGET_MS) {
+      Antwort m = netz(z, "GET", z.objektPfad(f.first + ".json"), "", {});
+      if (m.status == 200) meta = metaAus(m.text, f.first, f.second);
+    }
+    if (meta.empty()) ohneMeta++;
+    std::string eintrag = "{\"name\":" + jsonText(f.first) + ",\"groesse\":" + zahl(f.second) + (meta.empty() ? "" : ",\"meta\":" + meta) + "}";
+    if (kopf.size() + liste.size() + eintrag.size() + 4 > ERGEBNIS_MAX) break;
+    liste += (n ? "," : "") + eintrag;
+    n++;
+  }
+  log(1, "Auflisten: " + zahl(n) + " Sicherungen am Ziel" + (ohneMeta ? " (" + zahl(ohneMeta) + " ohne lesbare .json)" : "") + ".");
+  ergebnis(kopf + liste + "]}");
+  return 0;
+}
+
+/**
+ * Auftrag „holen“: die Sicherung am Ziel ab versatz lesen (GetObject mit Range) und unverändert in Stücken bis 8 MB an
+ * Ablago geben (PUT /sicherungen/{name}/holen). Ablago prüft Größe und SHA-256 selbst, bevor es sie ablegt.
+ */
+static int holen(const Json &e) {
+  Ziel z = zielAus(e);
+  if (!z.fehler.empty()) { ergebnis(z.fehler); return 1; }
+  std::string name = e["name"].text(), datei = e["datei"].text();
+  double v = e["versatz"].zahl(-1), g = e["groesse"].zahl(-1);
+  if (!gueltigerName(name) || datei != name + ENDUNG || v < 0 || g <= 0 || v > g || v != (double)(uint64_t)v || g != (double)(uint64_t)g) {
+    log(2, "Holen: ungültiger Auftrag.");
+    ergebnis("Ungültiger Auftrag zum Zurückholen (Name, Datei, Versatz oder Größe).");
+    return 1;
+  }
+  uint64_t versatz = (uint64_t)v, groesse = (uint64_t)g;
+  double start = jetztMs();
+  const std::string pfad = z.objektPfad(datei);
+  while (versatz < groesse) {
+    uint64_t n = std::min(STUECK, groesse - versatz);
+    Antwort a = netz(z, "GET", pfad, "", {{"range", "bytes=" + zahl(versatz) + "-" + zahl(versatz + n - 1)}});
+    std::string stueck;
+    if (a.status == 206) stueck = std::move(a.text);
+    else if (a.status == 200 && a.text.size() == groesse) stueck = a.text.substr((size_t)versatz, (size_t)n);  // Ziel übergeht Range, Datei klein genug
+    else {
+      std::string code = fehlerCodeVon(a);
+      std::string grund = a.status == 200 || a.status == -3 ? "Das Ziel liefert keine Teile einer Datei (Range) – zurückholen geht dort nicht."
+        : code == "NoSuchKey" || a.status == 404 ? "Die Sicherung gibt es am Ziel nicht (mehr) (HTTP 404)." : problem(z, "Zurückholen", a).grund;
+      log(2, "Holen " + name + ": " + grund);
+      ergebnis(grund);
+      return 1;
+    }
+    if (stueck.size() != n) {
+      ergebnis("Das Ziel lieferte " + zahl(stueck.size()) + " statt " + zahl(n) + " Bytes – die Datei am Ziel passt nicht zur erwarteten Größe.");
+      return 1;
+    }
+    std::string q = "{\"methode\":\"PUT\",\"pfad\":" + jsonText("/sicherungen/" + name + "/holen?versatz=" + zahl(versatz)) + "}";
+    int s = dms_api_binaer(q.data(), (int32_t)q.size(), stueck.data(), (int32_t)stueck.size());
+    std::string t = antwort();
+    Json r = JsonLeser::lies(t.data(), t.size());
+    // 409: Ablago erwartet eine andere Stelle ({"fehler": …, "details": {"versatz": …}}) – dort weiter, aber nie im Kreis.
+    double erwartet = r["details"]["versatz"].zahl(r["versatz"].zahl(-1));
+    if (s == 409 && erwartet >= 0 && erwartet <= (double)groesse && (uint64_t)erwartet != versatz) { versatz = (uint64_t)erwartet; continue; }
+    if (s != 200 || r["versatz"].zahl(-1) < 0) {
+      ergebnis("Ablago nimmt das Stück nicht an (HTTP " + zahl((uint64_t)(s < 0 ? 0 : s)) + "): " + kurz(t, 200));
+      return 1;
+    }
+    versatz = (uint64_t)r["versatz"].zahl(0);
+    if (jetztMs() - start > BUDGET_MS) break;  // Ablago ruft mit dem neuen versatz gleich wieder auf
+  }
+  ergebnis("{\"versatz\":" + zahl(versatz) + "}");
+  return 0;
 }
 
 /* ---------- Exporte ---------- */
@@ -779,6 +961,13 @@ extern "C" __attribute__((export_name("dms_aktion"))) int32_t dms_aktion(char *j
   Json e = JsonLeser::lies(json, (size_t)len);
   std::string a = e["aktion"].text();
   if (a == "verbindung_testen") return verbindungTesten(e);
+  if (a == "dms:sicherung-holen") {
+    std::string auftrag = e["auftrag"].text();
+    if (auftrag == "auflisten") return auflisten(e);
+    if (auftrag == "holen") return holen(e);
+    ergebnis("Unbekannter Auftrag.");
+    return 1;
+  }
   log(2, "Unbekannte Aktion: " + kurz(a, 60));
   ergebnis("Unbekannte Aktion.");
   return 1;

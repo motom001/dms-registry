@@ -6,7 +6,7 @@
 //   node tests/modul_test.mjs
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { aufruf, b64sha, ereignis, fertig, letzte, MB, pruefeSignatur, sha, sicherung, test } from './laeufer.mjs';
+import { aufruf, b64sha, ereignis, fertig, holAuftrag, letzte, MB, pruefeSignatur, sha, sicherung, test, zurueckholen } from './laeufer.mjs';
 
 const BASIS = 'https://s3.example.org';
 const ZUGANG = 'ablago-sicherung', GEHEIM = 'erfundenes-geheimnis-123';
@@ -112,6 +112,18 @@ class S3 {
         const r = /bytes=(\d+)-(\d+)/.exec(k.range ?? '');
         if (!r) return o.daten.length > 10 * MB ? { status: -3, text: 'Antwort zu groß.' } : { status: 200, bytes: o.daten };
         return { status: 206, bytes: o.daten.subarray(Number(r[1]), Number(r[2]) + 1) };
+      }
+      case 'ListBucket': {
+        // ListObjectsV2 mit prefix, delimiter und Seiten (max-keys hier this.seite).
+        if (p.get('list-type') !== '2') return xmlFehler(400, 'InvalidArgument', 'Only list-type=2 here.');
+        const praefix = p.get('prefix') ?? '', trenner = p.get('delimiter') ?? '';
+        const alle = [...this.objekte.keys()].filter((o) => o.startsWith(`${bucket}/`)).map((o) => o.slice(bucket.length + 1))
+          .filter((x) => x.startsWith(praefix) && !(trenner && x.slice(praefix.length).includes(trenner))).sort();
+        const ab = p.has('continuation-token') ? Number(Buffer.from(p.get('continuation-token'), 'base64').toString()) : 0;
+        const seite = alle.slice(ab, ab + this.seite), weiter = ab + this.seite < alle.length;
+        const inhalt = seite.map((x) => `<Contents><Key>${x.replace(/&/g, '&amp;')}</Key><Size>${this.objekte.get(`${bucket}/${x}`).daten.length}</Size><StorageClass>STANDARD</StorageClass></Contents>`).join('');
+        const token = weiter ? `<NextContinuationToken>${Buffer.from(String(ab + this.seite)).toString('base64')}</NextContinuationToken>` : '';
+        return { status: 200, text: `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Name>${bucket}</Name><Prefix>${praefix}</Prefix><KeyCount>${seite.length}</KeyCount><IsTruncated>${weiter}</IsTruncated>${token}${inhalt}</ListBucketResult>` };
       }
       default:
         return xmlFehler(405, 'MethodNotAllowed', 'The specified method is not allowed against this resource.');
@@ -307,11 +319,109 @@ test('Verbindung testen: Upload beginnen, Teile abfragen, aufgeben – ohne Obje
   const minimal = new S3({ rechte: MINIMAL });
   const r2 = aufruf({ aktion: 'verbindung_testen', einstellungen: einstellungen() }, { ...o, netz: (q, b) => minimal.antworte(q, b) });
   assert.equal(r2.code, 0); assert.match(r2.ergebnis, /Lebensdauer-Regel/);
+  assert.match(r2.ergebnis, /Auflisten ist nicht erlaubt \(s3:ListBucket\)/, 'Hinweis fürs Zurückholen');
   const r3 = aufruf({ aktion: 'verbindung_testen', einstellungen: einstellungen({ geheim: 'x' }) }, o);
   assert.equal(r3.code, 1); assert.match(r3.ergebnis, /Secret Key ist falsch/);
   const ohneListe = new S3({ rechte: ['PutObject'] });
   const r4 = aufruf({ aktion: 'verbindung_testen', einstellungen: einstellungen() }, { ...o, netz: (q, b) => ohneListe.antworte(q, b) });
   assert.equal(r4.code, 1); assert.match(r4.ergebnis, /s3:ListMultipartUploadParts/);
+});
+
+/* ---------- Zurückholen (DMS #976, dms-registry #370): Aktion dms:sicherung-holen ---------- */
+
+const LESEN = [...MINIMAL, 'ListBucket'];
+const ablegen = (server, x, json = JSON.stringify(x.meta)) => {
+  server.objekte.set(`${ORT}/${x.meta.datei}`, { daten: x.daten, pruef: null, teile: 0 });
+  if (json !== null) server.objekte.set(`${ORT}/${x.name}.json`, { daten: Buffer.from(json), pruef: null, teile: 0 });
+};
+
+test('auflisten: ListObjectsV2 im eigenen Präfix über mehrere Seiten, nur *.dms-sicherung direkt darin, neueste zuerst, meta aus der .json', () => {
+  const server = new S3({ rechte: LESEN, seite: 2 });
+  const a = sicherung(1000, '2026-11-01_0300-automatisch'), b = sicherung(2000, '2026-11-02_0300-automatisch'), c = sicherung(3000, '2026-10-30_0300-von-hand');
+  ablegen(server, a); ablegen(server, b, JSON.stringify({ ...b.meta, zusatz: 'x'.repeat(50) })); ablegen(server, c, 'kein json');
+  server.objekte.set(`${ORT}/notizen.txt`, { daten: Buffer.from('x'), pruef: null, teile: 0 });
+  server.objekte.set(`${ORT}/Unterordner/2026-09-01_0300-automatisch.dms-sicherung`, { daten: Buffer.from('x'), pruef: null, teile: 0 });
+  server.objekte.set('ablago/Anderes/2026-09-02_0300-automatisch.dms-sicherung', { daten: Buffer.from('x'), pruef: null, teile: 0 });
+  server.objekte.set(`${ORT}/..dms-sicherung`, { daten: Buffer.from('x'), pruef: null, teile: 0 });
+  const o = { ...umgebung(server, a), art: 'aktion' };
+  const r = aufruf(holAuftrag(einstellungen(), { auftrag: 'auflisten' }), o);
+  assert.equal(r.code, 0, r.ergebnis);
+  const liste = JSON.parse(r.ergebnis);
+  assert.equal(liste.ziel, ZIEL);
+  assert.deepEqual(liste.sicherungen.map((x) => [x.name, x.groesse]), [[b.name, 2000], [a.name, 1000], [c.name, 3000]]);
+  assert.deepEqual(liste.sicherungen[1].meta, a.meta);
+  assert.deepEqual(liste.sicherungen[0].meta, b.meta, 'nur die Felder, die Ablago braucht');
+  assert.ok(!('meta' in liste.sicherungen[2]), 'ohne lesbare .json kein meta');
+  assert.ok(server.anfragen.filter((x) => x.startsWith('ListBucket')).length > 1, 'mehrere Seiten');
+  assert.ok(server.anfragen.every((x) => /^(ListBucket|GetObject) /.test(x)), 'nur lesen');
+  assert.ok(server.anfragen.filter((x) => x.startsWith('GetObject')).every((x) => x.startsWith('GetObject Ablago-Sicherung/') && x.endsWith('.json')));
+  // Präfix leer bzw. anderer Ordner ohne Sicherungen: leere Liste.
+  const leer = aufruf(holAuftrag(einstellungen({ praefix: 'Gibt-es-nicht' }), { auftrag: 'auflisten' }), o);
+  assert.equal(leer.code, 0, leer.ergebnis);
+  assert.deepEqual(JSON.parse(leer.ergebnis).sicherungen, []);
+  // Virtual Host: Liste am Endpunkt selbst.
+  const vh = 'https://ablago.s3.example.org', sv = new S3({ virtuell: true }); ablegen(sv, a);
+  const v = aufruf(holAuftrag(einstellungen({ adresse: vh, stil: 'Virtual Host' }), { auftrag: 'auflisten' }), { ...umgebung(sv, a), erlaubt: vh, art: 'aktion' });
+  assert.equal(v.code, 0, v.ergebnis);
+  assert.deepEqual(JSON.parse(v.ergebnis).sicherungen.map((x) => x.name), [a.name]);
+});
+
+test('auflisten ohne s3:ListBucket (minimale Policy zum Hochladen): verständlicher Hinweis aufs README', () => {
+  const server = new S3({ rechte: MINIMAL }); const a = sicherung(1000); ablegen(server, a);
+  const r = aufruf(holAuftrag(einstellungen(), { auftrag: 'auflisten' }), { ...umgebung(server, a), art: 'aktion' });
+  assert.equal(r.code, 1);
+  assert.match(r.ergebnis, /nicht auflisten \(s3:ListBucket\).*README/);
+  const falsch = aufruf(holAuftrag(einstellungen({ geheim: 'falsch' }), { auftrag: 'auflisten' }), { ...umgebung(server, a), art: 'aktion' });
+  assert.match(falsch.ergebnis, /Secret Key ist falsch/);
+  assert.ok(!JSON.stringify([r, falsch]).includes(GEHEIM));
+});
+
+test('holen: Range-GetObject in Stücken bis 8 MB, über mehrere Aufrufe, unverändert; 409 setzt an der erwarteten Stelle an', () => {
+  const server = new S3({ rechte: MINIMAL }); const s = sicherung(20 * MB + 12345); ablegen(server, s);
+  const o = umgebung(server, s);
+  const r = zurueckholen(s, einstellungen(), { ...o, schrittMs: 30000 });
+  assert.equal(r.code, 0, r.ergebnis);
+  assert.ok(r.h.teil.equals(s.daten), 'unverändert');
+  assert.ok(r.aufrufe > 1, 'Fortsetzung nach der halben Zeitgrenze');
+  assert.ok(r.h.stuecke.every((n) => n <= 8 * MB));
+  assert.deepEqual(JSON.parse(r.ergebnis), { versatz: s.daten.length });
+  assert.ok(server.anfragen.every((x) => x === `GetObject Ablago-Sicherung/${s.meta.datei}`), 'nur die angeforderte Datei, nur lesen');
+  const h = { name: s.name, groesse: s.daten.length, teil: Buffer.from(s.daten.subarray(0, 8 * MB)), stuecke: [] };
+  const w = aufruf(holAuftrag(einstellungen(), { auftrag: 'holen', name: s.name, datei: s.meta.datei, versatz: 0, groesse: s.daten.length }), { ...o, art: 'aktion', holen: h });
+  assert.equal(w.code, 0, w.ergebnis);
+  assert.ok(h.teil.equals(s.daten));
+  assert.equal(h.stuecke.length, 3, 'erst 409, dann ab 8 MB weiter');
+});
+
+test('holen: Pfad-Angriffe und ungültige Aufträge abgewiesen, ohne Netz; fehlt am Ziel oder kein Recht: verständlich', () => {
+  const server = new S3(); const s = sicherung(1000); ablegen(server, s);
+  const o = umgebung(server, s);
+  for (const x of [
+    { name: '../Privat/x', datei: '../Privat/x.dms-sicherung' },
+    { name: 'a/b', datei: 'a/b.dms-sicherung' },
+    { name: '..', datei: '...dms-sicherung' },
+    { name: '.versteckt', datei: '.versteckt.dms-sicherung' },
+    { name: s.name, datei: `${s.name}.json` },
+    { name: s.name, datei: '../../Privat/geheim.dms-sicherung' },
+    { name: `${s.name}%2F..`, datei: `${s.name}%2F...dms-sicherung` },
+    { name: s.name, datei: s.meta.datei, versatz: -1 },
+    { name: s.name, datei: s.meta.datei, versatz: 2000 },
+  ]) {
+    const h = { name: x.name, groesse: 1000, teil: Buffer.alloc(0), stuecke: [] };
+    const r = aufruf(holAuftrag(einstellungen(), { auftrag: 'holen', versatz: 0, groesse: 1000, ...x }), { ...o, art: 'aktion', holen: h });
+    assert.equal(r.code, 1, JSON.stringify(x));
+    assert.match(r.ergebnis, /Ungültiger Auftrag/);
+    assert.equal(h.stuecke.length, 0);
+  }
+  assert.deepEqual(server.anfragen, [], 'keine Anfrage ans Ziel');
+  const anders = sicherung(1000, '2026-12-01_0300-automatisch');
+  const r = aufruf(holAuftrag(einstellungen(), { auftrag: 'holen', name: anders.name, datei: anders.meta.datei, versatz: 0, groesse: 1000 }), { ...o, art: 'aktion' });
+  assert.equal(r.code, 1);
+  assert.match(r.ergebnis, /gibt es am Ziel nicht/);
+  const ohne = new S3({ rechte: ['PutObject'] }); ablegen(ohne, s);
+  const r2 = zurueckholen(s, einstellungen(), umgebung(ohne, s));
+  assert.notEqual(r2.code, 0);
+  assert.match(r2.ergebnis, /Zugriff verweigert/);
 });
 
 fertig();

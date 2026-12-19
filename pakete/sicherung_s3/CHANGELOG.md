@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.1.0
+
+- **Sicherungen zurückholen** (dms-registry #370, motom001/dms#976): Mit dem neuen Recht `dms:sicherung-holen` zeigt Werkbank → Sicherung auch Sicherungen, die es nur noch im Bucket gibt, und holt sie auf Wunsch zurück – wie beim WebDAV-Paket. Das Paket listet dafür auf Anfrage von Ablago die `*.dms-sicherung` unter dem eigenen Ordner im Bucket (ListObjectsV2, mit der `.json` daneben, höchstens 150) und liefert die angeforderte Datei unverändert in Stücken bis 8 MB (GetObject mit Range). Ablago prüft Größe und SHA-256 selbst. Auflisten braucht `s3:ListBucket` (README); ohne dieses Recht sagt das Paket das verständlich, und *Verbindung testen* weist darauf hin.
+- README: Hinweise für **Bunny Storage** (dms-registry #369) – S3 beim Anlegen der Zone einschalten, Endpunkt je Region, Bucket und Access Key = Name der Zone, Secret Key = „Password“ (nicht das Read-only password), keine Prüfsummen und kein Object Lock.
+- Braucht Ablago ab 0.290.0.
+
 ## 1.0.0
 
 - Erste Fassung (DMS #585, dms-registry #71, Stufe 2): bringt jede Sicherung von Ablago nach dem Ereignis *Sicherung fertig* in einen Bucket eines S3-kompatiblen Speichers – bis zur Teilgröße am Stück (PutObject), größer in Teilen (Multipart Upload, Teile 5–8 MB), jeder Teil mit seiner SHA-256 (`x-amz-checksum-sha256`), die das Ziel nachrechnet.

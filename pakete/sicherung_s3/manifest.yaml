@@ -1,12 +1,13 @@
 # Paket Sicherungsziel S3-kompatibel (DMS #585, dms-registry #71, Stufe 2): jede Sicherung außer Haus in einen Bucket
 # eines S3-kompatiblen Speichers – in Teilen hochladen, mit der Prüfsumme des Ziels prüfen, Ablago je Sicherung
-# zurückmelden. Löschschutz: listet und löscht am Ziel nichts.
+# zurückmelden. Seit 1.1.0 (dms-registry #370) listet es auf Anfrage von Ablago die Sicherungen am Ziel und holt eine
+# davon zurück. Löschschutz: löscht am Ziel nichts.
 # Schema: schema/manifest.schema.json
 schema: 1
 id: sicherung_s3
 name: Sicherungsziel S3-kompatibel
-version: 1.0.0
-beschreibung: Bringt jede Sicherung von Ablago außer Haus in einen Online-Speicher mit S3-Schnittstelle – beim Anbieter, auf dem NAS oder dem eigenen Server – und prüft, dass sie heil angekommen ist. Das Paket sieht nur die verschlüsselte Sicherung und löscht dort nichts.
+version: 1.1.0
+beschreibung: Bringt jede Sicherung von Ablago außer Haus in einen Online-Speicher mit S3-Schnittstelle – beim Anbieter, auf dem NAS oder dem eigenen Server –, prüft, dass sie heil angekommen ist, und holt sie bei Bedarf zurück. Das Paket sieht nur die verschlüsselte Sicherung und löscht dort nichts.
 autor:
   name: Thomas Meissner
   github: motom001
@@ -25,8 +26,10 @@ kurzanleitung:
     - From then on every backup shows “extern ✓ geprüft” – or why not.
 kategorien: [sicherung]
 symbol: cloud-upload
-# 0.158.1: Stand der Kopie in der Antwort auf das Ereignis, Schlüssel nur lesen (DMS #636); seit 0.142.0 Ereignis sicherung.fertig und dms:sicherung-lesen (DMS #585)
-dms: ">=0.158.1"
+# 0.290.0: dms:sicherung-holen – Sicherungen am Ziel auflisten und zurückliefern (DMS #976, dms-registry #370); seit 0.158.1
+# Stand der Kopie in der Antwort auf das Ereignis, Schlüssel nur lesen (DMS #636); seit 0.142.0 Ereignis sicherung.fertig
+# und dms:sicherung-lesen (DMS #585)
+dms: ">=0.290.0"
 inhalt: {}
 code:
   sprache: c
@@ -34,16 +37,18 @@ code:
   ereignisse: [sicherung.fertig]
   rechte:
     # Nur die verschlüsselte Sicherung aus dem Ereignis, in Stücken – keine Mappen, keine Dokumente, nie der Schlüssel.
-    schnittstellen: ["dms:sicherung-lesen"]
+    # dms:sicherung-holen (DMS #976, dms-registry #370): auf Anfrage von Ablago die Sicherungen unter dem eigenen Präfix
+    # im Bucket auflisten und eine davon unverändert zurückliefern – am Ziel nur lesen.
+    schnittstellen: ["dms:sicherung-lesen", "dms:sicherung-holen"]
   # Keine feste Adresse: Netz nur zum Endpunkt, den der Administrator einträgt und bestätigt.
   netz: []
   einstellungen:
     - abschnitt: Ziel
-      hilfe: Wohin die Sicherungen gehen – ein Bucket bei einem Anbieter mit S3-Schnittstelle oder auf einem eigenen Server. Am besten mit Object Lock und einem Schlüssel, der nur hochladen und prüfen darf (siehe README).
+      hilfe: "Wohin die Sicherungen gehen – ein Bucket bei einem Anbieter mit S3-Schnittstelle oder auf einem eigenen Server. Am besten mit Object Lock und einem Schlüssel, der nur hochladen, prüfen und auflisten darf (siehe README). Bunny Storage: Bucket und Access Key sind der Name der Storage Zone, der Secret Key ist ihr „Password“ (nicht das „Read-only password“)."
       beschriftungen:
         en:
           abschnitt: Target
-          hilfe: Where the backups go – a bucket at a provider with an S3 interface or on your own server. Ideally with Object Lock and a key that may only upload and verify (see README).
+          hilfe: "Where the backups go – a bucket at a provider with an S3 interface or on your own server. Ideally with Object Lock and a key that may only upload, verify and list (see README). Bunny Storage: bucket and access key are the storage zone name, the secret key is its “Password” (not the “Read-only password”)."
       felder:
         - schluessel: adresse
           name: Endpunkt
@@ -135,8 +140,8 @@ code:
   aktionen:
     - schluessel: verbindung_testen
       name: Verbindung testen
-      hilfe: Meldet sich mit den gespeicherten Einstellungen an und probiert das Hochladen, ohne etwas abzulegen (ein Probe-Upload wird begonnen und wieder aufgegeben).
+      hilfe: Meldet sich mit den gespeicherten Einstellungen an und probiert das Hochladen, ohne etwas abzulegen (ein Probe-Upload wird begonnen und wieder aufgegeben), und ob Ablago die Sicherungen am Ziel auflisten darf.
       beschriftungen:
         en:
           name: Test connection
-          hilfe: Signs in with the saved settings and tries an upload without storing anything (a test upload is started and abandoned again).
+          hilfe: Signs in with the saved settings and tries an upload without storing anything (a test upload is started and abandoned again), and whether Ablago may list the backups at the target.

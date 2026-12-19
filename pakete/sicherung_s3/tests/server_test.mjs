@@ -4,7 +4,7 @@
 //
 //   S3_ADRESSE=http://127.0.0.1:7070 S3_ZUGANG=… S3_GEHEIM=… node tests/server_test.mjs
 import assert from 'node:assert/strict';
-import { aufruf, ereignis, fertig, letzte, MB, sicherung, signiere, synchronesNetz, test } from './laeufer.mjs';
+import { aufruf, ereignis, fertig, holAuftrag, letzte, MB, sicherung, signiere, synchronesNetz, test, zurueckholen } from './laeufer.mjs';
 
 const ADRESSE = process.env.S3_ADRESSE, ZUGANG = process.env.S3_ZUGANG, GEHEIM = process.env.S3_GEHEIM;
 assert.ok(ADRESSE && ZUGANG && GEHEIM, 'S3_ADRESSE, S3_ZUGANG und S3_GEHEIM fehlen');
@@ -124,6 +124,20 @@ test('Verbindung testen: in Ordnung, ohne ein Objekt anzulegen; Bucket fehlt: ve
   assert.equal(r2.code, 1);
   assert.match(r2.ergebnis, /gibt es am Ziel nicht/);
 });
+test('zurückholen: auflisten (ListObjectsV2) mit .json, neueste zuerst; holen in Stücken, unverändert', () => {
+  const o = { ...umgebung(klein), art: 'aktion' };
+  const l = aufruf(holAuftrag(einstellungen(), { auftrag: 'auflisten' }), o);
+  assert.equal(l.code, 0, l.ergebnis);
+  const liste = JSON.parse(l.ergebnis);
+  assert.equal(liste.ziel, `S3 ${ADRESSE}/${BUCKET}/Ablago-Sicherung`);
+  assert.deepEqual(liste.sicherungen.map((x) => x.name), [fuenfte.name, vierte.name, dritte.name, gross.name, klein.name]);
+  assert.deepEqual(liste.sicherungen.find((x) => x.name === gross.name).meta, gross.meta);
+  const h = zurueckholen(gross, einstellungen(), { ...umgebung(gross), schrittMs: 30000 });
+  assert.equal(h.code, 0, h.ergebnis);
+  assert.ok(h.h.teil.equals(gross.daten), 'unverändert');
+  assert.ok(h.aufrufe > 1, 'über mehrere Aufrufe');
+});
+
 // Minimale Rechte wie im README: ein eigener Benutzer, dem eine Bucket-Policy nur Hochladen, Prüfen und die Teile
 // eines eigenen Uploads erlaubt – kein Löschen, kein Auflisten (tests/ci.sh legt ihn an).
 const NUR = process.env.S3_NUR_ZUGANG, NUR_GEHEIM = process.env.S3_NUR_GEHEIM;
@@ -151,6 +165,26 @@ if (NUR) {
   assert.equal(await als('PUT', `/${BUCKET}?policy=`), 403, 'Policy nicht änderbar');
   assert.ok((await objekt(sechste.meta.datei)).daten.equals(sechste.daten), 'am Ziel wie lokal');
   console.log('# Löschen, Auflisten und Policy ändern mit dem Sicherungs-Schlüssel: abgelehnt (403)');
+  test('minimale Rechte ohne s3:ListBucket: auflisten verständlich abgelehnt, holen geht', () => {
+    const o = { ...umgebung(sechste), art: 'aktion' };
+    const l = aufruf(holAuftrag(einstellungen({ zugang: NUR, geheim: NUR_GEHEIM }), { auftrag: 'auflisten' }), o);
+    assert.equal(l.code, 1);
+    assert.match(l.ergebnis, /s3:ListBucket/);
+    const h = zurueckholen(sechste, einstellungen({ zugang: NUR, geheim: NUR_GEHEIM }), umgebung(sechste));
+    assert.equal(h.code, 0, h.ergebnis);
+    assert.ok(h.h.teil.equals(sechste.daten));
+  });
+  // Zum Zurückholen (README): dazu s3:ListBucket für den Bucket – löschen und Policy ändern bleiben verboten.
+  policy.Statement.push({ Effect: 'Allow', Principal: { AWS: [NUR] }, Action: ['s3:ListBucket'], Resource: [`arn:aws:s3:::${BUCKET}`] });
+  const mitListe = await s3('PUT', `/${BUCKET}?policy=`, { body: Buffer.from(JSON.stringify(policy)) });
+  assert.ok(mitListe.status < 300, mitListe.daten.toString());
+  test('mit s3:ListBucket (README, zum Zurückholen): auflisten geht', () => {
+    const o = { ...umgebung(sechste), art: 'aktion' };
+    const l = aufruf(holAuftrag(einstellungen({ zugang: NUR, geheim: NUR_GEHEIM }), { auftrag: 'auflisten' }), o);
+    assert.equal(l.code, 0, l.ergebnis);
+    assert.ok(JSON.parse(l.ergebnis).sicherungen.some((x) => x.name === sechste.name && x.meta?.sha256 === sechste.meta.sha256));
+  });
+  assert.equal(await als('DELETE', `/${BUCKET}/Ablago-Sicherung/${sechste.meta.datei}`), 403, 'auch mit ListBucket nicht löschbar');
 } else console.log('# S3_NUR_ZUGANG fehlt – Test mit minimalen Rechten übersprungen');
 
 const test_objekt = await objekt('.ablago-verbindungstest');
