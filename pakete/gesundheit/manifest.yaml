@@ -3,7 +3,7 @@ schema: 1
 id: gesundheit
 name: Gesundheit
 herausgeber: app.ablago
-version: 1.5.1
+version: 1.6.0
 beschreibung: 'Gesundheitsunterlagen mit ihrem Verlauf: Behandlungsfälle mit Arztbriefen, Befunden, Therapien und Krankschreibungen, dazu Medikamentenplan, Impfpass, U-Heft und Impfungen.'
 autor:
   name: Thomas Meissner
@@ -12,7 +12,8 @@ lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: heart-pulse
 # 0.230.0: mehrere Ziele und zielOptional (#1036); 0.228.0: Anzeige-Bedingungen; 0.248.0 wie Rechnungen und Bestellungen
-dms: ">=0.335.0"
+# 0.355.0: Notfall-Übersicht „Im Notfall“ (inhalt.notfall, Ablago #2279)
+dms: ">=0.355.0"
 # „So nutzt du es“ (dms-registry #164)
 kurzanleitung:
   de:
@@ -33,3 +34,4 @@ inhalt:
   beispiele: inhalt/beispiele.yaml
   wortlisten: inhalt/wortlisten.yaml
   automatisierungen: inhalt/automatisierungen.yaml
+  notfall: inhalt/notfall.yaml

@@ -1,0 +1,11 @@
+# Notfall-Übersicht (dms-registry #372, Ablago #2279): was die Seite „Im Notfall“ an einer Person zeigt.
+# Aufgehobene oder ersetzte Verfügungen fehlen; wer den Ort kennt, steht mit Telefon unter „Wen anrufen“.
+- typ: verfuegung
+  person: [fuer]
+  felder: [art, erstellt_am, form, hinterlegt, im_register, bestaetigt_am, verbleib_original, kennt_ort]
+  kontakte: [kennt_ort]
+  ohne: [aufgehoben_am]
+  hinweis: "Formulierungshilfen des Bundesjustizministeriums: [Patientenverfügung](https://www.bmjv.de/DE/themen/vorsorge_betreuungsrecht/patientenverfuegung/patientenverfuegung_node.html), [Betreuungsverfügung](https://www.bmjv.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html). Keine Rechtsberatung."
+  beschriftungen:
+    en:
+      hinweis: "Templates from the German Federal Ministry of Justice: [living will](https://www.bmjv.de/DE/themen/vorsorge_betreuungsrecht/patientenverfuegung/patientenverfuegung_node.html), [care directive](https://www.bmjv.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html). No legal advice."
