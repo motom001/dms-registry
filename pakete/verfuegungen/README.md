@@ -20,6 +20,8 @@ Das Paket **Verfügungen** hält fest, was jemand für den Fall verfügt hat, da
 
 **Automatisierung** (nach der Installation aus): Verfügung erneut prüfen.
 
+**Im Notfall:** An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall**. Sie zeigt jede Verfügung der Person, die noch gilt – Art, Stand, Form, Hinterlegung, Register, wo das Original liegt und wer den Ort kennt –, und unter **Wen anrufen** die Personen, die den Ort kennen, mit Telefon und E-Mail. Aufgehobene oder ersetzte fehlen. Die Seite lässt sich auf ein Blatt drucken. Dazu stehen Links auf die Formulierungshilfen des Bundesjustizministeriums; Formulare liegen dem Paket nicht bei. Die Seite ist nicht das Notfallblatt der Werkbank (Schlüssel und Sicherung).
+
 **Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Toms Patientenverfügung, deren Ort Lena kennt, und das gemeinschaftliche Testament von Lena und Tom, hinterlegt beim Amtsgericht.
 
 **Woanders:** Vollmachten, auch die Vorsorgevollmacht, stehen im Paket **Vollmachten**. Ist es installiert, zeigt *Zugehörige Vollmacht* darauf. Der Organspendeausweis ist ein **Gesundheitspass** im Paket Gesundheit. Was nach dem Tod kommt – Testamentseröffnung, Erbschein, Ausschlagung, Nachlassverzeichnis – deckt dieses Paket bewusst nicht ab.
@@ -41,12 +43,12 @@ Mehr im Administratorhandbuch unter „Berechtigungen“.
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.323
+- Ablago ab Version 0.355
 - Paket **Basis** ab 1.12.0 – kommt bei der Installation aus dem Katalog mit. Mit dem Paket **Vollmachten** kann eine Verfügung auf die zugehörige Vollmacht zeigen.
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten, eine Automatisierung und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten, eine Automatisierung und auf Wunsch Beispiel-Mappen an und sagt Ablago, was die Seite „Im Notfall“ zeigt. Die Links im Hinweis öffnet nur, wer sie anklickt.
 
 ## Nach der Installation
 

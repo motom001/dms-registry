@@ -16,6 +16,8 @@ Das Paket **Vollmachten** hält alle Vollmachten eines Haushalts an einem Ort fe
 
 **Automatisierung** (nach der Installation aus): Vollmacht läuft ab.
 
+**Im Notfall:** An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall**. Sie zeigt die Vollmachten der Person, die im Ernstfall zählen – Vorsorge-, General-, Konto- und Postvollmacht, Vollmacht für Kranken- oder Pflegekasse und Schweigepflichtentbindung –, solange sie nicht widerrufen sind: wer bevollmächtigt ist, wie lange, Form, Vorsorgeregister und wo das Original liegt. Unter **Wen anrufen** stehen die Bevollmächtigten mit Telefon und E-Mail. Dazu ein Link auf das Formular des Bundesjustizministeriums; Formulare liegen dem Paket nicht bei.
+
 **Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Toms Vorsorgevollmacht für Lena und Lenas Kontovollmacht bei der Sparkasse Musterstadt für Tom.
 
 **Woanders:** Patientenverfügung, Betreuungsverfügung und Testament stehen im Paket **Verfügungen**. Dort kann eine Verfügung auf die passende Vollmacht zeigen.
@@ -34,12 +36,12 @@ Mehr im Administratorhandbuch unter „Berechtigungen“.
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.323
+- Ablago ab Version 0.355
 - Paket **Basis** ab 1.12.0 – kommt bei der Installation aus dem Katalog mit.
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten, eine Automatisierung und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten, eine Automatisierung und auf Wunsch Beispiel-Mappen an und sagt Ablago, was die Seite „Im Notfall“ zeigt.
 
 ## Nach der Installation
 

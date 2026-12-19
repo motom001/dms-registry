@@ -1549,6 +1549,35 @@ class Regionspaket(unittest.TestCase):
         self.assertTrue(pruefen.pruefe_region([], '>=0.333.0', 10))
 
 
+class NotfallUebersicht(unittest.TestCase):
+    """inhalt.notfall (Registry #372, Ablago #2279): Seite „Im Notfall“ an einer Person, wie beim Installieren."""
+
+    def paket(self, name):
+        ordner = WURZEL / 'pakete' / name
+        typen = yaml.safe_load((ordner / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
+        return yaml.safe_load((ordner / 'inhalt' / 'notfall.yaml').read_text(encoding='utf-8')), typen
+
+    def test_pakete_fehlerfrei(self):
+        for name in ('verfuegungen', 'vollmachten', 'gesundheit'):
+            daten, typen = self.paket(name)
+            self.assertEqual(pruefen.pruefe_notfall(daten, '>=0.355.0', typen), [], name)
+
+    def test_zu_altes_ablago(self):
+        daten, typen = self.paket('verfuegungen')
+        self.assertTrue(any('0.355.0' in x for x in pruefen.pruefe_notfall(daten, '>=0.323.0', typen)))
+
+    def test_fehler(self):
+        daten, typen = self.paket('verfuegungen')
+        daten[0].update(person=['art'], felder=['art', 'gibtsnicht'], nur={'feld': 'art', 'werte': ['Kaufvertrag']},
+                        hinweis='Siehe [hier](http://example.org).', farbe='rot')
+        daten.append({'typ': 'fremd', 'person': ['fuer'], 'felder': ['art']})
+        f = '\n'.join(pruefen.pruefe_notfall(daten, '>=0.355.0', typen))
+        for erwartet in ('unbekannte Angabe farbe', '„art“ ist kein Verweisfeld', 'Feld „gibtsnicht“', 'Kaufvertrag steht nicht',
+                         'nur mit https', 'typ „fremd“'):
+            self.assertIn(erwartet, f)
+        self.assertTrue(pruefen.pruefe_notfall({'typ': 'verfuegung'}, '>=0.355.0', typen))
+
+
 class FristenOrdner(unittest.TestCase):
     """Elternsicht aus einer Abhängigkeit und Ordner ohne typen (dms-registry #231, DMS #1517/#1518)."""
 

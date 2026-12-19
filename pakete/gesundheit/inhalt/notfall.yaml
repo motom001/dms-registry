@@ -1,0 +1,5 @@
+# Notfall-Übersicht (dms-registry #372, Ablago #2279): Organspende- und Notfallausweis auf der Seite „Im Notfall“.
+- typ: gesundheitspass
+  person: [person_verweis]
+  felder: [art, ausgestellt_am, verbleib_original]
+  nur: { feld: art, werte: [Organspendeausweis, Notfallausweis] }

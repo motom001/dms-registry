@@ -158,6 +158,8 @@ DMS_WORTLISTEN_AB = (0, 127, 0)
 # Regionspakete (inhalt.region: Regionen und Feiertage eines Landes, Ablago #1696, Registry #244), ab DMS 0.333.0
 DMS_REGION_AB = (0, 333, 0)
 REGION_DATEI_MAX = 64 * 1024
+# Notfall-Übersicht (inhalt.notfall: Seite „Im Notfall“ an einer Person, Ablago #2279, Registry #372), ab DMS 0.355.0
+DMS_NOTFALL_AB = (0, 355, 0)
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
 DMS_ALLE_TYPEN_AB = (0, 182, 0)
 # Beispiel-Dokumente (motom001/dms#878): ältere Ablago übergehen dokumente an Beispielen.
@@ -998,6 +1000,87 @@ def _region_feiertag(i: int, f, ids: set, fehler: list[str]) -> None:
             fehler.append(f'{wo}: {k} von 1583 bis 9999')
     if len(f.get('jahre') or []) > 30:
         fehler.append(f'{wo}: höchstens 30 Jahre')
+
+
+NOTFALL_ANGABEN = {'typ', 'person', 'felder', 'kontakte', 'ohne', 'nur', 'hinweis', 'beschriftungen'}
+
+
+def _notfall_hinweis(v, wo: str, fehler: list[str]) -> None:
+    if not isinstance(v, str) or not v.strip() or len(v) > 400:
+        fehler.append(f'{wo}: hinweis erwartet einen Text mit höchstens 400 Zeichen')
+        return
+    for link in re.findall(r'\]\(([^)\s]*)\)', v):
+        if not re.fullmatch(r'https://\S+', link):
+            fehler.append(f'{wo}: Links im Hinweis nur mit https – nicht „{link}“')
+
+
+def _notfall_angabe(a: dict, wo: str, typen: dict, fehler: list[str]) -> None:
+    """Eine Angabe unter inhalt.notfall – wie pruefeNotfall in Ablago (shared/src/notfalluebersicht.ts)."""
+    if (fremd := set(a) - NOTFALL_ANGABEN):
+        fehler.append(f'{wo}: unbekannte Angabe {", ".join(sorted(fremd))}')
+    typ = typen.get(a.get('typ'))
+    if typ is None:
+        fehler.append(f'{wo}: typ „{a.get("typ")}“ ist kein eigener Mappentyp des Pakets')
+        return
+    felder = {f.get('key'): f for f in typ.get('felder') or [] if isinstance(f, dict)}
+    regeln = {'person': (True, 5, lambda f: f.get('typ') == 'referenz', 'ist kein Verweisfeld'),
+              'felder': (True, 12, lambda f: f.get('typ') not in ('passwort', 'tabelle'), 'ist ein Passwort oder eine Tabelle'),
+              'kontakte': (False, 5, lambda f: f.get('typ') == 'referenz', 'ist kein Verweisfeld'),
+              'ohne': (False, 5, lambda f: True, '')}
+    for name, (pflicht, hoechstens, passt, falsch) in regeln.items():
+        v = a.get(name)
+        if v is None and not pflicht:
+            continue
+        if not isinstance(v, list) or not v or len(v) > hoechstens or not all(isinstance(x, str) for x in v):
+            fehler.append(f'{wo}: {name} erwartet eine Liste mit 1 bis {hoechstens} Feldschlüsseln')
+            continue
+        for k in v:
+            if k not in felder:
+                fehler.append(f'{wo}: {name}: Feld „{k}“ gibt es im Mappentyp „{a["typ"]}“ nicht')
+            elif not passt(felder[k]):
+                fehler.append(f'{wo}: {name}: „{k}“ {falsch}')
+    if 'nur' in a:
+        n = a['nur']
+        f = felder.get(n.get('feld')) if isinstance(n, dict) else None
+        if not isinstance(n, dict) or set(n) - {'feld', 'werte'} or not f or f.get('typ') != 'auswahl':
+            fehler.append(f'{wo}: nur erwartet feld (ein Auswahlfeld des Mappentyps) und werte')
+        elif not isinstance(n.get('werte'), list) or not 1 <= len(n['werte']) <= 20:
+            fehler.append(f'{wo}: nur.werte erwartet 1 bis 20 Werte')
+        elif (fremd := [w for w in n['werte'] if w not in (f.get('optionen') or [])]):
+            fehler.append(f'{wo}: nur.werte: {", ".join(map(str, fremd))} steht nicht unter den Optionen des Felds')
+    if 'hinweis' in a:
+        _notfall_hinweis(a['hinweis'], wo, fehler)
+    b = a.get('beschriftungen', {})
+    if not isinstance(b, dict):
+        fehler.append(f'{wo}: beschriftungen erwartet je weiterer Sprache nur hinweis')
+        return
+    for spr, x in b.items():
+        if spr == 'de' or not isinstance(x, dict) or set(x) != {'hinweis'}:
+            fehler.append(f'{wo}: beschriftungen.{spr}: erwartet nur hinweis (nicht de)')
+        else:
+            _notfall_hinweis(x['hinweis'], f'{wo} beschriftungen.{spr}', fehler)
+
+
+def pruefe_notfall(daten, dms_bereich: str, mappentypen: list) -> list[str]:
+    """inhalt.notfall (Seite „Im Notfall“ an einer Person, Ablago #2279): je eigenem Mappentyp Personenfelder, gezeigte
+    Felder, Kontakte, was nicht mehr gilt, Hinweis – lehnt ab, was Ablago beim Installieren ablehnt."""
+    fehler: list[str] = []
+    ab = dms_untergrenze(dms_bereich)
+    if ab is None or ab < DMS_NOTFALL_AB:
+        fehler.append('inhalt.notfall: die Notfall-Übersicht kennt Ablago erst ab 0.355.0 – bitte dms: ">=0.355.0" angeben')
+    if not isinstance(daten, list) or not all(isinstance(a, dict) for a in daten):
+        return fehler + ['inhalt.notfall: erwartet eine Liste mit einer Angabe je Mappentyp']
+    if len(daten) > 10:
+        fehler.append('inhalt.notfall: höchstens 10 Angaben')
+    typen = {t.get('schluessel'): t for t in mappentypen if isinstance(t, dict)}
+    gesehen: set = set()
+    for i, a in enumerate(daten[:10]):
+        wo = f'inhalt.notfall: [{i}]'
+        if a.get('typ') in gesehen:
+            fehler.append(f'{wo}: der Mappentyp „{a.get("typ")}“ steht schon weiter oben')
+        gesehen.add(a.get('typ'))
+        _notfall_angabe(a, wo, typen, fehler)
+    return fehler
 
 
 def pruefe_region(daten, dms_bereich: str, groesse: int) -> list[str]:
@@ -2938,6 +3021,13 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             fehler.append(f'inhalt.region: Datei {inhalte["region"]} fehlt')
         else:
             fehler += pruefe_region(lies_yaml(pfad, fehler), str(m.get('dms', '')), pfad.stat().st_size)
+
+    if 'notfall' in inhalte:
+        pfad = ordner / str(inhalte['notfall'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.notfall: Datei {inhalte["notfall"]} fehlt')
+        else:
+            fehler += pruefe_notfall(lies_yaml(pfad, fehler), str(m.get('dms', '')), geladen.get('mappentypen', []))
 
     typen = {t.get('schluessel') for t in geladen.get('mappentypen', []) if isinstance(t, dict)}
     abh = set((m.get('abhaengigkeiten') or {}).keys())

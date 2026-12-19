@@ -34,6 +34,8 @@ Person ── Behandlungsfall (z. B. „Bandscheibenvorfall L5“)
 
 **Automatisierungen** (nach der Installation aus): Verordnung läuft ab, nächster Termin laut Pass, Impfung auffrischen, Therapie bald fällig.
 
+**Im Notfall:** Organspende- und Notfallausweis erscheinen an der Mappe der Person auf der Seite **Im Notfall** (Menü **Mappe**), mit dem Ort des Originals – neben Verfügungen und Vollmachten, wenn diese Pakete installiert sind.
+
 **Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Jonas' U-Heft, Lenas Impfpass mit einer Tetanus-Impfung und Toms Behandlungsfall „Rückenschmerzen nach dem Umzug“ mit einem wichtigen Befund aus der Hausarztpraxis und Krankengymnastik samt Verordnung und Terminen.
 
 **Bisher woanders:** Bis Haushalt 4.x gab es dort den Typ „Gesundheit“. Einen Umzug gibt es nicht.
@@ -53,7 +55,7 @@ Feiner geht es mit einer Regel je Person, z. B. „Mappen, deren Person Markus i
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.335
+- Ablago ab Version 0.355
 - Paket **Basis** ab 1.10.0 – kommt bei der Installation aus dem Katalog mit. Mit **Rechnungen und Bestellungen** ab 1.8.0 kann eine Rechnung zu einem Behandlungsfall oder einer Therapie *gehören*; mit **Haushalt** zeigt die Arbeitsunfähigkeit auf das Arbeitsverhältnis.
 
 ## Rechte und Netz
