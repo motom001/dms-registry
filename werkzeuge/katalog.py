@@ -157,7 +157,10 @@ def paket_stufe(m: dict) -> str:
     code = m.get('code')
     if not isinstance(code, dict):
         return 'vorlagen'
-    return 'netz' if code.get('netz') or adressfelder(code) else 'lokal'
+    rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
+    # dms:nach-aussen (motom001/dms#1564): Die Karten schicken an Ziele, die der Administrator einträgt – das ist Netz.
+    nach_aussen = 'dms:nach-aussen' in (rechte.get('schnittstellen') or [])
+    return 'netz' if code.get('netz') or adressfelder(code) or nach_aussen else 'lokal'
 
 
 def adressfelder(code: dict) -> list[dict]:

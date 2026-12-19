@@ -192,6 +192,17 @@ class Einstellungen(unittest.TestCase):
             ohne['rechte'] = {**rechte, 'schnittstellen': ['dms:anlagen']}
             self.assertTrue(any('dms:anlagen braucht' in f for f in self.paket(ohne, dms='>=0.264.0')), rechte)
 
+    def test_schnittstelle_nach_aussen(self):
+        # dms:nach-aussen (DMS #1564): nur das offizielle Paket nach_aussen, ab DMS 0.355.0.
+        import copy
+        c = copy.deepcopy(GUELTIG)
+        c['rechte'] = {'schnittstellen': ['dms:nach-aussen']}
+        f = self.paket(c, dms='>=0.354.0')
+        self.assertTrue(any('dms:nach-aussen kennt Ablago erst ab 0.355.0' in x for x in f), f)
+        self.assertTrue(any('gibt es nur im Paket nach_aussen' in x for x in f), f)
+        self.assertEqual(pruefen.pruefe_nach_aussen(c, 'nach_aussen'), [])
+        self.assertEqual(pruefen.pruefe(pruefen.WURZEL / 'pakete' / 'nach_aussen', None), [])
+
     def test_schnittstelle_codes(self):
         # dms:codes (DMS #1723, Barcodes #294): ab DMS 0.337.0, nur mit Lesen von Mappen und Dokumenten.
         import copy
