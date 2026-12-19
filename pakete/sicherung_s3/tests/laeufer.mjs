@@ -126,7 +126,7 @@ export function sicherung(groesse, name = '2026-11-02_0300-automatisch') {
  * Ein Aufruf wie im Paket-Läufer. netz(q, body) → { status, bytes | text }; erlaubt: bestätigte Adresse;
  * schrittMs: so viel „vergeht“ je Netzanfrage (nur die Uhr für die Laufzeit, nicht die Uhrzeit für die Signatur).
  */
-export function aufruf(eingabe, { netz, s, speicher, meldungen, erlaubt, schrittMs = 0, art = 'ereignis', anfragen = [] }) {
+export function aufruf(eingabe, { netz, s, speicher, meldungen, erlaubt, schrittMs = 0, art = 'ereignis', anfragen = [], holen = null }) {
   let antwort = new Uint8Array(0), ergebnis = '', spaeter = 0;
   const protokoll = [];
   const memory = new WebAssembly.Memory({ initial: 2, maximum: 4096 });
@@ -146,6 +146,22 @@ export function aufruf(eingabe, { netz, s, speicher, meldungen, erlaubt, schritt
       // Das Paket schreibt im DMS nichts (DMS #636): Sein Schlüssel darf nur lesen.
       if (q.methode !== 'GET') assert.fail(`Das Paket schreibt im DMS: ${q.methode} ${q.pfad}`);
       merke('Nicht gemeldet'); return 403;
+    },
+    // Zurückholen (DMS #976) wie im Kern (nimmStueck): nur die angeforderte Sicherung, lückenlos, höchstens 8 MB je Stück.
+    api_binaer: (p, l, bp, bl) => {
+      const q = JSON.parse(text(p, l));
+      const u = new URL(`http://dms${q.pfad}`);
+      const h = holen;
+      assert.equal(q.methode, 'PUT', `Das Paket schreibt im DMS: ${q.methode} ${q.pfad}`);
+      assert.match(u.pathname, /^\/sicherungen\/[^/]+\/holen$/, `nur PUT /sicherungen/{name}/holen: ${q.pfad}`);
+      const name = decodeURIComponent(u.pathname.split('/')[2]);
+      if (!h || h.name !== name) { merke(JSON.stringify({ fehler: 'Nicht angefordert' })); return 403; }
+      if (bl < 1 || bl > 8 * MB) { merke(JSON.stringify({ fehler: 'Länge' })); return 422; }
+      h.stuecke.push(bl);
+      if (Number(u.searchParams.get('versatz')) !== h.teil.length) { merke(JSON.stringify({ fehler: 'Versatz', details: { versatz: h.teil.length } })); return 409; }
+      if (h.teil.length + bl > h.groesse) { merke(JSON.stringify({ fehler: 'Zu groß' })); return 422; }
+      h.teil = Buffer.concat([h.teil, Buffer.from(u8().slice(bp, bp + bl))]);
+      merke(JSON.stringify({ versatz: h.teil.length, groesse: h.groesse })); return 200;
     },
     netz: (p, l, bp, bl) => {
       const q = JSON.parse(text(p, l));
@@ -208,6 +224,22 @@ export function ereignis(daten, einstellungen, o) {
 }
 
 export const letzte = (o) => o.meldungen.at(-1);
+
+/* ---------- Zurückholen (DMS #976): Aktion dms:sicherung-holen ---------- */
+
+export const holAuftrag = (einstellungen, x) => ({ aktion: 'dms:sicherung-holen', einstellungen, ...x });
+/** Zurückholen wie der Kern (holeLauf): Aufruf mit dem jeweiligen Stand, bis die Datei vollständig ist oder nichts mehr kommt. */
+export function zurueckholen(s, einstellungen, o, h = { name: s.name, groesse: s.daten.length, teil: Buffer.alloc(0), stuecke: [] }) {
+  let aufrufe = 0, stillstand = 0, r;
+  while (h.teil.length < h.groesse && stillstand < 3) {
+    const vorher = h.teil.length;
+    r = aufruf(holAuftrag(einstellungen, { auftrag: 'holen', name: h.name, datei: `${h.name}.dms-sicherung`, versatz: vorher, groesse: h.groesse }), { ...o, art: 'aktion', holen: h });
+    aufrufe++;
+    stillstand = h.teil.length > vorher ? 0 : stillstand + 1;
+    assert.ok(aufrufe < 100);
+  }
+  return { ...r, aufrufe, h };
+}
 
 let tests = 0;
 export function test(name, f) { f(); tests++; console.log(`ok ${tests} - ${name}`); }
