@@ -10,8 +10,10 @@
  * „query: “ vor einem Suchbegriff und „passage: “ vor einem Dokument.
  * Die Daten (code/daten/) entstehen beim Bau mit umwandeln.py.
  *
- * Ereignis volltext.fertig → GET /dokumente/{id}/volltext → Vektor („passage“) → PUT /dokumente/{id}/vektor
- * Aktion  dms:vektor { text, art? } → Ergebnis { modell, vektor, schwelle } (leerer Text: nur modell und schwelle).
+ * Ereignis volltext.fertig → GET /dokumente/{id}/volltext?fuer=vektor → Vektor („passage“) aus textOhneKopf (DMS #1712),
+ *         sonst aus text → PUT /dokumente/{id}/vektor
+ * Aktion  dms:vektor { text, art?, textOhneKopf? } → Ergebnis { modell, vektor, schwelle } (leerer Text: nur modell und
+ *         schwelle). Mit art „dokument“ zählt textOhneKopf, wenn Ablago ihn mitschickt.
  *         art „suche“ → „query: “, „dokument“ → „passage: “ (DMS #1706, ab 0.331.0); ohne art: kurz = Suchbegriff.
  * Aktion  dms:klassifizieren { typen, aehnliche } wie in KI lokal – Ähnlichkeit 1.2.0, Schwellen für dieses Modell.
  */
@@ -367,7 +369,8 @@ static std::vector<float> vektor(const Modell &m, const std::string &text, bool 
   return vorwaerts(m, ids);
 }
 
-static std::string modellKennung() { char b[96]; snprintf(b, sizeof b, "%s/384-int8-%u", MODELL_NAME, (unsigned)WORTTEILE_MAX); return b; }
+// „-ohne-kopf“ (1.1.0): Vektoren aus dem Text ohne Kopf passen nicht zu den alten – Ablago rechnet den Bestand neu.
+static std::string modellKennung() { char b[96]; snprintf(b, sizeof b, "%s/384-int8-%u-ohne-kopf", MODELL_NAME, (unsigned)WORTTEILE_MAX); return b; }
 static std::string zahlen(const std::vector<float> &v) {
   std::string s = "[";
   char b[32];
@@ -398,10 +401,13 @@ extern "C" __attribute__((export_name("dms_ereignis"))) int32_t dms_ereignis(cha
   if (e["art"].text() != "volltext.fertig") return 0;
   std::string id = e["daten"]["dokument"].text();
   if (id.empty() || id.find_first_not_of("0123456789abcdef-") != std::string::npos) { ergebnis("keine Dokument-Id"); return 0; }
-  Antwort a = api("{\"methode\":\"GET\",\"pfad\":\"/dokumente/" + id + "/volltext\"}");
+  // Text ohne Kopf (DMS #1712): ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile – ältere Ablago liefert nur text.
+  Antwort a = api("{\"methode\":\"GET\",\"pfad\":\"/dokumente/" + id + "/volltext?fuer=vektor\"}");
   if (a.status == 404 || a.status == 403) { ergebnis("Dokument nicht (mehr) lesbar"); return 0; }
   if (a.status != 200) { log(2, "Volltext nicht geladen: HTTP " + std::to_string(a.status)); return 1; }
-  std::string text = JsonLeser::lies(a.text.data(), a.text.size())["text"].text();
+  Json vt = JsonLeser::lies(a.text.data(), a.text.size());
+  std::string text = vt["textOhneKopf"].text();
+  if (text.empty()) text = vt["text"].text();
   a.text.clear(); a.text.shrink_to_fit();
   if (text.size() > 20000) text.resize(20000);  // 256 Wortteile brauchen nie mehr
   if (text.empty()) { ergebnis("ohne Volltext"); return 0; }
@@ -488,6 +494,9 @@ extern "C" __attribute__((export_name("dms_aktion"))) int32_t dms_aktion(char *j
     if (!m.laden()) { log(3, m.fehler); ergebnis(m.fehler); return 2; }
     std::string art = e["art"].text();
     bool suche = art == "suche" || (art != "dokument" && text.size() <= SUCHE_MAX);
+    // Text eines Dokuments ohne Kopf (DMS #1712), wie beim Ereignis.
+    std::string ohneKopf = suche ? "" : e["textOhneKopf"].text();
+    if (!ohneKopf.empty()) text = ohneKopf;
     if (text.size() > 20000) text.resize(20000);
     aus += ",\"vektor\":" + zahlen(vektor(m, text, suche));
   }
