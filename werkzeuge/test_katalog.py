@@ -42,15 +42,18 @@ class Stufe(unittest.TestCase):
         self.assertEqual(katalog.paket_stufe({}), 'vorlagen')
         self.assertEqual(katalog.paket_stufe({'code': {'netz': []}}), 'lokal')
         self.assertEqual(katalog.paket_stufe({'code': {'netz': ['https://api.example.org']}}), 'netz')
+        # dms:nach-aussen (motom001/dms#1564) zählt als Netz.
+        self.assertEqual(katalog.paket_stufe({'code': {'netz': [], 'rechte': {'schnittstellen': ['dms:nach-aussen']}}}), 'netz')
         dienst = {'einstellungen': [{'abschnitt': 'A', 'felder': [{'schluessel': 'url', 'typ': 'adresse'}]}]}
         self.assertEqual(katalog.paket_stufe({'code': {'netz': [], **dienst}}), 'netz')
 
     def test_offizielle_pakete(self):
         # Nur KI-Assistent, Sicherung (WebDAV, S3) und der Abruf beim KBA (fahrzeuge.kba, #278: nur nach Klick, nur zu
-        # www.kba-online.de) nutzen das Internet; alle anderen Helfer arbeiten nur hier.
+        # www.kba-online.de) nutzen das Internet, dazu Nach außen (motom001/dms#1564: „URL aufrufen“ und „E-Mail senden“
+        # an selbst freigegebene Ziele); alle anderen Helfer arbeiten nur hier.
         manifeste = {d.name: yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
                      for d in (katalog.WURZEL / 'pakete').iterdir() if (d / 'manifest.yaml').exists()}
-        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'ki_assistent', 'sicherung_s3', 'sicherung_webdav'])
+        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'ki_assistent', 'nach_aussen', 'sicherung_s3', 'sicherung_webdav'])
 
 
 
