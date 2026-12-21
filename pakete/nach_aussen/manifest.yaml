@@ -1,0 +1,35 @@
+# Paket Nach außen – „URL aufrufen“ und „E-Mail senden“ in Automatisierungen (motom001/dms#1564).
+# Schema: schema/manifest.schema.json
+schema: 1
+id: nach_aussen
+name: Nach außen
+version: 1.0.0
+beschreibung: 'Automatisierungen können eine Adresse aufrufen und E-Mails senden – nur an Ziele, die du selbst freigibst.'
+autor:
+  name: Thomas Meissner
+  github: motom001
+herausgeber: app.ablago
+lizenz: Apache-2.0
+kategorien: [post]
+symbol: mail
+kurzanleitung:
+  de:
+    - Gib unter Werkbank → Automatisierungen → Ziele nach außen die Adressen frei, die Ablago aufrufen darf.
+    - Füge in einer Automatisierung die Dann-Karte „URL aufrufen“ oder „E-Mail senden“ hinzu.
+    - Mit „Ausprobieren“ siehst du, was hinausgehen würde, bevor du die Automatisierung einschaltest.
+  en:
+    - Under Workbench → Automations → Outbound targets, allow the addresses Ablago may call.
+    - In an automation, add the Then card “Call URL” or “Send e-mail”.
+    - With “Try it out” you see what would go out before you switch the automation on.
+# 0.355.0: Schnittstelle dms:nach-aussen (motom001/dms#1564)
+dms: ">=0.355.0"
+inhalt: {}
+code:
+  sprache: c
+  quelle: code/
+  ereignisse: []
+  # Liest und ändert nichts selbst. dms:nach-aussen schaltet die Dann-Karten frei, die Ablago selbst ausführt –
+  # nur an die Ziele unter „Ziele nach außen“, nur https, ohne Weiterleitungen, mit Bremsen.
+  rechte:
+    schnittstellen: [dms:nach-aussen]
+  netz: []
