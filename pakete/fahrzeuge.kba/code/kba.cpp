@@ -165,7 +165,12 @@ int dub_angebot(const Json &e) {
   std::string fz;
   if (!fin.empty()) fz += "\"fin\":" + jsonText(fin);
   if (!kz.empty()) fz += std::string(fz.empty() ? "" : ",") + "\"kennzeichen\":" + jsonText(kz);
-  ergebnis("{\"vorschlaege\":" + erg.felder_json() + (fz.empty() ? "" : ",\"verweise\":{\"fahrzeug\":{" + fz + "}}") + "}");
+  // Prüfstelle (dms-registry #366): als Verweis über den Namen – Ablago sucht die Organisation (auch, wenn ihr Name nur
+  // ein Teil davon ist) und schlägt sonst „neu anlegen“ vor; bei „Alles erledigen“ legt es sie an.
+  std::string stelle = kba::pruefstelle(r), v;
+  if (!fz.empty()) v += "\"fahrzeug\":{" + fz + "}";
+  if (!stelle.empty()) v += std::string(v.empty() ? "" : ",") + "\"pruefstelle\":{\"name\":" + jsonText(stelle) + "}";
+  ergebnis("{\"vorschlaege\":" + erg.felder_json() + (v.empty() ? "" : ",\"verweise\":{" + v + "}") + "}");
   return 0;
 }
 

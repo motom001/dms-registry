@@ -240,6 +240,11 @@ struct Ergebnis {
 /* ---------- Datum ---------- */
 
 // „MMJJJJ“ → „JJJJ-MM-01“
+// Name der Prüfstelle laut KBA: Text zur Schlüsselnummer, sonst der freie Name; leer, wenn keiner da ist.
+inline std::string pruefstelle(const Json &r) {
+  return trimmen(r["schluesselnummerUeberwachungsinstitutionOderZDK"]["name"].text(r["nameDerUeberwachungsinstitutionOderZDK"].text().c_str()));
+}
+
 inline std::string monat_jahr(const std::string &s) {
   if (s.size() != 6) return "";
   for (char c : s) if (c < '0' || c > '9') return "";
@@ -318,7 +323,9 @@ inline Ergebnis dub_abbilden(const Json &r, const Json &werte) {
   e.text(werte, "hsn", "HSN", hsn);
   e.text(werte, "tsn", "TSN", r["schluesselTyp"].text().substr(0, 3));
   e.zahl(werte, "zul_gesamtmasse", "Zulässige Gesamtmasse", r["zulaessigeGesamtmasse"].zahl(0));
-  const std::string stelle = trimmen(r["schluesselnummerUeberwachungsinstitutionOderZDK"]["name"].text(r["nameDerUeberwachungsinstitutionOderZDK"].text().c_str()));
+  const std::string stelle = pruefstelle(r);
+  // An einer gespeicherten Mappe (Menü „Mappe“) kann das Paket keinen Verweis setzen – dort bleibt der Hinweis; beim
+  // Angebot geht die Prüfstelle als Verweis zurück (kba.cpp, dms-registry #366).
   if (!stelle.empty() && Ergebnis::leer(werte["pruefstelle"])) e.notizen.push_back("Prüfstelle laut KBA: " + stelle + " – bitte unter „Prüfstelle“ auswählen.");
   return e;
 }

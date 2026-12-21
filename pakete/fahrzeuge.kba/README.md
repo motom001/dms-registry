@@ -7,7 +7,9 @@ Die Ergänzung zum Paket **Fahrzeuge** holt auf Knopfdruck Daten beim **Kraftfah
 | **Daten beim KBA abrufen** | Hauptuntersuchung | den **Digitalen Untersuchungsbericht**: Art und Typ der Untersuchung, Datum, Bericht-Nr., Kilometerstand, Ergebnis, Prüfplakette, Wiedervorführung, Mängel und Hinweise, nächste HU/SP, Kosten, dazu HSN, TSN und zulässige Gesamtmasse | den Link aus dem QR-Code auf dem Prüfbericht (Feld *Digitaler Untersuchungsbericht*) |
 | **Technische Daten beim KBA abrufen** | Fahrzeug | den **elektronischen CoC**: Typgenehmigung, Hubraum, Kraftstoff, Emissionsklasse, CO₂, zulässige Gesamtmasse, Anhänge- und Stützlast, Reifengrößen, bei älteren Datensätzen auch HSN/TSN | die Fahrzeug-Identnummer |
 
-**Schon beim Zuordnen neuer Post:** Erkennt Ablago auf dem HU-Bericht den QR-Code, steht im Hinweis „… Felder als Vorschlag eingetragen“ der Knopf **Beim KBA abrufen**. Ein Klick holt den Bericht; die Werte kommen als Vorschläge, die du wie die übrigen prüfen oder zurücknehmen kannst. Das Fahrzeug sucht Ablago über die Fahrzeug-Identnummer. Gespeichert wird erst mit „Mappe anlegen“. Den QR-Code liest das Paket **Barcodes**.
+**Schon beim Zuordnen neuer Post:** Erkennt Ablago auf dem HU-Bericht den QR-Code, steht im Hinweis „… Felder als Vorschlag eingetragen“ der Knopf **Beim KBA abrufen**. Ein Klick holt den Bericht; die Werte kommen als Vorschläge, die du wie die übrigen prüfen oder zurücknehmen kannst. Das Fahrzeug sucht Ablago über die Fahrzeug-Identnummer, die Prüfstelle über ihren Namen (gibt es sie noch nicht, bietet Ablago an, sie anzulegen). Gespeichert wird erst mit „Mappe anlegen“.
+
+**Von selbst:** Steht in Ablago (nach 0.354.0) „Was Ablago darf“ auf „Auch Helfer, die Dienste im Netz nutzen“ und „Alles erledigen, ich prüfe danach“, ruft Ablago beim Zuordnen einmal selbst ab und trägt die Werte in leere Felder ein; fehlt die Prüfstelle, legt es sie an. Alles steht unter „Zum Nachsehen“ und lässt sich rückgängig machen. Wer Hauptuntersuchungen in der Feinabstimmung ausnimmt, behält den Knopf. Den QR-Code liest das Paket **Barcodes**.
 
 **An einer gespeicherten Hauptuntersuchung (Menü „Mappe“):**
 
@@ -21,7 +23,7 @@ Die Ergänzung zum Paket **Fahrzeuge** holt auf Knopfdruck Daten beim **Kraftfah
 ## Datenschutz
 
 - Der Link aus dem QR-Code ist laut KBA zum Weitergeben gedacht, etwa beim Verkauf als Nachweis der letzten HU.
-- Das Paket schickt nur die genannten Angaben, nur an die beiden Adressen unten und nur nach deinem Klick – beim Zuordnen auf „Beim KBA abrufen“, im Menü „Mappe“ auf „Abrufen“. Es speichert nichts außer den Feldern der Mappe; beim Zuordnen auch die erst, wenn du die Mappe anlegst.
+- Das Paket schickt nur die genannten Angaben, nur an die beiden Adressen unten und nur nach deinem Klick – beim Zuordnen auf „Beim KBA abrufen“, im Menü „Mappe“ auf „Abrufen“ – oder, wenn ihr es unter „Was Ablago darf“ erlaubt habt, beim Zuordnen von selbst. Es speichert nichts außer den Feldern der Mappe; beim Zuordnen auch die erst, wenn du die Mappe anlegst.
 
 ## Schnittstelle und Quellen
 

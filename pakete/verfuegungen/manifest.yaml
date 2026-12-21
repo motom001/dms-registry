@@ -3,7 +3,7 @@ schema: 1
 id: verfuegungen
 name: Verfügungen
 herausgeber: app.ablago
-version: 1.0.1
+version: 1.1.0
 beschreibung: 'Patientenverfügung, Betreuungsverfügung, Testament und Erbvertrag: was jemand verfügt hat, in welcher Form, wo das Original liegt und wer davon weiß.'
 autor:
   name: Thomas Meissner
@@ -12,7 +12,8 @@ lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: file-signature
 # zielOptional (#1036) ab 0.230.0
-dms: ">=0.323.0"
+# 0.355.0: Notfall-Übersicht „Im Notfall“ (inhalt.notfall, Ablago #2279)
+dms: ">=0.355.0"
 kurzanleitung:
   de:
     - Leg für jede Verfügung eine Mappe an – Patientenverfügung, Betreuungsverfügung, Testament oder Erbvertrag.
@@ -30,3 +31,4 @@ inhalt:
   beispiele: inhalt/beispiele.yaml
   wortlisten: inhalt/wortlisten.yaml
   automatisierungen: inhalt/automatisierungen.yaml
+  notfall: inhalt/notfall.yaml

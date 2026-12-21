@@ -41,7 +41,7 @@ Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:
 
 ## So arbeitet es
 
-1. Steht der Volltext eines Dokuments fest, holt das Paket ihn und zerlegt den Anfang in höchstens 256 Wortteile, das entspricht etwa einer Seite. Mit dem Vorsatz „passage: “ rechnet es ihn durch das Modell (12 Schichten) und bildet den Mittelwert. Den Vektor legt es in Ablago ab.
+1. Steht der Volltext eines Dokuments fest, holt das Paket ihn – ohne Kopf: ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile des Absenders, so wie Ablago ihn als `textOhneKopf` liefert – und zerlegt den Anfang in höchstens 256 Wortteile, das entspricht etwa einer Seite. Mit dem Vorsatz „passage: “ rechnet es ihn durch das Modell (12 Schichten) und bildet den Mittelwert. Den Vektor legt es in Ablago ab.
 2. Einen Suchbegriff rechnet es mit dem Vorsatz „query: “. Ablago sagt dem Paket, ob ein Suchbegriff oder ein Dokument kommt. Ohne diese Angabe (ältere Ablago) gilt ein Text bis 200 Zeichen als Suchbegriff.
 3. **Wohin gehört das?** arbeitet wie in KI lokal – Ähnlichkeit 1.2.0 nach **Nähe statt Menge**. Die Schwellen sind an dieses Modell angepasst: ähnlich ab 0,85, sehr ähnlich ab 0,965. Ein Kosinus von 0,85 bei diesem Modell entspricht etwa 0,45 beim statischen Modell.
 
@@ -65,7 +65,20 @@ Weil nur der Anfang zählt, entscheidet bei langen Dokumenten die erste Seite. F
 
 ## Messung
 
-**Wichtig:** Am reinen Inhalt der Dokumente (ohne Briefkopf und Anschrift) war e5 viel besser: „Wohin gehört das?“ 72 statt 59 %, Suche 93 statt 62 %. An den **echten Volltexten** schrumpft der Abstand. Briefkopf, Anschrift und Fußzeile füllen einen großen Teil der ersten 256 Wortteile, und die eigene Anschrift steht auf fast jedem Brief. 512 Wortteile oder mehrere Abschnitte gemittelt helfen nicht (gemessen).
+**Ohne Kopf (1.1.0):** Seit Ablago den Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile liefert (`textOhneKopf`), rechnet das Paket damit. Offline am selben Satz (351 Dokumente mit Textebene, Text aus den PDFs, Haushalt der Personas):
+
+| | mit Kopf | ohne Kopf |
+| --- | ---: | ---: |
+| nächstes Dokument vom selben Mappentyp | 65,7 % | 68,6 % |
+| „Wohin gehört das?“ richtig vorn | 60,3 % | 63,4 % |
+| dasselbe mit 200 Kontoauszügen | 51,9 % | 55,1 % |
+| dabei fälschlich Kontoauszug vorn | 16 | 13 |
+| Suche Top 5 | 74,6 % | 86,0 % |
+| Zeit je Dokument | 0,61 s | 0,37 s |
+
+Bei KI lokal – Ähnlichkeit (Stufe 1, statisches Modell) war das Bild gemischt – Suche besser (64,7 → 67,8 %), „Wohin gehört das?“ etwa gleich (62,1 → 61,3 %), mit 200 Kontoauszügen schlechter (52,0 → 46,6 %, fälschlich Kontoauszug 34 → 71). Stufe 1 bleibt deshalb beim ganzen Text. Werkzeug: `tests/ohne_kopf/`.
+
+**Vorher:** Am reinen Inhalt der Dokumente (ohne Briefkopf und Anschrift) war e5 viel besser: „Wohin gehört das?“ 72 statt 59 %, Suche 93 statt 62 %. An den **echten Volltexten** schrumpft der Abstand. Briefkopf, Anschrift und Fußzeile füllen einen großen Teil der ersten 256 Wortteile, und die eigene Anschrift steht auf fast jedem Brief. 512 Wortteile oder mehrere Abschnitte gemittelt helfen nicht (gemessen).
 
 | | Stufe 1 | Stufe 2 |
 | --- | ---: | ---: |
@@ -93,7 +106,7 @@ Auf einem Raspberry Pi 5 oder einem Intel N100 rechnet es voraussichtlich 2- bis
 
 ## Voraussetzungen
 
-- Ablago ab **0.334.0** (Art des Textes und die Wahl „Vektoren von“).
+- Ablago ab **0.355.0** (Text ohne Kopf, DMS #1712). Ältere Ablago liefert ihn nicht – dann rechnet das Paket mit dem ganzen Text.
 
 ## Für Entwickler
 

@@ -1524,6 +1524,28 @@ class FeldVerknuepft(unittest.TestCase):
             self.assertIn(teil, f)
 
 
+class AuskunftKarte(unittest.TestCase):
+    """Dann-Karte „Auskunftsanfrage melden“ und Wenn-Karte „Zustand einer Auskunft geändert“ (DMS #669, Registry #107)."""
+
+    TYPEN = {'ersuchen': [{'key': 'person', 'typ': 'referenz'}, {'key': 'eingang', 'typ': 'datum'}, {'key': 'kanal', 'typ': 'auswahl'},
+                          {'key': 'zustand', 'typ': 'auswahl'}]}
+    AUTO = [{'schluessel': 'a', 'name': 'A', 'wenn': {'art': 'mappe.angelegt', 'typ': 'ersuchen'},
+             'dann': [{'art': 'auskunft', 'was': 'melden', 'person': 'person', 'eingang': 'eingang', 'kanal': 'kanal'}]},
+            {'schluessel': 'b', 'name': 'B', 'wenn': {'art': 'auskunft.zustand', 'typ': 'ersuchen'},
+             'dann': [{'art': 'feld', 'werte': {'zustand': '{auskunft_zustand}'}}]}]
+
+    def test_gueltig(self):
+        self.assertEqual(pruefen.pruefe_automatisierungen(self.AUTO, self.TYPEN, 'p', set(), '>=0.350.0'), [])
+
+    def test_fehler(self):
+        import copy
+        a = copy.deepcopy(self.AUTO)
+        a[0]['dann'][0].update(person='kanal', eingang='kanal', was='bald')
+        f = ' '.join(pruefen.pruefe_automatisierungen(a, self.TYPEN, 'p', set(), '>=0.349.0'))
+        for teil in ('0.350.0', 'kein Verweisfeld', 'kein Datumsfeld', 'melden oder zurueckziehen', 'Zustand einer Auskunft'):
+            self.assertIn(teil, f)
+
+
 
 class Regionspaket(unittest.TestCase):
     """inhalt.region (Registry #244, Ablago #1696): Land, Regionen, Feiertage wie beim Installieren."""
@@ -1558,6 +1580,35 @@ class Regionspaket(unittest.TestCase):
     def test_falsches_land(self):
         self.assertTrue(pruefen.pruefe_region({'land': 'Deutschland', 'regionen': [], 'feiertage': []}, '>=0.333.0', 10))
         self.assertTrue(pruefen.pruefe_region([], '>=0.333.0', 10))
+
+
+class NotfallUebersicht(unittest.TestCase):
+    """inhalt.notfall (Registry #372, Ablago #2279): Seite „Im Notfall“ an einer Person, wie beim Installieren."""
+
+    def paket(self, name):
+        ordner = WURZEL / 'pakete' / name
+        typen = yaml.safe_load((ordner / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
+        return yaml.safe_load((ordner / 'inhalt' / 'notfall.yaml').read_text(encoding='utf-8')), typen
+
+    def test_pakete_fehlerfrei(self):
+        for name in ('verfuegungen', 'vollmachten', 'gesundheit'):
+            daten, typen = self.paket(name)
+            self.assertEqual(pruefen.pruefe_notfall(daten, '>=0.355.0', typen), [], name)
+
+    def test_zu_altes_ablago(self):
+        daten, typen = self.paket('verfuegungen')
+        self.assertTrue(any('0.355.0' in x for x in pruefen.pruefe_notfall(daten, '>=0.323.0', typen)))
+
+    def test_fehler(self):
+        daten, typen = self.paket('verfuegungen')
+        daten[0].update(person=['art'], felder=['art', 'gibtsnicht'], nur={'feld': 'art', 'werte': ['Kaufvertrag']},
+                        hinweis='Siehe [hier](http://example.org).', farbe='rot')
+        daten.append({'typ': 'fremd', 'person': ['fuer'], 'felder': ['art']})
+        f = '\n'.join(pruefen.pruefe_notfall(daten, '>=0.355.0', typen))
+        for erwartet in ('unbekannte Angabe farbe', '„art“ ist kein Verweisfeld', 'Feld „gibtsnicht“', 'Kaufvertrag steht nicht',
+                         'nur mit https', 'typ „fremd“'):
+            self.assertIn(erwartet, f)
+        self.assertTrue(pruefen.pruefe_notfall({'typ': 'verfuegung'}, '>=0.355.0', typen))
 
 
 class FristenOrdner(unittest.TestCase):
