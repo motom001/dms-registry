@@ -65,6 +65,10 @@ jobs:
           # beim Hochziehen von ABLAGO mit erneuern: docker run --rm --entrypoint cat "$ABLAGO" /app/shared/entdecken/anker.yaml > werkzeuge/anker.yaml
           docker run --rm --entrypoint cat "$ABLAGO" /app/shared/entdecken/anker.yaml | diff -u - werkzeuge/anker.yaml \
             || { echo "::error file=werkzeuge/anker.yaml::Ankerliste weicht von Ablago ${ABLAGO##*:} ab – bitte erneuern (siehe Kommentar)"; exit 1; }
+          # „Wer macht das?“ im Katalog (#381): Kopie der Ausgabe derselben Ablago-Version, beim Hochziehen mit erneuern.
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/leistungen.json" "https://github.com/motom001/dms/releases/download/v${ABLAGO##*:}/ablago-leistungen.json"
+          cmp "$RUNNER_TEMP/leistungen.json" werkzeuge/ablago-leistungen.json \
+            || { echo "::error file=werkzeuge/ablago-leistungen.json::Ausgabe weicht von Ablago ${ABLAGO##*:} ab – bitte aus dem Release erneuern"; exit 1; }
           git worktree add -q "$RUNNER_TEMP/neu" HEAD
           if [ "${{ github.event_name }}" = pull_request ]; then
             git worktree add -q "$RUNNER_TEMP/alt" "origin/${{ github.base_ref }}"

@@ -10,6 +10,8 @@ Im Ausgabeordner entstehen:
     en/index.html                dieselbe Übersicht auf Englisch (Umschalter „Deutsch · English“ oben)
     paket/<id>/index.html        Detailseite: README, was angelegt wird, Rechte, Changelog, Versionen
     zusammenhaenge/index.html    „Wie alles zusammenhängt“: alle Mappentypen aller Pakete als Zeichnung (#115)
+    leistungen/<name>/           „Wer macht das?“ je Tätigkeit, Ziel der Links aus Ablago (#381); auch unter en/
+    ablago/index.html            Eintrag „Ablago“: was ohne Pakete schon geht (#381); auch unter en/
     sammeldatei.html             mehrere Pakete als eine Sammeldatei für Ablago ohne Internet (motom001/dms#461)
     rahmen.css                   gemeinsamer Kopf und Fuß aller Ablago-Seiten (werkzeuge/rahmen/)
     stil.css, dms.js             Aussehen wie die Handbücher; „In meinem Ablago installieren“
@@ -38,6 +40,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vorlagen import lies_kategorien, option as vorlagen_option, symbol_svg  # noqa: E402
+import taetigkeiten  # noqa: E402
 import zusammenhang  # noqa: E402
 
 KATEGORIEN = {k['kennung']: k for k in lies_kategorien()['kategorien']}
@@ -203,22 +206,23 @@ def datum(iso: str, sprache: str = 'de') -> str:
 RAHMEN = {x.name: x.read_text(encoding='utf-8') for x in (Path(__file__).parent / 'rahmen').iterdir()}
 
 
-def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '') -> str:
-    """Kopf oder Fuß in der Sprache der Seite. Der Sprachschalter führt zu den Übersichten: Nur sie gibt es in allen SPRACHEN."""
+def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '', pfad: str = '') -> str:
+    """Kopf oder Fuß in der Sprache der Seite. Der Sprachschalter führt zu den Übersichten, außer die Seite gibt es in
+    allen SPRACHEN (pfad: ihr Ordner unter dem der Sprache)."""
     text = RAHMEN[f'{teil}.{sprache}.html']
     for s, o in SPRACHEN.items():
-        text = text.replace('{{' + s.upper() + '}}', f'{vor}{o}index.html')
+        text = text.replace('{{' + s.upper() + '}}', f'{vor}{o}{pfad}index.html')
     return text.replace('{{ZUSATZ}}', zusatz).rstrip()
 
 
-def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = ()) -> str:
-    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN (die Übersicht)."""
+def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = (), pfad: str = '') -> str:
+    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN; pfad ist ihr Ordner (leer: die Übersicht)."""
     vor = '../' * tiefe
     t = TEXTE[sprache]
     alternativ = ''
     if umschalter:
-        alternativ = ''.join(f'\n  <link rel="alternate" hreflang="{s}" href="{vor}{o}index.html">' for s, o in SPRACHEN.items())
-    regeln = (f'<p><a href="{t["regeln_url"]}">{e(t["regeln"])}</a> · <a href="{vor}zusammenhaenge/">{e(t["zusammenhaenge"])}</a> · '
+        alternativ = ''.join(f'\n  <link rel="alternate" hreflang="{s}" href="{vor}{o}{pfad}index.html">' for s, o in SPRACHEN.items())
+    regeln = (f'<p><a href="{t["regeln_url"]}">{e(t["regeln"])}</a> · <a href="{vor}zusammenhaenge/">{e(t["zusammenhaenge"])}</a> · <a href="{vor}{SPRACHEN[sprache]}leistungen/">{e(taetigkeiten.T[sprache]["uebersicht"])}</a> · '
               f'<a href="{vor}katalog.json">katalog.json</a> · <a href="{REGISTRY}/blob/main/werkzeuge/symbole/LICENSE">{e(t["symbole"])}</a></p>')
     mehr = ''.join(f'\n  <script src="{vor}{x}?v={STAND}" defer></script>' for x in skripte)
     return f'''<!doctype html>
@@ -236,7 +240,7 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
   <script src="{vor}dms.js?v={STAND}" defer></script>{mehr}
 </head>
 <body>
-{kopf_fuss('kopf', sprache, vor)}
+{kopf_fuss('kopf', sprache, vor, pfad=pfad)}
   <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
     <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <main>
@@ -251,7 +255,7 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
       <div class="knoepfe"><button value="ok" class="knopf primaer">{e(t['speichern'])}</button><button value="abbruch" class="textknopf" formnovalidate>{e(t['abbrechen'])}</button></div>
     </form>
   </dialog>
-{kopf_fuss('fuss', sprache, vor, regeln)}
+{kopf_fuss('fuss', sprache, vor, regeln, pfad)}
 </body>
 </html>
 '''
@@ -281,6 +285,7 @@ ARTEN = {
     'automatisierungen': {'de': 'Automatisierungen', 'en': 'Automations'},
     'ergaenzungen': {'de': 'Ergänzungen', 'en': 'Add-ons'},
     'sprachen': {'de': 'Sprachen', 'en': 'Languages'},
+    'mitgeliefert': {'de': 'Mitgeliefert', 'en': 'Built in'},  # nur der Eintrag „Ablago“ (#381), kein Paket
 }
 # Nicht in der ersten Übersicht (#165): nur über Suche, Filter und die Seite des Hauptpakets.
 ARTEN_VERSTECKT = {'ergaenzungen', 'sprachen'}
@@ -366,8 +371,9 @@ def uebersicht(katalog: dict, pakete: list, sprache: str) -> str:
     erste = empfohlen(pakete)
     # Unter „Weitere Pakete“ stehen die aus „Für den Anfang“ nur, wenn gesucht oder gefiltert wird (data-anfang).
     kacheln = '\n'.join(kachel(p, sprache).replace(' data-art=', ' data-anfang="1" data-art=', 1) if p in erste else kachel(p, sprache) for p in pakete)
+    kacheln += '\n' + taetigkeiten.kachel(sprache, '../' * SPRACHEN[sprache].count('/'))
     anfang = '\n'.join(kachel(p, sprache) for p in erste)
-    arten = {}
+    arten = {'mitgeliefert': 1}
     for p in pakete:
         arten[paketart(p)] = arten.get(paketart(p), 0) + 1
     art_opt = ''.join(f'<option value="{k}">{e(ARTEN[k][sprache])} ({arten[k]})</option>' for k in ARTEN if arten.get(k))
@@ -954,6 +960,31 @@ FLUSS = {
 }
 
 
+def macht_html(m: dict) -> str:
+    """„Macht: Text lesen …“ mit Links auf die Seiten der Tätigkeiten (#381)."""
+    links = [f'<a href="../../{taetigkeiten.pfad(k)}">{e(taetigkeiten.KATALOG[k]["anzeigename"]["de"])}</a>' for k in taetigkeiten.macht(m)]
+    return f'<p class="macht">Macht: {" · ".join(links)}</p>\n    ' if links else ''
+
+
+def taetigkeitsseiten(pakete: list) -> dict[str, str]:
+    """Seiten „Wer macht das?“ und der Eintrag „Ablago“ (#381): Pfad relativ zur Ausgabe → HTML, je Sprache."""
+    alle = [(p, manifest(p['id']), netz_art(p['id']), symbol(p, 'klein')) for p in pakete]
+    aus = {}
+    for sprache, ordner in SPRACHEN.items():
+        t, tiefe = taetigkeiten.T[sprache], ordner.count('/')
+
+        def dazu(pfad: str, verweis: str, titel: str, inhalt, beschreibung: str) -> None:
+            n = tiefe + pfad.count('/')
+            aus[f'{ordner}{pfad}index.html'] = seite(f'{titel} – {TEXTE[sprache]["marke"]}', inhalt('../' * n), n, beschreibung, sprache, True, pfad=verweis)
+
+        dazu('leistungen/', 'leistungen/', t['uebersicht'], lambda vor: taetigkeiten.uebersicht(alle, sprache, vor), t['uebersicht_text'])
+        dazu('ablago/', 'ablago/', 'Ablago', lambda vor: taetigkeiten.ablago_inhalt(sprache, vor), t['ablago_text'])
+        for k, x in taetigkeiten.KATALOG.items():
+            name = x['anzeigename'][sprache]
+            dazu(f'leistungen/{k}/', taetigkeiten.pfad(k), name, lambda vor: taetigkeiten.seiteninhalt(k, alle, sprache, vor), f'{name}: {t["wer"]}')
+    return aus
+
+
 def fluss_html(p: dict, m: dict, pakete: list) -> str:
     """„Was das Paket tut“ (#80) für Verarbeitungs-Pakete: Was hineingeht → das Paket → was herauskommt, je Schnittstelle."""
     c = m.get('code') if isinstance(m.get('code'), dict) else {}
@@ -1328,7 +1359,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               + (f'        <p class="chips plaketten" aria-label="Plaketten">{plaketten_html(p)}</p>\n' if plaketten_html(p) else '')
               + f'        <p class="chips">{kats}</p></div>\n'
               f'    </div>\n'
-              f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) if vorhanden else '') + bilder_html(p, bilder or {}) + anleitung + '\n    '.join(teile) + passt_html + '\n')
+              f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) + macht_html(m) if vorhanden else '') + bilder_html(p, bilder or {}) + anleitung + '\n    '.join(teile) + passt_html + '\n')
     return seite(f'{p["name"]} – Ablago-Pakete', inhalt, 2, p['beschreibung'])
 
 
@@ -2053,6 +2084,12 @@ def main():
         (ausgabe / d.name).write_bytes(d.read_bytes())
     (ausgabe / 'zusammenhaenge').mkdir(exist_ok=True)
     (ausgabe / 'zusammenhaenge' / 'index.html').write_text(zusammenhangseite(pakete), encoding='utf-8')
+    # Tätigkeiten, die es in Ablago nicht mehr gibt, fallen mit ihrem Ordner weg.
+    for ordner in SPRACHEN.values():
+        shutil.rmtree(ausgabe / ordner / 'leistungen', ignore_errors=True)
+    for pfad, text in taetigkeitsseiten(pakete).items():
+        (ausgabe / pfad).parent.mkdir(parents=True, exist_ok=True)
+        (ausgabe / pfad).write_text(text, encoding='utf-8')
     (ausgabe / 'rahmen.css').write_text(RAHMEN['rahmen.css'], encoding='utf-8')
     (ausgabe / 'stil.css').write_text((STIL + SAMMEL_STIL).lstrip(), encoding='utf-8')
     (ausgabe / 'dms.js').write_text(SKRIPT.lstrip(), encoding='utf-8')

@@ -145,6 +145,8 @@ DMS_ERKENNEN_AB = (0, 125, 0)
 # Schnittstelle dms:klassifizieren („Wohin gehört das?“, DMS #939). Die Versionsnummer vergibt Ablago erst beim Merge (#952);
 # 0.226.0 ist die erste Version nach 0.225.0 (Verweisfelder, #935).
 DMS_KLASSIFIZIEREN_AB = (0, 226, 0)
+# Schnittstelle dms:uebersetzen („Übersetzung anzeigen“, DMS #732): ab 0.204.0.
+DMS_UEBERSETZEN_AB = (0, 204, 0)
 # Schnittstelle dms:leerseiten (leere Seiten in Post markieren, DMS #997): ab der nächsten Minor nach 0.254.0.
 DMS_LEERSEITEN_AB = (0, 255, 0)
 # Schnittstelle dms:anlagen (Anlagen beim Teilen einer Post, DMS #998): ab 0.264.0.
@@ -313,6 +315,9 @@ def pruefe_rechte(code: dict, dms_bereich: str) -> list[str]:
     # dms:erkennen (DMS #511): ab 0.125.0.
     if 'dms:erkennen' in (rechte.get('schnittstellen') or []) and (ab is None or ab < DMS_ERKENNEN_AB):
         fehler.append('code.rechte.schnittstellen: dms:erkennen kennt das DMS erst ab 0.125.0 – bitte dms: ">=0.125.0" angeben')
+    # dms:uebersetzen (DMS #732): ab 0.204.0, ohne weitere Rechte.
+    if 'dms:uebersetzen' in (rechte.get('schnittstellen') or []) and (ab is None or ab < DMS_UEBERSETZEN_AB):
+        fehler.append('code.rechte.schnittstellen: dms:uebersetzen kennt das DMS erst ab 0.204.0 – bitte dms: ">=0.204.0" angeben')
     # dms:klassifizieren (DMS #939): ab 0.226.0, ohne weitere Rechte.
     if 'dms:klassifizieren' in (rechte.get('schnittstellen') or []) and (ab is None or ab < DMS_KLASSIFIZIEREN_AB):
         fehler.append('code.rechte.schnittstellen: dms:klassifizieren kennt das DMS erst ab 0.226.0 – bitte dms: ">=0.226.0" angeben')
