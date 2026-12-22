@@ -167,6 +167,8 @@ REGION_DATEI_MAX = 64 * 1024
 DMS_REGION_WERBUNG_AB = (0, 355, 0)
 # Notfall-Übersicht (inhalt.notfall: Seite „Im Notfall“ an einer Person, Ablago #2279, Registry #372), ab DMS 0.355.0
 DMS_NOTFALL_AB = (0, 355, 0)
+# Steckbriefe für Standardbriefe (inhalt.steckbriefe, Ablago #2331) kennt Ablago ab 0.357.0; ältere übergehen sie still.
+STECKBRIEF_ANGABEN = {'schluessel', 'name', 'typ', 'titel', 'aussteller', 'merkmale', 'mindestens', 'ohne', 'werte', 'woerter', 'offen'}
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
 DMS_ALLE_TYPEN_AB = (0, 182, 0)
 # Beispiel-Dokumente (motom001/dms#878): ältere Ablago übergehen dokumente an Beispielen.
@@ -1137,6 +1139,91 @@ def pruefe_notfall(daten, dms_bereich: str, mappentypen: list) -> list[str]:
             fehler.append(f'{wo}: der Mappentyp „{a.get("typ")}“ steht schon weiter oben')
         gesehen.add(a.get('typ'))
         _notfall_angabe(a, wo, typen, fehler)
+    return fehler
+
+
+def _steckbrief_text(s: str) -> str:
+    """Für den Vergleich: klein, nur Buchstaben und Ziffern (Ablago shared/src/steckbriefe.ts, woertlich)."""
+    return re.sub(r'[\W_]+', ' ', s.lower()).strip()
+
+
+def _steckbrief_liste(v, wo: str, fehler: list[str]) -> list[str]:
+    if not isinstance(v, list) or not 1 <= len(v) <= 30 or not all(isinstance(x, str) and len(x.strip()) >= 3 and len(x) <= 100 for x in v):
+        fehler.append(f'{wo}: erwartet eine Liste mit 1 bis 30 Texten von 3 bis 100 Zeichen')
+        return []
+    worte = [_steckbrief_text(x) for x in v]
+    if len(set(worte)) != len(worte) or not all(worte):
+        fehler.append(f'{wo}: ein Text steht doppelt (Groß- und Kleinschreibung und Satzzeichen zählen nicht)')
+    return v
+
+
+def _steckbrief_felder(b: dict, felder: dict, wo: str, fehler: list[str]) -> None:
+    """werte (feste Werte für Auswahlfelder) und woerter (Wörter vor dem Wert eines Felds)."""
+    for name in ('werte', 'woerter'):
+        if name not in b:
+            continue
+        if not isinstance(b[name], dict) or len(b[name]) > 20:
+            fehler.append(f'{wo}: {name} erwartet höchstens 20 Angaben je Feld')
+            continue
+        for k, v in b[name].items():
+            f = felder.get(k)
+            if name == 'werte' and (not f or f.get('typ') != 'auswahl'):
+                fehler.append(f'{wo}: werte: „{k}“ ist kein Auswahlfeld des Mappentyps')
+            elif name == 'werte' and v not in (f.get('optionen') or []):
+                fehler.append(f'{wo}: werte: „{v}“ steht nicht unter den Optionen von „{k}“')
+            elif name == 'woerter' and (not f or f.get('typ') in ('referenz', 'passwort', 'tabelle')):
+                fehler.append(f'{wo}: woerter: Feld „{k}“ gibt es nicht, oder es lässt sich nicht aus dem Text lesen')
+            elif name == 'woerter':
+                _steckbrief_liste(v, f'{wo}: woerter.{k}', fehler)
+
+
+def _steckbrief_offen(b: dict, felder: dict, wo: str, fehler: list[str]) -> None:
+    """offen: Felder, die leer bleiben, weil im Brief mehrere Werte stehen."""
+    v = b.get('offen', [])
+    if not isinstance(v, list) or len(v) > 20:
+        fehler.append(f'{wo}: offen erwartet eine Liste mit höchstens 20 Feldern')
+        return
+    belegt = {k for n in ('werte', 'woerter') if isinstance(b.get(n), dict) for k in b[n]}
+    for k in v:
+        if not isinstance(k, str) or k not in felder or k in belegt:
+            fehler.append(f'{wo}: offen: „{k}“ ist kein Feld des Mappentyps oder steht schon unter werte oder woerter')
+
+
+def pruefe_steckbriefe(daten, mappentypen: list) -> list[str]:
+    """inhalt.steckbriefe (Standardbriefe, Ablago #2331) – lehnt ab, was Ablago beim Installieren ablehnt."""
+    fehler: list[str] = []
+    if not isinstance(daten, list) or not all(isinstance(b, dict) for b in daten):
+        return ['inhalt.steckbriefe: erwartet eine Liste mit einer Angabe je Standardbrief']
+    if len(daten) > 60:
+        fehler.append('inhalt.steckbriefe: höchstens 60 Steckbriefe')
+    typen = {t.get('schluessel'): t for t in mappentypen if isinstance(t, dict)}
+    gesehen: set = set()
+    for i, b in enumerate(daten[:60], 1):
+        wo = f'inhalt.steckbriefe: [{i}]'
+        if (fremd := set(b) - STECKBRIEF_ANGABEN):
+            fehler.append(f'{wo}: unbekannte Angabe {", ".join(sorted(map(str, fremd)))}')
+        s = b.get('schluessel')
+        if not isinstance(s, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,59}', s):
+            fehler.append(f'{wo}: schluessel aus Kleinbuchstaben, Ziffern und _, höchstens 60 Zeichen')
+        elif s in gesehen:
+            fehler.append(f'{wo}: schluessel „{s}“ steht doppelt')
+        else:
+            gesehen.add(s)
+        if not isinstance(b.get('name'), str) or not 1 <= len(b['name'].strip()) <= 80:
+            fehler.append(f'{wo}: name mit höchstens 80 Zeichen')
+        typ = typen.get(b.get('typ'))
+        if typ is None:
+            fehler.append(f'{wo}: typ „{b.get("typ")}“ ist kein eigener Mappentyp des Pakets')
+        for k in ('titel', 'merkmale', 'aussteller', 'ohne'):
+            if k in b or k in ('titel', 'merkmale'):
+                _steckbrief_liste(b.get(k), f'{wo}: {k}', fehler)
+        unten = 2 if 'aussteller' in b else 3
+        n, oben = b.get('mindestens', unten), len(b['merkmale']) if isinstance(b.get('merkmale'), list) else 0
+        if not isinstance(n, int) or isinstance(n, bool) or not unten <= n <= oben:
+            fehler.append(f'{wo}: mindestens als Zahl von {unten} bis {oben} (Zahl der Merkmale)')
+        felder = {f.get('key'): f for f in (typ or {}).get('felder') or [] if isinstance(f, dict)}
+        _steckbrief_felder(b, felder, wo, fehler)
+        _steckbrief_offen(b, felder, wo, fehler)
     return fehler
 
 
@@ -3168,6 +3255,13 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             fehler.append(f'inhalt.notfall: Datei {inhalte["notfall"]} fehlt')
         else:
             fehler += pruefe_notfall(lies_yaml(pfad, fehler), str(m.get('dms', '')), geladen.get('mappentypen', []))
+
+    if 'steckbriefe' in inhalte:
+        pfad = ordner / str(inhalte['steckbriefe'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.steckbriefe: Datei {inhalte["steckbriefe"]} fehlt')
+        else:
+            fehler += pruefe_steckbriefe(lies_yaml(pfad, fehler), geladen.get('mappentypen', []))
 
     typen = {t.get('schluessel') for t in geladen.get('mappentypen', []) if isinstance(t, dict)}
     abh = set((m.get('abhaengigkeiten') or {}).keys())

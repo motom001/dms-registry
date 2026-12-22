@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.17.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt den Fahrzeugschein (Zulassungsbescheinigung Teil I), wenn der Text gut lesbar ist als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
 ## 2.16.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

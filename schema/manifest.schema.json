@@ -443,6 +443,10 @@
         "notfall": {
           "type": "string",
           "description": "Notfall-Übersicht: was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt (Ablago #2279, ab 0.355.0, dms: \">=0.355.0\"), meist inhalt/notfall.yaml"
+        },
+        "steckbriefe": {
+          "type": "string",
+          "description": "Steckbriefe: woran Ablago verbreitete Standardbriefe wie den Rentenbescheid sicher erkennt (Ablago #2331, ab 0.357.0; ältere übergehen die Angabe), meist inhalt/steckbriefe.yaml"
         }
       }
     },

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.8.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt die Lohnsteuerbescheinigung als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
 ## 3.7.0
 
 - **Für die Steuer herunterladen** (dms#2005): Am Steuerjahr im Menü „Mappe“ – alle Belege des Jahrs als eine ZIP-Datei mit Übersicht, je Art ein Ordner. Auf Englisch heißt die Aktion „Download for your taxes“. Braucht Ablago ab 0.355.0.

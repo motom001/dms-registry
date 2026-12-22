@@ -615,6 +615,13 @@ Ein **Regionspaket** bringt die Daten eines Landes mit, die sich ändern können
 
 An der Mappe einer Person zeigt Ablago die Seite **Im Notfall** (ab Ablago 0.355.0, Ablago #2279, Registry #372): was Angehörige im Ernstfall brauchen, aus allen Paketen gesammelt. Ein Paket trägt dazu bei mit `inhalt.notfall: inhalt/notfall.yaml` und `dms: ">=0.355.0"` – je eigenem Mappentyp die Verweisfelder auf die Person (`person`), die gezeigten Felder (`felder`, nie Passwörter oder Tabellen), Personen unter „Wen anrufen“ (`kontakte`), was nicht mehr gilt (`ohne`), ein Auswahlfilter (`nur`) und ein kurzer Hinweis mit https-Links (`hinweis`, `beschriftungen.en.hinweis`). Formulare nur verlinken, nicht beilegen, solange ihre Lizenz nicht geklärt ist; keine Rechtsberatung. Das Format beschreibt das [Entwicklerhandbuch unter „Notfall-Übersicht“](https://help.ablago.app/entwickler/aktuell/pakete/#notfall), Beispiele sind *Verfügungen*, *Vollmachten* und *Gesundheit*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt. Die Seite ist nicht das Notfallblatt der Werkbank.
 
+## Steckbriefe für Standardbriefe { #steckbriefe }
+
+Verbreitete Briefe wie den Rentenbescheid kann ein Paket genau beschreiben; passt die Beschreibung, schlägt Ablago den Mappentyp als *sicher* vor (ab Ablago 0.357.0, Ablago #2331). Im Manifest steht `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` bleibt, wie es ist, denn ältere Ablago übergehen die Angabe. Das Format beschreibt das [Entwicklerhandbuch unter „Steckbriefe“](https://help.ablago.app/entwickler/aktuell/pakete/#steckbriefe), Beispiele sind *Ämter & Urkunden* und *Haushalt*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt.
+
+- **Lieber nicht passen als falsch „sicher“:** nur Titel und Merkmale, die wirklich im Brief stehen, und so viele Merkmale verlangen, dass ein Brief *über* den Standardbrief (Widerspruch, Rückfrage, Werbung) nicht reicht. Solche Wendungen gehören unter `ohne`.
+- **Nie echte Briefe** oder Angaben daraus ins Repository: Prüfbriefe sind erfunden und liegen bei den Demo-Daten (Ordner `standardbriefe`).
+
 ## Rundgänge und Tipps { #rundgaenge-und-tipps }
 
 Ein Paket kann **Rundgänge** und **Tipps** mitbringen (ab Ablago 0.285.0, Ablago #831, #832, Registry #132). Im Manifest stehen `inhalt.rundgaenge: inhalt/rundgaenge.yaml` und `inhalt.tipps: inhalt/tipps.yaml`, dazu `dms: ">=0.285.0"`. Die Texte in Du-Form und mit den Begriffen aus dem [Glossar](https://github.com/motom001/dms/blob/main/docs/glossar.yml) stehen in **Sprachdateien** (ab 0.293.2, siehe unten) oder, nur Deutsch, direkt in der YAML-Datei. Ein Beispiel liegt in `vorlage/inhalt/`, echte in den Paketen *Haushalt* und *Finanzen*.

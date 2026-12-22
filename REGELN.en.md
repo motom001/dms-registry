@@ -587,6 +587,13 @@ A **region package** brings a country's data that may change: regions (such as G
 
 On a person's folder Ablago shows the page **In an emergency** (from Ablago 0.355.0, Ablago #2279, Registry #372): what relatives need in an emergency, gathered from all packages. A package contributes with `inhalt.notfall: inhalt/notfall.yaml` and `dms: ">=0.355.0"` – per own folder type the link fields to the person (`person`), the fields shown (`felder`, never passwords or tables), people under "Whom to call" (`kontakte`), what no longer applies (`ohne`), a choice filter (`nur`) and a short hint with https links (`hinweis`, `beschriftungen.en.hinweis`). Only link forms, don't include them, as long as their licence is unclear; no legal advice. The format is described in the [developer manual under "Emergency overview"](https://help.ablago.app/entwickler/aktuell/en/pakete/#notfall); examples are *Verfügungen*, *Vollmachten* and *Gesundheit*. `pruefen.py` rejects what Ablago rejects on installation. The page is not the emergency sheet of the Workbench.
 
+## Profiles for standard letters { #steckbriefe }
+
+A package can describe common letters such as the German pension notice exactly; if the description matches, Ablago suggests the folder type as *sure* (from Ablago 0.357.0, Ablago #2331). The manifest has `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` stays as it is, because older Ablago versions ignore the entry. The format is described in the [developer handbook under "Profiles"](https://help.ablago.app/entwickler/aktuell/en/pakete/#steckbriefe), examples are *Ämter & Urkunden* and *Haushalt*. `pruefen.py` rejects what Ablago rejects when installing.
+
+- **Rather no match than a wrong "sure":** only titles and marks that really are in the letter, and enough of them that a letter *about* the standard letter (objection, query, advertising) does not match. Such phrases go under `ohne`.
+- **Never real letters** or details from them in the repository: test letters are invented and are part of the demo data (folder `standardbriefe`).
+
 ## Tours and tips { #rundgaenge-und-tipps }
 
 A package can bring **tours** and **tips** (from Ablago 0.285.0, Ablago #831, #832, Registry #132). The manifest says `inhalt.rundgaenge: inhalt/rundgaenge.yaml` and `inhalt.tipps: inhalt/tipps.yaml`, plus `dms: ">=0.285.0"`. The texts are in the file itself, addressing the reader informally (“du”) and using the terms of the [glossary](https://github.com/motom001/dms/blob/main/docs/glossar.yml). An example is in `vorlage/inhalt/`, a real one in the package *Haushalt*.

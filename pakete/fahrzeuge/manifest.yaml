@@ -3,7 +3,7 @@ schema: 1
 id: fahrzeuge
 name: Fahrzeuge
 herausgeber: app.ablago
-version: 2.16.1
+version: 2.17.0
 beschreibung: Auto, Motorrad, Wohnmobil und Anhänger mit HU-Termin, Halter, Fahrzeugbrief, Versicherung und allen Rechnungen – dazu die Vertragsarten Pkw-Kaufvertrag (mit Vorlage) und Leasing.
 autor:
   name: Thomas Meissner
@@ -42,6 +42,7 @@ abhaengigkeiten:
   rechnung_bestellung: ">=1.0.0"
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
+  steckbriefe: inhalt/steckbriefe.yaml
   sichten: inhalt/sichten.yaml
   vorgaben: inhalt/vorgaben.yaml
   wortlisten: inhalt/wortlisten.yaml
