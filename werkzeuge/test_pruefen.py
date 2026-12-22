@@ -1701,6 +1701,30 @@ class NotfallUebersicht(unittest.TestCase):
         self.assertTrue(pruefen.pruefe_notfall({'typ': 'verfuegung'}, '>=0.355.0', typen))
 
 
+class Steckbriefe(unittest.TestCase):
+    """inhalt.steckbriefe (Ablago #2331): Standardbriefe, wie beim Installieren."""
+
+    def paket(self, name):
+        ordner = WURZEL / 'pakete' / name / 'inhalt'
+        lies = lambda datei: yaml.safe_load((ordner / datei).read_text(encoding='utf-8'))
+        return lies('steckbriefe.yaml'), lies('mappentypen.yaml')
+
+    def test_pakete_fehlerfrei(self):
+        for name in ('aemter', 'fahrzeuge', 'finanzen', 'haushalt'):
+            self.assertEqual(pruefen.pruefe_steckbriefe(*self.paket(name)), [], name)
+
+    def test_fehler(self):
+        daten, typen = self.paket('aemter')
+        daten[0].update(typ='fremd', farbe='rot', titel=['ab'], mindestens=1)
+        daten[1].update(schluessel=daten[2]['schluessel'], merkmale=['Kfz-Steuer', 'kfz steuer', 'Zahlbetrag'], mindestens=2,
+                        werte={'art': 'Gibtsnicht', 'betrag': 'x'}, woerter={'von': ['Absender'], 'fehlt': ['Wort']}, offen=['art'])
+        f = '\n'.join(pruefen.pruefe_steckbriefe(daten, typen))
+        for erwartet in ('unbekannte Angabe farbe', 'typ „fremd“', '[1]: titel: erwartet eine Liste', 'mindestens als Zahl von 2',
+                         'steht doppelt', '„Gibtsnicht“ steht nicht', '„betrag“ ist kein Auswahlfeld', 'Feld „von“', 'Feld „fehlt“', 'offen: „art“'):
+            self.assertIn(erwartet, f)
+        self.assertTrue(pruefen.pruefe_steckbriefe({'typ': 'bescheid'}, typen))
+
+
 class FristenOrdner(unittest.TestCase):
     """Elternsicht aus einer Abhängigkeit und Ordner ohne typen (dms-registry #231, DMS #1517/#1518)."""
 

@@ -1,0 +1,13 @@
+# Steckbriefe (Ablago #2331): verbreitete Standardbriefe, die Ablago ab 0.357.0 sicher erkennt. Ältere übergehen die Datei.
+
+- schluessel: renteninformation
+  name: Renteninformation
+  typ: vorsorge
+  titel: [Renteninformation, Ihre Renteninformation, Rentenauskunft, Ihre Rentenauskunft]
+  aussteller: [Deutsche Rentenversicherung, Deutschen Rentenversicherung, gesetzlichen Rentenversicherung, Rentenversicherungsträger]
+  merkmale: [Versicherungsnummer, Regelaltersrente, Regelaltersgrenze, volle Erwerbsminderung, voller Erwerbsminderung, bislang erreichte Rentenanwartschaft, bisher erreichte Rentenanwartschaft, Rentenanwartschaft, Entgeltpunkte, Entgeltpunkten, Rentenanpassung, Rentenanpassungen, zusätzliche Altersvorsorge, Zusätzlicher Vorsorgebedarf, Kaufkraft, künftigen Regelaltersrente, Beiträge und Entgeltpunkte]
+  mindestens: 4
+  ohne: [Rechtsbehelfsbelehrung, Standmitteilung, Wertmitteilung, vereinbaren Sie jetzt einen Termin]
+  werte: { art: gesetzliche Rente }
+  woerter:
+    vertragsnummer: [Versicherungsnummer]

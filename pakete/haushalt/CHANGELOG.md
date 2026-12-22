@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.9.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt die Renteninformation und die Rentenauskunft als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
 ## 5.8.3
 
 - **Zwischenzeugnis erkannt** (dms-registry #391): zählt jetzt als Beleg für ein Arbeitsverhältnis.

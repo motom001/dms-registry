@@ -1,0 +1,12 @@
+# Steckbriefe (Ablago #2331): verbreitete Standardbriefe, die Ablago ab 0.357.0 sicher erkennt. Ältere übergehen die Datei.
+
+- schluessel: lohnsteuerbescheinigung
+  name: Lohnsteuerbescheinigung
+  typ: steuernachweis
+  titel: [Ausdruck der elektronischen Lohnsteuerbescheinigung, Elektronische Lohnsteuerbescheinigung, Lohnsteuerbescheinigung, Besondere Lohnsteuerbescheinigung]
+  merkmale: [Bruttoarbeitslohn, Bruttoarbeitslohn einschl. Sachbezüge, Einbehaltene Lohnsteuer, Einbehaltener Solidaritätszuschlag, Identifikationsnummer, eTIN, Dauer des Dienstverhältnisses, Bescheinigungszeitraum, Zeiträume ohne Anspruch auf Arbeitslohn, Großbuchstaben, Steuerklasse, Transferticket, Personalnummer, Arbeitnehmeranteil, Arbeitgeberanteil, Finanzamt, an das die Lohnsteuer abgeführt wurde]
+  mindestens: 4
+  ohne: [Entgeltabrechnung, Gehaltsabrechnung, Verdienstabrechnung, Kontoauszug, Steuererklärung für]
+  werte: { art: Lohnsteuerbescheinigung }
+  woerter:
+    bruttolohn: [Bruttoarbeitslohn einschl. Sachbezüge, Bruttoarbeitslohn]
