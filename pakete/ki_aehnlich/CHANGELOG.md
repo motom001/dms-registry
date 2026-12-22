@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.0
+
+- **Beiblätter zählen nicht mehr mit** (motom001/dms#2231): Seiten, auf denen nur Geschäftsbedingungen, Widerrufsbelehrung oder Datenschutzhinweise stehen, gehen nicht in den Vergleich ein. So gelten zwei Briefe nicht mehr als ähnlich, nur weil dieselben Bedingungen beiliegen. Das braucht ein Ablago, das diese Seiten kennt; mit älterem Ablago vergleicht das Paket wie bisher den ganzen Text.
+- Für vorhandene Dokumente einmal **Volltext neu erzeugen → Für alle Dokumente** starten, dann rechnet das Paket sie neu.
+
 ## 1.2.4
 
 - Nur Doku: Der Satz „Lebensläufe“ liegt jetzt öffentlich in motom001/dms-grundlagen (Ordner `demodaten/`); Verweis und Beispielpfad angepasst.

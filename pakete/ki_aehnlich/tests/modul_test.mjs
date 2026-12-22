@@ -14,7 +14,7 @@ const [art, ordner] = process.argv.slice(2);
 const modul = new WebAssembly.Module(readFileSync(join(hier, '..', 'code', 'modul.wasm')));
 
 /** Ein Aufruf wie im Paket-Läufer; daten: Name → Inhalt (wie code/daten/). */
-function lauf(daten, eingabe, { volltext = 'Rechnung', status = 200 } = {}) {
+function lauf(daten, eingabe, { volltext = 'Rechnung', ohneBeiblaetter, status = 200 } = {}) {
   const aufrufe = [];
   let antwort = new Uint8Array(0), ergebnis = '';
   const protokoll = [];
@@ -25,7 +25,7 @@ function lauf(daten, eingabe, { volltext = 'Rechnung', status = 200 } = {}) {
   const api = (q) => {
     aufrufe.push(q);
     let m;
-    if (q.methode === 'GET' && (m = /^\/dokumente\/([\w-]+)\/volltext$/.exec(q.pfad))) return status === 200 ? json(200, { id: m[1], name: 'brief.pdf', ocr: {}, text: volltext }) : json(status, { fehler: 'x' });
+    if (q.methode === 'GET' && (m = /^\/dokumente\/([\w-]+)\/volltext\?fuer=vektor$/.exec(q.pfad))) return status === 200 ? json(200, { id: m[1], name: 'brief.pdf', ocr: {}, text: volltext, textOhneBeiblaetter: ohneBeiblaetter }) : json(status, { fehler: 'x' });
     if (q.methode === 'PUT' && /^\/dokumente\/[\w-]+\/vektor$/.test(q.pfad)) return json(200, { dokument: 'd', modell: q.body.modell, dimension: q.body.vektor.length });
     return json(404, { fehler: `unbekannt: ${q.methode} ${q.pfad}` });
   };
@@ -133,7 +133,11 @@ if (art === 'klein') {
   const e = { art: 'volltext.fertig', id: 'e1', versuch: 1, daten: { dokument: '0f8e-1', mappe: 'm1' } };
   const r = lauf(daten, e, { volltext: 'Rechnung für die Heizung' });
   const put = r.aufrufe.find((a) => a.methode === 'PUT');
-  pruefe('volltext.fertig → GET Volltext, PUT Vektor', r.code === 0 && r.aufrufe[0].pfad === '/dokumente/0f8e-1/volltext' && put?.pfad === '/dokumente/0f8e-1/vektor' && put.body.vektor.length === 32 && put.body.modell === v.modell, r.ergebnis);
+  pruefe('volltext.fertig → GET Volltext, PUT Vektor', r.code === 0 && r.aufrufe[0].pfad === '/dokumente/0f8e-1/volltext?fuer=vektor' && put?.pfad === '/dokumente/0f8e-1/vektor' && put.body.vektor.length === 32 && put.body.modell === v.modell, r.ergebnis);
+  const vektorAus = (x) => JSON.stringify(lauf(daten, e, x).aufrufe.find((a) => a.methode === 'PUT')?.body.vektor);
+  const brief = vektorAus({ volltext: 'Rechnung für die Heizung' });
+  pruefe('Beiblätter bleiben draußen (DMS #2231)', vektorAus({ volltext: 'Rechnung für die Heizung und Bedingungen', ohneBeiblaetter: 'Rechnung für die Heizung' }) === brief);
+  pruefe('Nur Beiblätter: der ganze Volltext zählt', vektorAus({ volltext: 'Rechnung für die Heizung', ohneBeiblaetter: '' }) === brief);
   pruefe('Dokument weg (404): erledigt, kein Fehler', lauf(daten, e, { status: 404 }).code === 0);
   pruefe('DMS antwortet mit Fehler (500): Fehler, das DMS wiederholt', lauf(daten, e, { status: 500 }).code === 1);
   const ohne = lauf(daten, e, { volltext: null });
