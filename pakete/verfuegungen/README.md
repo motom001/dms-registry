@@ -24,7 +24,7 @@ Das Paket **Verfügungen** hält fest, was jemand für den Fall verfügt hat, da
 
 **Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Toms Patientenverfügung, deren Ort Lena kennt, und das gemeinschaftliche Testament von Lena und Tom, hinterlegt beim Amtsgericht.
 
-**Woanders:** Vollmachten, auch die Vorsorgevollmacht, stehen im Paket **Vollmachten**. Ist es installiert, zeigt *Zugehörige Vollmacht* darauf. Der Organspendeausweis ist ein **Gesundheitspass** im Paket Gesundheit. Was nach dem Tod kommt – Testamentseröffnung, Erbschein, Ausschlagung, Nachlassverzeichnis – deckt dieses Paket bewusst nicht ab.
+**Woanders:** Vollmachten, auch die Vorsorgevollmacht, stehen im Paket **Vollmachten**. Ist es installiert, zeigt *Zugehörige Vollmacht* darauf. Der Organspendeausweis ist ein **Gesundheitspass** im Paket Gesundheit. Was nach dem Tod kommt – Testamentseröffnung, Erbschein, Ausschlagung, Nachlassverzeichnis – steht im Paket **Nachlass**.
 
 ## Wer was sehen darf
 

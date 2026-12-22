@@ -1,0 +1,7 @@
+# Mitgelieferte Automatisierungen (Ablago #712). Nach der Installation aus.
+- schluessel: ausschlagung
+  name: Ausschlagungsfrist läuft ab
+  beschreibung: 14 Tage vor „Ausschlagungsfrist bis“ – Zeit für einen Termin beim Nachlassgericht oder Notariat.
+  wenn: { art: datum, typ: nachlass, feld: ausschlagung_bis, vorlauf: 14, einheit: tage, uhrzeit: "07:00" }
+  dann:
+    - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Ausschlagen nur bis {datum}: {titel}" }

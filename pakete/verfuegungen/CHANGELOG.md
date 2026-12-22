@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- **Verweis auf das Paket Nachlass** (dms-registry #284) im README: Testamentseröffnung, Erbschein und Ausschlagung haben jetzt ein eigenes Paket.
+
 ## 1.1.0
 
 - **Im Notfall** (dms-registry #372): An der Person zeigt Ablago im Menü „Mappe“ die Seite „Im Notfall“ – mit jeder Verfügung, die noch gilt: Art, Stand, Form, Hinterlegung, Register, wo das Original liegt und wer den Ort kennt; wer den Ort kennt, steht mit Telefon unter „Wen anrufen“. Aufgehobene oder ersetzte fehlen. Dazu Links auf die Formulierungshilfen des Bundesjustizministeriums. Im Beispiel liegt das Original in einem erfundenen Ablageort. Braucht Ablago 0.355.0.

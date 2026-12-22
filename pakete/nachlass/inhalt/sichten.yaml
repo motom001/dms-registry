@@ -1,0 +1,7 @@
+# Ansicht des Pakets Nachlass (#284). Schema: schema/inhalt.schema.json
+- schluessel: nachlaesse
+  name: Nachlass
+  beschreibung: Alle Nachlässe
+  beschriftungen: { en: { name: "Estates", beschreibung: "All estates" } }
+  symbol: landmark
+  typen: [nachlass]

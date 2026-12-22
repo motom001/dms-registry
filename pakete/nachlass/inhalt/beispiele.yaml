@@ -1,0 +1,9 @@
+# Beispiel-Mappen der erfundenen Familie Muster. Nebenfiguren heißen nach ihrer Rolle; Aktenzeichen erfunden.
+- typ: "basis:person"
+  schluessel: grossvater
+  werte: { vorname: Großvater, nachname: Muster, beziehung: [Familie] }
+- typ: "basis:organisation"
+  schluessel: nachlassgericht
+  werte: { name: Amtsgericht Musterstadt – Nachlassgericht, art: [Behörde], ort: Musterstadt }
+- typ: nachlass
+  werte: { person_verweis: { beispiel: grossvater }, sterbedatum: "2026-03-02", nachlassgericht: { beispiel: nachlassgericht }, aktenzeichen: VI 123/26, erben: [{ beispiel: "basis:tom" }], kenntnis_am: "2026-03-02", ausschlagung_bis: "2026-04-13", erbnachweis: Erbschein, status: Erbschein beantragt }

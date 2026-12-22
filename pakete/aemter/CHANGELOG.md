@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.0
+
+- **Amtliche Werte** (dms-registry #281) aus den Codelisten im XRepository: Ausweis mit den Arten vorläufiger Personalausweis, Ersatz-Personalausweis, vorläufiger Reisepass und Reiseausweis und dem neuen Feld **Status** (beantragt, ausgehändigt, gültig, verloren, gestohlen, ungültig, entwertet). Urkunde mit dem neuen Feld **Verwendungszweck**.
+- **Fristen mit amtlichen Namen:** Antrag mit **Antragsfrist** (mit Automatisierung, 14 Tage vorher) und **Entscheidungsfrist**. Am Bescheid heißt „Einspruch/Widerspruch bis“ jetzt **Widerspruchsfrist** und „Gilt bis“ **Geltungsdauer (gültig bis)** – dieselben Felder, eingetragene Daten bleiben.
+
 ## 1.5.0
 
 - **Mehr aus dem Dokument gefüllt** (dms-registry #336): „Gestellt am“ beim Antrag, „Ausgestellt am“ bei Bescheinigung und Urkunde (Datum des Schreibens), „Datum des Ereignisses“ an der Urkunde („ist am …“, „wurde am …“, „Tag der Eheschließung“), „Registernummer“ hinter „Nr.“, die Art des Bescheids an Wörtern wie „Einkommensteuer“, „Kindergeld“ oder „Gebührenbescheid“ und die Art des Widerspruchs.

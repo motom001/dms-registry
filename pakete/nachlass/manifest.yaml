@@ -1,0 +1,33 @@
+# Paket Nachlass (dms-registry #284). Schema: schema/manifest.schema.json
+schema: 1
+id: nachlass
+name: Nachlass
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: 'Was nach einem Todesfall an Unterlagen kommt, an einem Ort: Post vom Nachlassgericht, Erbschein, Erben und die Frist zum Ausschlagen. Hilft beim Ablegen und ist keine Rechtsberatung.'
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+kategorien: [vorlagen]
+symbol: files
+dms: ">=0.335.0"
+kurzanleitung:
+  de:
+    - Leg für die verstorbene Person eine Mappe „Nachlass“ an und trag das Aktenzeichen vom Nachlassgericht ein.
+    - Leg Testamentseröffnung, Erbschein, Nachlassverzeichnis und Briefe von Banken und Versicherungen dort ab.
+    - Trag „Ausschlagungsfrist bis“ selbst ein. Mit der Automatisierung erinnert Ablago dich 14 Tage vorher.
+    - Stell vorher unter Werkbank → Benutzer ein, wer den Nachlass sehen darf.
+  en:
+    - Create an “Estate” folder for the person who died and enter the reference number of the probate court.
+    - File the opening of the will, certificate of inheritance, list of assets and letters from banks and insurers there.
+    - Enter “Disclaim by” yourself. With the automation, Ablago reminds you 14 days before.
+    - Decide beforehand under Workbench → Users who may see the estate.
+abhaengigkeiten:
+  basis: ">=1.12.0"
+inhalt:
+  mappentypen: inhalt/mappentypen.yaml
+  sichten: inhalt/sichten.yaml
+  beispiele: inhalt/beispiele.yaml
+  wortlisten: inhalt/wortlisten.yaml
+  automatisierungen: inhalt/automatisierungen.yaml
