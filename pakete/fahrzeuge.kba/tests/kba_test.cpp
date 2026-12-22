@@ -68,6 +68,11 @@ int main(int argc, char **argv) {
   PRUEFE(feld(e, "emissionsklasse") == "\"Euro 6 AP\"" && feld(e, "zul_gesamtmasse") == "2150", "IVI 2.0: Euro, Masse");
   PRUEFE(feld(e, "reifengroessen").find("Achse 1: 215/55 R17 94W") != std::string::npos && feld(e, "reifengroessen").find("225/45 R18 95W XL & Felge") != std::string::npos, "IVI 2.0: Reifen und Bemerkung");
 
+  PRUEFE(kba::kraftstoff(82, false) == "Diesel" && kba::kraftstoff(35, false) == "Diesel" && kba::kraftstoff(72, false) == "Benzin" &&
+             kba::kraftstoff(82, true) == "Hybrid Diesel/Elektro" && kba::kraftstoff(60, false) == "Sonstige" && kba::kraftstoff(30, false) == "Autogas (LPG)", "IVI 1.x: Mischungen wie in der amtlichen Übersetzung");
+  kba::Knoten wu = kba::XmlLeser::lies("<A><IviVersionNumberXsd>1.8.2</IviVersionNumberXsd><BrakedTypeTrailGroup><BrakedTypeTrailCode>UND</BrakedTypeTrailCode><TechPermMaxTowMassTrailer>900</TechPermMaxTowMassTrailer></BrakedTypeTrailGroup></A>");
+  PRUEFE(feld(kba::ivi_abbilden(wu, leer, ""), "anhaengelast_gebremst").empty(), "IVI 1.x: Bremsart nicht angegeben → keine Anhängelast");
+
   kba::Knoten w3 = kba::XmlLeser::lies("<InitialVehicleInformation><Header><IviVersionNumberXsd>3.0</IviVersionNumberXsd></Header></InitialVehicleInformation>");
   e = kba::ivi_abbilden(w3, leer, "");
   PRUEFE(!e.notizen.empty() && e.notizen[0].find("neueres Datenformat (3.0)") != std::string::npos, "IVI: unbekannte Version gemeldet");
