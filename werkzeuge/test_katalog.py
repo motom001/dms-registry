@@ -53,7 +53,7 @@ class Stufe(unittest.TestCase):
         # an selbst freigegebene Ziele); alle anderen Helfer arbeiten nur hier.
         manifeste = {d.name: yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
                      for d in (katalog.WURZEL / 'pakete').iterdir() if (d / 'manifest.yaml').exists()}
-        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'ki_assistent', 'nach_aussen', 'sicherung_s3', 'sicherung_webdav'])
+        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'kalender_caldav', 'ki_assistent', 'nach_aussen', 'sicherung_s3', 'sicherung_webdav'])
 
 
 
@@ -112,6 +112,14 @@ class Darf(unittest.TestCase):
             'schnittstellen': ['dms:texterkennung'],
             'herausgeber': 'app.ablago',
         })
+
+    def test_adresse_je_benutzer(self):
+        # Kalender (motom001/dms#2164): nur eine Adresse je Benutzer – trotzdem Netz, mit eigener Angabe.
+        m = {'code': {'netz': [], 'benutzereinstellungen': {'name': 'Kalender', 'einstellungen': [
+            {'abschnitt': 'Verbindung', 'felder': [{'schluessel': 'adresse', 'name': 'Kalender', 'typ': 'adresse'}]}]}}}
+        self.assertEqual(katalog.paket_stufe(m), 'netz')
+        self.assertEqual(katalog.darf_angaben(m), {'netz': [], 'adressen': [], 'adressenJeBenutzer': [{'schluessel': 'adresse', 'name': 'Kalender'}], 'schnittstellen': []})
+        self.assertNotIn('adressenJeBenutzer', katalog.darf_angaben({'code': {'netz': []}}))
 
     def test_name_faellt_auf_schluessel_zurueck(self):
         m = {'code': {'einstellungen': [{'felder': [{'schluessel': 'url', 'typ': 'adresse'}]}]}}

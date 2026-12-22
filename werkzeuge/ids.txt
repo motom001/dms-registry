@@ -59,5 +59,6 @@ barcodes
 compliance
 region_de
 sicherung_s3
+kalender_caldav
 nach_aussen
 auskunft

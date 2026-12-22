@@ -160,7 +160,7 @@ def paket_stufe(m: dict) -> str:
     rechte = code.get('rechte') if isinstance(code.get('rechte'), dict) else {}
     # dms:nach-aussen (motom001/dms#1564): Die Karten schicken an Ziele, die der Administrator einträgt – das ist Netz.
     nach_aussen = 'dms:nach-aussen' in (rechte.get('schnittstellen') or [])
-    return 'netz' if code.get('netz') or adressfelder(code) or nach_aussen else 'lokal'
+    return 'netz' if code.get('netz') or adressfelder(code) or adressfelder_je_benutzer(code) or nach_aussen else 'lokal'
 
 
 def adressfelder(code: dict) -> list[dict]:
@@ -168,6 +168,12 @@ def adressfelder(code: dict) -> list[dict]:
     mit felder und ohne liste."""
     return [f for b in code.get('einstellungen') or [] if isinstance(b, dict) and isinstance(b.get('felder'), list) and 'liste' not in b
             for f in b['felder'] if isinstance(f, dict) and f.get('typ') == 'adresse']
+
+
+def adressfelder_je_benutzer(code: dict) -> list[dict]:
+    """Adresse je Benutzer (motom001/dms#2164) aus code.benutzereinstellungen – zählt wie eine Dienst-Adresse als Netz."""
+    be = code.get('benutzereinstellungen')
+    return adressfelder({'einstellungen': be.get('einstellungen')}) if isinstance(be, dict) else []
 
 
 def darf_angaben(m: dict) -> dict:
@@ -179,6 +185,9 @@ def darf_angaben(m: dict) -> dict:
         'netz': [str(n) for n in code.get('netz') or []],
         'adressen': [{'schluessel': str(f.get('schluessel') or ''), 'name': str(f.get('name') or '') or str(f.get('schluessel') or '')}
                      for f in adressfelder(code)],
+        **({'adressenJeBenutzer': je_benutzer} if (je_benutzer := [
+            {'schluessel': str(f.get('schluessel') or ''), 'name': str(f.get('name') or '') or str(f.get('schluessel') or '')}
+            for f in adressfelder_je_benutzer(code)]) else {}),
         'schnittstellen': [str(x) for x in rechte.get('schnittstellen') or []],
         **({'herausgeber': m['herausgeber']} if m.get('herausgeber') else {}),
     }
