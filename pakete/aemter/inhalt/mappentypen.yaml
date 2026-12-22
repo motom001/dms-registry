@@ -27,6 +27,14 @@
       typ: auswahl
       standard: gestellt
       optionen: [gestellt, in Bearbeitung, bewilligt, abgelehnt]
+    # Amtliche Namen aus der Codeliste xzufi.fristtyp (#281), siehe quellen.yaml.
+    - key: antragsfrist
+      label: Antragsfrist
+      beschriftungen: { en: { label: "Application deadline", hilfe: "The last day on which the authority accepts the application" } }
+      typ: datum
+      hilfe: Bis wann der Antrag beim Amt sein muss
+      frist: { vorlauf: 14, einheit: tage }
+    - { key: entscheidungsfrist, label: Entscheidungsfrist, typ: datum, hilfe: Bis wann das Amt entscheiden muss oder will, beschriftungen: { en: { label: "Decision deadline", hilfe: "By when the authority must or wants to decide" } } }
     - key: nachfragen_am
       label: Nachfragen am
       beschriftungen: { en: { label: "Follow up on", hilfe: "If you have heard nothing by then. The included automation reminds you on the day." } }
@@ -34,7 +42,7 @@
       hilfe: Wenn bis dahin nichts kam. Die mitgelieferte Automatisierung erinnert dich am Tag.
       frist: { vorlauf: 0, einheit: tage }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [behoerde, art, an, gestellt_am, aktenzeichen, status, nachfragen_am], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [behoerde, art, an, antragsfrist, gestellt_am, aktenzeichen, status, entscheidungsfrist, nachfragen_am], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
@@ -70,7 +78,7 @@
       verweisart: bezug
       hilfe: Worum es geht – Steuerjahr, Fahrzeug, Immobilie, Arbeitsverhältnis oder Vertrag. Dort steht der Bescheid dann auch.
     - { key: gilt_ab, label: Gilt ab, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Valid from" } } }
-    - { key: gilt_bis, label: Gilt bis, typ: datum, erkennung: { art: datum, endeVon: gilt_ab }, beschriftungen: { en: { label: "Valid until" } } }
+    - { key: gilt_bis, label: Geltungsdauer (gültig bis), typ: datum, erkennung: { art: datum, endeVon: gilt_ab }, beschriftungen: { en: { label: "Period of validity (until)" } } }
     - { key: betrag, label: Betrag, typ: betrag, waehrung: EUR, negativ: true, hilfe: "Erstattung oder Leistung positiv, Zahlung negativ", beschriftungen: { en: { label: "Amount", hilfe: "Refund or benefit positive, payment negative" } } }
     - { key: faellig_am, label: Fällig am, typ: datum, beschriftungen: { en: { label: "Due on" } } }
     - key: zahlweise
@@ -80,10 +88,10 @@
       optionen: [einmalig, monatlich, vierteljährlich, halbjährlich, jährlich]
     - { key: vorlaeufig, label: Vorläufig/unter Vorbehalt, typ: janein, standard: false, hilfe: Steht so im Bescheid – er kann sich noch ändern, beschriftungen: { en: { label: "Provisional/subject to review", hilfe: "Says so in the notice – it may still change" } } }
     - key: einspruch_bis
-      label: Einspruch/Widerspruch bis
-      beschriftungen: { en: { label: "Objection by", hilfe: "Since 2025 a notice counts as delivered on the fourth day after it was posted (§ 122 AO); the deadline is then one month. What counts is the instruction on legal remedies in the notice – Ablago does not calculate the deadline. The included automation reminds you 7 days before." } }
+      label: Widerspruchsfrist
+      beschriftungen: { en: { label: "Objection deadline", hilfe: "Since 2025 a notice counts as delivered on the fourth day after it was posted (§ 122 AO); the deadline is then one month. What counts is the instruction on legal remedies in the notice – Ablago does not calculate the deadline. The included automation reminds you 7 days before." } }
       typ: datum
-      hilfe: Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat. Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid – Ablago rechnet die Frist nicht selbst. Die mitgelieferte Automatisierung erinnert 7 Tage vorher.
+      hilfe: Beim Finanzamt heißt sie Einspruchsfrist. Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat. Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid – Ablago rechnet die Frist nicht selbst. Die mitgelieferte Automatisierung erinnert 7 Tage vorher.
       frist: { vorlauf: 7, einheit: tage }
     - key: status
       label: Status
@@ -153,11 +161,11 @@
   felder:
     - key: art
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Personalausweis": "ID card", "Reisepass": "Passport", "Kinderreisepass": "Child passport", "Führerschein": "Driving licence", "Sozialversicherungsausweis": "Social security card", "Schwerbehindertenausweis": "Disability card", "Sonstige": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Personalausweis": "ID card", "Vorläufiger Personalausweis": "Temporary ID card", "Ersatz-Personalausweis": "Substitute ID card", "Reisepass": "Passport", "Vorläufiger Reisepass": "Temporary passport", "Reiseausweis": "Travel document", "Kinderreisepass": "Child passport", "Führerschein": "Driving licence", "Sozialversicherungsausweis": "Social security card", "Schwerbehindertenausweis": "Disability card", "Sonstige": "Other" } } }
       typ: auswahl
       erkennung: {}
       pflicht: true
-      optionen: [Personalausweis, Reisepass, Kinderreisepass, Führerschein, Sozialversicherungsausweis, Schwerbehindertenausweis, Sonstige]
+      optionen: [Personalausweis, Vorläufiger Personalausweis, Ersatz-Personalausweis, Reisepass, Vorläufiger Reisepass, Reiseausweis, Kinderreisepass, Führerschein, Sozialversicherungsausweis, Schwerbehindertenausweis, Sonstige]
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: nummer, label: Nummer, typ: text, erkennung: { art: nummer }, maxLen: 60, beschriftungen: { en: { label: "Number" } } }
     - { key: behoerde, label: Ausstellende Behörde, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Issuing authority" } } }
@@ -169,14 +177,20 @@
       erkennung: { art: datum }
       hilfe: Die mitgelieferte Automatisierung erinnert 90 Tage vorher – Zeit genug für einen Termin beim Bürgeramt.
       frist: { vorlauf: 90, einheit: tage }
+    # Auswahl aus der Codeliste dokumentenstatus (#281); behördeninterne Werte wie „sichergestellt“ fehlen bewusst.
+    - key: status
+      label: Status
+      beschriftungen: { en: { label: "Status", optionen: { "beantragt": "applied for", "ausgehändigt": "handed over", "gültig": "valid", "verloren": "lost", "gestohlen": "stolen", "ungültig": "invalid", "entwertet": "cancelled" } } }
+      typ: auswahl
+      optionen: [beantragt, ausgehändigt, gültig, verloren, gestohlen, ungültig, entwertet]
     - { key: klassen, label: Führerscheinklassen, typ: text, maxLen: 60, hilfe: "z. B. B, BE, A2", anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Führerschein] } } }] }, beschriftungen: { en: { label: "Licence categories", hilfe: "e.g. B, BE, A2" } } }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the originals are" } } }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [art, person_verweis, nummer, behoerde, ausgestellt_am, ende, klassen, verbleib_original], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [art, person_verweis, nummer, behoerde, ausgestellt_am, ende, status, klassen, verbleib_original], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
-  trefferliste: [art, person_verweis, ende, verbleib_original]
+  trefferliste: [art, person_verweis, ende, status, verbleib_original]
 
 - schluessel: urkunde
   name: Urkunde
@@ -199,9 +213,16 @@
     - { key: stelle, label: Ausstellende Stelle, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Standesamt, Gericht oder Pfarramt", beschriftungen: { en: { label: "Issued by", hilfe: "Registry office, court or parish office" } } }
     - { key: registernummer, label: Registernummer, typ: text, maxLen: 60, erkennung: { art: nummer, woerter: { vor: [Registernummer, Register-Nr., Eintrag Nr., Nr.] } }, beschriftungen: { en: { label: "Register number" } } }
     - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Issued on" } } }
+    # Codeliste „Verwendungszweck“ aus XPersonenstand (#281).
+    - key: verwendungszweck
+      label: Verwendungszweck
+      beschriftungen: { en: { label: "Purpose", hilfe: "Only if the registry office issued it for a particular purpose", optionen: { "Rentenversicherung": "Pension insurance", "Krankenversicherung": "Health insurance", "Beantragung von Sozialleistungen": "Applying for social benefits", "Verwendung im Ausland": "Use abroad", "Ahnenforschung": "Family history research", "Sonstige Zwecke": "Other purposes" } } }
+      typ: auswahl
+      hilfe: Nur wenn das Standesamt sie für einen bestimmten Zweck ausgestellt hat
+      optionen: [Rentenversicherung, Krankenversicherung, Beantragung von Sozialleistungen, Verwendung im Ausland, Ahnenforschung, Sonstige Zwecke]
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the originals are" } } }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [art, personen, ereignis_am, ort, stelle, registernummer, ausgestellt_am, verbleib_original], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [art, personen, ereignis_am, ort, stelle, registernummer, ausgestellt_am, verwendungszweck, verbleib_original], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }

@@ -24,3 +24,9 @@
   wenn: { art: datum, typ: antrag, feld: nachfragen_am, vorlauf: 0, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Nachfragen am {datum}: {titel}" }
+- schluessel: antragsfrist
+  name: Antragsfrist läuft ab
+  beschreibung: 14 Tage vor dem letzten Tag für den Antrag.
+  wenn: { art: datum, typ: antrag, feld: antragsfrist, vorlauf: 14, einheit: tage, uhrzeit: "07:00" }
+  dann:
+    - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Antrag stellen bis {datum}: {titel}" }

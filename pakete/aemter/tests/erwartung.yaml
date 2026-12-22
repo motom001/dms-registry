@@ -3,4 +3,4 @@ mappentypen: [antrag, bescheid, widerspruch, ausweis, urkunde, bescheinigung]
 sichten: [aemter, antraege, bescheide, widersprueche, ausweise, urkunden, bescheinigungen]
 beispiele: 6
 wortlisten: 4
-automatisierungen: 4
+automatisierungen: 5

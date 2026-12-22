@@ -18,6 +18,6 @@
   "rundgang.ausweis-ablegen.schreiben.titel": "And letters about it?",
   "rundgang.ausweis-ablegen.schreiben.text": "File a letter as a document with the matter it is about – mail from the citizens’ office here, mail from your employer with the employment. If there is no such matter, file it with the sender.",
   "rundgang.ausweis-ablegen.schreiben.ort": "At the top in the “Documents” tab",
-  "tipp.einspruch": "Enter “Objection by” on the notice. Then you won’t miss the deadline.",
+  "tipp.einspruch": "Enter the “Objection deadline” on the notice. Then you won’t miss the deadline.",
   "tipp.betrifft": "Choose under “Concerns” what the notice is about – then it shows up there too, for example on the tax year."
 }
