@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.1
+
+- **Quelle für den Verwendungszweck** der Urkunde ergänzt (dms-registry #281): die Codeliste „Verwendungszweck LPurkunde“. Neue Versionen fallen jetzt bei der wöchentlichen Prüfung auf. An den Mappentypen ändert sich nichts.
+
 ## 1.6.0
 
 - **Amtliche Werte** (dms-registry #281) aus den Codelisten im XRepository: Ausweis mit den Arten vorläufiger Personalausweis, Ersatz-Personalausweis, vorläufiger Reisepass und Reiseausweis und dem neuen Feld **Status** (beantragt, ausgehändigt, gültig, verloren, gestohlen, ungültig, entwertet). Urkunde mit dem neuen Feld **Verwendungszweck**.

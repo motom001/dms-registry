@@ -44,7 +44,7 @@ Diese Werte und Namen kommen aus amtlichen Codelisten im [XRepository](https://w
 
 - **Ausweis → Art:** Ausweistypen und Passtypen (XPassAusweis), Ausweisart (XPersonenstand)
 - **Ausweis → Status:** Dokumentenstatus (XPassAusweis), ohne Werte, die nur Behörden brauchen
-- **Urkunde → Verwendungszweck:** Verwendungszweck der Urkunde (XPersonenstand)
+- **Urkunde → Verwendungszweck:** Verwendungszweck der Lebenspartnerschaftsurkunde (XPersonenstand)
 - **Fristen an Antrag und Bescheid:** Fristtyp (XZuFi)
 
 Führerschein, Sozialversicherungs- und Schwerbehindertenausweis sowie Kinderreisepass sind eigene Ergänzungen des Pakets.
