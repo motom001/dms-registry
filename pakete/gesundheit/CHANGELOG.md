@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.2
+
+- **Heil- und Kostenplan erkannt** (dms-registry #391): zählt jetzt als Beleg für einen Behandlungsfall.
+
 ## 1.6.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

@@ -5,8 +5,8 @@
   name: Auskunftsersuchen
   mehrzahl: Auskunftsersuchen
   beschreibung: Eine Anfrage nach Art. 15 DSGVO – wer fragt, wann und wie sie ankam und wie weit die Antwort ist.
-  beschriftungen: { en: { erkennbarAn: "Access request: Art. 15 GDPR, what personal data you store about me", name: "Access request", mehrzahl: "Access requests", beschreibung: "A request under Art. 15 GDPR – who asks, when and how it arrived and how far the answer is." } }
-  erkennbarAn: "Auskunftsersuchen: Auskunft nach Art. 15 DSGVO, welche Daten über mich gespeichert"
+  beschriftungen: { en: { erkennbarAn: "Access request or subject access request: I request access or please send me the data about me", name: "Access request", mehrzahl: "Access requests", beschreibung: "A request under Art. 15 GDPR – who asks, when and how it arrived and how far the answer is." } }
+  erkennbarAn: "Auskunftsersuchen oder Auskunftsantrag: beantrage Auskunft oder verlange Auskunft oder bitte um Auskunft über mich"
   titelVorlage: "Auskunft {person} ({eingang})"
   felder:
     - { key: person, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, hilfe: Wer Auskunft über die eigenen Daten verlangt, beschriftungen: { en: { label: "Person", hilfe: "Who asks for access to their own data" } } }
