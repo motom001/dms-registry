@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.12.1
+
+- **Kilometerstand aus der Werkstattrechnung** (dms-registry #405): „Aus Dokument ausfüllen“ übernimmt ihn, wenn „Kilometerstand“, „km-Stand“ oder „Tachostand“ davorsteht.
+
 ## 1.12.0
 
 - **Standardkonto für Überweisungen** (dms#1903): Steht „Bezahlt per: Überweisung“, schlägt „Aus Dokument ausfüllen“ das Konto mit „Standard für Überweisungen“ vor (Paket Finanzen ab 3.6.0) – das des Empfängers, sonst das des Haushalts. Ein schon gewähltes Konto bleibt.
