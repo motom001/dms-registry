@@ -253,10 +253,17 @@ extern "C" __attribute__((export_name("dms_ereignis"))) int32_t dms_ereignis(cha
   if (e["art"].text() != "volltext.fertig") return 0;
   std::string id = e["daten"]["dokument"].text();
   if (id.empty() || id.find_first_not_of("0123456789abcdef-") != std::string::npos) { ergebnis("keine Dokument-Id"); return 0; }
-  Antwort a = api("{\"methode\":\"GET\",\"pfad\":\"/dokumente/" + id + "/volltext\"}");
+  Antwort a = api("{\"methode\":\"GET\",\"pfad\":\"/dokumente/" + id + "/volltext?fuer=vektor\"}");
   if (a.status == 404 || a.status == 403) { ergebnis("Dokument nicht (mehr) lesbar"); return 0; }
   if (a.status != 200) { log(2, "Volltext nicht geladen: HTTP " + std::to_string(a.status)); return 1; }
-  std::string text = JsonLeser::lies(a.text.data(), a.text.size())["text"].text();
+  // textOhneBeiblaetter (DMS #2231): ohne Seiten nur mit Geschäftsbedingungen, Widerrufsbelehrung oder Datenschutzhinweisen –
+  // sie stehen bei vielen Absendern gleich. Fehlt das Feld (älteres Ablago) oder ist es leer, zählt der ganze Volltext.
+  std::string text;
+  {
+    Json j = JsonLeser::lies(a.text.data(), a.text.size());
+    text = j["textOhneBeiblaetter"].text();
+    if (text.empty()) text = j["text"].text();
+  }
   a.text.clear(); a.text.shrink_to_fit();
   if (text.empty()) { ergebnis("ohne Volltext"); return 0; }
   Modell m;

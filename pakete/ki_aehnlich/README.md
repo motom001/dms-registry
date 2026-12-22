@@ -30,7 +30,7 @@ Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:
 2. Den **Bestand** schickt Ablago nach der Installation gedrosselt nach (alle 30 Sekunden bis zu 50 Dokumente, solange das Paket nichts anderes zu tun hat). Den Fortschritt zeigt die Werkbank.
 3. In der Suche fragt Ablago das Paket nach dem Vektor des Suchbegriffs (höchstens 1,5 Sekunden) und vergleicht ihn mit den gespeicherten.
 
-Berücksichtigt wird höchstens der erste Megabyte Volltext eines Dokuments.
+Berücksichtigt wird höchstens der erste Megabyte Volltext eines Dokuments. Seiten, auf denen nur Geschäftsbedingungen, Widerrufsbelehrung oder Datenschutzhinweise stehen, lässt das Paket weg, wenn Ablago sie erkennt.
 
 ## Wohin gehört das?
 
