@@ -5,7 +5,7 @@ Jedes Paket kann eine Datei quellen.yaml haben (Schema: schema/quellen.schema.js
 Werkzeug die Quelle selbst:
 
     xrepository    die gültige Version der Codeliste im XRepository (/api/codeliste/<kennung>/gueltigeVersion,
-                   Genericode) – weicht sie von der eingetragenen ab, gibt es ein Issue mit alter und neuer Version
+                   XML) – weicht sie von der eingetragenen ab, gibt es ein Issue mit alter und neuer Version
                    und der Änderung zur Vorversion, falls die Codeliste sie nennt.
     eucaris-ecoc   die Dateinamen in einem Ordner der eCoC-Dokumentation bei EUCARIS (XSD, Messagebook). Die
                    Versionsnummer bleibt dort bei neuen Werten gleich, nur das Datum im Dateinamen ändert sich.
@@ -62,6 +62,16 @@ def _name(el: ET.Element) -> str:
     return el.tag.rsplit('}', 1)[-1]
 
 
+def inhalt_kurz(wurzel: ET.Element, hoechstens: int = 25) -> str:
+    """Die ersten Elemente einer Antwort mit gekürztem Text – damit eine Fehlermeldung sagt, was stattdessen kam."""
+    alle = list(wurzel.iter())
+    teile = []
+    for el in alle[:hoechstens]:
+        text = ' '.join((el.text or '').split())
+        teile.append(_name(el) + (f'={text[:60]}' if text else ''))
+    return ', '.join(teile) + (f' … ({len(alle)} Elemente)' if len(alle) > hoechstens else '')
+
+
 def xrepository_stand(kennung: str, hole: Holen) -> dict:
     """Gültige Version einer Codeliste: Version, Versionskennung und, falls angegeben, die Änderung zur Vorversion."""
     daten = hole(f'{XREPOSITORY}/api/codeliste/{kennung}/gueltigeVersion', {'Accept': 'application/xml'})
@@ -73,14 +83,14 @@ def xrepository_stand(kennung: str, hole: Holen) -> dict:
     for el in wurzel.iter():
         n = _name(el)
         text = ' '.join((''.join(el.itertext())).split())
-        # Version und Versionskennung aus <Identification>; die Änderung zur Vorversion steht bei XÖV-Codelisten in
-        # der Beschreibung (<Annotation><Description>), als Element aenderungZurVorversion.
-        if n in ('Version', 'CanonicalVersionUri', 'aenderungZurVorversion', 'gueltigAb') and text and n not in werte:
+        # Die Antwort beschreibt die Version (<VersionCodeliste>). Es zählt das erste Element: Weiter hinten folgen
+        # die Codeliste selbst und Dateien mit eigenen Angaben.
+        if n in ('kennung', 'version', 'aenderungZurVorversion', 'datumGueltigkeitAb') and text and n not in werte:
             werte[n] = text
-    if 'Version' not in werte:
-        raise ValueError('keine Version in der Antwort (Genericode: Identification/Version)')
-    return {'version': werte['Version'], 'versionskennung': werte.get('CanonicalVersionUri', ''),
-            'aenderung': werte.get('aenderungZurVorversion', ''), 'gueltigAb': werte.get('gueltigAb', '')}
+    if 'version' not in werte:
+        raise ValueError(f'keine Version in der Antwort – stattdessen: {inhalt_kurz(wurzel)}')
+    return {'version': werte['version'], 'versionskennung': werte.get('kennung', ''),
+            'aenderung': werte.get('aenderungZurVorversion', ''), 'gueltigAb': werte.get('datumGueltigkeitAb', '')}
 
 
 def _api_schluessel(o) -> str | None:
