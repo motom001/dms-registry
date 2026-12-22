@@ -47,6 +47,10 @@
               "type": "array", "description": "Einstellungen vom Typ adresse: Adressen, die man selbst einträgt",
               "items": { "type": "object", "additionalProperties": false, "required": ["schluessel", "name"], "properties": { "schluessel": { "type": "string" }, "name": { "type": "string" } } }
             },
+            "adressenJeBenutzer": {
+              "type": "array", "minItems": 1, "description": "Optional (motom001/dms#2164, ab 0.355.0): Adresse je Benutzer aus code.benutzereinstellungen – jede Person trägt ihre eigene ein; zählt als Netz. Fehlt bei Paketen ohne",
+              "items": { "type": "object", "additionalProperties": false, "required": ["schluessel", "name"], "properties": { "schluessel": { "type": "string" }, "name": { "type": "string" } } }
+            },
             "schnittstellen": { "type": "array", "items": { "type": "string" }, "description": "code.rechte.schnittstellen, z. B. dms:texterkennung (eingebauter Helfer)" },
             "herausgeber": { "type": "string", "description": "herausgeber aus dem Manifest dieser Version" }
           }

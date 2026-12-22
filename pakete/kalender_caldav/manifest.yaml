@@ -1,0 +1,93 @@
+# Paket Kalender (CalDAV) (dms-registry #361, Konzept motom001/dms#2144): Fristen, Erinnerungen und Aufgaben in den
+# eigenen Kalender jeder Person – per CalDAV, nur ausgehend; Ablago muss dafür nicht aus dem Internet erreichbar sein.
+# Schema: schema/manifest.schema.json
+schema: 1
+id: kalender_caldav
+name: Kalender (CalDAV)
+version: 1.0.0
+beschreibung: Schreibt Fristen, Erinnerungen und Aufgaben in deinen eigenen Kalender – Nextcloud, iCloud, mailbox.org, Posteo und andere. Jede Person verbindet ihren Kalender selbst; ohne Titel, wenn sie es nicht anders will.
+autor:
+  name: Thomas Meissner
+  github: motom001
+herausgeber: app.ablago
+lizenz: Apache-2.0
+kategorien: [anbindungen]
+symbol: calendar-days
+kurzanleitung:
+  de:
+    - Leg in deinem Kalender (z. B. Nextcloud oder iCloud) ein App-Kennwort an.
+    - Öffne Mein Konto → Schnittstellen → Kalender und trag Adresse, Benutzername und App-Kennwort ein.
+    - Klick „Verbindung prüfen“ – das Paket legt den Kalender „Ablago“ an, wo der Anbieter es erlaubt.
+    - Ein paar Minuten später stehen deine Fristen und Aufgaben im Kalender und bleiben von da an aktuell.
+  en:
+    - Create an app password in your calendar (e.g. Nextcloud or iCloud).
+    - Open My account → Connections → Calendar and enter address, user name and app password.
+    - Click “Check connection” – the package creates the calendar “Ablago” where the provider allows it.
+    - A few minutes later your deadlines and tasks are in the calendar and stay up to date from then on.
+# 0.355.0: Einstellungen je Benutzer (DMS #2163), Kalender in Mein Konto (#2164), Termine mit den Rechten der Person
+# (#2165), Abgleich und Aufräumen je Benutzer mit Stand und Adresse für Links (#2166).
+dms: ">=0.355.0"
+inhalt:
+  automatisierungen: inhalt/automatisierungen.yaml
+code:
+  sprache: c
+  quelle: code/
+  # Beide Aufträge kommen nur für eine Person; zeitplan.ausgefuehrt macht Ablago zu je einem Abgleich je Person.
+  ereignisse: [kalender.abgleich, kalender.aufraeumen, zeitplan.ausgefuehrt]
+  rechte:
+    # Obergrenze: Gelesen wird nie mit dem Dienstkonto, sondern im Aufruf für eine Person mit ihren Rechten – nur die
+    # Termine (GET /termine), mit Titeln nur, wenn sie es einschaltet.
+    lesen: ["*"]
+  # Keine feste Adresse: Netz nur zur Kalender-Adresse, die jede Person selbst einträgt.
+  netz: []
+  benutzereinstellungen:
+    name: Kalender
+    hilfe: Fristen, Erinnerungen und Aufgaben, die du in Ablago sehen darfst, erscheinen in deinem eigenen Kalender. Ablago schreibt nur eigene Einträge und lässt alle anderen in Ruhe.
+    beschriftungen:
+      en: { name: Calendar, hilfe: "Deadlines, reminders and tasks you may see in Ablago appear in your own calendar. Ablago only writes its own entries and leaves all others alone." }
+    titelFeld: titel
+    einstellungen:
+      - abschnitt: Verbindung
+        hilfe: "Am besten ein eigener Kalender „Ablago“. Trägst du nur die Adresse des Servers ein, sucht das Paket deine Kalender und legt „Ablago“ an, wo der Anbieter es erlaubt."
+        beschriftungen:
+          en: { abschnitt: Connection, hilfe: "Best a calendar of its own called “Ablago”. If you only enter the server address, the package looks for your calendars and creates “Ablago” where the provider allows it." }
+        felder:
+          - schluessel: adresse
+            name: Adresse des Kalenders oder Servers
+            typ: adresse
+            pflicht: true
+            beispiel: https://cloud.example.org/remote.php/dav/
+            hilfe: "Nextcloud: Kalender → ⋯ am Kalender → Link kopieren (interner Link), oder die Adresse der Nextcloud. iCloud: https://caldav.icloud.com. mailbox.org: https://dav.mailbox.org. Posteo: https://posteo.de:8443."
+            beschriftungen:
+              en: { name: Address of the calendar or server, hilfe: "Nextcloud: Calendar → ⋯ at the calendar → Copy link (internal link), or the address of the Nextcloud. iCloud: https://caldav.icloud.com. mailbox.org: https://dav.mailbox.org. Posteo: https://posteo.de:8443." }
+          - schluessel: benutzer
+            name: Benutzername
+            typ: text
+            pflicht: true
+            hilfe: Bei iCloud die E-Mail-Adresse der Apple-ID.
+            beschriftungen:
+              en: { name: User name, hilfe: For iCloud the e-mail address of the Apple Account. }
+          - schluessel: kennwort
+            name: App-Kennwort
+            typ: geheim
+            pflicht: true
+            hilfe: "Ein eigenes Kennwort nur für Ablago, nicht dein Hauptkennwort. Nextcloud: Einstellungen → Sicherheit → Neues App-Passwort. iCloud: account.apple.com → App-spezifische Passwörter."
+            beschriftungen:
+              en: { name: App password, hilfe: "A password of its own just for Ablago, not your main password. Nextcloud: Settings → Security → Create new app password. iCloud: account.apple.com → App-Specific Passwords." }
+      - abschnitt: Inhalt
+        beschriftungen:
+          en: { abschnitt: Content }
+        felder:
+          - schluessel: titel
+            name: Titel und Mappennamen mitschicken
+            typ: janein
+            standard: false
+            hilfe: Aus – im Kalender steht nur „Frist“, „Erinnerung“ oder „Aufgabe“ mit einem Link zu Ablago. An – auch der Titel und der Name der Mappe; sie landen dann beim Kalender-Anbieter.
+            beschriftungen:
+              en: { name: Send titles and folder names, hilfe: "Off – the calendar only shows “Deadline”, “Reminder” or “Task” with a link to Ablago. On – also the title and the folder name; they then end up at the calendar provider." }
+    aktionen:
+      - schluessel: pruefen
+        name: Verbindung prüfen
+        hilfe: Meldet sich mit deinen Angaben an, sucht den Kalender (oder legt „Ablago“ an) und sagt, wie viele Einträge von Ablago darin stehen.
+        beschriftungen:
+          en: { name: Check connection, hilfe: "Logs in with your details, looks for the calendar (or creates “Ablago”) and tells how many entries from Ablago are in it." }
