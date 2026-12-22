@@ -17,6 +17,15 @@ int main() {
   pruefe(r.sprache == "rus", "Russischer Brief");
   pruefe(erkenneSprache("12,50 EUR 13.01.2027 4711 0815").sprache.empty(), "Nur Zahlen: keine Sprache");
   pruefe(erkenneSprache("").sprache.empty(), "Leer: keine Sprache");
+  // Reste vom Scanrand (motom001/dms#2346) sind keine Sprache.
+  std::string rand;
+  for (int i = 0; i < 40; i++) rand += std::string(i % 4 == 0 ? "o" : i % 4 == 1 ? "O a" : i % 4 == 2 ? "i" : "do") + "\n";
+  const std::string tabelle = "Pos 1 Druckerpapier 9,99 Pos 2 Toner 49,00 Summe 58,99 MwSt 19 % Gesamt 70,20 Rechnungsnummer 12 Lieferdatum 3. Mai";
+  pruefe(erkenneSprache(rand + tabelle).sprache.empty(), "Tabelle mit Scanrand: keine Sprache");
+  pruefe(erkenneSprache(tabelle + " o a o e o i o a w z i").sprache.empty(), "Einzelne Buchstaben: keine Sprache");
+  pruefe(erkenneSprache(rand + "Sehr geehrte Damen und Herren, anbei erhalten Sie die Rechnung für den Monat Oktober. Bitte überweisen Sie den Betrag bis zum Ende des Monats.").sprache == "deu", "Brief mit Scanrand: Deutsch");
+  pruefe(erkenneSprache("Prezado cliente, enviamos em anexo a fatura do mês de outubro. O valor deve ser pago até o dia 15 de novembro. Se você tiver dúvidas, entre em contato com a nossa equipe.").sprache == "por", "Portugiesischer Brief");
+  pruefe(erkenneSprache("Szanowny Panie, dziękujemy za zakup w naszym sklepie. W załączniku przesyłamy fakturę za październik. Kwota została pobrana z karty. W razie pytań prosimy o kontakt.").sprache == "pol", "Polnischer Brief");
   // Sprachen je Seite (#579): Mischseite mit zwei Sprachen, kurzer fremder Satz zählt nicht.
   const std::string deu = "Sehr geehrte Frau Petra Muster, anbei leiten wir Ihnen das Schreiben der französischen Botschaft weiter. Die Unterlagen für die Beglaubigungen liegen bei, bitte prüfen Sie diese und senden Sie uns die Formulare bis zum Monatsende zurück.";
   const std::string fra = "Madame, nous avons bien reçu votre demande et nous vous remercions pour votre patience. Les documents demandés par les services consulaires de l'ambassade sont listés dans cette lettre et nous restons à votre disposition.";
