@@ -1,9 +1,13 @@
 # Änderungen
 
+## 1.3.1
+
+- Nur Doku: Der Hinweis in 1.3.0, für vorhandene Dokumente den Volltext neu zu erzeugen, ist gestrichen. Das liest auch PDFs neu, deren Text schon gut ist.
+
 ## 1.3.0
 
 - **Beiblätter zählen nicht mehr mit** (motom001/dms#2231): Seiten, auf denen nur Geschäftsbedingungen, Widerrufsbelehrung oder Datenschutzhinweise stehen, gehen nicht in den Vergleich ein. So gelten zwei Briefe nicht mehr als ähnlich, nur weil dieselben Bedingungen beiliegen. Das braucht ein Ablago, das diese Seiten kennt; mit älterem Ablago vergleicht das Paket wie bisher den ganzen Text.
-- Für vorhandene Dokumente einmal **Volltext neu erzeugen → Für alle Dokumente** starten, dann rechnet das Paket sie neu.
+- Das gilt für Dokumente, die Ablago ab dann liest. Vorhandene vergleicht das Paket wie bisher mit ihrem ganzen Text; neu lesen musst du sie dafür nicht.
 
 ## 1.2.4
 
