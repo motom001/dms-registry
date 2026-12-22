@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.1.0
 
 - **Im Notfall** (dms-registry #372): An der Person zeigt Ablago im Menü „Mappe“ die Seite „Im Notfall“ – mit Vorsorge-, General-, Konto- und Postvollmacht, Vollmacht für Kranken- oder Pflegekasse und Schweigepflichtentbindung, solange sie nicht widerrufen sind: wer bevollmächtigt ist, wie lange, Form, Vorsorgeregister und wo das Original liegt. Bevollmächtigte stehen mit Telefon unter „Wen anrufen“. Dazu ein Link auf das Formular des Bundesjustizministeriums. Im Beispiel liegt das Original in einem erfundenen Ablageort. Braucht Ablago 0.355.0.

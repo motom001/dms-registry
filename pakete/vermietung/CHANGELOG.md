@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.6.2
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 2.6.1
 
 - **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Wo Kaufvertrag“ statt „Wo Kaufvertrag, Grundbuchauszug und Teilungserklärung auf Papier liegen“) – jetzt ganz.

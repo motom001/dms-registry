@@ -1,9 +1,0 @@
-# Beispiel-Mappen der erfundenen Familie Muster (Personen und Sparkasse aus den Beispielen von Basis).
-# Ab 1.1.0 (#372): ein Ablageort, damit die Seite „Im Notfall“ zeigt, wo das Original liegt.
-- typ: "basis:ablageort"
-  schluessel: mappe_vorsorge
-  werte: { name: "Mappe Vorsorge, Schreibtisch Arbeitszimmer" }
-- typ: vollmacht
-  werte: { art: Vorsorgevollmacht, vollmachtgeber: { beispiel: "basis:tom" }, bevollmaechtigt: [{ beispiel: "basis:lena" }], vertretung: einzeln, umfang: "Gesundheit, Aufenthalt, Vermögen und Behörden", ausgestellt_am: "2024-04-12", ueber_tod_hinaus: true, form: öffentlich beglaubigt, vorsorgeregister: true, verbleib_original: { beispiel: mappe_vorsorge } }
-- typ: vollmacht
-  werte: { art: Kontovollmacht, vollmachtgeber: { beispiel: "basis:lena" }, bevollmaechtigt: [{ beispiel: "basis:tom" }], gegenueber: { beispiel: "basis:sparkasse" }, ausgestellt_am: "2019-06-03", ueber_tod_hinaus: true, form: schriftlich }

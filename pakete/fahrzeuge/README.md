@@ -43,7 +43,7 @@ Das Paket **Fahrzeuge** bringt den Mappentyp **Fahrzeug** und die Vertragsarten 
 
 **Gleichbedeutende Wörter für die Suche:** *Kfz, Auto, PKW, Fahrzeug* · *HU, Hauptuntersuchung, TÜV* · *Fahrzeugbrief, Zulassungsbescheinigung Teil II* · *Fahrzeugschein, Zulassungsbescheinigung Teil I* · *Werkstattrechnung, Reparaturrechnung*. Sie stehen in Ablago unter Werkbank → Pakete → Text aus PDF und Texterkennung.
 
-**Beispiele (optional):** das Familienauto der Familie Muster mit seiner Kfz-Versicherung (ein Vertrag) und zwei Werkstattrechnungen (Rechnungen, die das Auto betreffen), eine Hauptuntersuchung mit geringen Mängeln, die erste Zulassungsbescheinigung, ein Teilegutachten für Felgen und ein offener Rückruf – alle Nummern erfunden. Halter, Werkstatt und Ablageort „Safe“ setzt du selbst.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 ## Quellen
 
@@ -63,7 +63,7 @@ Die Werte der Auswahllisten folgen dem Datenstandard **XKfz 6.1** des Kraftfahrt
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code. Es legt nur den Mappentyp, Ansichten, zwei Vertragsarten und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code. Es legt nur den Mappentyp, Ansichten und zwei Vertragsarten an.
 
 ## Nach der Installation
 

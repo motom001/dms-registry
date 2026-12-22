@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.16.2
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.16.1
 
 - **Vertrag erkennen** (dms-registry #337, dms#2012): „Woran man ihn erkennt“ nennt Beginn oder Laufzeit, Preis oder Tarif und Kündigung. „Preis“ allein zählt nicht mehr für sich – „Arbeitspreis“ steht auch auf jeder Stromrechnung.

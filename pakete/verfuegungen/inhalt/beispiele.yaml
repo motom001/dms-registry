@@ -1,9 +1,0 @@
-# Beispiel-Mappen der erfundenen Familie Muster (Personen aus den Beispielen von Basis).
-# Ab 1.1.0 (#372): ein Ablageort, damit die Seite „Im Notfall“ zeigt, wo das Original liegt.
-- typ: "basis:ablageort"
-  schluessel: ordner_familie
-  werte: { name: "Ordner Familie, Wohnzimmerschrank" }
-- typ: verfuegung
-  werte: { art: Patientenverfügung, fuer: [{ beispiel: "basis:tom" }], erstellt_am: "2024-04-12", form: schriftlich, hinterlegt: zu Hause, bestaetigt_am: "2026-04-10", erneut_pruefen_am: "2028-04-10", verbleib_original: { beispiel: ordner_familie }, kennt_ort: [{ beispiel: "basis:lena" }] }
-- typ: verfuegung
-  werte: { art: Gemeinschaftliches Testament, fuer: [{ beispiel: "basis:lena" }, { beispiel: "basis:tom" }], erstellt_am: "2021-11-05", form: handschriftlich, hinterlegt: beim Amtsgericht, im_register: true }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.8.2
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 5.8.1
 
 - **Arbeitsverhältnis erkennen** (dms-registry #337): „Woran man es erkennt“ nennt vorn Arbeitsvertrag, Verdienst-, Entgelt-, Gehalts- und Lohnabrechnung und Arbeitszeugnis – ein Arbeitsvertrag ist kein Vertrag mit Anbieter. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.

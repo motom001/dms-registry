@@ -3,8 +3,8 @@ schema: 1
 id: haushalt
 name: Haushalt
 herausgeber: app.ablago
-version: 5.8.1
-beschreibung: Die typischen Unterlagen eines Haushalts – Arbeit, Vorsorge, Anschaffungen und mehr – mit Fristen, Ansichten und Beispielen. Konten und Steuerjahre kommen aus dem Paket Finanzen, Verträge und Versicherungen aus Verträge, Rechnungen aus Rechnungen und Bestellungen.
+version: 5.8.2
+beschreibung: Die typischen Unterlagen eines Haushalts – Arbeit, Vorsorge, Anschaffungen und mehr – mit Fristen und Ansichten. Konten und Steuerjahre kommen aus dem Paket Finanzen, Verträge und Versicherungen aus Verträge, Rechnungen aus Rechnungen und Bestellungen.
 autor:
   name: Thomas Meissner
   github: motom001
@@ -40,6 +40,5 @@ abhaengigkeiten:
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
-  beispiele: inhalt/beispiele.yaml
   automatisierungen: inhalt/automatisierungen.yaml
   tipps: inhalt/tipps.yaml

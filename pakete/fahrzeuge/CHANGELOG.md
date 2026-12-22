@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.16.1
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 2.16.0
 
 - **Nächste SP springt nicht mehr weg** (dms-registry #365): „Nächste Sicherheitsprüfung“ steht wie „Nächste HU“ als Monat und Jahr und ist zu sehen, wenn das Fahrzeug laut Bericht über 7,5 t wiegt oder der Bericht eine Sicherheitsprüfung ist – nicht mehr nur bei Art „Sicherheitsprüfung“. So verschwindet der Termin nicht, wenn der KBA-Abruf die Art auf „Hauptuntersuchung“ setzt. Erkannt wird er an „Nächste SP“.

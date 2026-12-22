@@ -18,7 +18,7 @@ Das Paket **Vollmachten** hält alle Vollmachten eines Haushalts an einem Ort fe
 
 **Im Notfall:** An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall**. Sie zeigt die Vollmachten der Person, die im Ernstfall zählen – Vorsorge-, General-, Konto- und Postvollmacht, Vollmacht für Kranken- oder Pflegekasse und Schweigepflichtentbindung –, solange sie nicht widerrufen sind: wer bevollmächtigt ist, wie lange, Form, Vorsorgeregister und wo das Original liegt. Unter **Wen anrufen** stehen die Bevollmächtigten mit Telefon und E-Mail. Dazu ein Link auf das Formular des Bundesjustizministeriums; Formulare liegen dem Paket nicht bei.
 
-**Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Toms Vorsorgevollmacht für Lena und Lenas Kontovollmacht bei der Sparkasse Musterstadt für Tom.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 **Woanders:** Patientenverfügung, Betreuungsverfügung und Testament stehen im Paket **Verfügungen**. Dort kann eine Verfügung auf die passende Vollmacht zeigen.
 
@@ -41,7 +41,7 @@ Mehr im Administratorhandbuch unter „Berechtigungen“.
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten, eine Automatisierung und auf Wunsch Beispiel-Mappen an und sagt Ablago, was die Seite „Im Notfall“ zeigt.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, Ansichten und eine Automatisierung an und sagt Ablago, was die Seite „Im Notfall“ zeigt.
 
 ## Nach der Installation
 

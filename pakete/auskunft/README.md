@@ -16,7 +16,7 @@ Das Paket **Auskunftsersuchen** hilft, Anfragen nach Art. 15 DSGVO („Welche Da
 2. **Stand der Auskunft übernehmen:** Was die Verwaltung dort tut – Auskunft erstellt, zugestellt, abgerufen, erledigt – steht danach im Feld **Stand**. Inhalte der Auskunft erfährt die Mappe nie.
 3. **Auskunftsanfrage zurückziehen:** Wird das Auskunftsersuchen gelöscht, bevor es eine Auskunft gibt, erledigt sich die Frist.
 
-**Beispiel (optional):** Herr Özdemir (erfunden) ruft an und möchte wissen, welche Daten zu seinen Aufträgen gespeichert sind.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 ## So läuft eine Anfrage
 
@@ -39,7 +39,7 @@ Ein Auskunftsersuchen enthält Personendaten. **Nach der Installation sieht jede
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt einen Mappentyp, Ansichten, drei Automatisierungen und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt einen Mappentyp, Ansichten und drei Automatisierungen an.
 
 ## Pflege
 

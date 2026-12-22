@@ -35,7 +35,7 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 
 Verträge und Versicherungen (mit Sach- und Personenversicherungen) zeigt das Paket **Verträge** in seinen Ansichten.
 
-**Beispiele (optional):** 10 Mappen der erfundenen Familie Muster – Lena, Tom und Sohn Jonas sind **Personen** aus den Beispielen von Basis; je Typ ein bis zwei Mappen, dazu Konten, ein Kontoauszug, ein Freistellungsauftrag und das Steuerjahr 2025 aus dem Paket Finanzen. Sie hängen zusammen: Das Girokonto gehört Lena und Tom und zeigt auf die Sparkasse, Jonas’ Impfung auf die Hausarztpraxis (aus dem Paket Basis), Toms Arbeitsverhältnis auf das Steuerjahr 2025. Ablageorte setzt du selbst.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 **Tipps:** Ein Tipp führt zu *Garantie bis* an der Anschaffung. Den Rundgang „Ausweis ablegen“ bringt das Paket „Ämter & Papiere“ mit.
 
@@ -50,7 +50,7 @@ Verträge und Versicherungen (mit Sach- und Personenversicherungen) zeigt das Pa
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code. Es legt nur Mappentypen, Ansichten und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code. Es legt nur Mappentypen und Ansichten an.
 
 ## Wer was sehen darf
 
@@ -68,7 +68,6 @@ Wer nur die Passwörter schützen will, entzieht statt **R** nur **P** (Passwör
 1. Die eigenen Banken, Versicherer, Ärzte und Firmen als **Organisation** anlegen (oder aus der Post heraus).
 2. Unter **Ablage → Ablageorte** die Orte anlegen, an denen Papier liegt.
 3. Verträge und Versicherungen ablegen (Ausweise im Paket „Ämter & Papiere“); die Fristen erinnern von selbst (an „Kündigen bis“ das Paket Verträge).
-4. Die Beispiel-Mappen löschen, sobald du sie nicht mehr brauchst.
 
 Bestehende eigene Mappentypen ändert das Paket nicht. Ein Update ergänzt nur neue Felder, Register und Ansichten.
 
