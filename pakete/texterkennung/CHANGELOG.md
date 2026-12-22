@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.5.6
+
+- **Deutsche Briefe gelten nicht mehr als Portugiesisch oder Polnisch** (motom001/dms#2346): Einzelne Buchstaben, die beim Lesen aus Lochung, Falz und Rand entstehen, zählen nicht mehr als Wörter einer Sprache.
+
 ## 2.5.5
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
