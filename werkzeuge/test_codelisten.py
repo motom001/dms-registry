@@ -12,22 +12,26 @@ import pruefen  # noqa: E402
 WURZEL = Path(__file__).resolve().parent.parent
 KENNUNG = 'urn:xoev-de:bund:kba:codeliste:typderuntersuchung'
 
-# Gekürzte Antwort von /api/codeliste/<kennung>/gueltigeVersion (Genericode 1.0 mit XÖV-Beschreibung).
-GENERICODE = f'''<?xml version="1.0" encoding="UTF-8"?>
-<gc:CodeList xmlns:gc="http://docs.oasis-open.org/codelist/ns/genericode/1.0/"
-             xmlns:xoev-cl-4="http://xoev.de/schemata/genericode/4">
-  <Annotation><Description>
-    <xoev-cl-4:nameLang>Typ der Untersuchung</xoev-cl-4:nameLang>
-    <xoev-cl-4:aenderungZurVorversion>Neuer Wert 3 „Nachprüfung nach Unfall“.</xoev-cl-4:aenderungZurVorversion>
-  </Description></Annotation>
-  <Identification>
-    <ShortName>typderuntersuchung</ShortName>
-    <Version>2.1</Version>
-    <CanonicalUri>{KENNUNG}</CanonicalUri>
-    <CanonicalVersionUri>{KENNUNG}_2.1</CanonicalVersionUri>
-  </Identification>
-  <SimpleCodeList><Row><Value ColumnRef="code"><SimpleValue>1</SimpleValue></Value></Row></SimpleCodeList>
-</gc:CodeList>'''.encode()
+# Gekürzte Antwort von /api/codeliste/<kennung>/gueltigeVersion, Elemente und Reihenfolge wie im Probelauf vom 22.12.2026
+# (#394). Das ist kein Genericode, sondern die Beschreibung der Version. Für den Test geändert: Version 2.1 statt 2.0
+# und der Text der Änderung.
+ANTWORT = f'''<?xml version="1.0" encoding="UTF-8"?>
+<VersionCodeliste>
+  <kennung>{KENNUNG}_2.1</kennung>
+  <version>2.1</version>
+  <beschreibung>Die Codeliste differenziert Typen von Untersuchungen.</beschreibung>
+  <zeitpunktEinstellung>2026-01-30T15:44:48.364Z</zeitpunktEinstellung>
+  <statusVeroeffentlichung><code>VEROEFFENTLICHT</code></statusVeroeffentlichung>
+  <statusVerwendung><code>AKTUELL</code></statusVerwendung>
+  <statusFassung><code>ENDFASSUNG</code></statusFassung>
+  <datumGueltigkeitAb>2026-09-02</datumGueltigkeitAb>
+  <versionCodelistenHandbuch>1.2</versionCodelistenHandbuch>
+  <aenderungZurVorversion>Neuer Wert 3 „Nachprüfung nach Unfall“.</aenderungZurVorversion>
+  <codeliste.kennung>{KENNUNG}</codeliste.kennung>
+  <technischerBestandteilGenericode><datei>
+    <dateiname>TypDerUntersuchung-2.0.xml</dateiname><encoding>UTF-8</encoding><mimeType>application/xml</mimeType>
+  </datei></technischerBestandteilGenericode>
+</VersionCodeliste>'''.encode()
 
 ECOC_KONFIGURATION = json.dumps({'apiUrl': '/api', 'apiKey': 'oeffentlich-123'}).encode()
 ECOC_DOKUMENTE = json.dumps([
@@ -64,13 +68,25 @@ ECOC_NETZ = {'https://ecoc.eucaris.net/api/Configuration': ECOC_KONFIGURATION,
              'https://ecoc.eucaris.net/api/Documents': ECOC_DOKUMENTE}
 
 
+class OhneVersion(unittest.TestCase):
+    """Ändert sich das Format, sagt der Fehler, was stattdessen in der Antwort stand (#394)."""
+
+    def test_fehler_nennt_elemente(self):
+        netz = Netz({XREPO_URL: b'<Liste><Kennung>abc</Kennung><Leer/></Liste>'})
+        with self.assertRaisesRegex(ValueError, 'keine Version.*Liste, Kennung=abc, Leer'):
+            codelisten.xrepository_stand(KENNUNG, netz)
+
+    def test_gueltig_ab(self):
+        self.assertEqual(codelisten.xrepository_stand(KENNUNG, Netz({XREPO_URL: ANTWORT}))['gueltigAb'], '2026-09-02')
+
+
 class AlteVersion(unittest.TestCase):
     """Eine absichtlich alte Version in quellen.yaml ergibt das erwartete Issue – angelegt wird nichts."""
 
     def test_issue_text(self):
         quellen = [('fahrzeuge', {'art': 'xrepository', 'kennung': KENNUNG, 'version': '2.0',
                                   'felder': ['Hauptuntersuchung → Untersuchung']})]
-        meldungen, zustand, _ = codelisten.pruefe(quellen, Netz({XREPO_URL: GENERICODE}), {})
+        meldungen, zustand, _ = codelisten.pruefe(quellen, Netz({XREPO_URL: ANTWORT}), {})
         self.assertEqual(zustand, {})
         self.assertEqual(len(meldungen), 1)
         m = meldungen[0]
@@ -84,21 +100,21 @@ class AlteVersion(unittest.TestCase):
 
     def test_aktuell_keine_meldung(self):
         quellen = [('fahrzeuge', {'art': 'xrepository', 'kennung': KENNUNG, 'version': '2.1'})]
-        meldungen, _, protokoll = codelisten.pruefe(quellen, Netz({XREPO_URL: GENERICODE}), {})
+        meldungen, _, protokoll = codelisten.pruefe(quellen, Netz({XREPO_URL: ANTWORT}), {})
         self.assertEqual(meldungen, [])
         self.assertIn(f'{KENNUNG}: aktuell (fahrzeuge)', protokoll)
 
     def test_gleiche_liste_in_zwei_paketen_einmal_gefragt(self):
         e = {'art': 'xrepository', 'kennung': KENNUNG, 'version': '2.0'}
-        netz = Netz({XREPO_URL: GENERICODE})
+        netz = Netz({XREPO_URL: ANTWORT})
         meldungen, _, _ = codelisten.pruefe([('fahrzeuge', e), ('fahrzeuge.kba', dict(e))], netz, {})
         self.assertEqual(len(netz.anfragen), 1)
         self.assertEqual(len(meldungen), 1)
         self.assertIn('(fahrzeuge, fahrzeuge.kba)', meldungen[0]['titel'])
 
     def test_ohne_aenderung_zur_vorversion(self):
-        xml = GENERICODE.replace(b'<xoev-cl-4:aenderungZurVorversion>Neuer Wert 3 \xe2\x80\x9eNachpr\xc3\xbcfung nach Unfall\xe2\x80\x9c.</xoev-cl-4:aenderungZurVorversion>', b'')
-        self.assertNotEqual(xml, GENERICODE)
+        xml = ANTWORT.replace(b'<aenderungZurVorversion>Neuer Wert 3 \xe2\x80\x9eNachpr\xc3\xbcfung nach Unfall\xe2\x80\x9c.</aenderungZurVorversion>', b'')
+        self.assertNotEqual(xml, ANTWORT)
         meldungen, _, _ = codelisten.pruefe([('fahrzeuge', {'art': 'xrepository', 'kennung': KENNUNG, 'version': '2.0'})],
                                             Netz({XREPO_URL: xml}), {})
         self.assertIn('**Änderung zur Vorversion:** in der Codeliste nicht angegeben.', meldungen[0]['text'])
@@ -147,7 +163,7 @@ class NichtErreichbar(unittest.TestCase):
         self.assertTrue(meldungen[0]['text'].startswith(f'<!-- codeliste-fehler: {KENNUNG} -->'))
 
     def test_erfolg_setzt_zurueck(self):
-        _, zustand, _ = codelisten.pruefe(self.QUELLEN, Netz({XREPO_URL: GENERICODE}), {KENNUNG: 2})
+        _, zustand, _ = codelisten.pruefe(self.QUELLEN, Netz({XREPO_URL: ANTWORT}), {KENNUNG: 2})
         self.assertEqual(zustand, {})
 
     def test_kein_xml_ist_fehlversuch(self):
@@ -162,7 +178,7 @@ class Trocken(unittest.TestCase):
             (Path(tmp) / 'fahrzeuge' / 'quellen.yaml').write_text(f'- art: xrepository\n  kennung: {KENNUNG}\n  version: "2.0"\n')
             zustand = Path(tmp) / 'zustand.json'
             alt_holen, alt_gh = codelisten.holen, codelisten.gh
-            codelisten.holen = Netz({XREPO_URL: GENERICODE})
+            codelisten.holen = Netz({XREPO_URL: ANTWORT})
             codelisten.gh = lambda *a: self.fail('kein Aufruf von GitHub im Trockenlauf')
             try:
                 self.assertEqual(codelisten.main(['--trocken', '--pakete', tmp, '--zustand', str(zustand)]), 0)
@@ -180,7 +196,7 @@ class Trocken(unittest.TestCase):
                 aufrufe.append(a)
                 return json.dumps([{'body': f'<!-- codeliste: {KENNUNG} -->\nalt'}])
             alt_holen, alt_gh = codelisten.holen, codelisten.gh
-            codelisten.holen, codelisten.gh = Netz({XREPO_URL: GENERICODE}), gh
+            codelisten.holen, codelisten.gh = Netz({XREPO_URL: ANTWORT}), gh
             try:
                 codelisten.main(['--repo', 'o/r', '--pakete', tmp])
             finally:
