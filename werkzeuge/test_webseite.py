@@ -379,3 +379,62 @@ class Paketbilder(unittest.TestCase):
         self.assertNotIn('../x.png', h)
         self.assertIn('„Immobilie“', h)
         self.assertEqual(w.bilder_html({'id': 'fahrzeuge', 'name': 'Fahrzeuge'}, bilder), '')
+
+
+class WerMachtDas(unittest.TestCase):
+    """#381: Seiten je Tätigkeit unter der Adresse, auf die Ablago verlinkt, und der Eintrag „Ablago“."""
+
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        cls.pakete = []
+        for f in sorted((w.WURZEL / 'pakete').glob('*/manifest.yaml')):
+            m = yaml.safe_load(f.read_text(encoding='utf-8'))
+            v = {'version': m['version'], 'dms': m['dms'], 'abhaengigkeiten': m.get('abhaengigkeiten') or {}, 'code': bool(m.get('code')),
+                 'inhalt': {'mappentypen': [], 'sichten': [], 'beispiele': 0}}
+            cls.pakete.append({'id': m['id'], 'name': m['name'], 'beschreibung': m['beschreibung'], 'autor': {'name': 'Lena', 'github': 'lena'}, 'versionen': [v]})
+        cls.seiten = w.taetigkeitsseiten(cls.pakete)
+
+    def test_jede_leistung_hat_eine_seite_je_sprache(self):
+        for k in w.taetigkeiten.KATALOG:
+            self.assertIn(f'leistungen/{k}/index.html', self.seiten)
+            self.assertIn(f'en/leistungen/{k}/index.html', self.seiten)
+        self.assertEqual(w.taetigkeiten.pfad('dokument.lesen.text@1'), 'leistungen/dokument.lesen.text%401/')
+
+    def test_interne_links_treffen(self):
+        import posixpath
+        from urllib.parse import unquote
+        da = set(self.seiten) | {'index.html', 'en/index.html', 'zusammenhaenge/index.html', 'sammeldatei.html'} | {f'paket/{p["id"]}/index.html' for p in self.pakete}
+        for pfad, h in self.seiten.items():
+            for ziel in re.findall(r'<a [^>]*href="([^"#?:]+)"', h):
+                ziel = unquote(posixpath.normpath(posixpath.join(posixpath.dirname(pfad), ziel)) + ('/index.html' if ziel.endswith('/') else ''))
+                if not ziel.endswith('.json'):
+                    self.assertIn(ziel, da, pfad)
+
+    def test_ablago_und_pakete(self):
+        h = self.seiten['leistungen/dokument.lesen.text@1/index.html']
+        self.assertIn('Ablago selbst', h)
+        self.assertIn('paket/texterkennung/', h)
+        self.assertIn('paket/office_email/', h)
+        self.assertNotIn('paket/texterkennung.fra/', h)
+        self.assertIn('nur Dateien, die schon PDF/A sind', self.seiten['leistungen/dokument.umwandeln.pdfa@1/index.html'])
+        self.assertIn('Dafür gibt es noch kein Paket.', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'de', ''))
+        self.assertIn('There is no package', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'en', ''))
+
+    def test_dienst_im_netz(self):
+        p = {'id': 'x', 'name': 'X', 'beschreibung': 'Y'}
+        m = {'code': {'rechte': {'schnittstellen': ['dms:antworten']}}}
+        k = 'inhalt.beantworten.frage@1'
+        self.assertIn('braucht einen Dienst im Netz', w.taetigkeiten.seiteninhalt(k, [(p, m, 'dienst', '')], 'de', ''))
+        self.assertNotIn('Dienst im Netz', w.taetigkeiten.seiteninhalt(k, [(p, m, 'lokal', '')], 'de', ''))
+
+    def test_eintrag_ablago_in_der_uebersicht(self):
+        for sprache, wort in (('de', 'schwärzen'), ('en', 'redact')):
+            h = w.uebersicht({'erstellt': ''}, self.pakete, sprache)
+            kachel = re.search(r'<a class="kachel"[^>]*data-art="mitgeliefert"[^>]*>', h).group(0)
+            self.assertIn(wort, kachel)
+            self.assertIn('<option value="mitgeliefert">', h)
+
+    def test_paketseite_nennt_taetigkeiten(self):
+        self.assertIn('leistungen/dokument.lesen.text%401/">Text lesen</a>', w.macht_html(w.manifest('texterkennung')))
+        self.assertEqual(w.macht_html({}), '')

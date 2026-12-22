@@ -162,6 +162,15 @@ class Einstellungen(unittest.TestCase):
         alt = self.paket(c, dms='>=0.225.0')
         self.assertTrue(any('dms:klassifizieren kennt das DMS erst ab 0.226.0' in f for f in alt), alt)
 
+    def test_schnittstelle_uebersetzen(self):
+        # dms:uebersetzen (DMS #732): ab DMS 0.204.0, ohne weitere Rechte.
+        import copy
+        c = copy.deepcopy(GUELTIG)
+        c['rechte'] = {'schnittstellen': ['dms:uebersetzen']}
+        self.assertEqual(self.paket(c, dms='>=0.204.0'), [])
+        alt = self.paket(c, dms='>=0.203.0')
+        self.assertTrue(any('dms:uebersetzen kennt das DMS erst ab 0.204.0' in f for f in alt), alt)
+
     def test_schnittstelle_leerseiten(self):
         # dms:leerseiten (DMS #997): ab DMS 0.255.0, nur mit Lesen von Post und ihren Dokumenten.
         import copy
