@@ -84,7 +84,7 @@
       beschriftungen: { en: { label: "Belongs to", hilfe: "What the invoice was issued for – contract, order, treatment, therapy, maintenance, inspection or course" } }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: datum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Kosten absetzen willst. Vorschlag aus dem Rechnungsdatum – bei Zahlung erst im neuen Jahr zählt steuerlich meist das Jahr der Zahlung, dann bitte anpassen", beschriftungen: { en: { label: "Tax year", hilfe: "If you want to deduct the costs. Suggested from the invoice date – if paid only in the new year, the year of payment usually counts for tax, then please adjust" } } }
     # Fahrzeug – wenn „betrifft“ ein Fahrzeug ist
-    - { key: kilometerstand, label: Kilometerstand, typ: zahl, beschriftungen: { en: { label: "Mileage" } } }
+    - { key: kilometerstand, label: Kilometerstand, typ: zahl, min: 0, erkennung: { woerter: { vor: [km-St., km-Stand, Tachostand] } }, beschriftungen: { en: { label: "Mileage" } } }
     - { key: arbeiten, label: Arbeiten, typ: langtext, hilfe: "z. B. Inspektion, Bremsen vorne", beschriftungen: { en: { label: "Work done", hilfe: "e.g. service, front brakes" } } }
     # Vermietung – wenn „betrifft“ ein Mietobjekt oder eine Wohnung ist
     - { key: umlagefaehig, label: Umlagefähig, typ: janein, hilfe: Gehört in die Nebenkostenabrechnung, beschriftungen: { en: { label: "Recoverable", hilfe: "Belongs in the service charge statement" } } }
