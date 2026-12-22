@@ -1,6 +1,5 @@
 # Was nach der Installation im DMS vorhanden sein muss.
 mappentypen: [mietobjekt, wohnung, nebenkostenabrechnung]
 sichten: [vermietung, mietobjekte, wohnungen, mietvertraege, nebenkosten, ausgaben, abrechnung_offen, mieterhoehung, vertrag_endet, fristen_vermietung]
-beispiele: 12
 wortlisten: 5
 automatisierungen: 2

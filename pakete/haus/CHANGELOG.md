@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.11.2
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.11.1
 
 - **Wartung und Zählerstand erkennen** (dms-registry #337): „Woran man ihn erkennt“ nennt vorn die Arten solcher Schreiben – Wartungsprotokoll, Wartungsnachweis, Prüfprotokoll, Inbetriebnahmeprotokoll, „Bescheinigung über Arbeiten“ vom Schornsteinfeger; Ablesung, Ablesenotiz, Gas-, Strom- und Wasserzähler. Die Immobilie beginnt mit ihrem Namen, damit „Grundstück“ in einem Bescheid sie nicht vorschlägt. Ganz wirksam mit dem nächsten Ablago-Release nach 0.354.0.

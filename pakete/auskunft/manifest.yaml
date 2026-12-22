@@ -5,7 +5,7 @@ schema: 1
 id: auskunft
 name: Auskunftsersuchen
 herausgeber: app.ablago
-version: 1.0.0
+version: 1.0.1
 beschreibung: 'Anfragen nach Art. 15 DSGVO erfassen, wenn sie am Telefon, per Brief oder E-Mail ankommen: Die Frist läuft ab dem Eingang, die Anfrage landet bei der Verwaltung, und die Mappe zeigt den Stand.'
 autor:
   name: Thomas Meissner
@@ -29,5 +29,4 @@ abhaengigkeiten:
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
-  beispiele: inhalt/beispiele.yaml
   automatisierungen: inhalt/automatisierungen.yaml

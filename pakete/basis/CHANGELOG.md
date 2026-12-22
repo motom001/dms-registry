@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.14.1
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.14.0
 
 - **Steuernummer und Gläubiger-Id an der Organisation** (dms-registry #325): Rechnungen nennen oft die Steuernummer des Ausstellers, Lastschriften die Gläubiger-Identifikationsnummer des Einziehers. Steht eine davon im Brief, erkennt Ablago den Absender sicher. Beide Felder stehen in den Stammdaten; ein Update ergänzt sie, ohne etwas zu ändern. Die Mandatsreferenz bleibt am Vertrag.

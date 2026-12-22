@@ -36,7 +36,7 @@ Person ── Behandlungsfall (z. B. „Bandscheibenvorfall L5“)
 
 **Im Notfall:** Organspende- und Notfallausweis erscheinen an der Mappe der Person auf der Seite **Im Notfall** (Menü **Mappe**), mit dem Ort des Originals – neben Verfügungen und Vollmachten, wenn diese Pakete installiert sind.
 
-**Beispiele (optional):** für die erfundene Familie Muster (Personen aus Basis) Jonas' U-Heft, Lenas Impfpass mit einer Tetanus-Impfung und Toms Behandlungsfall „Rückenschmerzen nach dem Umzug“ mit einem wichtigen Befund aus der Hausarztpraxis und Krankengymnastik samt Verordnung und Terminen.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 **Bisher woanders:** Bis Haushalt 4.x gab es dort den Typ „Gesundheit“. Einen Umzug gibt es nicht.
 
@@ -60,7 +60,7 @@ Feiner geht es mit einer Regel je Person, z. B. „Mappen, deren Person Markus i
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentypen, Ansichten, Automatisierungen und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentypen, Ansichten und Automatisierungen an.
 
 ## Nach der Installation
 

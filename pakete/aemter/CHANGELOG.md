@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.2
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.6.1
 
 - **Quelle für den Verwendungszweck** der Urkunde ergänzt (dms-registry #281): die Codeliste „Verwendungszweck LPurkunde“. Neue Versionen fallen jetzt bei der wöchentlichen Prüfung auf. An den Mappentypen ändert sich nichts.

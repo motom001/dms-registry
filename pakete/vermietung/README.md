@@ -33,7 +33,7 @@ Das Paket **Vermietung** ist für Vermieter mit wenigen Wohnungen – das vermie
 
 **Gleichbedeutende Wörter für die Suche:** *Nebenkosten, Betriebskosten* · *Nebenkostenabrechnung, Betriebskostenabrechnung* · *Kaltmiete, Nettokaltmiete, Grundmiete* · *Kaution, Mietkaution, Mietsicherheit* · *Mieter, Mietpartei*. Sie stehen in Ablago unter Werkbank → Pakete → Text aus PDF und Texterkennung.
 
-**Beispiele (optional):** das Zweifamilienhaus Gartenstraße 8 von Herrn Özdemir mit zwei Wohnungen, zwei Mietverträgen (einer ist gekündigt), der noch offenen Nebenkostenabrechnung 2025 und drei Rechnungen. Mieter, Verträge, Rechnungen und Abrechnung hängen schon zusammen; die Bank des Kautionskontos zeigt auf das Beispiel aus Basis, wenn du es mitinstallierst.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 ## Voraussetzungen
 
@@ -42,7 +42,7 @@ Das Paket **Vermietung** ist für Vermieter mit wenigen Wohnungen – das vermie
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code. Es legt nur Mappentypen, Ansichten, Automatisierungen und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code. Es legt nur Mappentypen, Ansichten und Automatisierungen an.
 
 ## Nach der Installation
 

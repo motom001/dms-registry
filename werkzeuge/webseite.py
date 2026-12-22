@@ -45,7 +45,7 @@ import zusammenhang  # noqa: E402
 
 KATEGORIEN = {k['kennung']: k for k in lies_kategorien()['kategorien']}
 HANDBUCH_AKTUALISIEREN = 'https://help.ablago.app/admin/aktuell/aktualisieren/'
-# Bildschirmfotos der Vorlagen-Pakete: nimmt die Handbuch-CI von Ablago aus den Beispielen auf (pakete-aufnehmen.mjs)
+# Bildschirmfotos der Pakete mit Mappentypen: nimmt die Handbuch-CI von Ablago mit dem Demo-Satz auf (pakete-aufnehmen.mjs, #328)
 # und veröffentlicht sie mit dem Benutzerhandbuch. index.json sagt, welches Paket Bilder hat.
 PAKETBILDER = 'https://help.ablago.app/benutzer/aktuell/bilder/pakete/'
 
@@ -1174,7 +1174,7 @@ def lade_paketbilder(quelle: str | None = None) -> dict:
 
 
 def bilder_html(p: dict, bilder: dict) -> str:
-    """„So sieht es aus“: Beispiel-Mappe und Liste aus den Beispielen des Pakets, ein Klick öffnet groß."""
+    """„So sieht es aus“: Mappe und Liste mit erfundenen Daten, ein Klick öffnet groß."""
     b = bilder.get(p['id'])
     if not b:
         return ''
@@ -1182,15 +1182,15 @@ def bilder_html(p: dict, bilder: dict) -> str:
     if not dateien:
         return ''
     typ = b.get('mappentyp') or ''
-    texte = {f'{p["id"]}.png': f'Eine Beispiel-Mappe{f" „{typ}“" if typ else ""}',
-             f'{p["id"]}-liste.png': f'Die Liste{f" „{typ}“" if typ else ""} mit den Beispielen'}
+    texte = {f'{p["id"]}.png': f'Eine Mappe{f" „{typ}“" if typ else ""}',
+             f'{p["id"]}-liste.png': f'Die Liste{f" „{typ}“" if typ else ""}'}
     figuren = ''.join(
         f'<figure><a href="{e(PAKETBILDER + d)}" title="Groß ansehen"><img src="{e(PAKETBILDER + d)}" '
         f'alt="{e(texte.get(d, p["name"]))}" loading="lazy" width="1024" height="512"></a>'
         f'<figcaption>{e(texte.get(d, ""))}</figcaption></figure>' for d in dateien)
     return (f'<section class="bilder"><h2>So sieht es aus</h2><div class="bildreihe">{figuren}</div>'
-            f'<p class="leise klein">Aufgenommen mit den Beispielen des Pakets'
-            + (f' (Version {e(b["version"])})' if b.get('version') else '') + '. Erfundene Daten.</p></section>\n    ')
+            f'<p class="leise klein">Aufgenommen mit erfundenen Daten'
+            + (f' (Version {e(b["version"])})' if b.get('version') else '') + '.</p></section>\n    ')
 
 
 def kurzanleitung(m: dict) -> list[str]:

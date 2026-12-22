@@ -2,8 +2,6 @@
 
 Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zählerstand**. Damit weißt du, wann die Heizung gewartet werden muss, wer sie zuletzt gewartet hat und wie sich der Verbrauch entwickelt – im Eigenheim genauso wie als Mieter. Installiert wird es unter **Werkbank → Pakete**; die Pakete **Basis** und **Verträge** kommen dabei automatisch mit.
 
-![Die drei Mappentypen des Pakets mit ihren Feldern, Fristen und Beispielen](https://raw.githubusercontent.com/motom001/dms-registry/main/pakete/haus/bilder/ueberblick.png)
-
 ## Inhalt
 
 | Mappentyp | wofür | wichtige Felder | Frist |
@@ -25,7 +23,7 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 
 **Ansichten:** *Haus* mit allem und darunter *Immobilien*, *Wartungen* und *Zählerstände*. *Wartung fällig* – Wartungen, die in den nächsten drei Monaten fällig oder schon überfällig sind – steht oben unter *Fristen → Haus* (Ordner *Fristen* aus dem Paket Basis). In bestehenden Ablagen bleiben sie nach einem Update, wo sie waren; verschieben kannst du sie unter **Werkbank → Ansichten** mit *Liegt unter*.
 
-**Beispiele (optional):** das Einfamilienhaus Musterweg 1 der Familie Muster mit Heizungs- und Rauchmelderwartung sowie je zwei Ablesungen von Strom- und Gaszähler. Wartungen und Zählerstände hängen schon am Haus; Fachbetrieb, Wartungsvertrag und Ablageort setzt du selbst.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 ## Voraussetzungen
 
@@ -34,7 +32,7 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code. Es legt nur Mappentypen, Ansichten und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code. Es legt nur Mappentypen und Ansichten an.
 
 ## Nach der Installation
 

@@ -29,7 +29,7 @@ Das Paket **Nachlass** gibt allem einen Platz, was nach einem Todesfall an Unter
 
 **Automatisierung** (nach der Installation aus): Ausschlagungsfrist läuft ab.
 
-**Beispiele (optional):** der Nachlass des Großvaters der erfundenen Familie Muster mit dem Amtsgericht Musterstadt.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 ## Wer was sehen darf
 
@@ -50,7 +50,7 @@ Mehr im Administratorhandbuch unter „Berechtigungen“.
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, eine Ansicht, eine Automatisierung und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Mappentyp, eine Ansicht und eine Automatisierung an.
 
 ## Nach der Installation
 

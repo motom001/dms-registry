@@ -3,7 +3,7 @@ schema: 1
 id: nachlass
 name: Nachlass
 herausgeber: app.ablago
-version: 1.0.0
+version: 1.0.1
 beschreibung: 'Was nach einem Todesfall an Unterlagen kommt, an einem Ort: Post vom Nachlassgericht, Erbschein, Erben und die Frist zum Ausschlagen. Hilft beim Ablegen und ist keine Rechtsberatung.'
 autor:
   name: Thomas Meissner
@@ -28,6 +28,5 @@ abhaengigkeiten:
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
-  beispiele: inhalt/beispiele.yaml
   wortlisten: inhalt/wortlisten.yaml
   automatisierungen: inhalt/automatisierungen.yaml

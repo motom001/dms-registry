@@ -34,7 +34,7 @@ Antrag, Bescheid, Änderungsbescheid und Widerspruch zeigen aufeinander. Am Besc
 
 **Rundgang und Tipps:** Der Rundgang **Ausweis ablegen** zeigt an einem leeren Formular, wo Art, Person, *Gültig bis* und der Ort des Originals hingehören und wohin Briefe dazu kommen. Zwei Tipps führen zu *Widerspruchsfrist* und *Betrifft* am Bescheid – auf Deutsch und Englisch.
 
-**Beispiele (optional):** Finanzamt und Hauptzollamt Musterstadt als Organisationen, dazu für die erfundene Familie Muster (Personen aus Basis) der Steuerbescheid 2025, der Kfz-Steuerbescheid zum Familienauto „MU-ST 123“, Jonas' Personalausweis und seine Geburtsurkunde. *Betrifft* setzt du selbst, wenn Finanzen bzw. Fahrzeuge installiert sind.
+**Ausprobieren:** Erfundene Unterlagen zum Ansehen lädst du unter **Werkbank → Demo-Daten**; sie lassen sich jederzeit wieder entfernen.
 
 **Bisher woanders:** „Ausweis & Urkunde“ stand bis Haushalt 3.x im Paket Haushalt, die Bescheid-Felder bis Finanzen 1.x am Steuerjahr. Einen Umzug gibt es nicht.
 
@@ -56,14 +56,13 @@ Führerschein, Sozialversicherungs- und Schwerbehindertenausweis sowie Kinderrei
 
 ## Rechte und Netz
 
-Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentypen, Ansichten, Automatisierungen und auf Wunsch Beispiel-Mappen an.
+Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentypen, Ansichten und Automatisierungen an.
 
 ## Nach der Installation
 
 1. Die Ämter, mit denen du zu tun hast (Finanzamt, Bürgeramt, Familienkasse …), als **Organisation** anlegen.
 2. Bescheide aus der Post ablegen und unter *Betrifft* zuordnen; *Widerspruchsfrist* aus der Rechtsbehelfsbelehrung übernehmen.
 3. Unter Werkbank → Automatisierungen die Erinnerungen einschalten, die du brauchst.
-4. Die Beispiel-Mappen löschen, sobald du sie nicht mehr brauchst.
 
 ## Pflege
 

@@ -3,7 +3,7 @@ schema: 1
 id: verfuegungen
 name: Verfügungen
 herausgeber: app.ablago
-version: 1.1.1
+version: 1.1.2
 beschreibung: 'Patientenverfügung, Betreuungsverfügung, Testament und Erbvertrag: was jemand verfügt hat, in welcher Form, wo das Original liegt und wer davon weiß.'
 autor:
   name: Thomas Meissner
@@ -28,7 +28,6 @@ abhaengigkeiten:
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml
-  beispiele: inhalt/beispiele.yaml
   wortlisten: inhalt/wortlisten.yaml
   automatisierungen: inhalt/automatisierungen.yaml
   notfall: inhalt/notfall.yaml

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.1
+
+- **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
+
 ## 1.6.0
 
 - **Im Notfall** (dms-registry #372): Organspende- und Notfallausweis erscheinen auf der Seite „Im Notfall“ an der Person, mit Ort des Originals. Neues Beispiel: Toms Organspendeausweis in der Geldbörse. Braucht Ablago 0.355.0.
