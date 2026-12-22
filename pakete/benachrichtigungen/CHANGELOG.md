@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0
+
+- Neu: **Post für dich** auch für Rollen (dms-registry #368, motom001/dms#2245): Steht bei neuer Post eine Rolle unter „An“, gibt es eine Aufgabe „Post für Buchhaltung – bitte zuordnen“ für alle Mitglieder; wer sie erledigt, erledigt sie für alle.
+- Die **Tägliche Zusammenfassung** nennt Aufgaben für deine Rollen in einem eigenen Abschnitt, zum Beispiel „Für Buchhaltung“. Wer abwesend ist, bekommt ihn nicht.
+- Braucht Ablago ab 0.357.0.
+
 ## 1.3.3
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen.
