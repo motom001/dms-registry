@@ -3135,6 +3135,39 @@ def pruefe_etappe16(m: dict, typen: list) -> list[str]:
         fehler.append('archiv am Mappentyp kennt Ablago erst ab 0.237.0 – bitte dms: ">=0.237.0" angeben')
     return fehler
 
+# Systemwerte in Bedingungen von Ansichten – wie SYSTEMFELDER in shared/src/sichten/felder.ts.
+SYSTEMFELDER_ART = {'_erstellt': 'zeit', '_geaendert': 'zeit', '_erstelltVon': 'person', '_geaendertVon': 'person'}
+
+
+def pruefe_sicht_bedingungen(s: dict, typen: dict) -> list[str]:
+    """Bedingungen einer Ansicht (#407): Das Feld gibt es in jedem Mappentyp, und der Vergleich passt zur Feldart – sonst
+    lässt Ablago die Bedingung weg, und die Ansicht zeigt alles. `typen`: Schlüssel → Mappentyp dieses Pakets; Typen
+    anderer Pakete prüft Ablago."""
+    fehler: list[str] = []
+    for b in s.get('bedingungen') or []:
+        if not isinstance(b, dict):
+            continue
+        feld, op = b.get('feld'), b.get('operator')
+        wo = f'sichten/{s.get("schluessel")}: Bedingung „{feld}“'
+        if feld in SYSTEMFELDER_ART:
+            arten = {SYSTEMFELDER_ART[feld]}
+        else:
+            arten = set()
+            for k in s.get('typen') or []:
+                if k not in typen:
+                    continue
+                f = next((x for x in typen[k].get('felder') or [] if isinstance(x, dict) and x.get('key') == feld), None)
+                if f is None:
+                    fehler.append(f'{wo} – das Feld gibt es im Mappentyp „{k}“ nicht')
+                else:
+                    arten.add(f.get('typ'))
+        for art in sorted(str(a) for a in arten):
+            moeglich = OPERATOREN_JE_ART.get(art, set())
+            if op not in moeglich:
+                fehler.append(f'{wo} – „{op}“ passt nicht zur Feldart „{art}“ (möglich: {", ".join(sorted(moeglich)) or "keiner"})')
+    return fehler
+
+
 def pruefe_sicht_eltern(s: dict, sichten: set, abh: set, ordner: Path, dms: str) -> list[str]:
     """Elternsicht und Ordner (DMS #1517, #1518): `eltern` ist eine Ansicht dieses Pakets oder `paket:kennung` einer
     Ansicht aus einer Abhängigkeit; eine Ansicht ohne `typen` ist ein Ordner. Beides ab Ablago 0.341.0."""
@@ -3324,9 +3357,11 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     fehler += pruefe_formate(geladen.get('mappentypen', []) or [], geladen.get('beispiele', []) or [], str(m.get('dms', '')))
 
     sichten = {s.get('schluessel') for s in geladen.get('sichten', []) if isinstance(s, dict)}
+    typen_nach = {x.get('schluessel'): x for x in geladen.get('mappentypen', []) or [] if isinstance(x, dict)}
     for s in geladen.get('sichten', []):
         if not isinstance(s, dict):
             continue
+        fehler += pruefe_sicht_bedingungen(s, typen_nach)
         fehler += pruefe_sicht_eltern(s, sichten, abh, ordner, str(m.get('dms', '')))
         for t in s.get('typen', []) or []:
             if t == ALLE_TYPEN:

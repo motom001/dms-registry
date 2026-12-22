@@ -16,7 +16,7 @@
   symbol: star
   typen: [befund]
   bedingungen:
-    - { feld: wichtig, operator: gleich, wert: true }
+    - { feld: wichtig, operator: ja }
 - { schluessel: therapien, name: Therapien, symbol: bandage, eltern: gesundheit, typen: [therapie], beschriftungen: { en: { name: "Treatments" } } }
 - { schluessel: arbeitsunfaehigkeiten, name: Arbeitsunfähigkeiten, symbol: bed, eltern: gesundheit, typen: [arbeitsunfaehigkeit], beschriftungen: { en: { name: "Sick notes" } } }
 - { schluessel: medikamentenplaene, name: Medikamentenpläne, symbol: pill, eltern: gesundheit, typen: [medikamentenplan], beschriftungen: { en: { name: "Medication plans" } } }

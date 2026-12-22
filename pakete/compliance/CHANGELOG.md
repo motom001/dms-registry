@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.3
+
+- **„Aktueller Stand“ zeigt nur die aktuellen** (dms-registry #407): Die Bedingung der Ansicht passte nicht zum Feld „Status“, deshalb standen dort auch abgelöste Stände. Ein Update berichtigt die Ansicht, solange du sie nicht selbst geändert hast.
+
 ## 1.0.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
