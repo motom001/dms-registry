@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.3
+
+- **„Wichtige Befunde“ zeigt nur die wichtigen** (dms-registry #407): Die Bedingung der Ansicht passte nicht zum Feld „Wichtig“, deshalb standen dort alle Befunde. Ein Update berichtigt die Ansicht, solange du sie nicht selbst geändert hast.
+
 ## 1.6.2
 
 - **Heil- und Kostenplan erkannt** (dms-registry #391): zählt jetzt als Beleg für einen Behandlungsfall.

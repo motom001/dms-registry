@@ -8,7 +8,7 @@
   beschriftungen: { en: { name: "Current state", beschreibung: "The latest configuration per area" } }
   typen: [konfiguration]
   bedingungen:
-    - { feld: status, operator: gleich, wert: aktuell }
+    - { feld: status, operator: einerVon, wert: [aktuell] }
 - schluessel: verfahren
   name: Verfahren
   beschreibung: So machen wir es – je Bereich ein Verfahren

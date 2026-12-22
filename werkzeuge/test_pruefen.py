@@ -2855,3 +2855,26 @@ class Etappe16(unittest.TestCase):
 
     def test_paket_compliance(self):
         self.assertEqual(pruefen.pruefe(WURZEL / 'pakete' / 'compliance', None), [])
+
+
+class SichtBedingungen(unittest.TestCase):
+    """Bedingungen von Ansichten passen zum Feld (#407)."""
+    TYPEN = {'befund': {'felder': [{'key': 'wichtig', 'typ': 'janein'}, {'key': 'status', 'typ': 'auswahl'}]}}
+
+    def fehler(self, bedingung, typen=('befund',)):
+        return pruefen.pruefe_sicht_bedingungen({'schluessel': 's', 'typen': list(typen), 'bedingungen': [bedingung]}, self.TYPEN)
+
+    def test_passt(self):
+        for b in ({'feld': 'wichtig', 'operator': 'ja'}, {'feld': 'status', 'operator': 'einerVon', 'wert': ['aktuell']},
+                  {'feld': '_erstellt', 'operator': 'imZeitraum', 'wert': {'art': 'jahr'}}):
+            self.assertEqual(self.fehler(b), [])
+        self.assertEqual(self.fehler({'feld': 'name', 'operator': 'leer'}, ['basis:person']), [], 'Typen anderer Pakete prüft Ablago')
+
+    def test_vergleich_passt_nicht(self):
+        f = self.fehler({'feld': 'wichtig', 'operator': 'gleich', 'wert': True})
+        self.assertEqual(len(f), 1)
+        self.assertIn('„gleich“ passt nicht zur Feldart „janein“ (möglich: ja, nein)', f[0])
+        self.assertTrue(self.fehler({'feld': 'status', 'operator': 'gleich', 'wert': 'aktuell'}))
+
+    def test_feld_fehlt(self):
+        self.assertIn('gibt es im Mappentyp „befund“ nicht', self.fehler({'feld': 'weg', 'operator': 'ja'})[0])
