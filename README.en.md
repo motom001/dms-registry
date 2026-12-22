@@ -157,7 +157,7 @@ A **field** has `schluessel`, `name`, `typ` and optionally `hilfe`, `pflicht`, `
 - **Everything is open source.** Every package here is under a free licence and is built from its source code. The registry does not accept ready-made binaries.
 - **As few permissions as necessary.** A package states beforehand what it wants to read, write and where it wants to connect to. Ablago shows this before installation.
 - **Packages add, they do not destroy.** An update adds things; it does not delete fields or Mappen.
-- **Approval by the maintainer.** As in Ablago: first an issue, and what gets implemented or accepted is what [@motom001](https://github.com/motom001) has approved. The order is in the [roadmap](ROADMAP.md) (German).
+- **First an issue, then the code.** As in Ablago: what gets implemented or accepted is what has the status *Backlog*. A collaborator of the repository moves it there once it is clear what will be built; suggestions from outside are looked at by a collaborator first. The order is in the [roadmap](ROADMAP.md) (German).
 
 ## Licence
 
