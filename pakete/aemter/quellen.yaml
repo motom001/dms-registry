@@ -1,7 +1,6 @@
 # Amtliche Codelisten, deren Werte dieses Paket übernimmt (dms-registry #281). Gibt es eine neue Version, legt der
 # wöchentliche Workflow „Codelisten prüfen“ ein Issue an (REGELN.md, „Amtliche Quellen“; dms-registry #280).
-# Es fehlt die Codeliste „Verwendungszweck“ (XPersonenstand, Urkunde → Verwendungszweck): Ihre genaue Kennung ist noch
-# nicht bestätigt, eine falsche würde jede Woche als „nicht abfragbar“ gemeldet.
+# „Verwendungszweck“ gibt es bei XPersonenstand je Art der Urkunde. Hier steht die Liste zur Lebenspartnerschaftsurkunde.
 - art: xrepository
   kennung: urn:xoev-de:xpassausweis:codeliste:xpassausweis.ausweistypen
   version: "2"
@@ -18,6 +17,10 @@
   kennung: urn:xoev-de:xpassausweis:codeliste:dokumentenstatus
   version: "1"
   felder: [Ausweis → Status]
+- art: xrepository
+  kennung: urn:xoev-de:xpersonenstand:codeliste:verwendungszwecklpurkunde
+  version: "1"
+  felder: [Urkunde → Verwendungszweck]
 - art: xrepository
   kennung: urn:xoev-de:fim:codeliste:xzufi.fristtyp
   version: "3"
