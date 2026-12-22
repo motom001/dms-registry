@@ -1,0 +1,19 @@
+# Abnahme bei Meldungen von außen: Schließt ein Merge ein Issue, das jemand von außen angelegt hat, geht es wieder auf
+# (Label „abnahme: offen“), bis der Ersteller bestätigt oder 14 Tage nach der Nachfrage nicht geantwortet hat
+# (Workflow aus motom001/dms, CONTRIBUTING „Abnahme bei Meldungen von außen“).
+name: Abnahme
+
+on:
+  issues:
+    types: [closed]
+  schedule:
+    - cron: '41 5 * * *'
+
+permissions: {}
+
+jobs:
+  abnahme:
+    permissions:
+      contents: read
+      issues: write
+    uses: motom001/dms/.github/workflows/abnahme.yml@main
