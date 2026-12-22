@@ -52,9 +52,9 @@
   name: Bescheid
   mehrzahl: Bescheide
   beschreibung: Post vom Amt mit Rechtsbehelfsbelehrung – Steuer, Grundsteuer, Kfz-Steuer, Rente, Pflege, Beiträge, Gebühren und mehr.
-  beschriftungen: { en: { erkennbarAn: "Notice with file number and information on legal remedies, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority – tax, property tax, vehicle tax, pension, care, contributions, fees and more." } }
+  beschriftungen: { en: { erkennbarAn: "Notice, fixed penalty notice or penalty notice with file number and information on legal remedies, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority – tax, property tax, vehicle tax, pension, care, contributions, fees and more." } }
   titelVorlage: "{art} – {von|kurz:25} – {bescheid_vom}"
-  erkennbarAn: "Bescheid mit Aktenzeichen und Rechtsbehelfsbelehrung, festgesetzt"
+  erkennbarAn: "Bescheid, Bußgeldbescheid, Verwarnung oder Schriftliche Verwarnung mit Aktenzeichen und Rechtsbehelfsbelehrung, festgesetzt"
   felder:
     - key: art
       erkennung: { art: auswahl, woerter: { jeOption: { Steuer: [Einkommensteuer, Einkommensteuerbescheid, Steuerbescheid], Grundsteuer: [Grundsteuerbescheid, Grundsteuermessbescheid, Grundsteuerwert, Grundsteuerwerte], Kfz-Steuer: [Kraftfahrzeugsteuer, Kfz-Steuerbescheid], Rente: [Rentenbescheid, Rentenanpassung, Altersrente], Pflege: [Pflegebedürftigkeit, Pflegegrad, Pflegegrades], Familienleistung: [Kindergeld, Elterngeld, Familienkasse], Gebühren: [Gebührenbescheid], Bußgeld: [Bußgeldbescheid, Verwarnungsgeld] } } }

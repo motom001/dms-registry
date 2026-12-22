@@ -8,9 +8,9 @@
   name: Behandlungsfall
   mehrzahl: Behandlungsfälle
   beschreibung: Eine Erkrankung oder ein Anlass – vom Verdacht bis zum Abschluss, mit allem, was dazu gehört.
-  beschriftungen: { en: { erkennbarAn: "Referral or treatment plan: diagnosis, treatment, specialist", name: "Medical case", mehrzahl: "Medical cases", beschreibung: "An illness or reason for treatment – from first suspicion to closure, with everything that belongs to it." } }
+  beschriftungen: { en: { erkennbarAn: "Referral, treatment and cost plan or treatment plan: diagnosis, treatment, specialist", name: "Medical case", mehrzahl: "Medical cases", beschreibung: "An illness or reason for treatment – from first suspicion to closure, with everything that belongs to it." } }
   titelVorlage: "{bezeichnung} – {person_verweis}"
-  erkennbarAn: "Überweisungsschein oder Behandlungsplan: Diagnose, Behandlung, Facharzt"
+  erkennbarAn: "Überweisungsschein, Heil- und Kostenplan oder Behandlungsplan: Diagnose, Behandlung, Facharzt"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. „Bandscheibenvorfall L5“ oder „Vorsorge Zahnarzt“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Slipped disc L5” or “Dental check-up”" } } }

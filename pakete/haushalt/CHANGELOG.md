@@ -1,5 +1,10 @@
 # Änderungen
 
+## 5.8.3
+
+- **Zwischenzeugnis erkannt** (dms-registry #391): zählt jetzt als Beleg für ein Arbeitsverhältnis.
+- **Versicherungsbriefe nicht mehr als Vorsorge** (dms-registry #391): Versicherungsnummer und Beitrag stehen auf jeder Versicherung. Für Vorsorge zählen jetzt Renteninformation, Rentenauskunft, Altersrente und Rentenbeginn.
+
 ## 5.8.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

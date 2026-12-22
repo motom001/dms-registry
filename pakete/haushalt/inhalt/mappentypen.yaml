@@ -18,9 +18,9 @@
   name: Arbeitsverhältnis
   mehrzahl: Arbeitsverhältnisse
   beschreibung: Anstellung, Minijob oder Ausbildung – mit Arbeitsvertrag, Gehaltsabrechnungen und Zeugnis.
-  beschriftungen: { en: { erkennbarAn: "Employment contract, payslip or job reference: employer, employee, salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
+  beschriftungen: { en: { erkennbarAn: "Employment contract, payslip, interim reference or job reference: employer, employee, salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
   titelVorlage: "{person_verweis} – {arbeitgeber|kurz:25} – {beginn|jahr}"
-  erkennbarAn: "Arbeitsvertrag, Verdienstabrechnung, Entgeltabrechnung, Gehaltsabrechnung, Lohnabrechnung oder Arbeitszeugnis: Arbeitgeber, Arbeitnehmer, Gehalt, Entgelt, Personalnummer"
+  erkennbarAn: "Arbeitsvertrag, Verdienstabrechnung, Entgeltabrechnung, Gehaltsabrechnung, Lohnabrechnung, Zwischenzeugnis oder Arbeitszeugnis: Arbeitgeber, Arbeitnehmer, Gehalt, Entgelt, Personalnummer"
   felder:
     - { key: arbeitgeber, label: Arbeitgeber, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Employer" } }  }
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
@@ -81,9 +81,9 @@
   name: Vorsorge
   mehrzahl: Vorsorgeverträge
   beschreibung: Gesetzliche, betriebliche und private Altersvorsorge, Riester und Rürup. Bausparverträge sind Konten (Paket Finanzen).
-  beschriftungen: { en: { erkennbarAn: "Pension, retirement provision or pension insurance: insurance number, contribution", name: "Pension", mehrzahl: "Pension plans", beschreibung: "State, company and private pensions, Riester and Rürup. Building savings contracts are accounts (Finances package)." } }
+  beschriftungen: { en: { erkennbarAn: "Pension, pension statement, retirement provision or pension insurance: insurance number, old-age pension or start of pension", name: "Pension", mehrzahl: "Pension plans", beschreibung: "State, company and private pensions, Riester and Rürup. Building savings contracts are accounts (Finances package)." } }
   titelVorlage: "{art} – {person_verweis} – {anbieter|kurz:25}"
-  erkennbarAn: "Rente, Altersvorsorge oder Rentenversicherung: Versicherungsnummer, Beitrag"
+  erkennbarAn: "Rente, Renteninformation, Rentenauskunft, Altersvorsorge oder Rentenversicherung: Versicherungsnummer, Altersrente oder Rentenbeginn"
   felder:
     - key: art
       label: Art

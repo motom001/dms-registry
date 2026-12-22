@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.16.3
+
+- **Nachtrag, Preisanpassung und Versicherungspolice erkannt** (dms-registry #391): zählen jetzt als Beleg für einen Vertrag.
+
 ## 1.16.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
