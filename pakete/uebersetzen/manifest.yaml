@@ -1,0 +1,35 @@
+schema: 1
+id: uebersetzen
+name: Übersetzen
+version: 1.0.0
+beschreibung: Übersetzt Briefe, Notizen und Felder auf Knopfdruck in deine Sprache – mit den Modellen von Firefox Translations direkt auf deinem Gerät, ohne Internet und ohne zusätzlichen Dienst. Deutsch und Englisch sind dabei, weitere Sprachen kommen als Zusatzpakete.
+autor:
+  name: Thomas Meissner
+  github: motom001
+herausgeber: app.ablago
+lizenz: Apache-2.0
+kategorien: [sprachen, ki]
+symbol: languages
+kurzanleitung:
+  de:
+    - Lesen deine Leute in einer anderen Sprache als Deutsch oder Englisch oder bekommst du Post in einer anderen Sprache? Dann installiere das Zusatzpaket dieser Sprache mit.
+    - Drücke an einem langen Textfeld, einer Notiz oder am Volltext eines Dokuments auf „Übersetzung anzeigen“.
+    - Mit einem Klick bist du wieder beim Original. Gespeichert wird immer nur das Original.
+    - Abschalten kannst du den Knopf für alle unter Werkbank → Sprache und Region → Inhalte übersetzen, jede Person für sich unter Mein Konto → Sprache.
+  en:
+    - If people read in a language other than German or English, or you get mail in another language, install the add-on package for that language too.
+    - Press “Show translation” on a long text field, a note or a document's full text.
+    - One click takes you back to the original. Only the original is ever stored.
+    - Turn the button off for everyone under Workbench → Language and region → Translate content; each person can turn it off under My account → Language.
+dms: ">=0.229.0"   # dms:uebersetzen ab 0.204.0 (DMS #732), Zusatzpakete mit Punkt in der Id ab 0.229.0 (DMS #1084)
+inhalt: {}
+code:
+  sprache: c
+  quelle: code/
+  ereignisse: []
+  rechte:
+    dokumente: keine                   # Ablago gibt nur den einen Text, den jemand übersetzen lässt
+    schnittstellen: ["dms:uebersetzen"]
+  netz: []
+  # Speicher und Zeit: Die Standardgrenzen des Läufers reichen – das Modul belegt etwa 40 MB (immer nur ein Modell),
+  # ein Abschnitt von 4000 Zeichen braucht auf einem PC 1–3 s (Grenze in Ablago: 60 s).

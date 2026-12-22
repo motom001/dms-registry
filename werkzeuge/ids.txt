@@ -63,3 +63,10 @@ kalender_caldav
 nach_aussen
 auskunft
 nachlass
+uebersetzen
+uebersetzen.es
+uebersetzen.fr
+uebersetzen.it
+uebersetzen.nl
+uebersetzen.pl
+uebersetzen.tr

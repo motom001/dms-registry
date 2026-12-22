@@ -462,6 +462,8 @@ SCHNITTSTELLEN = {
     # DMS #631, ab 0.149.0 – dahinter die Dateitypen aus code.archivfassung.typen
     # DMS #939, ab 0.226.0
     'dms:klassifizieren': ('Mappentyp vorschlagen („Wohin gehört das?“) – nur aus dem Anfang des Dokuments und der Liste der Mappentypen, die Ablago mitgibt (dms:klassifizieren)', 'recht-klassifizieren', 'Mappentyp vorschlagen'),
+    # DMS #732, ab 0.204.0
+    'dms:uebersetzen': ('Inhalte übersetzen – auf Knopfdruck bekommt das Paket einen einzelnen Text (Feld, Notiz oder Volltext), den die Person lesen darf, und gibt die Übersetzung zurück; ändern oder speichern kann es nichts (dms:uebersetzen)', 'recht-uebersetzen', 'Inhalte übersetzen'),
     # DMS #997, ab 0.255.0
     'dms:leerseiten': ('Markiert leere Seiten in neuer Post – löscht nichts; weggelassen werden sie erst, wenn jemand die Post in eine Mappe übernimmt (dms:leerseiten)', 'recht-leerseiten', 'Leerseiten markieren'),
     # DMS #998, ab 0.264.0
@@ -954,6 +956,8 @@ FLUSS = {
                           ('bildformate', 'TIFF-Scans und andere Bildformate liest es zusammen mit dem Paket {}.')),
     'dms:archivfassung': ('baut die Archivfassung', lambda c: formate((c.get('archivfassung') or {}).get('typen')), ['PDF/A, durchsuchbar'],
                           ('texterkennung', 'Für Scans und Fotos braucht es zusätzlich das Paket {}.')),
+    'dms:uebersetzen': ('übersetzt', lambda c: ['Notiz oder Textfeld', 'Text eines Dokuments'], ['Text in deiner Sprache, nur zum Lesen'],
+                        ('texterkennung', 'Bei Scans braucht es dafür den Text aus dem Paket {}.')),
     'dms:leerseiten': ('findet leere Seiten', lambda c: ['neue Post'], ['leere Seiten markiert'], None),
     'dms:vektoren': ('vergleicht Inhalte', lambda c: ['Text der Dokumente'], ['ähnliche Dokumente', 'ähnliche Treffer in der Suche'],
                      ('texterkennung', 'Bei Scans braucht es dafür den Text aus dem Paket {}.')),

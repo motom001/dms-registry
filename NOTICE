@@ -13,3 +13,7 @@ Copyright (c) 2026 Lucide Icons and Contributors. Lizenztext: werkzeuge/symbole/
 Name und Logo von Ablago (werkzeuge/marke/, übernommen aus motom001/dms-website, Ordner marke/)
 sind von der Apache License nicht erfasst (Abschnitt 6 der Lizenz). Erlaubt ist, auf Ablago
 hinzuweisen, z. B. „Paket für Ablago“; ein Fork verwendet einen eigenen Namen und ein eigenes Logo.
+
+Die Pakete „Übersetzen“ (pakete/uebersetzen, pakete/uebersetzen.*) laden beim Bau Modelle aus
+Firefox Translations (https://github.com/mozilla/translations) von Mozilla. Sie stehen unter der
+Mozilla Public License 2.0; Lizenztext: pakete/uebersetzen/code/lizenzen/MPL-2.0.txt.

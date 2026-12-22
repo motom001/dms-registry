@@ -1,0 +1,9 @@
+# Modelle Französisch ↔ Englisch aus Firefox Translations (Aufbau der Zeilen: gemeinsam/uebersetzen/modelle.sh)
+# fr-en: Bauart base-memory, chrF 68.1 (Flores200-plus, Angabe von Mozilla)
+06b1eeedd3944260d00a393d12ec7192490c5b7c930b97212faf4d5f5c90a2ee models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/model.fren.intgemm.alphas.bin.gz fr-en.modell
+395aa7767220e1bcfc085f2b2787ff98005d0075e55451f1e0832885e3d9642a models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/lex.50.50.fren.s2t.bin.gz fr-en.auswahl
+8d15b219ffd32327b4cabf0d94a05a4fecb8923a4f386badbcbe5e86ede453a7 models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/vocab.fren.spm.gz fr-en.wortteile
+# en-fr: Bauart base-memory, chrF 70.8 (Flores200-plus, Angabe von Mozilla)
+22cdaf3dc9a1da6e5818b5576737182467f3cd97e6fd6f94e4273eb7b56d1e3f models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/model.enfr.intgemm.alphas.bin.gz en-fr.modell
+055987f0b585b61c4914fb4469e2392fda0b25d3f7784275974f920e7b631997 models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/lex.50.50.enfr.s2t.bin.gz en-fr.auswahl
+5dcadaad8191fb4eb7677bce07098a20221dec95976a4db796f3a17cc82b4541 models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/vocab.enfr.spm.gz en-fr.wortteile
