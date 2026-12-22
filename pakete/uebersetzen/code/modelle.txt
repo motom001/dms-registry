@@ -1,0 +1,9 @@
+# Modelle Deutsch ↔ Englisch aus Firefox Translations (Aufbau der Zeilen: gemeinsam/uebersetzen/modelle.sh)
+# de-en: Bauart base-memory, chrF 67.4 (Flores200-plus, Angabe von Mozilla)
+38b245bcfc23f6d61fd98a187436ea1320a38f41896df411b103df3e83f51681 models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/model.deen.intgemm.alphas.bin.gz de-en.modell
+231e9caf62e0e867775d5f4c1f4cfae21e37c70d9bf2bd628fa468aeeb2ba869 models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/lex.50.50.deen.s2t.bin.gz de-en.auswahl
+88dcd7fdbf20dc60837ce837244d0d55b20f7079f2cbd2ba8e63530632028310 models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/vocab.deen.spm.gz de-en.wortteile
+# en-de: Bauart base-memory, chrF 65.9 (Flores200-plus, Angabe von Mozilla)
+e3a74458faba3ab2752ed8355c5e3979f13395279c8fc1bd3f54a3c2316e4975 models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/model.ende.intgemm.alphas.bin.gz en-de.modell
+0370d79cda6fed5dfa8f9b2a0009459bd2766893825bb5b8b5114169d18da6c4 models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/lex.50.50.ende.s2t.bin.gz en-de.auswahl
+3b2ddbfac73f994f151a8994447d6b3d41ab0d3435da56f79c233f34d03e45c2 models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/vocab.ende.spm.gz en-de.wortteile

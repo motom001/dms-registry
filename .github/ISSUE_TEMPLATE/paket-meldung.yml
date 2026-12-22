@@ -68,6 +68,13 @@ body:
         - Verträge (vertraege)
         - Vollmachten (vollmachten)
         - Ämter & Papiere (aemter)
+        - Übersetzen (uebersetzen)
+        - Übersetzen – Französisch (uebersetzen.fr)
+        - Übersetzen – Italienisch (uebersetzen.it)
+        - Übersetzen – Niederländisch (uebersetzen.nl)
+        - Übersetzen – Polnisch (uebersetzen.pl)
+        - Übersetzen – Spanisch (uebersetzen.es)
+        - Übersetzen – Türkisch (uebersetzen.tr)
     validations:
       required: true
   - type: input

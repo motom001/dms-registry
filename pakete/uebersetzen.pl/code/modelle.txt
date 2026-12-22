@@ -1,0 +1,9 @@
+# Modelle Polnisch ↔ Englisch aus Firefox Translations (Aufbau der Zeilen: gemeinsam/uebersetzen/modelle.sh)
+# pl-en: Bauart base-memory, chrF 56.9 (Flores200-plus, Angabe von Mozilla)
+7f37aa5e065581c02fbd5fd4f3862a714944e223055edafe23095a68f3a49a76 models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/model.plen.intgemm.alphas.bin.gz pl-en.modell
+7ad8ce0f56b7537a82e7e522a48ea440395a909c547621934cf70daa1c543c36 models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/lex.50.50.plen.s2t.bin.gz pl-en.auswahl
+90f3d5a707eb8b221ab4139de6146e4741ab3196fbadf4562b03d727a0f8b822 models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/vocab.plen.spm.gz pl-en.wortteile
+# en-pl: Bauart base-memory, chrF 52.2 (Flores200-plus, Angabe von Mozilla)
+80b549e5f4d1d1db3f66f850c71683c9449a259e6eac2abe3b8f04f0781088ed models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/model.enpl.intgemm.alphas.bin.gz en-pl.modell
+6e7cbf38d9298877d9631a33a7bd3608326ba169be9a0fe9c7b2ee0c6c7e6d59 models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/lex.50.50.enpl.s2t.bin.gz en-pl.auswahl
+13b8f1dc8bf7a29d052008d78aa4429b1311f8fd0fcb63c5490fe1714b00606c models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/vocab.enpl.spm.gz en-pl.wortteile

@@ -1,0 +1,9 @@
+# Modelle Spanisch ↔ Englisch aus Firefox Translations (Aufbau der Zeilen: gemeinsam/uebersetzen/modelle.sh)
+# es-en: Bauart base-memory, chrF 58.1 (Flores200-plus, Angabe von Mozilla)
+54247f1e057180bca1d404dfd5c12836f65bc96cef7af98e59e55acb8bd093b1 models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/model.esen.intgemm.alphas.bin.gz es-en.modell
+3d7856bfa3b12804bdc80f12fd828fd9062c462113ab73fbf87c5c3b68420813 models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/lex.50.50.esen.s2t.bin.gz es-en.auswahl
+1658b529b8858cf2e1e8cef2c4e2d69654d77b5f714ac52205864b336dfeb3ee models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/vocab.esen.spm.gz es-en.wortteile
+# en-es: Bauart base-memory, chrF 56.1 (Flores200-plus, Angabe von Mozilla)
+fe4025fde24a4d5f80533cfb7acd53d0eb7f194dfc2d8f427f0d4563cfb6ac06 models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported/model.enes.intgemm.alphas.bin.gz en-es.modell
+37a067966f28ff0ba430fddb7412bc5b07afa2cd2fd5a46d9ad74045a1a06380 models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported/lex.50.50.enes.s2t.bin.gz en-es.auswahl
+ae2760c04bc6eb5362b16e5c2f145c376bb04bac421c33ba3c0766805e6f03b3 models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported/vocab.enes.spm.gz en-es.wortteile

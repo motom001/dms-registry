@@ -1,0 +1,27 @@
+# Zusatzpaket: Türkisch für das Paket Übersetzen. Schema: schema/manifest.schema.json
+schema: 1
+id: uebersetzen.tr
+herausgeber: app.ablago
+name: Übersetzen – Türkisch
+version: 1.0.0
+beschreibung: Türkisch für das Paket Übersetzen – türkische Briefe, Notizen und Felder auf Knopfdruck lesen und Texte ins Türkische übersetzen. Enthält nur die Modelle von Firefox Translations, ohne eigene Rechte, ohne Netz.
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: MPL-2.0
+kategorien: [sprachen]
+# Kürzel = ISO-639-1-Code der Sprache, nicht des Landes (REGELN.md, „Symbol“).
+symbol: languages
+kuerzel: TR
+dms: ">=0.229.0"   # Id mit Punkt (motom001/dms#1084)
+abhaengigkeiten:
+  uebersetzen: ">=1.0.0"
+ergaenzt: { paket: uebersetzen, gruppe: Weitere Sprachen }
+inhalt: {}
+code:
+  sprache: c
+  quelle: code/
+  ereignisse: []
+  rechte:
+    dokumente: keine
+  netz: []
