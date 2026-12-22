@@ -103,6 +103,22 @@ class Uebersicht(unittest.TestCase):
         self.assertIn('data-ansicht="liste"', h)
 
 
+class KopfUndFuss(unittest.TestCase):
+    """Gemeinsamer Rahmen aller Ablago-Seiten (motom001/dms-website#30)."""
+
+    def test_jede_seite_hat_kopf_und_fuss_ohne_offene_platzhalter(self):
+        for sprache, impressum in (('de', 'ablago.app/impressum.html'), ('en', 'ablago.app/en/legal-notice.html')):
+            h = w.seite('Titel', '', 2, sprache=sprache)
+            self.assertNotIn('{{', h)
+            self.assertIn(f'<header class="ar-kopf ar-fest" lang="{sprache}">', h)
+            self.assertIn(impressum, h)
+            self.assertIn('href="../../zusammenhaenge/"', h)
+
+    def test_sprachschalter_fuehrt_zur_uebersicht_der_anderen_sprache(self):
+        self.assertIn('href="../../en/index.html" hreflang="en"', w.seite('Titel', '', 2))
+        self.assertIn('href="../index.html" hreflang="de"', w.seite('Title', '', 1, sprache='en'))
+
+
 class WasMitkommt(unittest.TestCase):
     """„Was mitkommt“ (#115, #164) mit den echten Paketen Vermietung, Haushalt, Basis und Trennblatt."""
 

@@ -11,6 +11,7 @@ Im Ausgabeordner entstehen:
     paket/<id>/index.html        Detailseite: README, was angelegt wird, Rechte, Changelog, Versionen
     zusammenhaenge/index.html    „Wie alles zusammenhängt“: alle Mappentypen aller Pakete als Zeichnung (#115)
     sammeldatei.html             mehrere Pakete als eine Sammeldatei für Ablago ohne Internet (motom001/dms#461)
+    rahmen.css                   gemeinsamer Kopf und Fuß aller Ablago-Seiten (werkzeuge/rahmen/)
     stil.css, dms.js             Aussehen wie die Handbücher; „In meinem Ablago installieren“
     sammeldatei.js               stellt die Sammeldatei im Browser zusammen (aus katalog.json und den Spiegeln unter archive/)
 
@@ -86,10 +87,8 @@ SPRACHEN = {'de': '', 'en': 'en/'}  # Sprache → Ordner ihrer Übersicht (relat
 TEXTE = {
     'de': {
         'name': 'Deutsch',
-        'sprachwahl': 'Sprache',
         'marke': 'Ablago – Paketkatalog',
         'beschreibung': 'Pakete für Ablago: fertige Mappentypen und Sichten',
-        'handbuecher': 'Handbücher',
         'ohne_internet': 'Pakete herunterladen',
         'registry': 'Registry',
         'registry_url': REGISTRY,
@@ -140,10 +139,8 @@ TEXTE = {
     },
     'en': {
         'name': 'English',
-        'sprachwahl': 'Language',
         'marke': 'Ablago – package catalogue',
         'beschreibung': 'Packages for Ablago: ready-made Mappe types and views',
-        'handbuecher': 'Manuals',
         'ohne_internet': 'Download packages',
         'registry': 'Registry',
         'registry_url': f'{REGISTRY}/blob/main/README.en.md',
@@ -202,17 +199,27 @@ def datum(iso: str, sprache: str = 'de') -> str:
         return iso
 
 
+# Gemeinsamer Kopf und Fuß aller Ablago-Seiten; geschrieben von motom001/dms-website (werkzeuge/rahmen.py), dort ändern.
+RAHMEN = {x.name: x.read_text(encoding='utf-8') for x in (Path(__file__).parent / 'rahmen').iterdir()}
+
+
+def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '') -> str:
+    """Kopf oder Fuß in der Sprache der Seite. Der Sprachschalter führt zu den Übersichten: Nur sie gibt es in allen SPRACHEN."""
+    text = RAHMEN[f'{teil}.{sprache}.html']
+    for s, o in SPRACHEN.items():
+        text = text.replace('{{' + s.upper() + '}}', f'{vor}{o}index.html')
+    return text.replace('{{ZUSATZ}}', zusatz).rstrip()
+
+
 def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = ()) -> str:
-    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN (die Übersicht): Links „Deutsch · English“."""
+    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN (die Übersicht)."""
     vor = '../' * tiefe
     t = TEXTE[sprache]
-    alternativ = wahl = ''
+    alternativ = ''
     if umschalter:
         alternativ = ''.join(f'\n  <link rel="alternate" hreflang="{s}" href="{vor}{o}index.html">' for s, o in SPRACHEN.items())
-        wahl = (f'\n  <nav class="sprachen" aria-label="{e(t["sprachwahl"])}">' + ' · '.join(
-            f'<a href="{vor}{o}index.html" lang="{s}" hreflang="{s}"' + (' aria-current="page"' if s == sprache else '') + f'>{e(TEXTE[s]["name"])}</a>'
-            for s, o in SPRACHEN.items()) + '</nav>')
-    start = f'{vor}{SPRACHEN[sprache]}index.html'
+    regeln = (f'<p><a href="{t["regeln_url"]}">{e(t["regeln"])}</a> · <a href="{vor}zusammenhaenge/">{e(t["zusammenhaenge"])}</a> · '
+              f'<a href="{vor}katalog.json">katalog.json</a> · <a href="{REGISTRY}/blob/main/werkzeuge/symbole/LICENSE">{e(t["symbole"])}</a></p>')
     mehr = ''.join(f'\n  <script src="{vor}{x}?v={STAND}" defer></script>' for x in skripte)
     return f'''<!doctype html>
 <html lang="{sprache}">
@@ -224,13 +231,14 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
   <link rel="icon" href="{vor}favicon.svg" type="image/svg+xml">
   <link rel="icon" href="{vor}favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="{vor}apple-touch-icon.png">
+  <link rel="stylesheet" href="{vor}rahmen.css?v={STAND}">
   <link rel="stylesheet" href="{vor}stil.css?v={STAND}">
   <script src="{vor}dms.js?v={STAND}" defer></script>{mehr}
 </head>
 <body>
-  <header class="kopf"><a href="{start}" class="marke"><img src="{vor}ablago-zeichen-farbig.svg" alt="" width="28" height="28">{e(t['marke'])}</a>
-    <nav><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="https://help.ablago.app/">{e(t['handbuecher'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
-    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>{wahl}</header>
+{kopf_fuss('kopf', sprache, vor)}
+  <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
+    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <main>
 {inhalt}
   </main>
@@ -243,7 +251,7 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
       <div class="knoepfe"><button value="ok" class="knopf primaer">{e(t['speichern'])}</button><button value="abbruch" class="textknopf" formnovalidate>{e(t['abbrechen'])}</button></div>
     </form>
   </dialog>
-  <footer><a href="{t['regeln_url']}">{e(t['regeln'])}</a> · <a href="{vor}zusammenhaenge/">{e(t['zusammenhaenge'])}</a> · <a href="{vor}katalog.json">katalog.json</a> · <a href="{REGISTRY}/blob/main/werkzeuge/symbole/LICENSE">{e(t['symbole'])}</a></footer>
+{kopf_fuss('fuss', sprache, vor, regeln)}
 </body>
 </html>
 '''
@@ -1380,17 +1388,12 @@ def autorseite(name: str, github: str, liste: list) -> str:
 
 
 STIL = '''
-:root { --grund: #f6f7f8; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
-@media (prefers-color-scheme: dark) { :root { --grund: #14181b; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
+:root { --grund: #F5F7FA; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
+@media (prefers-color-scheme: dark) { :root { --grund: #0F151D; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--grund); color: var(--tinte); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--a); }
-.kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 980px; margin: 0 auto; padding: 14px 16px; }
-.kopf nav { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.marke { font-weight: 700; font-size: 1.1rem; color: var(--tinte); text-decoration: none; display: inline-flex; align-items: center; gap: .5rem; }
-.marke img { flex: none; }
-.sprachen { flex-basis: 100%; color: var(--leise); font-size: .92rem; }
-.sprachen a[aria-current] { color: var(--tinte); font-weight: 600; text-decoration: none; }
+.werkzeugzeile { display: flex; justify-content: flex-end; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 980px; margin: 0 auto; padding: 10px 16px 0; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
 main { max-width: 980px; margin: 0 auto; padding: 16px 16px 40px; }
 h1 { font-size: 1.9rem; margin: 0 0 4px; }
@@ -1597,7 +1600,6 @@ dialog { border: 1px solid var(--linie); border-radius: 12px; background: var(--
 dialog input { width: 100%; }
 .stapel { display: flex; flex-direction: column; gap: 10px; }
 .fehler { color: #c62828; margin: 0; }
-footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--leise); font-size: .9rem; }
 @media (max-width: 560px) { .eckdaten { grid-template-columns: 1fr; } .eckdaten dt { margin-top: 6px; } }
 '''
 
@@ -2016,7 +2018,7 @@ SAMMEL_SKRIPT = r'''
 
 
 # Stand von Stil und Skripten im Dateinamen-Anhang, damit Browser nach Änderungen nicht die alte Fassung zeigen
-STAND = hashlib.sha256((STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT).encode()).hexdigest()[:10]
+STAND = hashlib.sha256((RAHMEN['rahmen.css'] + STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT).encode()).hexdigest()[:10]
 
 
 def main():
@@ -2051,6 +2053,7 @@ def main():
         (ausgabe / d.name).write_bytes(d.read_bytes())
     (ausgabe / 'zusammenhaenge').mkdir(exist_ok=True)
     (ausgabe / 'zusammenhaenge' / 'index.html').write_text(zusammenhangseite(pakete), encoding='utf-8')
+    (ausgabe / 'rahmen.css').write_text(RAHMEN['rahmen.css'], encoding='utf-8')
     (ausgabe / 'stil.css').write_text((STIL + SAMMEL_STIL).lstrip(), encoding='utf-8')
     (ausgabe / 'dms.js').write_text(SKRIPT.lstrip(), encoding='utf-8')
     (ausgabe / 'sammeldatei.html').write_text(sammelseite(), encoding='utf-8')
