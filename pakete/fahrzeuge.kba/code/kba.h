@@ -412,7 +412,14 @@ struct XmlLeser {
 /* ---------- Elektronischer CoC (IVI 1.x und 2.0) → Fahrzeug ---------- */
 
 inline double zahl_aus(const std::string &s) { return s.empty() ? 0 : strtod(s.c_str(), nullptr); }
+// Mischungen und Sonderkraftstoffe aus IVI 1.x wie in der amtlichen Übersetzung nach 2.0 (EUCARIS „Overview transition
+// 2.0“, FuelCode2EnergySource): Erdgas mit Diesel (35–38) und Diesel B5 bis B50 (81–87) sind Diesel, He-15 (72) Benzin.
+inline int energiequelle(int code) {
+  if ((code >= 35 && code <= 38) || (code >= 81 && code <= 87)) return 20;
+  return code == 72 ? 10 : code;
+}
 inline std::string kraftstoff(int code, bool elektro) {
+  code = energiequelle(code);
   std::string k = code >= 10 && code < 20 ? "Benzin" : code >= 20 && code < 30 ? "Diesel" : code == 30 ? "Autogas (LPG)" : code >= 40 && code < 45 ? "Erdgas (CNG)" : code == 50 ? "Wasserstoff" : code == 95 ? "Elektro" : code > 0 ? "Sonstige" : "";
   if (elektro && k == "Benzin") return "Hybrid Benzin/Elektro";
   if (elektro && k == "Diesel") return "Hybrid Diesel/Elektro";
@@ -469,7 +476,7 @@ inline Ergebnis ivi_abbilden(const Knoten &w, const Json &werte, const std::stri
     std::string bremse = g->wert("BrakedTypeTrail");
     if (bremse.empty()) bremse = g->wert("BrakedTypeTrailCode");
     double m = std::max(zahl_aus(g->wert("TechnicallyPermissibleMaximumTowableMass")), zahl_aus(g->wert("TechPermMaxTowMassTrailer")));
-    if (m <= 0 || bremse.empty()) continue;
+    if (m <= 0 || bremse.empty() || bremse == "UND") continue;  // UND = nicht angegeben (nur IVI 1.x)
     if (bremse == "UNB") ungebremst = std::max(ungebremst, m); else gebremst = std::max(gebremst, m);
   }
   e.zahl(werte, "anhaengelast_gebremst", "Anhängelast gebremst", gebremst);

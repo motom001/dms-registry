@@ -3,5 +3,5 @@
 # Elektronischer CoC (IVI 2.0): Die Versionsnummer bleibt bei neuen Werten „2.0“, nur das Datum der XSD ändert sich.
 - art: eucaris-ecoc
   ordner: IVI 2.0 Release documentation
-  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd", "IVI 2.0 - Messagebook Excelformat - V3.3.xlsx"]
+  dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd", "IVI 2.0 - Messagebook Excelformat - V3.3.xlsx", "IVI 2.0 - ICM Checking Module - v3.2.xlsx", "IVI 2.0 - Overview transition 2.0 - v2.6.xlsx"]
   link: https://ecoc.eucaris.net/documentation
