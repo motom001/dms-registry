@@ -2314,7 +2314,7 @@ SPRACHTEXT_MAX = 4000
 SPRACHTEXTE_MAX = 4 * 1024 * 1024
 SPRACHPAKET_DATEI = re.compile(r'^(manifest\.yaml|README(\.[a-z]{2})?\.md|LICENSE(\.[A-Za-z]{1,10})?|NOTICE|CHANGELOG\.md|'
                                r'tests/[A-Za-z0-9._-]{1,80}\.(ya?ml|json|md)|texte/[a-z][a-z0-9-]{0,40}\.json|beschriftungen/[a-z][a-z0-9_]{1,39}(\.[a-z][a-z0-9_]{0,19})?\.yaml)$')
-STEUERZEICHEN = re.compile('[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
+STEUERZEICHEN = re.compile(r'[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
 # HTML erkennen ohne die Texte von Ablago: Tags bekannter Elemente, Ereignis-Attribute, javascript:. Den genauen Abgleich
 # („spitze Klammern nur, wo das Deutsche sie hat“) macht Ablago beim Installieren und werkzeuge/sprachen.py.
 HTML = re.compile(r'</?(a|abbr|b|body|br|button|code|div|em|embed|form|h[1-6]|head|hr|html|i|iframe|img|input|li|link|meta|object|ol|p|'
