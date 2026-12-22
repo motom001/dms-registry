@@ -155,7 +155,7 @@ Ein **Feld** hat `schluessel`, `name`, `typ` und optional `hilfe`, `pflicht`, `s
 - **Alles ist Open Source.** Jedes Paket hier steht unter einer freien Lizenz und wird aus seinem Quellcode gebaut. Fertige Programmdateien nimmt die Registry nicht an.
 - **So wenig Rechte wie nötig.** Ein Paket sagt vorher, was es lesen, schreiben und wohin es sich verbinden will. Ablago zeigt das vor der Installation an.
 - **Pakete ergänzen, sie zerstören nichts.** Ein Update fügt hinzu, es löscht keine Felder oder Mappen.
-- **Freigabe durch den Maintainer.** Wie in Ablago gilt: Erst ein Issue, und umgesetzt bzw. aufgenommen wird, was [@motom001](https://github.com/motom001) freigegeben hat. In welcher Reihenfolge, steht im [Fahrplan](ROADMAP.md).
+- **Erst ein Issue, dann der Code.** Wie in Ablago gilt: Umgesetzt bzw. aufgenommen wird, was im Status *Backlog* steht. Dorthin schiebt es, wer im Repository mitarbeitet, sobald klar ist, was gebaut wird; Vorschläge von außen sieht zuerst ein Collaborator durch. In welcher Reihenfolge, steht im [Fahrplan](ROADMAP.md).
 
 ## Lizenz
 
