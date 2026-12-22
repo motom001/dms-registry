@@ -580,7 +580,7 @@ A package can bring **automation templates** (from Ablago 0.256.0, Ablago #1044)
 
 ## Region packages { #regionspakete }
 
-A **region package** brings a country's data that may change: regions (such as German states) and public holidays as rules (from Ablago 0.333.0, Ablago #1696, Registry #244). The manifest says `inhalt.region: inhalt/region.yaml`, plus `dms: ">=0.333.0"`; data only, no code. The format is described in the [developer manual under "Region packages"](https://help.ablago.app/entwickler/aktuell/en/pakete/#regionspakete); an example is *Region Deutschland* (`pakete/region_de`). `pruefen.py` rejects what Ablago rejects on installation (unknown entries, wrong days, regions without an entry, more than 60 regions or 80 holidays, a file over 64 KB).
+A **region package** brings a country's data that may change: regions (such as German states) and public holidays as rules (from Ablago 0.333.0, Ablago #1696, Registry #244), plus hints for advertising under `werbung` (at most 200 phrases of 3 to 60 characters, from Ablago 0.355.0, Ablago #1694, then `dms: ">=0.355.0"`). The manifest says `inhalt.region: inhalt/region.yaml`, plus `dms: ">=0.333.0"`; data only, no code. The format is described in the [developer manual under "Region packages"](https://help.ablago.app/entwickler/aktuell/en/pakete/#regionspakete); an example is *Region Deutschland* (`pakete/region_de`). `pruefen.py` rejects what Ablago rejects on installation (unknown entries, wrong days, regions without an entry, more than 60 regions or 80 holidays, a file over 64 KB).
 
 ## Emergency overview { #notfall }
 

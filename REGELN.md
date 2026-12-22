@@ -608,7 +608,7 @@ Ein Paket kann **Automatisierungsvorlagen** mitbringen (ab Ablago 0.256.0, Ablag
 
 ## Regionspakete { #regionspakete }
 
-Ein **Regionspaket** bringt die Daten eines Landes mit, die sich ändern können: Regionen (etwa Bundesländer) und Feiertage als Regeln (ab Ablago 0.333.0, Ablago #1696, Registry #244). Im Manifest steht `inhalt.region: inhalt/region.yaml`, dazu `dms: ">=0.333.0"`; nur Daten, kein Code. Das Format beschreibt das [Entwicklerhandbuch unter „Regionspakete“](https://help.ablago.app/entwickler/aktuell/pakete/#regionspakete), ein Beispiel ist *Region Deutschland* (`pakete/region_de`). `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt (unbekannte Angaben, falsche Tage, Regionen ohne Eintrag, mehr als 60 Regionen oder 80 Feiertage, Datei über 64 KB).
+Ein **Regionspaket** bringt die Daten eines Landes mit, die sich ändern können: Regionen (etwa Bundesländer) und Feiertage als Regeln (ab Ablago 0.333.0, Ablago #1696, Registry #244), dazu Hinweise auf Werbung unter `werbung` (höchstens 200 Wendungen von 3 bis 60 Zeichen, ab Ablago 0.355.0, Ablago #1694, dann `dms: ">=0.355.0"`). Im Manifest steht `inhalt.region: inhalt/region.yaml`, dazu `dms: ">=0.333.0"`; nur Daten, kein Code. Das Format beschreibt das [Entwicklerhandbuch unter „Regionspakete“](https://help.ablago.app/entwickler/aktuell/pakete/#regionspakete), ein Beispiel ist *Region Deutschland* (`pakete/region_de`). `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt (unbekannte Angaben, falsche Tage, Regionen ohne Eintrag, mehr als 60 Regionen oder 80 Feiertage, Datei über 64 KB).
 
 ## Notfall-Übersicht { #notfall }
 

@@ -1636,8 +1636,18 @@ class Regionspaket(unittest.TestCase):
         return yaml.safe_load(self.DATEI.read_text(encoding='utf-8'))
 
     def test_region_deutschland_fehlerfrei(self):
-        self.assertEqual(pruefen.pruefe_region(self.daten(), '>=0.333.0', self.DATEI.stat().st_size), [])
+        self.assertEqual(pruefen.pruefe_region(self.daten(), '>=0.355.0', self.DATEI.stat().st_size), [])
         self.assertEqual(len(self.daten()['regionen']), 16)
+
+    def test_hinweise_auf_werbung(self):
+        d = self.daten()
+        self.assertTrue(any('0.355.0' in x for x in pruefen.pruefe_region(d, '>=0.333.0', 1000)))
+        d['werbung'] = ['ab', 'Coupon', 'coupon', 7]
+        f = pruefen.pruefe_region(d, '>=0.355.0', 1000)
+        self.assertEqual(len(f), 3, f)
+        self.assertTrue(any('„coupon“ steht doppelt' in x for x in f), f)
+        del d['werbung']
+        self.assertEqual(pruefen.pruefe_region(d, '>=0.333.0', 1000), [])
 
     def test_zu_altes_ablago_und_zu_gross(self):
         f = pruefen.pruefe_region(self.daten(), '>=0.300.0', 70 * 1024)

@@ -163,6 +163,8 @@ DMS_WORTLISTEN_AB = (0, 127, 0)
 # Regionspakete (inhalt.region: Regionen und Feiertage eines Landes, Ablago #1696, Registry #244), ab DMS 0.333.0
 DMS_REGION_AB = (0, 333, 0)
 REGION_DATEI_MAX = 64 * 1024
+# Hinweise auf Werbung in inhalt/region.yaml (werbung, Ablago #1694), ab DMS 0.355.0; ältere lehnen die Angabe ab.
+DMS_REGION_WERBUNG_AB = (0, 355, 0)
 # Notfall-Übersicht (inhalt.notfall: Seite „Im Notfall“ an einer Person, Ablago #2279, Registry #372), ab DMS 0.355.0
 DMS_NOTFALL_AB = (0, 355, 0)
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
@@ -1138,6 +1140,21 @@ def pruefe_notfall(daten, dms_bereich: str, mappentypen: list) -> list[str]:
     return fehler
 
 
+def _region_werbung(liste, fehler: list[str]) -> None:
+    """Hinweise auf Werbung (Ablago #1694): höchstens 200 Texte von 3 bis 60 Zeichen, keiner doppelt."""
+    if not isinstance(liste, list) or len(liste) > 200:
+        fehler.append('inhalt.region: werbung als Liste mit höchstens 200 Hinweisen')
+        return
+    gesehen: set[str] = set()
+    for i, h in enumerate(liste, 1):
+        text = h.strip() if isinstance(h, str) else ''
+        if not 3 <= len(text) <= 60:
+            fehler.append(f'inhalt.region: werbung[{i}]: Text mit 3 bis 60 Zeichen, z. B. „Newsletter abbestellen“')
+        elif text.lower() in gesehen:
+            fehler.append(f'inhalt.region: werbung[{i}]: „{text}“ steht doppelt')
+        gesehen.add(text.lower())
+
+
 def pruefe_region(daten, dms_bereich: str, groesse: int) -> list[str]:
     """inhalt.region (Regionspaket, Ablago #1696): Land, Regionen, Feiertage – lehnt ab, was Ablago beim Installieren
     ablehnt; die echte Prüfung macht die Installer-Prüfung in der CI."""
@@ -1149,7 +1166,7 @@ def pruefe_region(daten, dms_bereich: str, groesse: int) -> list[str]:
         fehler.append('inhalt.region: höchstens 64 KB')
     if not isinstance(daten, dict):
         return fehler + ['inhalt.region: erwartet land, regionen und feiertage']
-    unbekannt = set(daten) - {'land', 'regionen', 'feiertage'}
+    unbekannt = set(daten) - {'land', 'regionen', 'feiertage', 'werbung'}
     if unbekannt:
         fehler.append(f'inhalt.region: unbekannte Angabe {", ".join(sorted(unbekannt))}')
     if not isinstance(daten.get('land'), str) or not re.fullmatch(r'[A-Z]{2}', daten['land']):
@@ -1170,6 +1187,10 @@ def pruefe_region(daten, dms_bereich: str, groesse: int) -> list[str]:
         fehler.append('inhalt.region: höchstens 80 Feiertage')
     for i, f in enumerate(feiertage):
         _region_feiertag(i, f, set(ids), fehler)
+    if 'werbung' in daten:
+        if ab is None or ab < DMS_REGION_WERBUNG_AB:
+            fehler.append('inhalt.region: werbung kennt Ablago erst ab 0.355.0 – bitte dms: ">=0.355.0" angeben')
+        _region_werbung(daten['werbung'], fehler)
     return fehler
 
 
