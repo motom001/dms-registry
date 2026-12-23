@@ -70,6 +70,10 @@ def verweis_ziel(ziel: str, ordner: Path) -> str:
     weg, _, sprung = ziel.partition('#')
     sprung = f'#{sprung}' if sprung else ''
     pfad = (ordner / weg).resolve()
+    if not pfad.exists() and pfad.parent == WURZEL / 'pakete':
+        # Zusatzpakete hießen früher mit Unterstrich (texterkennung_fra, heute texterkennung.fra). Alte Einträge in
+        # Changelogs bleiben, wie sie sind: Eine Änderung am Paket bräuchte eine neue Version.
+        pfad = pfad.with_name(pfad.name.replace('_', '.', 1))
     if not pfad.is_relative_to(WURZEL) or not pfad.exists():
         raise SystemExit(f'pakete/{ordner.name}: Der Verweis „{ziel}“ führt ins Leere.')
     paket = pfad.parent if pfad.name == 'README.md' else pfad
