@@ -10,6 +10,9 @@ Die Symbole in werkzeuge/symbole/ (auch eingebettet in die Katalog-Webseite) sta
 aus Lucide (https://lucide.dev, lucide-static 1.59.0) und stehen unter der ISC-Lizenz:
 Copyright (c) 2026 Lucide Icons and Contributors. Lizenztext: werkzeuge/symbole/LICENSE.
 
+Die Schrift der Katalog-Webseite (werkzeuge/schriften/: Source Sans 3) steht unter der SIL Open Font
+License, Version 1.1; Lizenztext: werkzeuge/schriften/OFL-source-sans-3.txt.
+
 Name und Logo von Ablago (werkzeuge/marke/, übernommen aus motom001/dms-website, Ordner marke/)
 sind von der Apache License nicht erfasst (Abschnitt 6 der Lizenz). Erlaubt ist, auf Ablago
 hinzuweisen, z. B. „Paket für Ablago“; ein Fork verwendet einen eigenen Namen und ein eigenes Logo.
