@@ -234,11 +234,13 @@
       hilfe: Wofür der Vertrag ist – Fahrzeug, Wohnung, Immobilie oder Anschaffung
     - key: uebergeordnet
       label: Gehört zu
-      beschriftungen: { en: { label: "Belongs to", hilfe: "Parent contract, e.g. the family plan for an extra SIM or the framework agreement" } }
+      beschriftungen: { en: { label: "Belongs to", hilfe: "Parent contract, e.g. the family plan for an extra SIM or the framework agreement, or a project" } }
       typ: referenz
       ziel: vertrag
+      # Ab 1.17.0 (dms-registry #414): auch ein Projekt aus dem Paket Rechnungen und Bestellungen.
+      zielOptional: ["rechnung_bestellung:projekt"]
       verweisart: zugehoerigkeit
-      hilfe: Übergeordneter Vertrag, z. B. der Familientarif zur Zusatzkarte oder der Rahmenvertrag
+      hilfe: Übergeordneter Vertrag, z. B. der Familientarif zur Zusatzkarte oder der Rahmenvertrag, oder ein Projekt
     - key: verbleib_original
       label: Verbleib Original
       beschriftungen: { en: { label: "Where the original is" } }

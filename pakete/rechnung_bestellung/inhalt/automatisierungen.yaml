@@ -13,3 +13,21 @@
   wenn: { art: datum, typ: bestellung, feld: ruecksendefrist, vorlauf: 3, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Rücksendefrist bis {datum}: {titel}" }
+- schluessel: angebot_laeuft_ab
+  name: Angebot läuft bald ab
+  beschreibung: 7 Tage bevor ein Angebot abläuft – solange du es weder angenommen noch abgelehnt hast.
+  eingeschaltet: true
+  wenn: { art: datum, typ: bestellung, feld: gueltig_bis, vorlauf: 7, einheit: tage, uhrzeit: "07:00" }
+  und:
+    modus: alle
+    karten:
+      - { art: bedingung, bedingung: { art: feld, feld: lieferstand, op: einerVon, wert: { art: fest, wert: [angeboten] } } }
+  dann:
+    - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Angebot gültig bis {datum}: {titel}" }
+- schluessel: gewaehrleistung_endet
+  name: Gewährleistung endet bald
+  beschreibung: 2 Monate vor dem Ende der Gewährleistung eines Projekts – Zeit, Mängel noch zu melden.
+  eingeschaltet: true
+  wenn: { art: datum, typ: projekt, feld: gewaehrleistung_bis, vorlauf: 2, einheit: monate, uhrzeit: "07:00" }
+  dann:
+    - { art: aufgabe, als: aufgabe, empfaenger: [{ art: feld, feld: zustaendig, sonst: ersteller }], text: "Gewährleistung bis {datum}: {titel}" }
