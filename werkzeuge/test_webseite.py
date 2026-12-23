@@ -463,6 +463,10 @@ class WerMachtDas(unittest.TestCase):
             self.assertIn(x, h)
         self.assertNotIn('Anbieter:', w.rechte_text({'netz': []}))
 
+    def test_laender(self):
+        self.assertEqual(w.laender_text({'laender': ['DE', 'FR']}), 'Deutschland, FR')
+        self.assertEqual(w.laender_text({}), '')
+
     def test_fremder_herausgeber(self):
         self.assertIn('nicht das Ablago-Projekt', w.herausgeber_text('org.example'))
         self.assertNotIn('nicht', w.herausgeber_text('app.ablago'))

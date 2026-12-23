@@ -574,6 +574,14 @@ KOSTEN = {'kostenlos': 'kostenlos', 'freikontingent': 'bis zu einer Grenze koste
           'abo': 'laufende Kosten (Abo)', 'nutzung': 'Kosten je Nutzung'}
 
 
+LAENDERNAMEN = {'AT': 'Österreich', 'CH': 'Schweiz', 'DE': 'Deutschland', 'LI': 'Liechtenstein', 'LU': 'Luxemburg'}
+
+
+def laender_text(p: dict) -> str:
+    """Für welche Länder das Paket gemacht ist (#423); ein Land ohne Namen hier steht mit seiner Kennung."""
+    return ', '.join(LAENDERNAMEN.get(x, x) for x in p.get('laender') or [])
+
+
 def dienst_text(d: dict) -> str:
     """Anbieter und Kosten des Dienstes hinter der festen Adresse (#420) – dieselben Angaben wie in der Vorschau in Ablago."""
     text = (d.get('kostenText') or {}).get('de')
@@ -1434,6 +1442,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               f'        <button type="button" class="knopf primaer installieren" data-installieren="{e(p["id"])}@{e(v["version"])}">In meinem Ablago installieren</button>\n'
               f'        <p class="kurztext">{e(p["beschreibung"])}</p>\n'
               f'        <p class="leise klein">Version {e(v["version"])} · von {autor_link(p, "../../")}'
+              + (f' · gemacht für {e(laender_text(p))}' if p.get('laender') else '')
               + (f' · <span title="Downloads laut GitHub, nicht Installationen – Updates und Tests zählen mit">{downloads_text(p.get("downloads"))} Downloads</span>' if downloads_text(p.get('downloads')) else '')
               + '</p>\n'
               + (f'        <p class="chips plaketten" aria-label="Plaketten">{plaketten_html(p)}</p>\n' if plaketten_html(p) else '')

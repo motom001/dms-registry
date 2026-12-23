@@ -4,12 +4,13 @@ schema: 1
 id: region_de
 name: Region Deutschland
 herausgeber: app.ablago
-version: 1.1.0
+version: 1.1.1
 beschreibung: Hilft Ablago, Werbung und Newsletter in neuer Post zu erkennen, und bringt die Feiertage je Bundesland mit. Die Feiertage kennt Ablago auch ohne das Paket. Das gewählte Bundesland bleibt beim Installieren erhalten.
 autor:
   name: Thomas Meissner
   github: motom001
 lizenz: Apache-2.0
+laender: [DE]
 symbol: languages
 kuerzel: DE
 kategorien: [sprachen]

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.3
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
 ## 1.2.2
 
 - **Anbieter und Kosten genannt** (dms-registry #420): Vor der Installation steht jetzt, dass der Dienst vom Kraftfahrt-Bundesamt kommt und kostenlos ist, mit Link zur Datenschutzerklärung. An den Abrufen ändert sich nichts.

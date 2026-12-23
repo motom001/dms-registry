@@ -33,6 +33,11 @@ class PasstZu(unittest.TestCase):
         katalog.herausgeber_und_umzug(pakete, {})
         self.assertEqual(pakete['alt']['passtZu'], ['beruflich'])
 
+    def test_laender(self):
+        pakete = {'aemter': {'id': 'aemter'}, 'basis': {'id': 'basis', 'laender': ['DE']}, 'alt': {'id': 'alt', 'laender': ['AT']}}
+        katalog.herausgeber_und_umzug(pakete, {'aemter': {'laender': ['DE']}, 'basis': {}})
+        self.assertEqual([p.get('laender') for p in pakete.values()], [['DE'], None, ['AT']])
+
 
 
 class Stufe(unittest.TestCase):
