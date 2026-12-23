@@ -1,5 +1,12 @@
 # Änderungen
 
+## 3.0.0
+
+**Wichtig: Dieses Update baut um.** Ablago zeigt vorher, was wohin geht.
+
+- **Alle Fahrzeugpapiere in einem Mappentyp** (dms-registry #412): Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung (CoC) und Abmeldebescheinigung sind jetzt **Fahrzeugpapiere**, die **Art** sagt, was es ist. Zulassungsbescheinigungen ziehen mit allen Werten und Dokumenten um. Die technischen Daten erscheinen nur, wo es sie gibt.
+- Die Ansicht **Fahrzeugscheine und -briefe** steht in neuen Ablagen unter Fahrzeugpapiere.
+
 ## 2.17.0
 
 - **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt den Fahrzeugschein (Zulassungsbescheinigung Teil I), wenn der Text gut lesbar ist als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.

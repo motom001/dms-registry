@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.10.0
+
+- **Standort an der Anschaffung** (dms-registry #412): In welcher Immobilie oder Wohnung das Gerät steht, etwa die Heizung oder die Klimaanlage. Die Wartungen dazu stehen unter Verknüpfungen.
+
 ## 5.9.0
 
 - **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt die Renteninformation und die Rentenauskunft als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.

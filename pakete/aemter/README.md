@@ -14,7 +14,7 @@ Das Paket **Ämter & Papiere** gibt der Post vom Amt und den eigenen amtlichen P
 
 Antrag, Bescheid, Änderungsbescheid und Widerspruch zeigen aufeinander. Am Bescheid siehst du unter *Verknüpfungen* den ganzen Vorgang – eigene Register dafür gibt es bewusst nicht.
 
-**Betrifft:** Worum es im Bescheid geht – Steuerjahr (Paket Finanzen), Fahrzeug, Immobilie, Mietobjekt, Arbeitsverhältnis, Vorsorge oder Vertrag. Ablago bietet die Typen an, deren Paket installiert ist. Der Bescheid steht dann auch dort, der Steuerbescheid etwa im Steuerjahr unter *Belege*.
+**Betrifft:** Worum es im Bescheid geht – Steuerjahr (Paket Finanzen), Fahrzeug, Immobilie, Arbeitsverhältnis, Vorsorge oder Vertrag. Ablago bietet die Typen an, deren Paket installiert ist. Der Bescheid steht dann auch dort, der Steuerbescheid etwa im Steuerjahr unter *Belege*.
 
 **Widerspruchsfrist:** Beim Finanzamt heißt sie Einspruchsfrist. Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat. Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid; Ablago rechnet die Frist nicht selbst. Keine Rechtsberatung.
 

@@ -64,7 +64,7 @@
       label: Betrifft
       beschriftungen: { en: { label: "Concerns", hilfe: "What the money is for – a vehicle, property, flat or purchase" } }
       typ: referenz
-      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"]
+      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"]
       mehrfach: true
       gleicherTyp: true
       verweisart: bezug
@@ -86,7 +86,7 @@
     # Fahrzeug – wenn „betrifft“ ein Fahrzeug ist
     - { key: kilometerstand, label: Kilometerstand, typ: zahl, min: 0, erkennung: { woerter: { vor: [km-St., km-Stand, Tachostand] } }, beschriftungen: { en: { label: "Mileage" } } }
     - { key: arbeiten, label: Arbeiten, typ: langtext, hilfe: "z. B. Inspektion, Bremsen vorne", beschriftungen: { en: { label: "Work done", hilfe: "e.g. service, front brakes" } } }
-    # Vermietung – wenn „betrifft“ ein Mietobjekt oder eine Wohnung ist
+    # Vermietung – wenn „betrifft“ eine Immobilie oder Wohnung ist
     - { key: umlagefaehig, label: Umlagefähig, typ: janein, hilfe: Gehört in die Nebenkostenabrechnung, beschriftungen: { en: { label: "Recoverable", hilfe: "Belongs in the service charge statement" } } }
     - key: kostenart
       label: Kostenart
@@ -139,7 +139,7 @@
       abschnitte:
         - { vor: betrifft, titel: Einzelheiten, beschriftungen: { en: { titel: "Details" } } }
         - { vor: kilometerstand, titel: Fahrzeug, beschriftungen: { en: { titel: "Vehicle" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["fahrzeuge:fahrzeug"] } } }] } }
-        - { vor: umlagefaehig, titel: Vermietung, beschriftungen: { en: { titel: "Letting" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["vermietung:mietobjekt", "vermietung:wohnung"] } } }] } }
+        - { vor: umlagefaehig, titel: Vermietung, eingeklappt: true, beschriftungen: { en: { titel: "Letting" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["haus:immobilie", "vermietung:wohnung"] } } }] } }
         - { vor: steuerzeilen, titel: Beträge im Einzelnen, eingeklappt: true, beschriftungen: { en: { titel: "Amounts in detail" } }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] } }
         - { vor: zahlungseingang_am, titel: Ausgangsrechnung, beschriftungen: { en: { titel: "Outgoing invoice" } }, anzeigen: { bedingungen: [{ art: eigeneOrganisation, feld: von }] } }
         - { vor: kostenstelle, titel: Kontierung, eingeklappt: true, beschriftungen: { en: { titel: "Account assignment" } }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] } }
@@ -203,7 +203,7 @@
       hilfe: Bis wann du zurückschicken kannst. Die mitgelieferte Automatisierung erinnert 3 Tage vorher.
       frist: { vorlauf: 3, einheit: tage }
       beschriftungen: { en: { label: "Return by", hilfe: "Last day you can send it back. The included automation reminds you 3 days before." } }
-    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, hilfe: Wofür die Bestellung ist – z. B. eine Anschaffung, beschriftungen: { en: { label: "Concerns", hilfe: "What the order is for – e.g. a purchase" } } }
+    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, hilfe: Wofür die Bestellung ist – z. B. eine Anschaffung, beschriftungen: { en: { label: "Concerns", hilfe: "What the order is for – e.g. a purchase" } } }
     - { key: vertrag, label: Gehört zu Vertrag, typ: referenz, ziel: "vertraege:vertrag", verweisart: zugehoerigkeit, hilfe: z. B. wenn die Bestellung einen Vertrag erweitert, beschriftungen: { en: { label: "Belongs to contract", hilfe: "e.g. if the order extends a contract" } } }
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
@@ -229,7 +229,7 @@
     - { key: lieferscheinnummer, label: Lieferscheinnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, beschriftungen: { en: { label: "Delivery note number" } } }
     - { key: bestellnummer, label: Bestellnummer, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Order number" } } }
     - { key: bestellung, label: Gehört zu Bestellung, typ: referenz, ziel: bestellung, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Belongs to order" } } }
-    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, beschriftungen: { en: { label: "Concerns" } } }
+    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, beschriftungen: { en: { label: "Concerns" } } }
     - key: vollstaendig
       label: Vollständig erhalten
       beschriftungen: { en: { label: "Received in full", optionen: { "ja": "yes", "nein": "no", "teilweise": "partly" } } }

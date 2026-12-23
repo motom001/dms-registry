@@ -166,7 +166,7 @@
     - key: betrifft
       label: Betrifft
       typ: referenz
-      zielOptional: ["vertraege:vertrag", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "vermietung:mietobjekt", "vermietung:wohnung"]
+      zielOptional: ["vertraege:vertrag", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "haus:immobilie", "vermietung:wohnung"]
       verweisart: bezug
       hilfe: Wozu der Nachweis gehört – Arbeitsverhältnis, Vertrag, Vorsorge oder Wohnung; dort steht er dann unter „Verknüpfungen“
       beschriftungen: { en: { label: "Concerns", hilfe: "What the certificate belongs to – employment, contract, pension or flat; it then appears there under “Links”" } }

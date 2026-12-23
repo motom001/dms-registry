@@ -1,5 +1,5 @@
 # Was nach der Installation im DMS vorhanden sein muss.
-mappentypen: [fahrzeug, hauptuntersuchung, gutachten, zulassungsbescheinigung, fahrzeugpapiere, rueckruf]
+mappentypen: [fahrzeug, hauptuntersuchung, gutachten, fahrzeugpapiere, rueckruf]
 sichten: [fahrzeuge, aktuelle_fahrzeuge, hu_faellig, hauptuntersuchungen, zulassungsbescheinigungen, gutachten, fahrzeugpapiere, offene_rueckrufe, fristen_fahrzeuge]
 wortlisten: 8
 automatisierungen: 7

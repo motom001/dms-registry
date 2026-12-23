@@ -23,10 +23,10 @@
     - { art: feld_verknuepft, ueber: fahrzeug, werte: { hu_faellig: "{naechste_hu}" }, nur_wenn: spaeter }
 # Ab 2.9.0 (#279): Werte der Zulassungsbescheinigung ans Fahrzeug – nur in leere Felder, die nächste HU nur, wenn später.
 - schluessel: zb_ans_fahrzeug
-  name: Zulassungsbescheinigung ans Fahrzeug übernehmen
-  beschreibung: Trägt Kennzeichen und technische Daten aus der Zulassungsbescheinigung am Fahrzeug ein – nur in leere Felder, nie überschreiben. Die nächste HU nur, wenn sie später ist.
+  name: Fahrzeugschein ans Fahrzeug übernehmen
+  beschreibung: Trägt Kennzeichen und technische Daten aus dem Fahrzeugschein am Fahrzeug ein – nur in leere Felder, nie überschreiben. Die nächste HU nur, wenn sie später ist.
   eingeschaltet: true
-  wenn: { art: mappe.geaendert, typ: zulassungsbescheinigung, felder: [kennzeichen, naechste_hu, hsn, tsn, typgenehmigung, hubraum, emissionsklasse, co2, zul_gesamtmasse, anhaengelast_gebremst, anhaengelast_ungebremst, stuetzlast, reifengroessen], angelegt: true }
+  wenn: { art: mappe.geaendert, typ: fahrzeugpapiere, felder: [kennzeichen, naechste_hu, hsn, tsn, typgenehmigung, hubraum, emissionsklasse, co2, zul_gesamtmasse, anhaengelast_gebremst, anhaengelast_ungebremst, stuetzlast, reifengroessen], angelegt: true }
   dann:
     - { art: feld_verknuepft, ueber: fahrzeug, werte: { kennzeichen: "{kennzeichen}", hsn: "{hsn}", tsn: "{tsn}", typgenehmigung: "{typgenehmigung}", hubraum: "{hubraum}", emissionsklasse: "{emissionsklasse}", co2: "{co2}", zul_gesamtmasse: "{zul_gesamtmasse}", anhaengelast_gebremst: "{anhaengelast_gebremst}", anhaengelast_ungebremst: "{anhaengelast_ungebremst}", stuetzlast: "{stuetzlast}", reifengroessen: "{reifengroessen}" }, nur_wenn: leer }
     - { art: feld_verknuepft, ueber: fahrzeug, werte: { hu_faellig: "{naechste_hu}" }, nur_wenn: spaeter }

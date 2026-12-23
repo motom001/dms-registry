@@ -151,15 +151,15 @@ class WasMitkommt(unittest.TestCase):
         organisation = h[h.index('id="typ-organisation"'):]
         organisation = organisation[:organisation.index('</details>')]
         self.assertIn('Wird verwendet von:', organisation)
-        self.assertIn('href="../vermietung/#typ-mietobjekt"', organisation)
-        h = self.seite('vermietung')
+        self.assertIn('href="../haus/#typ-immobilie"', organisation)
+        h = self.seite('haus')
         self.assertIn('Verweist auf:', h)
-        self.assertIn('href="#typ-mietobjekt"', h)  # eigener Typ als Sprungmarke
+        self.assertIn('href="#typ-immobilie"', h)  # eigener Typ als Sprungmarke
 
     def test_mappentyp_erst_mit_beschreibung(self):
         h = self.seite('vermietung')
-        self.assertRegex(h, r'<details class="typ" id="typ-mietobjekt"><summary><strong>Mietobjekt</strong> <span class="leise klein">\d+ Felder</span>'
-                            r'<span class="typtext leise">Ein vermietetes Haus')
+        self.assertRegex(h, r'<details class="typ" id="typ-wohnung"><summary><strong>Wohnung</strong> <span class="leise klein">\d+ Felder</span>'
+                            r'<span class="typtext leise">Eine vermietbare Einheit')
 
     def test_automatisierung_in_klartext(self):
         index = w.alle_typen(self.pakete)
@@ -313,7 +313,7 @@ class Zusammenhaenge(unittest.TestCase):
         self.assertIn('<h1>Wie alles zusammenhängt</h1>', h)
         self.assertIn('<svg class="zusammenhang"', h)
         self.assertIn('Nicht gezeichnet, damit das Bild lesbar bleibt: ', h)  # Ablageort, Organisation, Person als Zahl
-        self.assertIn('href="../paket/vermietung/#typ-mietobjekt"', h)  # Textfassung
+        self.assertIn('href="../paket/vermietung/#typ-wohnung"', h)  # Textfassung
         self.assertIn('Zusammenhänge als Bild', w.detail(WasMitkommt.nach_id['vermietung'], WasMitkommt.pakete))
 
 

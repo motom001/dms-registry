@@ -7,7 +7,7 @@ Text im Bild ist echter Text. Die Textfassung steht daneben („Verweist auf“,
 Anordnung in Reihen: Mappentypen, auf die verwiesen wird, stehen oben; wer auf sie verweist, darunter. Ein Pfeil
 zeigt vom Mappentyp auf den, auf den er verweist. Durchgezogen = gehört zu, gestrichelt = Bezug.
 
-    knoten, kanten = netz(index, ['vermietung:mietobjekt', …])
+    knoten, kanten = netz(index, ['vermietung:wohnung', …])
     svg = zeichne(knoten, kanten, index, titel='…', fokus='vermietung')
 """
 from html import escape as e

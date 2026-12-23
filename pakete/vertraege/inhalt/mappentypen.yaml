@@ -227,7 +227,7 @@
       label: Betrifft
       beschriftungen: { en: { label: "Concerns", hilfe: "What the contract is for – a vehicle, flat, property or purchase" } }
       typ: referenz
-      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"]
+      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"]
       mehrfach: true
       gleicherTyp: true
       verweisart: bezug

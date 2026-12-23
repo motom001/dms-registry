@@ -30,7 +30,7 @@
     - key: betrifft
       label: Betrifft
       typ: referenz
-      zielOptional: ["finanzen:konto", "fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vertraege:vertrag", "gesundheit:behandlungsfall", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge"]
+      zielOptional: ["finanzen:konto", "fahrzeuge:fahrzeug", "haus:immobilie", "vertraege:vertrag", "gesundheit:behandlungsfall", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge"]
       mehrfach: true
       verweisart: bezug
       hilfe: Wofür die Vollmacht gilt – Konto, Fahrzeug, Immobilie, Vertrag. Sie steht dann dort unter „Verknüpfungen“

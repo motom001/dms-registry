@@ -210,81 +210,65 @@
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [fahrzeug, art, gegenstand, datum]
 
-# Ab 2.9.0 (#279): jede Zulassungsbescheinigung einzeln – Teil I gibt es bei Umzug, Ummeldung oder Eintragung neu.
-# „Ersetzt“ verkettet sie. Die mitgelieferte Automatisierung füllt leere Werte am Fahrzeug nach (nur leere, nie
-# überschreiben – so schadet auch ein nachträglich eingescannter alter Schein nicht) und übernimmt die nächste HU, wenn sie später ist.
-- schluessel: zulassungsbescheinigung
-  name: Zulassungsbescheinigung
-  mehrzahl: Zulassungsbescheinigungen
-  beschreibung: Fahrzeugschein (Teil I) oder Fahrzeugbrief (Teil II) – jede Ausgabe einzeln, mit Anlass.
-  beschriftungen: { en: { erkennbarAn: "Registration certificate: registration, vehicle, holder", name: "Registration certificate", mehrzahl: "Registration certificates", beschreibung: "Registration certificate part I or part II – each issue separately, with the reason." } }
-  titelVorlage: "{teil} {ausgestellt_am|datum:MM/JJJJ} – {fahrzeug|kurz:25} – {anlass}"
-  erkennbarAn: "Zulassungsbescheinigung: Fahrzeugschein, Kennzeichen, Halter"
-  felder:
-    - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
-    - key: teil
-      label: Teil
-      typ: auswahl
-      pflicht: true
-      erkennung: { art: auswahl }
-      optionen: [Teil I, Teil II]
-      hilfe: Teil I = Fahrzeugschein, Teil II = Fahrzeugbrief
-      beschriftungen: { en: { label: "Part", hilfe: "Part I = registration document, part II = vehicle title", optionen: { "Teil I": "Part I", "Teil II": "Part II" } } }
-    - { key: nummer, label: Nummer, typ: text, maxLen: 30, erkennung: {}, hilfe: Nummer der Bescheinigung oben links, beschriftungen: { en: { label: "Number", hilfe: "Number of the certificate, top left" } } }
-    - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, max: heute, erkennung: { art: datum }, hilfe: Feld I, beschriftungen: { en: { label: "Issued on", hilfe: "Field I" } } }
-    - { key: kennzeichen, label: Kennzeichen, typ: text, maxLen: 20, hilfe: Feld A – das Kennzeichen zu dieser Zeit, beschriftungen: { en: { label: "Registration number", hilfe: "Field A – the number at that time" } } }
-    - key: anlass
-      label: Anlass
-      typ: auswahl
-      optionen: [Erstzulassung, Umzug, Halterwechsel, Saisonkennzeichen, Eintragung nach § 19/§ 21, Wiederzulassung, Ersatz bei Verlust, Sonstiges]
-      beschriftungen: { en: { label: "Reason", optionen: { "Erstzulassung": "First registration", "Umzug": "Move", "Halterwechsel": "Change of keeper", "Saisonkennzeichen": "Seasonal plate", "Eintragung nach § 19/§ 21": "Entry after § 19/§ 21", "Wiederzulassung": "Re-registration", "Ersatz bei Verlust": "Replacement after loss", "Sonstiges": "Other" } } }
-    - { key: ersetzt, label: Ersetzt, typ: referenz, ziel: zulassungsbescheinigung, verweisart: bezug, auswahlFilter: [{ art: feld, feld: fahrzeug, op: zeigtAuf, wert: { art: eigenesFeld, feld: fahrzeug } }], hilfe: Die vorige Bescheinigung desselben Teils – sie gilt dann nicht mehr, beschriftungen: { en: { label: "Replaces", hilfe: "The previous certificate of the same part – it no longer applies" } } }
-    - { key: naechste_hu, label: Nächste HU, typ: datum, genauigkeit: monat, hilfe: Feld X (nur Teil I) – Monat und Jahr genügen, beschriftungen: { en: { label: "Next inspection", hilfe: "Field X (part I only) – month and year are enough" } } }
-    - { key: hsn, label: Herstellerschlüssel (HSN), typ: text, maxLen: 4, muster: "[0-9]{4}", hilfe: Feld 2.1, beschriftungen: { en: { label: "Manufacturer code (HSN)", hilfe: "Field 2.1" } } }
-    - { key: tsn, label: Typschlüssel (TSN), typ: text, maxLen: 3, muster: "[A-Z0-9]{3}", hilfe: "Feld 2.2, die ersten drei Zeichen", beschriftungen: { en: { label: "Type code (TSN)", hilfe: "Field 2.2, the first three characters" } } }
-    - { key: typgenehmigung, label: Typgenehmigung, typ: text, maxLen: 35, hilfe: Feld K, beschriftungen: { en: { label: "Type approval", hilfe: "Field K" } } }
-    - { key: hubraum, label: Hubraum (cm³), typ: zahl, min: 0, hilfe: Feld P.1, beschriftungen: { en: { label: "Engine capacity (cm³)", hilfe: "Field P.1" } } }
-    - { key: emissionsklasse, label: Emissionsklasse, typ: text, maxLen: 25, hilfe: Feld 14, beschriftungen: { en: { label: "Emission class", hilfe: "Field 14" } } }
-    - { key: co2, label: CO₂ (g/km), typ: zahl, min: 0, hilfe: Feld V.7, beschriftungen: { en: { label: "CO₂ (g/km)", hilfe: "Field V.7" } } }
-    - { key: zul_gesamtmasse, label: Zulässige Gesamtmasse (kg), typ: zahl, min: 0, hilfe: Feld F.1, beschriftungen: { en: { label: "Permissible total mass (kg)", hilfe: "Field F.1" } } }
-    - { key: anhaengelast_gebremst, label: Anhängelast gebremst (kg), typ: zahl, min: 0, hilfe: Feld O.1, beschriftungen: { en: { label: "Towing capacity braked (kg)", hilfe: "Field O.1" } } }
-    - { key: anhaengelast_ungebremst, label: Anhängelast ungebremst (kg), typ: zahl, min: 0, hilfe: Feld O.2, beschriftungen: { en: { label: "Towing capacity unbraked (kg)", hilfe: "Field O.2" } } }
-    - { key: stuetzlast, label: Stützlast (kg), typ: zahl, min: 0, hilfe: Feld 13, beschriftungen: { en: { label: "Nose weight (kg)", hilfe: "Field 13" } } }
-    - { key: reifengroessen, label: Reifengrößen, typ: langtext, maxLen: 1000, hilfe: Felder 15.1 und 15.2, beschriftungen: { en: { label: "Tyre sizes", hilfe: "Fields 15.1 and 15.2" } } }
-    - { key: verbleib_original, label: Verbleib Original, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the original is" } } }
-  register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [fahrzeug, teil, nummer, ausgestellt_am, kennzeichen, anlass, ersetzt, naechste_hu, verbleib_original], beschriftungen: { en: { name: "General" } } }
-    - { key: technische_daten, name: Technische Daten, art: felder, felder: [hsn, tsn, typgenehmigung, hubraum, emissionsklasse, co2, zul_gesamtmasse, anhaengelast_gebremst, anhaengelast_ungebremst, stuetzlast, reifengroessen], beschriftungen: { en: { name: "Technical data" } } }
-    - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
-    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
-    - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
-  trefferliste: [fahrzeug, teil, ausgestellt_am, kennzeichen, anlass]
-
-# Ab 2.9.0 (#279): weitere Papiere – CoC, Abmeldebescheinigung, alter Fahrzeugschein und -brief.
+# Ab 3.0.0 (dms-registry #412): alle Papiere zum Fahrzeug in einem Typ – Fahrzeugschein und -brief (bis 2.x eigener Typ
+# Zulassungsbescheinigung), CoC, Abmeldebescheinigung und die Papiere von vor 2005. „Teil I“ und „Teil II“ sind die festen
+# Werte von früher; angezeigt werden Fahrzeugschein und Fahrzeugbrief.
 - schluessel: fahrzeugpapiere
   name: Fahrzeugpapiere
   mehrzahl: Fahrzeugpapiere
-  beschreibung: CoC (Übereinstimmungsbescheinigung), Abmeldebescheinigung oder Fahrzeugschein und -brief von vor 2005.
-  beschriftungen: { en: { erkennbarAn: "Certificate of conformity, deregistration certificate or deregistration: vehicle, type", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Certificate of conformity (CoC), deregistration certificate or old registration papers from before 2005." } }
-  titelVorlage: "{art} – {fahrzeug|kurz:25}"
-  erkennbarAn: "Übereinstimmungsbescheinigung, EG-Übereinstimmungsbescheinigung, Abmeldebescheinigung, Bescheinigung über die Außerbetriebsetzung oder Abmeldung: Fahrzeug, Typ"
+  beschreibung: Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung (CoC) oder Abmeldebescheinigung – jede Ausgabe einzeln.
+  beschriftungen: { en: { erkennbarAn: "Registration certificate, certificate of conformity or deregistration certificate: vehicle, registration number, holder", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Registration certificate part I or II, certificate of conformity (CoC) or deregistration certificate – each issue separately." } }
+  titelVorlage: "{art|kurz:25} {datum|datum:MM/JJJJ} – {fahrzeug|kurz:25}"
+  erkennbarAn: "Zulassungsbescheinigung, Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung, Abmeldebescheinigung oder Bescheinigung über die Außerbetriebsetzung: Fahrzeug, Kennzeichen"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - key: art
       label: Art
       typ: auswahl
       pflicht: true
-      erkennung: { art: auswahl }
-      optionen: [CoC, Abmeldebescheinigung, Fahrzeugschein (bis 2005), Fahrzeugbrief (bis 2005), Sonstige]
-      beschriftungen: { en: { label: "Type", optionen: { "CoC": "Certificate of conformity (CoC)", "Abmeldebescheinigung": "Deregistration certificate", "Fahrzeugschein (bis 2005)": "Registration document (before 2005)", "Fahrzeugbrief (bis 2005)": "Vehicle title (before 2005)", "Sonstige": "Other" } } }
-    - { key: datum, label: Datum, typ: datum, max: heute, erkennung: { art: datum }, hilfe: Ausgestellt am – bei der Abmeldebescheinigung der Tag der Abmeldung, beschriftungen: { en: { label: "Date", hilfe: "Issued on – for a deregistration the day of deregistration" } } }
+      erkennung:
+        art: auswahl
+        woerter:
+          jeOption:
+            Teil I: [Zulassungsbescheinigung Teil I, Fahrzeugschein]
+            Teil II: [Zulassungsbescheinigung Teil II, Fahrzeugbrief]
+            CoC: [Übereinstimmungsbescheinigung, EG-Übereinstimmungsbescheinigung]
+            Abmeldebescheinigung: [Bescheinigung über die Außerbetriebsetzung]
+      optionen: [Teil I, Teil II, CoC, Abmeldebescheinigung, Fahrzeugschein (bis 2005), Fahrzeugbrief (bis 2005), Sonstige]
+      hilfe: Fahrzeugschein = Zulassungsbescheinigung Teil I, Fahrzeugbrief = Teil II
+      beschriftungen:
+        de: { optionen: { "Teil I": "Fahrzeugschein (Teil I)", "Teil II": "Fahrzeugbrief (Teil II)" } }
+        en: { label: "Type", hilfe: "Registration document = part I, vehicle title = part II", optionen: { "Teil I": "Registration document (part I)", "Teil II": "Vehicle title (part II)", "CoC": "Certificate of conformity (CoC)", "Abmeldebescheinigung": "Deregistration certificate", "Fahrzeugschein (bis 2005)": "Registration document (before 2005)", "Fahrzeugbrief (bis 2005)": "Vehicle title (before 2005)", "Sonstige": "Other" } }
+    - { key: datum, label: Datum, typ: datum, max: heute, erkennung: { art: datum }, hilfe: "Ausgestellt am (Feld I) – bei der Abmeldebescheinigung der Tag der Abmeldung", beschriftungen: { en: { label: "Date", hilfe: "Issued on (field I) – for a deregistration the day of deregistration" } } }
+    - { key: nummer, label: Nummer, typ: text, maxLen: 30, erkennung: {}, hilfe: Nummer der Bescheinigung oben links, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II] } } }] }, beschriftungen: { en: { label: "Number", hilfe: "Number of the certificate, top left" } } }
+    - { key: kennzeichen, label: Kennzeichen, typ: text, maxLen: 20, hilfe: Feld A – das Kennzeichen zu dieser Zeit, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II] } } }] }, beschriftungen: { en: { label: "Registration number", hilfe: "Field A – the number at that time" } } }
+    - key: anlass
+      label: Anlass
+      typ: auswahl
+      optionen: [Erstzulassung, Umzug, Halterwechsel, Saisonkennzeichen, Eintragung nach § 19/§ 21, Wiederzulassung, Ersatz bei Verlust, Sonstiges]
+      beschriftungen: { en: { label: "Reason", optionen: { "Erstzulassung": "First registration", "Umzug": "Move", "Halterwechsel": "Change of keeper", "Saisonkennzeichen": "Seasonal plate", "Eintragung nach § 19/§ 21": "Entry after § 19/§ 21", "Wiederzulassung": "Re-registration", "Ersatz bei Verlust": "Replacement after loss", "Sonstiges": "Other" } } }
+      anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II] } } }] }
+    - { key: ersetzt, label: Ersetzt, typ: referenz, ziel: fahrzeugpapiere, verweisart: bezug, auswahlFilter: [{ art: feld, feld: fahrzeug, op: zeigtAuf, wert: { art: eigenesFeld, feld: fahrzeug } }], hilfe: Die vorige Bescheinigung desselben Teils – sie gilt dann nicht mehr, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II] } } }] }, beschriftungen: { en: { label: "Replaces", hilfe: "The previous certificate of the same part – it no longer applies" } } }
+    - { key: naechste_hu, label: Nächste HU, typ: datum, genauigkeit: monat, hilfe: Feld X – Monat und Jahr genügen, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I] } } }] }, beschriftungen: { en: { label: "Next inspection", hilfe: "Field X – month and year are enough" } } }
+    - { key: hsn, label: Herstellerschlüssel (HSN), typ: text, maxLen: 4, muster: "[0-9]{4}", hilfe: Feld 2.1, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Manufacturer code (HSN)", hilfe: "Field 2.1" } } }
+    - { key: tsn, label: Typschlüssel (TSN), typ: text, maxLen: 3, muster: "[A-Z0-9]{3}", hilfe: "Feld 2.2, die ersten drei Zeichen", anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Type code (TSN)", hilfe: "Field 2.2, the first three characters" } } }
+    - { key: typgenehmigung, label: Typgenehmigung, typ: text, maxLen: 35, hilfe: Feld K, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Type approval", hilfe: "Field K" } } }
+    - { key: hubraum, label: Hubraum (cm³), typ: zahl, min: 0, hilfe: Feld P.1, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Engine capacity (cm³)", hilfe: "Field P.1" } } }
+    - { key: emissionsklasse, label: Emissionsklasse, typ: text, maxLen: 25, hilfe: Feld 14, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Emission class", hilfe: "Field 14" } } }
+    - { key: co2, label: CO₂ (g/km), typ: zahl, min: 0, hilfe: Feld V.7, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "CO₂ (g/km)", hilfe: "Field V.7" } } }
+    - { key: zul_gesamtmasse, label: Zulässige Gesamtmasse (kg), typ: zahl, min: 0, hilfe: Feld F.1, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Permissible total mass (kg)", hilfe: "Field F.1" } } }
+    - { key: anhaengelast_gebremst, label: Anhängelast gebremst (kg), typ: zahl, min: 0, hilfe: Feld O.1, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Towing capacity braked (kg)", hilfe: "Field O.1" } } }
+    - { key: anhaengelast_ungebremst, label: Anhängelast ungebremst (kg), typ: zahl, min: 0, hilfe: Feld O.2, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Towing capacity unbraked (kg)", hilfe: "Field O.2" } } }
+    - { key: stuetzlast, label: Stützlast (kg), typ: zahl, min: 0, hilfe: Feld 13, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Nose weight (kg)", hilfe: "Field 13" } } }
+    - { key: reifengroessen, label: Reifengrößen, typ: langtext, maxLen: 1000, hilfe: Felder 15.1 und 15.2, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Teil I, Teil II, CoC] } } }] }, beschriftungen: { en: { label: "Tyre sizes", hilfe: "Fields 15.1 and 15.2" } } }
     - { key: verbleib_original, label: Verbleib Original, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the original is" } } }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [fahrzeug, art, datum, verbleib_original], beschriftungen: { en: { name: "General" } } }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [fahrzeug, art, datum, nummer, kennzeichen, anlass, ersetzt, naechste_hu, verbleib_original], beschriftungen: { en: { name: "General" } } }
+    - { key: technische_daten, name: Technische Daten, art: felder, felder: [hsn, tsn, typgenehmigung, hubraum, emissionsklasse, co2, zul_gesamtmasse, anhaengelast_gebremst, anhaengelast_ungebremst, stuetzlast, reifengroessen], beschriftungen: { en: { name: "Technical data" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
-  trefferliste: [fahrzeug, art, datum]
+  trefferliste: [fahrzeug, art, datum, kennzeichen]
 
 # Ab 2.9.0 (#279): Rückrufaktion – Anschreiben, Erinnerung und Bestätigung der Werkstatt in einer Mappe.
 - schluessel: rueckruf
