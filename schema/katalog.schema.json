@@ -69,6 +69,26 @@
           "type": "object", "additionalProperties": false, "required": ["paket"],
           "properties": { "paket": { "$ref": "#/$defs/id" }, "gruppe": { "type": "string", "minLength": 1, "maxLength": 40 } }
         },
+        "bedarf": {
+          "description": "Optional (motom001/dms#2403): wo das Paket hilft, aus dem Manifest abgeleitet. Ablago bietet es dort an, wo es fehlt, ohne das Archiv zu laden. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "mappentypen": {
+              "description": "Aktionen und Angebote an Mappentypen des ergänzten Pakets; felder: was die Aktion braucht und verwendet",
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["typ", "name", "felder"],
+                "properties": {
+                  "typ": { "type": "string", "pattern": "^[a-z0-9_.]+:[a-z0-9_]+$" },
+                  "name": { "type": "string", "minLength": 1 },
+                  "felder": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            },
+            "volltext": { "description": "Dateitypen, die das Paket durchsuchbar macht", "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "umwandeln": { "description": "Dateitypen, die das Paket sichtbar macht", "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
         "sprache": {
           "description": "Optional (motom001/dms#731, Registry #116): Sprachpaket – Sprache, maschinell übersetzt oder geprüft, Ablago-Version der Texte. Ablago und die Katalog-Webseite zeigen daraus den Hinweis „Maschinell übersetzt – Verbesserungen willkommen“ bzw. „Geprüft von …“.",
           "type": "object", "additionalProperties": false, "required": ["kennung", "maschinell", "ablago"],

@@ -331,6 +331,8 @@ ergaenzt: { paket: texterkennung, gruppe: Weitere Sprachen }   # oder kurz: erga
 
 Ablago ab 0.151.0 zeigt Ergänzungen beim Installieren als Häkchen unter dem ergänzten Paket, gruppiert nach `gruppe` (kurze Frage ohne Fragezeichen, höchstens 40 Zeichen; ohne Gruppe: „Ergänzungen“) – auch nachträglich, im Einrichtungsassistenten und in der Sammeldatei. Jede Ergänzung bleibt ein eigenes Paket mit eigener Version. Ältere Ablago-Versionen ignorieren das Feld, deshalb braucht es kein höheres `dms`. Im Katalog steht es je Version als `ergaenzt: { paket, gruppe }`, auf der Katalog-Webseite als eigene Gruppe unter „Passt dazu“.
 
+Hilft ein Paket an einer bestimmten Stelle, leitet der Katalogbau das aus dem Manifest ab und trägt es je Version als `bedarf` ein (motom001/dms#2403): Aktionen und Angebote an Mappentypen des ergänzten Pakets samt den Feldern aus ihrer `bedingung`, dazu die Dateitypen aus `code.volltext` und `code.umwandeln`. Ablago bietet das Paket dort an, wo es fehlt. Im Manifest ist dafür nichts einzutragen.
+
 **Was eine Ergänzung darf:** Sie fügt dem ergänzten Paket etwas hinzu – Daten (z. B. ein Sprachmodell) oder Dokumente an dessen Vorgaben (z. B. eine Vorlage an eine vorhandene Vertragsart). Sie **ändert keine Mappentypen und keine Rechte** des ergänzten Pakets, bringt keine eigenen Mappentypen mit und ändert keine fremden Vorlagen. Entfernt man sie, nimmt sie nur mit, was sie selbst hinzugefügt hat.
 
 ## Neue Id (Umzug)

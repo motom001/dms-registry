@@ -137,6 +137,8 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         # Angaben für die Einordnung (motom001/dms#2022): Ablago ordnet die Pakete im Einrichtungsassistenten damit ein,
         # ohne jedes Archiv zu laden; beim Installieren vergleicht es sie mit dem Manifest im Archiv.
         **({'darf': darf_angaben(m)} if isinstance(m.get('code'), dict) else {}),
+        # Wo das Paket hilft (motom001/dms#2403): Ablago bietet es dort an, wo es fehlt, ohne sein Archiv zu laden.
+        **({'bedarf': b} if (b := bedarf_von(m)) else {}),
         'archiv': release_url(pid, m['version']),
         'sha256': hashlib.sha256(daten).hexdigest(),
         'groesse': len(daten),
@@ -190,6 +192,28 @@ def darf_angaben(m: dict) -> dict:
             for f in adressfelder_je_benutzer(code)]) else {}),
         'schnittstellen': [str(x) for x in rechte.get('schnittstellen') or []],
         **({'herausgeber': m['herausgeber']} if m.get('herausgeber') else {}),
+    }
+
+
+def bedarf_von(m: dict) -> dict:
+    """Wo ein Paket hilft (motom001/dms#2403), aus dem Manifest: Aktionen und Angebote an Mappentypen des ergänzten
+    Pakets (`felder`: was sie dafür brauchen und damit verwenden) und Dateitypen, die es liest (`volltext`) oder umwandelt."""
+    code = m.get('code') if isinstance(m.get('code'), dict) else {}
+    haupt = f"{ergaenzt_von(m)['paket']}:" if m.get('ergaenzt') else None
+    je_typ: dict[str, dict] = {}
+    for a in m.get('mappenaktionen') or []:
+        felder = [b['bedingung']['feld'] for b in (a.get('bedingung') or {}).get('bedingungen') or []
+                  if b.get('art') == 'feld' and (b.get('bedingung') or {}).get('feld')]
+        for typ in a.get('mappentypen') or []:
+            if haupt and typ.startswith(haupt):
+                je_typ.setdefault(typ, {'typ': typ, 'name': a['name'], 'felder': list(dict.fromkeys(felder))})
+    for a in code.get('angebote') or []:
+        for typ in a.get('mappentypen') or []:
+            if haupt and typ.startswith(haupt):
+                je_typ.setdefault(typ, {'typ': typ, 'name': a['knopf'], 'felder': []})
+    return {
+        **({'mappentypen': list(je_typ.values())} if je_typ else {}),
+        **{k: [str(x) for x in code[k]] for k in ('volltext', 'umwandeln') if code.get(k)},
     }
 
 
