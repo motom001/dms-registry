@@ -921,11 +921,16 @@ def umbau_block(umbau: list, index: dict, typen: dict) -> str:
         paket, _, schluessel = str(u['von']).rpartition(':')
         # Den alten Typ gibt es nach dem Umzug meist nicht mehr: dann der Schlüssel als Name, dazu das Paket.
         paketname = alt['paketname'] if alt else next((x['paketname'] for x in index.values() if x['paket'] == paket), paket)
-        alt_name = f'{alt["name"] if alt else schluessel.replace("_", " ").capitalize()} (aus {paketname})'
-        neu = typen.get(str(u.get('nach', '')).split(':')[-1], str(u.get('nach', '')))
+        alt_name = (alt['name'] if alt else schluessel.replace('_', ' ').capitalize()) + (f' (aus {paketname})' if paket else '')
+        nach = str(u.get('nach', ''))
+        neu = typen.get(nach.split(':')[-1]) or (index[nach]['name'] if nach in index else nach)
+        if nach in index and ':' in nach:
+            neu += f' (Paket {index[nach]["paketname"]})'
         zeilen.append(f'<li>{e(alt_name)} <span aria-hidden="true">→</span><span class="unsichtbar"> wird zu </span> {e(neu)}</li>')
-    return ('<h3>Übernimmt Mappen aus anderen Paketen</h3><p class="leise klein">Hast du diese Mappen schon, zieht Ablago sie beim Installieren '
-            'in dieses Paket um – mit Dokumenten, Historie und Verweisen. Die Update-Vorschau zeigt vorher genau, was passiert.</p><ul>'
+    # Ohne Präfix ein früherer Typ dieses Pakets (z. B. Zulassungsbescheinigung → Fahrzeugpapiere).
+    fremd = any(':' in str(u.get('von', '')) for u in umbau if isinstance(u, dict))
+    return (f'<h3>{"Übernimmt Mappen aus anderen Paketen" if fremd else "Zieht frühere Mappen um"}</h3><p class="leise klein">Hast du diese Mappen schon, zieht Ablago sie beim '
+            f'Installieren {"in dieses Paket " if fremd else ""}um – mit Dokumenten, Historie und Verweisen. Die Update-Vorschau zeigt vorher genau, was passiert.</p><ul>'
             + ''.join(zeilen) + '</ul>')
 
 
