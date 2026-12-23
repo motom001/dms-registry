@@ -12,6 +12,7 @@ Im Ausgabeordner entstehen:
     zusammenhaenge/index.html    „Wie alles zusammenhängt“: alle Mappentypen aller Pakete als Zeichnung (#115)
     leistungen/<name>/           „Wer macht das?“ je Tätigkeit, Ziel der Links aus Ablago (#381); auch unter en/
     ablago/index.html            Eintrag „Ablago“: was ohne Pakete schon geht (#381); auch unter en/
+    404.html                     „Seite nicht gefunden“ mit Weg zurück zur Übersicht
     sammeldatei.html             mehrere Pakete als eine Sammeldatei für Ablago ohne Internet (motom001/dms#461)
     rahmen.css                   gemeinsamer Kopf und Fuß aller Ablago-Seiten (werkzeuge/rahmen/)
     stil.css, dms.js             Aussehen wie die Handbücher; „In meinem Ablago installieren“
@@ -36,6 +37,7 @@ from pathlib import Path
 
 import markdown
 import yaml
+from markdown.extensions.toc import TocExtension
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -55,12 +57,38 @@ FELDTYPEN = {'text': 'Text', 'langtext': 'Langtext', 'formatiert': 'Formatierter
 e = html.escape
 
 
-def md(text: str) -> str:
-    """Markdown ohne die eigene Hauptüberschrift; Überschriften eine Ebene tiefer (die Seite hat schon h1/h2)."""
-    import re
+def anker(titel: str, trenner: str = '-') -> str:
+    """Sprungziel einer Überschrift wie bei GitHub, damit dieselben Verweise dort und auf der Paketseite gehen."""
+    return re.sub(r'[^\w\- ]', '', titel.strip().lower()).replace(' ', trenner)
+
+
+def verweis_ziel(ziel: str, ordner: Path) -> str:
+    """Ein Verweis aus der README eines Pakets, von dessen Seite aus gesehen (#409): Eine andere README führt zur Seite
+    des Pakets, alles andere aus dem Repository zu GitHub – im Katalog liegen diese Dateien nicht."""
+    if re.match(r'^([a-z][a-z0-9+.-]*:|#|//)', ziel, re.I):
+        return ziel
+    weg, _, sprung = ziel.partition('#')
+    sprung = f'#{sprung}' if sprung else ''
+    pfad = (ordner / weg).resolve()
+    if not pfad.is_relative_to(WURZEL) or not pfad.exists():
+        raise SystemExit(f'pakete/{ordner.name}: Der Verweis „{ziel}“ führt ins Leere.')
+    paket = pfad.parent if pfad.name == 'README.md' else pfad
+    if paket.parent == WURZEL / 'pakete' and paket.is_dir():
+        return (sprung or './') if paket == ordner else f'../{paket.name}/{sprung}'
+    art = 'tree' if pfad.is_dir() else 'blob'
+    return f'{REGISTRY}/{art}/main/{quote(pfad.relative_to(WURZEL).as_posix())}{sprung}'
+
+
+def md(text: str, ordner: Path | None = None, spruenge: bool = False) -> str:
+    """Markdown ohne die eigene Hauptüberschrift; Überschriften eine Ebene tiefer (die Seite hat schon h1/h2).
+    Mit `ordner` werden Verweise relativ zu diesem Paketordner umgeschrieben, `spruenge` gibt Überschriften ein Ziel."""
     text = re.sub(r'\A\s*# [^\n]*\n', '', text)
     text = re.sub(r'^(#{1,5}) ', r'#\1 ', text, flags=re.M)
-    return markdown.markdown(text, extensions=['tables', 'fenced_code'], output_format='html')
+    erweiterungen = ['tables', 'fenced_code'] + ([TocExtension(slugify=anker)] if spruenge else [])
+    fertig = markdown.markdown(text, extensions=erweiterungen, output_format='html')
+    if ordner is None:
+        return fertig
+    return re.sub(r'(<a [^>]*?href=")([^"]*)(")', lambda m: m.group(1) + e(verweis_ziel(html.unescape(m.group(2)), ordner)) + m.group(3), fertig)
 
 
 # Feste Texte der Übersicht und des Seitenrahmens, je Sprache an einer Stelle (#54). Werte mit HTML sind als
@@ -91,7 +119,7 @@ TEXTE = {
     'de': {
         'name': 'Deutsch',
         'marke': 'Ablago – Paketkatalog',
-        'beschreibung': 'Pakete für Ablago: fertige Mappentypen und Sichten',
+        'beschreibung': 'Pakete für Ablago: fertige Mappentypen und Ansichten',
         'ohne_internet': 'Pakete herunterladen',
         'registry': 'Registry',
         'registry_url': REGISTRY,
@@ -106,7 +134,7 @@ TEXTE = {
         'symbole': 'Symbole: Lucide (ISC-Lizenz)',
         'zusammenhaenge': 'Wie alles zusammenhängt',
         'titel': 'Pakete für Ablago',
-        'einleitung_html': 'Fertige Mappentypen und Sichten für dein <a href="https://github.com/motom001/dms">Ablago</a> – Open Source und vom Ablago-Projekt freigegeben. Installieren unter <strong>Werkbank → Pakete</strong> oder direkt von hier.',
+        'einleitung_html': 'Fertige Mappentypen und Ansichten für dein <a href="https://github.com/motom001/dms">Ablago</a> – Open Source und vom Ablago-Projekt freigegeben. Installieren unter <strong>Werkbank → Pakete</strong> oder direkt von hier.',
         'hinweis_html': '',
         'suche': 'Paket suchen …',
         'suche_label': 'Pakete durchsuchen',
@@ -280,7 +308,7 @@ def symbol(p: dict, klasse: str = '') -> str:
 # Paketarten (REGELN.md, „Paketarten“, Registry #157): nicht im Manifest, aus dem Inhalt abgeleitet. Reihenfolge = Filter.
 ARTEN = {
     'grundlagen': {'de': 'Grundlagen', 'en': 'Basics'},
-    'vorlagen': {'de': 'Vorlagen für die Ablage', 'en': 'Templates for filing'},
+    'vorlagen': {'de': 'Mappentypen und Ansichten', 'en': 'Folder types and views'},
     'funktionen': {'de': 'Funktionen', 'en': 'Functions'},
     'automatisierungen': {'de': 'Automatisierungen', 'en': 'Automations'},
     'ergaenzungen': {'de': 'Ergänzungen', 'en': 'Add-ons'},
@@ -317,7 +345,8 @@ def empfohlen(pakete: list) -> list:
 
 def ein_satz(text: str) -> str:
     """Der erste Satz der Beschreibung (#165) – kleine Kacheln zeigen nur ihn."""
-    m = re.match(r'(.+?[.!?])(\s|$)', text.strip())
+    # Nach einer Abkürzung („Art. 15“, „z. B. Strom“) und vor einem kleinen Buchstaben geht der Satz weiter (#409).
+    m = re.match(r'(.+?(?<!\bArt)(?<!\bAbs)(?<!\bNr)(?<!\b\w)[.!?])(\s+(?=[^a-zäöüß])|$)', text.strip(), re.S)
     return m.group(1) if m else text.strip()
 
 
@@ -1205,8 +1234,8 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
     ordner = WURZEL / 'pakete' / p['id']
     vorhanden = (ordner / 'manifest.yaml').exists()
     m = manifest(p['id'])
-    readme = md((ordner / 'README.md').read_text(encoding='utf-8')) if (ordner / 'README.md').exists() else f'<p>{e(p["beschreibung"])}</p>'
-    changelog = md((ordner / 'CHANGELOG.md').read_text(encoding='utf-8')) if (ordner / 'CHANGELOG.md').exists() else ''
+    readme = md((ordner / 'README.md').read_text(encoding='utf-8'), ordner, spruenge=True) if (ordner / 'README.md').exists() else f'<p>{e(p["beschreibung"])}</p>'
+    changelog = md((ordner / 'CHANGELOG.md').read_text(encoding='utf-8'), ordner) if (ordner / 'CHANGELOG.md').exists() else ''
     typen = lies_yaml(ordner, (m.get('inhalt') or {}).get('mappentypen')) if vorhanden else []
     sichten = lies_yaml(ordner, (m.get('inhalt') or {}).get('sichten')) if vorhanden else []
     index = alle_typen(pakete)
@@ -2056,6 +2085,14 @@ SAMMEL_SKRIPT = r'''
 STAND = hashlib.sha256((RAHMEN['rahmen.css'] + STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT).encode()).hexdigest()[:10]
 
 
+def nicht_gefunden() -> str:
+    """404.html (#409): GitHub Pages zeigt sie unter jeder falschen Adresse, deshalb gelten alle Verweise ab der Wurzel."""
+    inhalt = '''    <h1>Diese Seite gibt es hier nicht</h1>
+    <p>Vielleicht wurde das Paket umbenannt, oder in der Adresse steckt ein Tippfehler. <a href="index.html">Alle Pakete ansehen</a></p>
+    <p lang="en"><strong>This page does not exist.</strong> The package may have a new name, or there is a typo in the address. <a href="en/index.html">See all packages</a></p>'''
+    return seite('Seite nicht gefunden – Ablago-Pakete', inhalt, 0).replace('<head>', '<head>\n  <base href="/">', 1)
+
+
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
@@ -2097,6 +2134,7 @@ def main():
     (ausgabe / 'rahmen.css').write_text(RAHMEN['rahmen.css'], encoding='utf-8')
     (ausgabe / 'stil.css').write_text((STIL + SAMMEL_STIL).lstrip(), encoding='utf-8')
     (ausgabe / 'dms.js').write_text(SKRIPT.lstrip(), encoding='utf-8')
+    (ausgabe / '404.html').write_text(nicht_gefunden(), encoding='utf-8')
     (ausgabe / 'sammeldatei.html').write_text(sammelseite(), encoding='utf-8')
     (ausgabe / 'sammeldatei.js').write_text(SAMMEL_SKRIPT.lstrip(), encoding='utf-8')
     print(f'Webseite: {len(pakete)} Pakete')

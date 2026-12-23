@@ -6,7 +6,7 @@ Die zentrale Ablage für **Pakete** für [Ablago](https://ablago.app) – Dokume
 
 Ein Paket erweitert Ablago, ohne dass jemand die Werkbank Feld für Feld durchklicken muss:
 
-- **Konfiguration:** Mappentypen mit Feldern, Registern und Trefferlisten, Sichten, Beispiel-Mappen. Beispiele sind ein Basis-Paket mit Organisation und Person oder die Pakete „Haushalt“, „Haus“ und „Fahrzeuge“.
+- **Konfiguration:** Mappentypen mit Feldern, Registern und Trefferlisten, Ansichten, Beispiel-Mappen. Beispiele sind ein Basis-Paket mit Organisation und Person oder die Pakete „Haushalt“, „Haus“ und „Fahrzeuge“.
 - **Code (ab Ablago 0.88.0):** Ein Paket reagiert auf Ereignisse in Ablago, etwa „Dokument hochgeladen“, und arbeitet über die [API](https://help.ablago.app/admin/aktuell/api/) mit eigenen, bei der Installation bestätigten Rechten. Beispiele: [Texterkennung](pakete/texterkennung/) (Tesseract als WebAssembly), [KI lokal – Ähnlichkeit](pakete/ki_aehnlich/) (kleines Embedding-Modell, ohne Netz), [KI-Assistent](pakete/ki_assistent/) („Frag deine Ablage“ über einen eigenen KI-Dienst wie Ollama), [Bildformate](pakete/bildformate/) (Vorschau und Volltext für TIFF, WebP, GIF und BMP), [Übersetzen](pakete/uebersetzen/) (Briefe und Notizen auf Knopfdruck in deiner Sprache, auf dem Gerät), [Office und E-Mail](pakete/office_email/) (Volltext für Word, Excel, PowerPoint, OpenDocument und E-Mails), [Sicherungsziel WebDAV](pakete/sicherung_webdav/) (jede Sicherung außer Haus auf Nextcloud, NAS oder zum Hoster, dort geprüft), [Sicherungsziel S3-kompatibel](pakete/sicherung_s3/) (dasselbe in einen S3-Bucket, geprüft mit der Prüfsumme des Ziels) und das kleine [Hallo Post](pakete/hallo_post/). Der Code läuft als WebAssembly abgeschottet im Paket-Läufer von Ablago, nie im Ablago-Prozess selbst; die CI baut ihn aus dem Quellcode (`code/bauen.sh`, [`werkzeuge/bauen.py`](werkzeuge/bauen.py)).
 
 In Ablago installierst du Pakete unter **Werkbank → Pakete**. Die Paketverwaltung ist in Arbeit; bis dahin sammelt dieses Repository die Pakete und legt die Regeln fest.
@@ -36,7 +36,7 @@ Jedes Paket enthält mindestens:
 | `README.md` | was das Paket kann, für wen, mit Beispiel |
 | `LICENSE` | Lizenztext (Open Source, siehe [REGELN.md](REGELN.md)) |
 | `CHANGELOG.md` | Änderungen je Version |
-| `inhalt/` | Mappentypen, Sichten, Beispiele (YAML), optional Beispiel-Dokumente unter `inhalt/beispiele/` – nur erfundene Inhalte ([REGELN.md](REGELN.md#beispiel-dokumente)) –, Rundgänge und Tipps ([REGELN.md](REGELN.md#rundgaenge-und-tipps)) |
+| `inhalt/` | Mappentypen, Ansichten, Beispiele (YAML), optional Beispiel-Dokumente unter `inhalt/beispiele/` – nur erfundene Inhalte ([REGELN.md](REGELN.md#beispiel-dokumente)) –, Rundgänge und Tipps ([REGELN.md](REGELN.md#rundgaenge-und-tipps)) |
 | `code/` | nur bei Paketen mit Code: Quellcode, wird in der CI gebaut |
 | `tests/` | Erwartungen an das Paket |
 
