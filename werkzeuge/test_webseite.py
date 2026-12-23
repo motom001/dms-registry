@@ -49,6 +49,7 @@ class VerweiseUndSaetze(unittest.TestCase):
         self.assertEqual(w.verweis_ziel('../texterkennung/README.md#sprachen', ordner), '../texterkennung/#sprachen')
         self.assertEqual(w.verweis_ziel('../texterkennung/', ordner), '../texterkennung/')
         self.assertEqual(w.verweis_ziel('README.md#e-mails', ordner), '#e-mails')
+        self.assertEqual(w.verweis_ziel('../texterkennung_fra/', ordner), '../texterkennung.fra/')
         self.assertEqual(w.verweis_ziel('../../REGELN.md', ordner), f'{w.REGISTRY}/blob/main/REGELN.md')
         self.assertEqual(w.verweis_ziel('tests/', ordner), f'{w.REGISTRY}/tree/main/pakete/pdfa/tests')
         for fertig in ('https://example.org/x', '#ziel', 'mailto:a@example.org'):

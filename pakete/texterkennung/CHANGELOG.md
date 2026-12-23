@@ -86,7 +86,7 @@ Die Texterkennung wandert aus dem DMS in dieses Paket (DMS 0.133.0, motom001/dms
 - **Lange Dokumente abschnittsweise:** etwa eine Minute je Aufruf, dann setzt der Läufer gleich fort (`weiter`). Die Zeitgrenze von 2 Minuten greift nicht mehr; am Dokument steht „Seite 20 von 64“. Höchstens so viele Seiten: Standard 100 (bis 1000).
 - **Gemischte PDFs** (Textseiten und gescannte Seiten): erkennt nur die Seiten ohne Text und hängt ihren Text an den Text aus dem PDF an.
 - **Bilder:** JPEG und PNG (das DMS liefert das Seitenbild seit 0.133.0); TIFF liefert das DMS nicht.
-- **Weitere Sprachen als Zusatzpakete** (`texterkennung_<sprache>`), Muster: [texterkennung_fra](../texterkennung.fra/).
+- **Weitere Sprachen als Zusatzpakete** (`texterkennung_<sprache>`), Muster: [texterkennung_fra](../texterkennung_fra/).
 
 ## 1.0.0
 
