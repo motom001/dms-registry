@@ -18,6 +18,9 @@
 # Signieren des Katalogs (#74): öffentliche Schlüssel, Werkzeug und Workflow nur durch den Maintainer.
 /schluessel/  @motom001
 /werkzeuge/signieren.py  @motom001
+# Freigegebene Herausgeber (#421)
+/werkzeuge/herausgeber.yaml  @motom001
+/werkzeuge/herausgeber.py  @motom001
 /.github/workflows/katalog.yml  @motom001
 /pakete/sicherung_webdav/  @motom001
 /pakete/sicherung_s3/  @motom001

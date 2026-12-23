@@ -89,6 +89,32 @@
             "umwandeln": { "description": "Dateitypen, die das Paket sichtbar macht", "type": "array", "minItems": 1, "items": { "type": "string" } }
           }
         },
+        "dienst": {
+          "description": "Optional (#420): Anbieter und Kosten des Dienstes hinter den festen Adressen, unverändert aus dem Manifest dieser Version. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["anbieter", "ort", "kosten", "datenschutz"],
+          "properties": {
+            "anbieter": { "description": "Firma, Behörde oder Person, die den Dienst betreibt", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+            "ort": { "description": "Land, in dem der Anbieter seinen Sitz hat", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+            "kosten": {
+              "description": "kostenlos (steht allein) · freikontingent (bis zu einer Grenze frei) · einmalig · abo · nutzung (je Abruf oder Menge)",
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": { "enum": ["kostenlos", "freikontingent", "einmalig", "abo", "nutzung"] },
+              "if": { "contains": { "const": "kostenlos" } }, "then": { "maxItems": 1 }
+            },
+            "kostenText": {
+              "description": "Kosten in einem Satz je Sprache, de und en",
+              "type": "object", "required": ["de", "en"], "maxProperties": 30,
+              "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+              "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 200, "pattern": "^[^<>]*\\S[^<>]*$" }
+            },
+            "preise": { "description": "Seite des Anbieters mit den Preisen", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+            "datenschutz": { "description": "Datenschutzerklärung des Anbieters", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" }
+          },
+          "if": { "properties": { "kosten": { "not": { "contains": { "const": "kostenlos" } } } } },
+          "then": { "required": ["preise", "kostenText"] }
+        },
         "sprache": {
           "description": "Optional (motom001/dms#731, Registry #116): Sprachpaket – Sprache, maschinell übersetzt oder geprüft, Ablago-Version der Texte. Ablago und die Katalog-Webseite zeigen daraus den Hinweis „Maschinell übersetzt – Verbesserungen willkommen“ bzw. „Geprüft von …“.",
           "type": "object", "additionalProperties": false, "required": ["kennung", "maschinell", "ablago"],
@@ -113,7 +139,7 @@
           "properties": { "name": { "type": "string" }, "github": { "type": "string" } }
         },
         "lizenz": { "type": "string" },
-        "herausgeber": { "type": "string", "const": "app.ablago", "description": "#173, motom001/dms#1084 (ab Ablago 0.229.0): Herausgeber – im offiziellen Katalog immer app.ablago. Ältere Ablago-Versionen lesen das Feld nicht." },
+        "herausgeber": { "type": "string", "maxLength": 64, "pattern": "^(?!.*(^|\\.)xn--)[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?){1,9}$", "description": "#173, #421, motom001/dms#1084 (ab Ablago 0.229.0): Herausgeber – app.ablago für Pakete des Ablago-Projekts, sonst der eigene des Anbieters. Ältere Ablago-Versionen lesen das Feld nicht." },
         "passtZu": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["privat", "beruflich"] }, "description": "#198: Für wen das Paket passt (aus dem Manifest der neuesten Version). Fehlt es, passt das Paket für alle. Ablago empfiehlt ein Paket mit [beruflich] nur, wenn das Merkmal „beruflich genutzt“ gesetzt ist; ältere Versionen übergehen das Feld." },
         "ersetzt": { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "#173, motom001/dms#1084: frühere Ids dieses Pakets (Umzug, z. B. texterkennung_fra → texterkennung.fra). Ablago ab 0.229.0 findet darüber das Update einer Installation unter der alten Id; die alte Id steht nicht mehr im Katalog." },
         "downloads": { "type": "integer", "minimum": 0, "description": "Optional (#156): Downloads aller Versionen zusammen laut GitHub (Release-Dateien) – Downloads, nicht Installationen; Updates und Tests zählen mit. Ändert sich täglich." },

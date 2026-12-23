@@ -1986,12 +1986,56 @@ class IdsNurEinmal(unittest.TestCase):
     def test_nie_streichen(self):
         self.assertTrue(any('gestrichen' in x for x in pruefen.id_pruefung([], 'x', 'haus\n', 'haus\nalt\n')))
 
+    def test_ergaenzung_nur_vom_selben_herausgeber(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for pid, wer in (('haupt', ''), ('haupt.a', 'herausgeber: app.ablago'), ('haupt.b', 'herausgeber: org.example')):
+                (Path(tmp) / pid).mkdir()
+                (Path(tmp) / pid / 'manifest.yaml').write_text(f'id: {pid}\n{wer}\n', encoding='utf-8')
+            ids = 'haupt\nhaupt.a\nhaupt.b\n'
+            self.assertEqual(pruefen.id_pruefung([Path(tmp) / 'haupt.a'], None, ids), [])
+            self.assertTrue(any('Herausgeber des Hauptpakets' in x for x in pruefen.id_pruefung([Path(tmp) / 'haupt.b'], None, ids)))
+
     def test_alte_id_fuer_neues_paket(self):
         with tempfile.TemporaryDirectory() as tmp:
             o = self.paket(Path(tmp), 'alt')
             f = pruefen.id_pruefung([o], 'x', '# Kommentar\nalt\n', 'alt\n', gab_es=lambda pid: False)
             self.assertTrue(any('schon vergeben' in x for x in f), f)
             self.assertEqual(pruefen.id_pruefung([o], 'x', 'alt\n', 'alt\n', gab_es=lambda pid: True), [])
+
+
+class Dienst(unittest.TestCase):
+    """Anbieter und Kosten eines Dienstes im Internet (Registry #420)."""
+    FREI = {'anbieter': 'Beispielamt', 'ort': 'Deutschland', 'kosten': ['kostenlos'], 'datenschutz': 'https://example.org/datenschutz'}
+    ABO = {**FREI, 'kosten': ['freikontingent', 'abo'], 'preise': 'https://example.org/preise',
+           'kostenText': {'de': '5 € im Monat', 'en': '€5 a month'}}
+
+    def schema(self, dienst) -> bool:
+        regel = pruefen.SCHEMA_MANIFEST['properties']['dienst']
+        return not list(pruefen.Draft202012Validator(regel).iter_errors(dienst))
+
+    def test_form(self):
+        self.assertTrue(self.schema(self.FREI))
+        self.assertTrue(self.schema(self.ABO))
+        for falsch in ({**self.FREI, 'kosten': []}, {**self.FREI, 'kosten': ['kostenlos', 'abo']}, {**self.FREI, 'kosten': ['abo']},
+                       {**self.FREI, 'kosten': ['guenstig']}, {**self.FREI, 'anbieter': '  '}, {**self.FREI, 'anbieter': '<b>x</b>'},
+                       {**self.FREI, 'datenschutz': 'http://example.org/'}, {**self.FREI, 'datenschutz': 'https://a@example.org/'},
+                       {**self.FREI, 'mehr': 1}, {**self.ABO, 'kostenText': {'de': 'nur deutsch'}},
+                       {k: v for k, v in self.ABO.items() if k != 'preise'}, {k: v for k, v in self.FREI.items() if k != 'ort'}):
+            self.assertFalse(self.schema(falsch), falsch)
+
+    def test_pflicht_mit_fester_adresse(self):
+        netz = {'code': {'netz': ['https://api.example.org']}}
+        self.assertTrue(pruefen.dienst_fehlt(netz))
+        self.assertEqual(pruefen.dienst_fehlt({**netz, 'dienst': self.FREI}), [])
+        self.assertEqual(pruefen.dienst_fehlt({'code': {'netz': []}}), [])
+        self.assertEqual(pruefen.dienst_fehlt({}), [])
+
+    def test_nur_mit_netz(self):
+        self.assertTrue(pruefen.dienst_ohne_netz({'dienst': self.FREI}))
+        self.assertTrue(pruefen.dienst_ohne_netz({'dienst': self.FREI, 'code': {'netz': []}}))
+        eigene = {'einstellungen': [{'abschnitt': 'A', 'felder': [{'schluessel': 'url', 'typ': 'adresse'}]}]}
+        self.assertEqual(pruefen.dienst_ohne_netz({'dienst': self.FREI, 'code': eigene}), [])
+        self.assertEqual(pruefen.dienst_ohne_netz({'dienst': self.FREI, 'code': {'benutzereinstellungen': eigene}}), [])
 
 
 class KennungenNach1084(unittest.TestCase):
@@ -2032,17 +2076,24 @@ class KennungenNach1084(unittest.TestCase):
         self.assertTrue(any('nicht die eigene' in f for f in self.paket('neu', dms='>=0.229.0', ersetzt='neu')))
         self.assertTrue(self.paket('neu', dms='>=0.229.0', ersetzt=['a1', 'a2', 'a3', 'a4', 'a5', 'a6']))
 
-    def test_herausgeber_nur_app_ablago(self):
-        self.assertTrue(self.paket('probe', herausgeber='org.example'))
-        self.assertEqual(self.paket('probe', herausgeber='app.ablago'), [])
+    def test_herausgeber_form(self):
+        for gut in ('app.ablago', 'org.example', 'io.github.beispiel-konto'):
+            self.assertEqual(self.paket('probe', herausgeber=gut), [], gut)
+        for falsch in ('Example', 'example', 'org.Example', 'org.xn--exmple-cua', 'xn--a.b', 'org..example', 'org.' + 'x' * 62):
+            self.assertTrue(self.paket('probe', herausgeber=falsch), falsch)
 
     def test_herausgeber_pflicht_fuer_neue_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             o = Path(tmp) / 'probe_neu_gibtsnicht'
             o.mkdir()
-            m = {'id': o.name, 'version': '1.0.0', 'dms': '>=0.1.0'}
+            m = {'id': o.name, 'version': '1.0.0', 'dms': '>=0.1.0', 'autor': {'name': 'T', 'github': 'motom001'}}
             f = pruefen.kennungen_pruefung(o, m, None, 'HEAD', False)
-            self.assertTrue(any('herausgeber: app.ablago fehlt' in x for x in f), f)
+            self.assertTrue(any('herausgeber fehlt' in x for x in f), f)
+            # Fremder Autor (#421): app.ablago ist vorbehalten, der eigene Herausgeber geht.
+            fremd = {**m, 'autor': {'name': 'T', 'github': 'Beispiel-Konto'}}
+            f = pruefen.kennungen_pruefung(o, {**fremd, 'herausgeber': 'app.ablago'}, None, 'HEAD', False)
+            self.assertTrue(any('vorbehalten' in x for x in f), f)
+            self.assertEqual(pruefen.kennungen_pruefung(o, {**fremd, 'herausgeber': 'io.github.beispiel-konto'}, None, 'HEAD', False), [])
             self.assertEqual(pruefen.kennungen_pruefung(o, {**m, 'herausgeber': 'app.ablago'}, None, 'HEAD', False), [])
             self.assertEqual(pruefen.kennungen_pruefung(o, m, None, None, False), [])  # ohne Basis (main): katalog.py prüft
         # Unveränderte Version eines vorhandenen Pakets braucht das Feld nicht (bis zur nächsten Version).

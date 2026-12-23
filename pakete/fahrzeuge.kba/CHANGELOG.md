@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.2
+
+- **Anbieter und Kosten genannt** (dms-registry #420): Vor der Installation steht jetzt, dass der Dienst vom Kraftfahrt-Bundesamt kommt und kostenlos ist, mit Link zur Datenschutzerklärung. An den Abrufen ändert sich nichts.
+
 ## 1.2.1
 
 - **Kraftstoff bei älteren CoC-Datensätzen** (dms-registry #378): Diesel B5 bis B50 und Erdgas mit Diesel erscheinen als „Diesel“ statt „Sonstige“, He-15 als „Benzin“ – wie in der amtlichen Übersetzung von IVI 1.x nach 2.0.

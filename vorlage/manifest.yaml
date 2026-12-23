@@ -5,7 +5,8 @@ schema: 1
 # (über 20 erst ab Ablago 0.229.0). Eine Id nur einmal: werkzeuge/ids.txt (REGELN.md, „Eine Id nur einmal“).
 id: vorlage
 name: Vorlage
-# Herausgeber (#173): Alle Pakete dieser Registry gibt das Ablago-Projekt heraus – Pflicht für jede neue Version.
+# Herausgeber – Pflicht. app.ablago ist dem Ablago-Projekt vorbehalten; für dein Paket nimm io.github.<dein-github-name>
+# (klein geschrieben) oder deine umgedrehte Domain (REGELN.md, „Herausgeber“).
 herausgeber: app.ablago
 version: 1.0.0                      # SemVer; bei jeder Änderung erhöhen und CHANGELOG.md ergänzen
 beschreibung: Kurz in einem Satz, was das Paket bringt.
@@ -31,6 +32,16 @@ abhaengigkeiten: {}
 # Optional: Dieses Paket ergänzt ein anderes (steht dann auch unter abhaengigkeiten), z. B. eine Zusatzsprache die
 # Texterkennung. Ablago ab 0.151.0 zeigt es beim Installieren als Häkchen unter dem ergänzten Paket.
 # ergaenzt: { paket: basis, gruppe: Weitere Vorlagen }
+
+# Nur mit fester Adresse im Internet (code.netz): Anbieter und Kosten des Dienstes (REGELN.md, „Dienste im Internet“).
+# dienst:
+#   anbieter: Beispiel GmbH
+#   ort: Deutschland                 # Sitz des Anbieters
+#   kosten: [kostenlos]              # kostenlos | freikontingent | einmalig | abo | nutzung
+#   datenschutz: https://beispiel.example/datenschutz
+#   # Kann etwas kosten? Dann auch:
+#   # kostenText: { de: "5 € im Monat, monatlich kündbar.", en: "€5 a month, cancel monthly." }
+#   # preise: https://beispiel.example/preise
 
 # Was das Paket anlegt. Pfade relativ zum Paketordner.
 inhalt:
