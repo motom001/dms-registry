@@ -41,6 +41,39 @@ class VersionNurImFragment(unittest.TestCase):
         self.assertIn(f'sammeldatei.js?v={w.STAND}', w.sammelseite())
 
 
+class VerweiseUndSaetze(unittest.TestCase):
+    """Verweise aus den READMEs und der erste Satz auf der Kachel (#409)."""
+
+    def test_verweise_aus_dem_repository(self):
+        ordner = w.WURZEL / 'pakete' / 'pdfa'
+        self.assertEqual(w.verweis_ziel('../texterkennung/README.md#sprachen', ordner), '../texterkennung/#sprachen')
+        self.assertEqual(w.verweis_ziel('../texterkennung/', ordner), '../texterkennung/')
+        self.assertEqual(w.verweis_ziel('README.md#e-mails', ordner), '#e-mails')
+        self.assertEqual(w.verweis_ziel('../../REGELN.md', ordner), f'{w.REGISTRY}/blob/main/REGELN.md')
+        self.assertEqual(w.verweis_ziel('tests/', ordner), f'{w.REGISTRY}/tree/main/pakete/pdfa/tests')
+        for fertig in ('https://example.org/x', '#ziel', 'mailto:a@example.org'):
+            self.assertEqual(w.verweis_ziel(fertig, ordner), fertig)
+        with self.assertRaises(SystemExit):
+            w.verweis_ziel('gibtsnicht.md', ordner)
+
+    def test_alle_paketseiten_haben_nur_erreichbare_verweise(self):
+        for ordner in sorted((w.WURZEL / 'pakete').iterdir()):
+            for datei in ('README.md', 'CHANGELOG.md'):
+                if (ordner / datei).exists():
+                    w.md((ordner / datei).read_text(encoding='utf-8'), ordner)
+
+    def test_ueberschriften_haben_sprungziele_wie_auf_github(self):
+        self.assertIn('id="schutz-gegen-erpressersoftware"', w.md('## Schutz gegen Erpressersoftware', w.WURZEL / 'pakete' / 'pdfa', spruenge=True))
+        self.assertEqual(w.anker('Größe & „Maße“ (Überblick)'), 'größe--maße-überblick')
+
+    def test_erster_satz_endet_nicht_an_einer_abkuerzung(self):
+        self.assertEqual(w.ein_satz('Anfragen nach Art. 15 DSGVO erfassen. Dann mehr.'), 'Anfragen nach Art. 15 DSGVO erfassen.')
+        self.assertEqual(w.ein_satz('Verträge, z. B. Strom. Dann mehr.'), 'Verträge, z. B. Strom.')
+        self.assertEqual(w.ein_satz('Kurz. Lang.'), 'Kurz.')
+
+    def test_nicht_gefunden_verweist_ab_der_wurzel(self):
+        self.assertIn('<base href="/">', w.nicht_gefunden())
+
 
 class BeispielDokumente(unittest.TestCase):
     """Katalogseite zeigt die Zahl der Beispiel-Dokumente neben der Zahl der Beispiele (Registry #137)."""

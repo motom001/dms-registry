@@ -6,12 +6,12 @@ Regionspaket für Ablago ab 0.355.0: die **Bundesländer** mit ihren **Feiertage
 
 ## Was drin ist
 
-- Die 16 Bundesländer (Kennungen `BW` … `TH`, wie unter Werkbank → Region).
+- Die 16 Bundesländer (Kennungen `BW` … `TH`, wie unter Werkbank → Sprache und Region).
 - Alle landesweiten Feiertage als Regeln: feste Tage, Tage abhängig von Ostern und den Buß- und Bettag in Sachsen. Dazu Regeln mit Jahresangaben, etwa den Internationalen Frauentag in Berlin ab 2019 und den Reformationstag 2017 bundesweit.
 - **Hinweise auf Werbung:** Wendungen wie „Newsletter abbestellen“, „Gutscheincode“ oder „Hauswurfsendung“. Stehen zwei verschiedene in einem Dokument, ordnet Ablago es nie von selbst zu und schlägt eher keinen Mappentyp vor. Ein einzelner Hinweis zählt nicht, denn auch echte Rechnungen tragen „Newsletter abbestellen“ im Fuß.
 - Feiertage einzelner Gemeinden (etwa Mariä Himmelfahrt in Teilen Bayerns oder das Augsburger Friedensfest) fehlen bewusst.
 
-Die Regeln liefern genau dieselben Tage, die Ablago bisher selbst berechnet. Nach dem Installieren steht unter **Werkbank → Region** „Die Feiertage kommen aus dem Paket „Region Deutschland““. Das gewählte Bundesland bleibt, du musst nichts neu einstellen.
+Die Regeln liefern genau dieselben Tage, die Ablago bisher selbst berechnet. Nach dem Installieren steht unter **Werkbank → Sprache und Region** „Die Feiertage kommen aus dem Paket „Region Deutschland““. Das gewählte Bundesland bleibt, du musst nichts neu einstellen.
 
 Nur Daten: kein Code, kein Zugriff auf Netzwerk und Internet, legt nichts in der Ablage an.
 
