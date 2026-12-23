@@ -7,9 +7,9 @@
   name: Antrag
   mehrzahl: Anträge
   beschreibung: Was du bei einem Amt beantragt hast – Kindergeld, Elterngeld, Wohngeld, Pflegegrad, BAföG und mehr.
-  beschriftungen: { en: { erkennbarAn: "Application with details and supporting documents, signature", name: "Application", mehrzahl: "Applications", beschreibung: "What you applied for at an authority – child benefit, parental allowance, housing benefit, care level, student aid and more." } }
+  beschriftungen: { en: { erkennbarAn: "Application, building application, child benefit application or application for benefits: apply for, signature", name: "Application", mehrzahl: "Applications", beschreibung: "What you applied for at an authority – child benefit, parental allowance, housing benefit, care level, student aid and more." } }
   titelVorlage: "{art} – {behoerde|kurz:25} – {gestellt_am}"
-  erkennbarAn: "Antrag mit Angaben und Nachweisen, Unterschrift"
+  erkennbarAn: "Antrag, Bauantrag, Kindergeldantrag, Antrag auf Erteilung, Antrag auf Leistungen oder Antrag auf Erlass: beantrage, Unterschrift"
   felder:
     - { key: behoerde, label: Behörde, typ: referenz, ziel: "basis:organisation", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Authority" } } }
     - key: art
@@ -52,9 +52,9 @@
   name: Bescheid
   mehrzahl: Bescheide
   beschreibung: Post vom Amt mit Rechtsbehelfsbelehrung – Steuer, Grundsteuer, Kfz-Steuer, Rente, Pflege, Beiträge, Gebühren und mehr.
-  beschriftungen: { en: { erkennbarAn: "Notice, fixed penalty notice or penalty notice with file number and information on legal remedies, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority – tax, property tax, vehicle tax, pension, care, contributions, fees and more." } }
+  beschriftungen: { en: { erkennbarAn: "Official notice, fine notice, fee notice, revised notice, chimney inspection notice or written warning with instructions on how to appeal or a file number, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority – tax, property tax, vehicle tax, pension, care, contributions, fees and more." } }
   titelVorlage: "{art} – {von|kurz:25} – {bescheid_vom}"
-  erkennbarAn: "Bescheid, Bußgeldbescheid, Verwarnung oder Schriftliche Verwarnung mit Aktenzeichen und Rechtsbehelfsbelehrung, festgesetzt"
+  erkennbarAn: "Bescheid, Bußgeldbescheid, Gebührenbescheid, Abhilfebescheid, Feuerstättenbescheid, Leistungsübersicht oder Schriftliche Verwarnung mit Rechtsbehelfsbelehrung oder Aktenzeichen, festgesetzt"
   felder:
     - key: art
       erkennung: { art: auswahl, woerter: { jeOption: { Steuer: [Einkommensteuer, Einkommensteuerbescheid, Steuerbescheid], Grundsteuer: [Grundsteuerbescheid, Grundsteuermessbescheid, Grundsteuerwert, Grundsteuerwerte], Kfz-Steuer: [Kraftfahrzeugsteuer, Kfz-Steuerbescheid], Rente: [Rentenbescheid, Rentenanpassung, Altersrente], Pflege: [Pflegebedürftigkeit, Pflegegrad, Pflegegrades], Familienleistung: [Kindergeld, Elterngeld, Familienkasse], Gebühren: [Gebührenbescheid], Bußgeld: [Bußgeldbescheid, Verwarnungsgeld] } } }
@@ -155,9 +155,9 @@
   name: Ausweis
   mehrzahl: Ausweise
   beschreibung: Ausweise, die ablaufen – Personalausweis, Reisepass, Führerschein und mehr.
-  beschriftungen: { en: { erkennbarAn: "ID card, passport or driving licence: place of birth, nationality, valid until", name: "ID document", mehrzahl: "ID documents", beschreibung: "IDs that expire – identity card, passport, driving licence and more." } }
+  beschriftungen: { en: { erkennbarAn: "Identity card, passport, child passport, driving licence or residence permit: place of birth, nationality, valid until", name: "ID document", mehrzahl: "ID documents", beschreibung: "IDs that expire – identity card, passport, driving licence and more." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Ausweis, Reisepass oder Führerschein: Geburtsort, Staatsangehörigkeit, gültig bis"
+  erkennbarAn: "Ausweis, Personalausweis, Reisepass, Kinderreisepass, Führerschein oder Aufenthaltstitel: Geburtsort, Staatsangehörigkeit, gültig bis"
   felder:
     - key: art
       label: Art
@@ -196,9 +196,9 @@
   name: Urkunde
   mehrzahl: Urkunden
   beschreibung: Urkunden, die für immer gelten – Geburt, Heirat, Scheidung, Taufe, Namensänderung und mehr.
-  beschriftungen: { en: { erkennbarAn: "Certificate from the registry office with register number", name: "Certificate", mehrzahl: "Certificates", beschreibung: "Certificates that are valid for ever – birth, marriage, divorce, baptism, change of name and more." } }
+  beschriftungen: { en: { erkennbarAn: "Birth, marriage, death or baptism certificate, master craftsman's certificate or certified copy: registry office, register number", name: "Certificate", mehrzahl: "Certificates", beschreibung: "Certificates that are valid for ever – birth, marriage, divorce, baptism, change of name and more." } }
   titelVorlage: "{art} – {personen}"
-  erkennbarAn: "Urkunde vom Standesamt mit Registernummer"
+  erkennbarAn: "Urkunde, Geburtsurkunde, Eheurkunde, Sterbeurkunde, Taufurkunde, Meisterbrief, Erinnerung an die Konfirmation oder Beglaubigte Abschrift: Standesamt, Registernummer"
   felder:
     - key: art
       erkennung: { art: auswahl }
@@ -232,9 +232,9 @@
   name: Bescheinigung
   mehrzahl: Bescheinigungen
   beschreibung: Amtliche Nummern und Bescheinigungen – Steuer-ID, Meldebescheinigung, Rentenversicherungsnummer und mehr.
-  beschriftungen: { en: { erkennbarAn: "Certificate or registration certificate: surname, date of birth, address", name: "Official record", mehrzahl: "Official records", beschreibung: "Official numbers and certificates – tax ID, certificate of registration, pension insurance number and more." } }
+  beschriftungen: { en: { erkennbarAn: "Certificate of residence, school certificate, eye test certificate, craftsman's card or social security card: certifies, surname, date of birth", name: "Official record", mehrzahl: "Official records", beschreibung: "Official numbers and certificates – tax ID, certificate of registration, pension insurance number and more." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Bescheinigung oder Meldebescheinigung: Familienname, Geburtsdatum, Anschrift"
+  erkennbarAn: "Bescheinigung, Meldebescheinigung, Einfache Meldebescheinigung, Schulbescheinigung, Sehtestbescheinigung, Handwerkskarte oder Sozialversicherungsausweis: bescheinigt, Familienname, Geburtsdatum"
   felder:
     - key: art
       erkennung: { art: auswahl }

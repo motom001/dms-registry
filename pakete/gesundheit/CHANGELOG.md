@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.4
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Krankschreibung, Medikationsplan, Behandlungsplan und Impfbescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.6.3
 
 - **„Wichtige Befunde“ zeigt nur die wichtigen** (dms-registry #407): Die Bedingung der Ansicht passte nicht zum Feld „Wichtig“, deshalb standen dort alle Befunde. Ein Update berichtigt die Ansicht, solange du sie nicht selbst geändert hast.

@@ -49,9 +49,9 @@
   name: Nebenkostenabrechnung
   mehrzahl: Nebenkostenabrechnungen
   beschreibung: Die Betriebskostenabrechnung eines Jahres für eine Immobilie – mit Frist für den Versand an die Mieter.
-  beschriftungen: { en: { erkennbarAn: "Operating or service costs: billing period, advance payment, allocation", name: "Service charge statement", mehrzahl: "Service charge statements", beschreibung: "One year’s operating cost statement for a property – with the deadline for sending it to the tenants." } }
+  beschriftungen: { en: { erkennbarAn: "Service charge statement, ancillary cost statement, heating cost statement, meter reading slip or operating costs: billing period or reading date, advance payment or allocation", name: "Service charge statement", mehrzahl: "Service charge statements", beschreibung: "One year’s operating cost statement for a property – with the deadline for sending it to the tenants." } }
   titelVorlage: "Nebenkosten {jahr} – {mietobjekt}"
-  erkennbarAn: "Betriebskosten oder Nebenkosten: Abrechnungszeitraum, Vorauszahlung, Verteilung"
+  erkennbarAn: "Betriebskostenabrechnung, Nebenkostenabrechnung, Heizkostenabrechnung, Ablesebeleg oder Betriebskosten: Abrechnungszeitraum oder Stichtag, Vorauszahlung oder Verteilung"
   felder:
     - { key: mietobjekt, label: Immobilie, typ: referenz, ziel: "haus:immobilie", verweisart: zugehoerigkeit, pflicht: true, hilfe: Das Haus oder die Eigentumswohnung aus dem Paket Haus, beschriftungen: { en: { label: "Property", hilfe: "The building or owned flat from the House package" } }  }
     - { key: jahr, label: Abrechnungsjahr, typ: text, pflicht: true, muster: "[0-9]{4}", maxLen: 4, hilfe: "Vierstellig, z. B. 2025", beschriftungen: { en: { label: "Statement year", hilfe: "Four digits, e.g. 2025" } }  }

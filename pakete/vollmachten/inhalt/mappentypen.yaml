@@ -6,9 +6,9 @@
   name: Vollmacht
   mehrzahl: Vollmachten
   beschreibung: Eine Vollmacht – wer sie gegeben hat, wer bevollmächtigt ist, gegenüber wem und wie lange sie gilt.
-  beschriftungen: { en: { erkennbarAn: "Power of attorney: authorise, represent, signature", name: "Power of attorney", mehrzahl: "Powers of attorney", beschreibung: "A power of attorney – who granted it, who holds it, towards whom and for how long it applies." } }
+  beschriftungen: { en: { erkennbarAn: "Power of attorney, lasting power of attorney, general power of attorney, securities account power of attorney or declaration of consent: authorise or agree, represent", name: "Power of attorney", mehrzahl: "Powers of attorney", beschreibung: "A power of attorney – who granted it, who holds it, towards whom and for how long it applies." } }
   titelVorlage: "{art} – {vollmachtgeber}"
-  erkennbarAn: "Vollmacht: bevollmächtige, vertreten, Unterschrift"
+  erkennbarAn: "Vollmacht, Vorsorgevollmacht, Generalvollmacht, Depotvollmacht oder Einverständniserklärung: bevollmächtige oder einverstanden, vertreten"
   felder:
     - key: art
       label: Art

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.0.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Betriebskostenabrechnung, Heizkostenabrechnung und Ablesebeleg, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 3.0.0
 
 **Wichtig: Dieses Update baut um.** Ablago zeigt vorher, was wohin geht.

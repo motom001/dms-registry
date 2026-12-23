@@ -7,9 +7,9 @@
   name: Nachlass
   mehrzahl: Nachlässe
   beschreibung: Alles nach einem Todesfall – Nachlassgericht, Erben, Erbschein, Nachlassverzeichnis und Post von Banken und Versicherungen.
-  beschriftungen: { en: { erkennbarAn: "Estate matter, certificate of inheritance or opening of the will: probate court, deceased", name: "Estate", mehrzahl: "Estates", beschreibung: "Everything after a death – probate court, heirs, certificate of inheritance, list of assets and mail from banks and insurers." } }
+  beschriftungen: { en: { erkennbarAn: "Probate matter, certificate of inheritance, death or opening of a will: probate court, deceased", name: "Estate", mehrzahl: "Estates", beschreibung: "Everything after a death – probate court, heirs, certificate of inheritance, list of assets and mail from banks and insurers." } }
   titelVorlage: "Nachlass {person_verweis}"
-  erkennbarAn: "Nachlasssache, Erbschein oder Testamentseröffnung: Nachlassgericht, verstorben"
+  erkennbarAn: "Nachlasssache, Erbschein, Todesfall oder Testamentseröffnung: Nachlassgericht, verstorben"
   felder:
     - { key: person_verweis, label: Verstorbene Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person who died" } } }
     - { key: sterbedatum, label: Sterbedatum, typ: datum, max: heute, erkennung: { art: datum, woerter: { vor: [verstorben am, Sterbedatum, Todestag, Tag des Todes] } }, beschriftungen: { en: { label: "Date of death" } } }

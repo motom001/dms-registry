@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.10.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Kassenbon, Garantiekarte, Teilnahmebestätigung und Vorsorgebescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 5.10.0
 
 - **Standort an der Anschaffung** (dms-registry #412): In welcher Immobilie oder Wohnung das Gerät steht, etwa die Heizung oder die Klimaanlage. Die Wartungen dazu stehen unter Verknüpfungen.

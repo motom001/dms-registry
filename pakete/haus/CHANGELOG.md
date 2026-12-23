@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.12.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Grundbuch, Energieausweis, Flurkarte und Abnahmeprotokoll, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.12.0
 
 - **Eine Immobilie für alles** (dms-registry #412): Auch vermietete Häuser und Wohnungen sind Immobilien. Neu sind **Besitz** (Eigentum oder Miete), **Hausverwaltung**, **Aktenzeichen Grundsteuer** und **Anzahl Einheiten**. **Art** nennt jetzt das Gebäude (Einfamilienhaus, Wohnung …). Stand dort bisher „Eigentum“ oder „Miete“, bleibt es stehen, bis du es änderst; trag es am besten unter Besitz ein.

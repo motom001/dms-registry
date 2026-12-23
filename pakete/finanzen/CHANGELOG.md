@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.8.2
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Finanzstatus, Saldenbestätigung, Kontoeröffnung und geänderter Freistellungsauftrag, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 3.8.1
 
 - **Betrifft** zeigt auf Immobilien statt auf Mietobjekte (dms-registry #412).

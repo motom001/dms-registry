@@ -8,9 +8,9 @@
   name: Fahrzeug
   mehrzahl: Fahrzeuge
   beschreibung: Auto, Motorrad, Wohnmobil, Anhänger oder E-Bike.
-  beschriftungen: { en: { erkennbarAn: "Registration certificate or purchase contract for the vehicle: registration number, first registration", name: "Vehicle", mehrzahl: "Vehicles", beschreibung: "Car, motorbike, motorhome, trailer or e-bike." } }
+  beschriftungen: { en: { erkennbarAn: "Data sheet or vehicle data: registration number, first registration", name: "Vehicle", mehrzahl: "Vehicles", beschreibung: "Car, motorbike, motorhome, trailer or e-bike." } }
   titelVorlage: "{bezeichnung} – {kennzeichen}"
-  erkennbarAn: "Zulassungsbescheinigung oder Kaufvertrag zum Fahrzeug: Kennzeichen, Erstzulassung"
+  erkennbarAn: "Datenblatt oder Fahrzeugdaten zum Fahrzeug: Kennzeichen, Erstzulassung"
   felder:
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. „Familienauto“ oder „VW Golf“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Family car” or “VW Golf”" } }  }
     - key: art
@@ -98,9 +98,9 @@
   name: Hauptuntersuchung
   mehrzahl: Hauptuntersuchungen
   beschreibung: Prüfbericht der HU oder Sicherheitsprüfung – Ergebnis, Mängel, Nachprüfung und nächste HU.
-  beschriftungen: { en: { erkennbarAn: "Roadworthiness test report, gas system test or safety inspection report: registration number, defects, inspection sticker", name: "Main inspection", mehrzahl: "Main inspections", beschreibung: "Inspection report of the German main inspection (HU) – result, defects, re-inspection and next inspection." } }
+  beschriftungen: { en: { erkennbarAn: "Main inspection, inspection report, gas system check or safety check report: registration number, defects, inspection sticker", name: "Main inspection", mehrzahl: "Main inspections", beschreibung: "Inspection report of the German main inspection (HU) – result, defects, re-inspection and next inspection." } }
   titelVorlage: "HU {geprueft_am|datum:MM/JJJJ} – {fahrzeug|kurz:25} – {ergebnis}"
-  erkennbarAn: "Prüfbericht der Hauptuntersuchung, Gasanlagenprüfung oder Prüfprotokoll über eine Sicherheitsprüfung: Kennzeichen, Mängel, Prüfplakette"
+  erkennbarAn: "Hauptuntersuchung, Prüfbericht der Hauptuntersuchung, Untersuchungsbericht, Gasanlagenprüfung oder Prüfprotokoll über eine Sicherheitsprüfung: Kennzeichen, Mängel, Prüfplakette"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - { key: geprueft_am, label: Geprüft am, typ: datum, max: heute, erkennung: { art: datum }, beschriftungen: { en: { label: "Inspected on" } } }
@@ -171,9 +171,9 @@
   name: Gutachten / Abnahme
   mehrzahl: Gutachten / Abnahmen
   beschreibung: Gutachten, Abnahme, ABE oder Teilegutachten zu einem Fahrzeug – mit Eintragung in die Papiere.
-  beschriftungen: { en: { erkennbarAn: "Expert report or approval: vehicle, approval, test", name: "Expert report / acceptance", mehrzahl: "Expert reports / acceptances", beschreibung: "Expert report, acceptance test, part approval (ABE) or part report for a vehicle – with entry into the papers." } }
+  beschriftungen: { en: { erkennbarAn: "Expert report, parts report, general type approval, modification approval or vehicle approval form: vehicle, approval or inspection", name: "Expert report / acceptance", mehrzahl: "Expert reports / acceptances", beschreibung: "Expert report, acceptance test, part approval (ABE) or part report for a vehicle – with entry into the papers." } }
   titelVorlage: "{art|kurz:25} – {fahrzeug|kurz:25} – {gegenstand|kurz:25}"
-  erkennbarAn: "Gutachten oder Abnahme: Fahrzeug, Genehmigung, Prüfung"
+  erkennbarAn: "Gutachten, Teilegutachten, Allgemeine Betriebserlaubnis, Änderungsabnahme oder Fahrzeuggenehmigungsbogen: Fahrzeug, Genehmigung oder Prüfung"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - key: art
@@ -217,9 +217,9 @@
   name: Fahrzeugpapiere
   mehrzahl: Fahrzeugpapiere
   beschreibung: Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung (CoC) oder Abmeldebescheinigung – jede Ausgabe einzeln.
-  beschriftungen: { en: { erkennbarAn: "Registration certificate, certificate of conformity or deregistration certificate: vehicle, registration number, holder", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Registration certificate part I or II, certificate of conformity (CoC) or deregistration certificate – each issue separately." } }
+  beschriftungen: { en: { erkennbarAn: "Registration certificate, vehicle title, certificate of conformity or deregistration certificate: vehicle, registration number", name: "Vehicle papers", mehrzahl: "Vehicle papers", beschreibung: "Registration certificate part I or II, certificate of conformity (CoC) or deregistration certificate – each issue separately." } }
   titelVorlage: "{art|kurz:25} {datum|datum:MM/JJJJ} – {fahrzeug|kurz:25}"
-  erkennbarAn: "Zulassungsbescheinigung, Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung, Abmeldebescheinigung oder Bescheinigung über die Außerbetriebsetzung: Fahrzeug, Kennzeichen"
+  erkennbarAn: "Zulassungsbescheinigung, Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung, EG-Übereinstimmungsbescheinigung oder Bescheinigung über die Außerbetriebsetzung: Fahrzeug, Kennzeichen"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - key: art
@@ -275,9 +275,9 @@
   name: Rückruf
   mehrzahl: Rückrufe
   beschreibung: Rückrufaktion des Herstellers – vom Anschreiben bis zur Bestätigung der Werkstatt.
-  beschriftungen: { en: { erkennbarAn: "Recall: vehicle, workshop, appointment", name: "Recall", mehrzahl: "Recalls", beschreibung: "Manufacturer recall – from the letter to the workshop’s confirmation." } }
+  beschriftungen: { en: { erkennbarAn: "Recall or carrying out a recall: vehicle, garage", name: "Recall", mehrzahl: "Recalls", beschreibung: "Manufacturer recall – from the letter to the workshop’s confirmation." } }
   titelVorlage: "Rückruf {rueckrufcode} – {fahrzeug|kurz:25} – {status}"
-  erkennbarAn: "Rückrufaktion: Fahrzeug, Werkstatt, Termin"
+  erkennbarAn: "Rückruf, Rückrufaktion oder Durchführung einer Rückrufaktion: Fahrzeug, Werkstatt"
   felder:
     - { key: fahrzeug, label: Fahrzeug, typ: referenz, ziel: fahrzeug, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Vehicle" } } }
     - { key: rueckrufcode, label: Rückrufcode, typ: text, maxLen: 20, erkennung: {}, hilfe: "Code des Herstellers, meist sechs Zeichen", beschriftungen: { en: { label: "Recall code", hilfe: "Manufacturer’s code, usually six characters" } } }

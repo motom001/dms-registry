@@ -40,9 +40,9 @@
   name: Arbeitsmedizinische Vorsorge
   mehrzahl: Arbeitsmedizinische Vorsorgen
   beschreibung: Vorsorgebescheinigung nach der ArbMedVV – Datum, Anlass, Art und nächster Termin. Eine Mappe je Anlass; Befunde gehören ins Paket Gesundheit.
-  beschriftungen: { en: { erkennbarAn: "Occupational health check with the company doctor, reason", name: "Occupational health check", mehrzahl: "Occupational health checks", beschreibung: "Certificate of an occupational health check (German ArbMedVV) – date, reason, type and next appointment. One folder per reason; findings belong in the Health package." } }
+  beschriftungen: { en: { erkennbarAn: "Certificate of preventive check-up, occupational health care or medical certificate for the employer: company doctor, examination or check-up", name: "Occupational health check", mehrzahl: "Occupational health checks", beschreibung: "Certificate of an occupational health check (German ArbMedVV) – date, reason, type and next appointment. One folder per reason; findings belong in the Health package." } }
   titelVorlage: "{anlass} – {person_verweis} – {datum}"
-  erkennbarAn: "Arbeitsmedizinische Vorsorge beim Betriebsarzt, Anlass"
+  erkennbarAn: "Vorsorgebescheinigung, Arbeitsmedizinische Vorsorge oder Ärztliche Bescheinigung für den Arbeitgeber: Betriebsarzt, Untersuchung oder Vorsorge"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } } }
     - { key: arbeitsverhaeltnis, label: Arbeitsverhältnis, typ: referenz, ziel: arbeitsverhaeltnis, verweisart: bezug, hilfe: Die Vorsorge erscheint dort unter „Verknüpfungen“, beschriftungen: { en: { label: "Employment", hilfe: "The check then shows up there under “Links”" } } }
@@ -108,9 +108,9 @@
   name: Anschaffung
   mehrzahl: Anschaffungen
   beschreibung: Gekaufte Geräte und Möbel – mit Kassenbon, Garantie und Seriennummer.
-  beschriftungen: { en: { erkennbarAn: "Device with purchase date, warranty, repair or serial number", name: "Purchase", mehrzahl: "Purchases", beschreibung: "Appliances and furniture you bought – with receipt, warranty and serial number." } }
+  beschriftungen: { en: { erkennbarAn: "Till receipt, warranty, warranty card or proof of purchase: device or item, date of purchase or total, serial number or warranty", name: "Purchase", mehrzahl: "Purchases", beschreibung: "Appliances and furniture you bought – with receipt, warranty and serial number." } }
   titelVorlage: "{gegenstand} – {kaufdatum|datum:MM/JJJJ}"
-  erkennbarAn: "Gerät mit Kaufdatum, Garantie, Reparatur oder Seriennummer"
+  erkennbarAn: "Kassenbon, Kassenbeleg, Garantie, Garantiekarte oder Kaufbeleg: Gerät oder Artikel, Kaufdatum oder Summe, Seriennummer oder Garantie"
   felder:
     - { key: gegenstand, label: Gegenstand, typ: text, pflicht: true, maxLen: 120, beschriftungen: { en: { label: "Item" } }  }
     - { key: haendler, label: Händler, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Retailer" } }  }
@@ -145,9 +145,9 @@
   name: Bildung
   mehrzahl: Bildungswege
   beschreibung: Schule, Ausbildung, Studium und Kurse – mit Zeugnissen und Bescheinigungen.
-  beschriftungen: { en: { erkennbarAn: "Report with school year and class, qualification or participation", name: "Education", mehrzahl: "Education records", beschreibung: "School, apprenticeship, university and courses – with certificates and confirmations." } }
+  beschriftungen: { en: { erkennbarAn: "School report, confirmation of attendance, certificate or leaving certificate: school year or course or training, qualification or attended", name: "Education", mehrzahl: "Education records", beschreibung: "School, apprenticeship, university and courses – with certificates and confirmations." } }
   titelVorlage: "{art} – {person_verweis} – {einrichtung}"
-  erkennbarAn: "Zeugnis mit Schuljahr und Klasse, Abschluss oder Teilnahme"
+  erkennbarAn: "Zeugnis, Teilnahmebestätigung, Teilnahmebescheinigung, Zertifikat oder Abschlusszeugnis: Schuljahr oder Kurs oder Fortbildung, Abschluss oder teilgenommen"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
     - key: art
