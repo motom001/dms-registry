@@ -41,6 +41,7 @@ from markdown.extensions.toc import TocExtension
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from herausgeber import vom_projekt  # noqa: E402
 from vorlagen import lies_kategorien, option as vorlagen_option, symbol_svg  # noqa: E402
 import taetigkeiten  # noqa: E402
 import zusammenhang  # noqa: E402
@@ -158,6 +159,7 @@ TEXTE = {
         'mit_rundgang': 'mit Rundgang',
         'kachel_maschinell': 'maschinell übersetzt',
         'kachel_verwaist': 'verwaist',
+        'kachel_fremd': 'von {wer}',
         'kachel_tests_rot': 'Tests rot',
         'keine': 'Kein Paket gefunden.',
         'kategorie': 'Kategorie',
@@ -211,6 +213,7 @@ TEXTE = {
         'mit_rundgang': 'with a tour',
         'kachel_maschinell': 'machine-translated',
         'kachel_verwaist': 'orphaned',
+        'kachel_fremd': 'by {wer}',
         'kachel_tests_rot': 'tests failing',
         'keine': 'No package found.',
         'kategorie': 'Category',
@@ -383,6 +386,9 @@ def kachel(p: dict, sprache: str = 'de', vor: str | None = None) -> str:
         marken.append(TEXTE[sprache]['kachel_verwaist'])
     if pl.get('tests') == 'rot':
         marken.append(TEXTE[sprache]['kachel_tests_rot'])
+    # Nicht vom Ablago-Projekt (#421): schon in der Übersicht erkennbar.
+    if p.get('herausgeber') and not vom_projekt(p['herausgeber']):
+        marken.append(TEXTE[sprache]['kachel_fremd'].format(wer=p['herausgeber']))
     unter = f'\n        <span class="unter">{" · ".join(e(x) for x in marken)}</span>' if marken else ''
     netz = netz_art(p['id'])
     kats = p.get('kategorien') or []
@@ -564,7 +570,27 @@ RECHTE_BESTAETIGEN = ('<p class="leise klein">Diese Rechte zeigt Ablago vor der 
                       'Bei einem Update fragt Ablago nur, wenn sich die Rechte ändern.</p>')
 
 
-def rechte_text(code: dict, typen: dict | None = None) -> str:
+KOSTEN = {'kostenlos': 'kostenlos', 'freikontingent': 'bis zu einer Grenze kostenlos', 'einmalig': 'einmalige Kosten',
+          'abo': 'laufende Kosten (Abo)', 'nutzung': 'Kosten je Nutzung'}
+
+
+def dienst_text(d: dict) -> str:
+    """Anbieter und Kosten des Dienstes hinter der festen Adresse (#420) – dieselben Angaben wie in der Vorschau in Ablago."""
+    text = (d.get('kostenText') or {}).get('de')
+    zeilen = [f'Anbieter: {e(d["anbieter"])}, Sitz: {e(d["ort"])}',
+              f'Kosten: {e(", ".join(KOSTEN[k] for k in d["kosten"]))}' + (f' – {e(text)}' if text else ''),
+              ' · '.join(f'<a href="{e(d[k])}" rel="noopener noreferrer">{name}</a>' for k, name in
+                         (('preise', 'Preise des Anbieters'), ('datenschutz', 'Datenschutzerklärung des Anbieters')) if d.get(k))]
+    return 'Dienst im Internet (Angaben des Paketautors):<ul>' + ''.join(f'<li>{z}</li>' for z in zeilen) + '</ul>'
+
+
+def herausgeber_text(wer: str) -> str:
+    """Herausgeber auf der Paketseite: Ablago-Projekt oder jemand anderes (#421)."""
+    return ('das Ablago-Projekt, geprüft über den signierten Katalog' if vom_projekt(wer) else
+            'nicht das Ablago-Projekt; wir haben das Paket vor der Aufnahme nach den Regeln des Katalogs geprüft')
+
+
+def rechte_text(code: dict, typen: dict | None = None, dienst: dict | None = None) -> str:
     """Rechte und Netzwerkzugriff eines Pakets mit Code – so formuliert wie die Vorschau in Ablago (#449)."""
     typen = typen or {}
 
@@ -597,6 +623,8 @@ def rechte_text(code: dict, typen: dict | None = None) -> str:
     a = adressen(code)
     zeilen.append(netz_text(code.get('netz') or [], a)
                   + (hilfe('dienst-adresse', 'Dienst-Adresse') if a else hilfe('recht-netzwerk-und-internet', 'Zugriff auf Netzwerk und Internet')))
+    if dienst:
+        zeilen.append(dienst_text(dienst))
     ereignisse = code.get('ereignisse') or []
     if ereignisse:
         unter = ''.join(
@@ -1356,7 +1384,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         mitkommt = ('<p>Dieses Paket legt <strong>nichts</strong> in deiner Ablage an – keine Mappentypen, keine Ansichten, '
                     'keine Beispielmappen. Es bringt nur eine Funktion mit (siehe „Was das Paket darf“).</p>')
         kurz_mit = 'legt nichts in der Ablage an'
-    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}) + RECHTE_BESTAETIGEN \
+    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}, m.get('dienst')) + RECHTE_BESTAETIGEN \
         if vorhanden and m.get('code') \
         else '<p>Kein Code: Das Paket bringt nur Texte – kein HTML, keine Programme.</p>' if sp \
         else '<p>Kein Code: Das Paket bringt nur Vorlagen für Ablago mit (siehe „Was mitkommt“).</p>'
@@ -1364,6 +1392,8 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         kurz_recht = 'nur Texte, kein Code'
     elif m.get('code'):
         kurz_recht = 'mit Zugriff auf Netzwerk/Internet' if ((m['code'].get('netz') or []) or adressen(m['code'])) else 'kein Zugriff auf Netzwerk und Internet'
+        if m.get('dienst'):
+            kurz_recht += ' · Dienst kostenlos' if m['dienst']['kosten'] == ['kostenlos'] else ' · Dienst kann etwas kosten'
     else:
         kurz_recht = 'nur Konfiguration, kein Code'
     abh = ', '.join(f'<a href="../{e(k)}/">{e(k)}</a> {e(b)}' for k, b in v['abhaengigkeiten'].items()) or 'keine'
@@ -1372,7 +1402,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         f'<td><a href="{e(x["archiv"] if "://" in x["archiv"] else "../../" + x["archiv"])}">Archiv</a></td><td><button type="button" class="textknopf" data-installieren="{e(p["id"])}@{e(x["version"])}">installieren</button></td></tr>'
         for x in p['versionen'])
     technik = (f'<dl class="eckdaten"><dt>Version</dt><dd>{e(v["version"])} vom {datum(v["veroeffentlicht"])}</dd>'
-               + (f'<dt>Herausgeber</dt><dd>{e(p["herausgeber"])} <span class="leise">– das Ablago-Projekt, geprüft über den signierten Katalog</span></dd>' if p.get('herausgeber') else '')
+               + (f'<dt>Herausgeber</dt><dd>{e(p["herausgeber"])} <span class="leise">– {herausgeber_text(p["herausgeber"])}</span></dd>' if p.get('herausgeber') else '')
                + f'<dt>Lizenz</dt><dd>{e(p["lizenz"])}</dd><dt>Nötige Ablago-Version</dt><dd>{e(v["dms"])}</dd>'
                + (f'<dt>Prüfung</dt><dd>{pruefung_text(p)}</dd>' if pruefung_text(p) else '')
                + (f'<dt>Downloads</dt><dd>{downloads_text(p.get("downloads"))} <span class="leise">– Downloads aller Versionen laut GitHub, nicht Installationen; Updates und Tests zählen mit</span></dd>' if downloads_text(p.get('downloads')) else '')

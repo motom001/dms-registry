@@ -7,5 +7,6 @@ Closes #
 - [ ] `python3 werkzeuge/pruefen.py pakete/<id>` läuft durch · passes
 - [ ] Version in `manifest.yaml` erhöht, Eintrag in `CHANGELOG.md` · version in `manifest.yaml` increased, entry in `CHANGELOG.md`
 - [ ] Rechte und Netzadressen so knapp wie möglich, im README erklärt · permissions and network addresses as narrow as possible, explained in the README
+- [ ] Eigener Herausgeber; bei einem Dienst im Internet Anbieter und Kosten unter `dienst` · own publisher; for a service on the internet provider and costs under `dienst`
 - [ ] Commits mit `Signed-off-by` (`git commit -s`) · commits with `Signed-off-by` (`git commit -s`)
 - [ ] Pfleger in `.github/CODEOWNERS` · package maintainer in `.github/CODEOWNERS`

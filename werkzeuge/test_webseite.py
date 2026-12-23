@@ -455,6 +455,22 @@ class WerMachtDas(unittest.TestCase):
         self.assertIn('Dafür gibt es noch kein Paket.', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'de', ''))
         self.assertIn('There is no package', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'en', ''))
 
+    def test_anbieter_und_kosten(self):
+        d = {'anbieter': 'Beispiel <GmbH>', 'ort': 'Deutschland', 'kosten': ['freikontingent', 'abo'], 'kostenText': {'de': '5 € im Monat', 'en': 'x'},
+             'preise': 'https://example.org/preise', 'datenschutz': 'https://example.org/datenschutz'}
+        h = w.rechte_text({'netz': ['https://api.example.org']}, {}, d)
+        for x in ('Beispiel &lt;GmbH&gt;, Sitz: Deutschland', 'laufende Kosten (Abo) – 5 € im Monat', 'href="https://example.org/preise"', 'Datenschutzerklärung'):
+            self.assertIn(x, h)
+        self.assertNotIn('Anbieter:', w.rechte_text({'netz': []}))
+
+    def test_fremder_herausgeber(self):
+        self.assertIn('nicht das Ablago-Projekt', w.herausgeber_text('org.example'))
+        self.assertNotIn('nicht', w.herausgeber_text('app.ablago'))
+        p = {**self.pakete[0], 'herausgeber': 'org.example'}
+        self.assertIn('von org.example', w.kachel(p))
+        self.assertIn('by org.example', w.kachel(p, 'en'))
+        self.assertNotIn('app.ablago', w.kachel(self.pakete[0]))
+
     def test_dienst_im_netz(self):
         p = {'id': 'x', 'name': 'X', 'beschreibung': 'Y'}
         m = {'code': {'rechte': {'schnittstellen': ['dms:antworten']}}}

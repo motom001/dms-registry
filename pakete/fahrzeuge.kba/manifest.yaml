@@ -3,7 +3,7 @@ schema: 1
 id: fahrzeuge.kba
 name: Fahrzeuge – Abruf beim KBA
 herausgeber: app.ablago
-version: 1.2.1
+version: 1.2.2
 beschreibung: 'Holt auf Knopfdruck Daten beim Kraftfahrt-Bundesamt: den Digitalen Untersuchungsbericht zur Hauptuntersuchung (mit dem Link aus dem QR-Code, schon beim Zuordnen neuer Post) und den elektronischen CoC zur Fahrzeug-Identnummer. Nur leere Felder werden gefüllt.'
 autor:
   name: Thomas Meissner
@@ -30,6 +30,12 @@ kurzanleitung:
 abhaengigkeiten:
   fahrzeuge: ">=2.10.0"
 ergaenzt: { paket: fahrzeuge, gruppe: Weitere Funktionen }
+# Dienst hinter den Adressen in code.netz (dms-registry #420). Beide Abrufe gehen ohne Konto und ohne Bezahlung.
+dienst:
+  anbieter: Kraftfahrt-Bundesamt
+  ort: Deutschland
+  kosten: [kostenlos]
+  datenschutz: https://www.kba.de/DE/Service/Hinweise/Datenschutz/datenschutz_node.html
 inhalt: {}
 mappenaktionen:
   - schluessel: dub_abrufen

@@ -3242,6 +3242,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     if erg_paket and erg_paket == m.get('id'):
         fehler.append('manifest.yaml: ein Paket ergänzt nicht sich selbst')
     fehler += kennungen_pruefung(ordner, m, erg_paket, basis, vorlage)
+    fehler += dienst_ohne_netz(m)
 
     # Lizenztext passt grob zur Kennung.
     lizenz = (ordner / 'LICENSE').read_text(encoding='utf-8', errors='replace') if (ordner / 'LICENSE').exists() else ''
@@ -3586,7 +3587,7 @@ def lange_schluessel(ordner: Path, m: dict) -> list[str]:
 
 def kennungen_pruefung(ordner: Path, m: dict, erg_paket: str | None, basis: str | None, vorlage: bool) -> list[str]:
     """Registry #173 nach motom001/dms#1084: Id mit Punkt nur als Ergänzung des Pakets vor dem Punkt, ersetzt, längere
-    Ids und Schlüssel erst ab Ablago 0.229.0, Herausgeber app.ablago für jede neue Version."""
+    Ids und Schlüssel erst ab Ablago 0.229.0; für jede neue Version Herausgeber (#421) und Anbieter des Dienstes (#420)."""
     fehler: list[str] = []
     pid = str(m.get('id', ''))
     neu = kennungen_neu(m)
@@ -3606,11 +3607,43 @@ def kennungen_pruefung(ordner: Path, m: dict, erg_paket: str | None, basis: str 
             fehler.append('manifest.yaml: ersetzt (Umzug auf eine neue Id) kennt Ablago erst ab 0.229.0 – bitte dms: ">=0.229.0" angeben')
     if not neu:
         fehler += [f'{x} ist länger als 40 Zeichen – erst ab Ablago 0.229.0 erlaubt (dms: ">=0.229.0")' for x in lange_schluessel(ordner, m)]
-    # Herausgeber (Sicherheit, #1084): Pflicht für jede neue Version; ältere Versionen gelten im offiziellen Katalog
-    # ohnehin als app.ablago. Die Form (genau app.ablago) prüft das Schema.
-    if not vorlage and 'herausgeber' not in m and basis and neue_version(ordner, m, basis):
-        fehler.append(f'manifest.yaml: herausgeber: {HERAUSGEBER} fehlt – Pflicht für jede neue Version (Registry #173)')
+    if not vorlage and basis and neue_version(ordner, m, basis):
+        # Herausgeber (Sicherheit, #1084, #421): Pflicht für jede neue Version; ältere ohne ihn gelten im offiziellen
+        # Katalog als app.ablago. Die Form prüft das Schema, wer ihn nutzen darf herausgeber.py.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import herausgeber  # erst hier: pruefen.py läuft auch allein
+        if grund := herausgeber.fehler(m):
+            fehler.append(f'manifest.yaml: {grund}')
+        fehler += dienst_fehlt(m)
     return fehler
+
+
+def hat_festes_netz(m: dict) -> bool:
+    code = m.get('code')
+    return isinstance(code, dict) and bool(code.get('netz'))
+
+
+def dienst_fehlt(m: dict) -> list[str]:
+    """Feste Adresse im Internet nur mit Anbieter und Kosten (Registry #420). Trägt der Administrator die Adresse selbst
+    ein, steht der Anbieter nicht vorher fest – dann ist die Angabe freiwillig. Die Form prüft das Schema."""
+    if not hat_festes_netz(m) or m.get('dienst'):
+        return []
+    return ['manifest.yaml: dienst fehlt – wer eine feste Adresse im Internet nutzt (code.netz), nennt Anbieter, Kosten und '
+            'Datenschutzerklärung des Dienstes (REGELN.md, „Dienste im Internet“, Registry #420)']
+
+
+def dienst_ohne_netz(m: dict) -> list[str]:
+    """dienst beschreibt einen Dienst im Internet – ohne Netzzugriff wäre die Angabe falsch."""
+    if 'dienst' not in m:
+        return []
+    code = m.get('code') if isinstance(m.get('code'), dict) else {}
+    je_benutzer = code.get('benutzereinstellungen') if isinstance(code.get('benutzereinstellungen'), dict) else {}
+    adresse = any(isinstance(f, dict) and f.get('typ') == 'adresse'
+                  for b in [*(code.get('einstellungen') or []), *(je_benutzer.get('einstellungen') or [])] if isinstance(b, dict)
+                  for f in b.get('felder') or [])
+    if hat_festes_netz(m) or adresse:
+        return []
+    return ['manifest.yaml: dienst nur bei Paketen, die auf Netzwerk oder Internet zugreifen (code.netz oder eine Dienst-Adresse)']
 
 
 def neue_version(ordner: Path, m: dict, basis: str) -> bool:
@@ -3705,7 +3738,7 @@ def id_pruefung(ordner: list[Path], basis: str | None, ids_text: str | None = No
         elif pid in alt and not gab_es(pid):
             fehler.append(f'{pid}: diese Id war schon vergeben (werkzeuge/ids.txt) – ein neues Paket braucht eine eigene, auch wenn das alte zurückgezogen ist')
         # Umzug (#1084): Die alte Id gab es (ids.txt) und hat keinen Paketordner mehr; das Hauptpaket einer Id mit Punkt
-        # gibt es in der Registry (gleicher Herausgeber: hier immer app.ablago).
+        # gibt es in der Registry und hat denselben Herausgeber (#421) – sonst lehnt Ablago die Ergänzung ab.
         try:
             m = yaml.safe_load((o / 'manifest.yaml').read_text(encoding='utf-8')) or {}
         except Exception:  # noqa: BLE001
@@ -3717,6 +3750,12 @@ def id_pruefung(ordner: list[Path], basis: str | None, ids_text: str | None = No
                 fehler.append(f'{pid}: ersetzt „{x}“, den Ordner pakete/{x} gibt es aber noch – beim Umzug zieht der Ordner mit')
         if '.' in pid and not (o.parent / pid.split('.', 1)[0] / 'manifest.yaml').exists():
             fehler.append(f'{pid}: das Hauptpaket „{pid.split(".", 1)[0]}“ gibt es in der Registry nicht')
+        elif '.' in pid:
+            haupt = yaml.safe_load((o.parent / pid.split('.', 1)[0] / 'manifest.yaml').read_text(encoding='utf-8')) or {}
+            von, soll = (x.get('herausgeber') or HERAUSGEBER for x in (m, haupt))
+            if von != soll:
+                fehler.append(f'{pid}: Ergänzungen mit Punkt in der Id kommen vom Herausgeber des Hauptpakets ({soll}), nicht von {von} – '
+                              'nimm eine eigene Id ohne Punkt und ergaenzt (Registry #421)')
     return fehler
 
 
