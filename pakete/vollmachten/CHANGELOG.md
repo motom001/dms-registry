@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.3
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Vorsorgevollmacht, Generalvollmacht und Einverständniserklärung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.1.2
 
 - **Mietobjekte sind Immobilien** (dms-registry #412): Die Auswahl nennt sie nicht mehr doppelt.

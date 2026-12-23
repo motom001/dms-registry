@@ -7,9 +7,9 @@
   name: Verfügung
   mehrzahl: Verfügungen
   beschreibung: Patientenverfügung, Betreuungsverfügung, Testament oder Erbvertrag – mit Form, Ort des Originals und wer davon weiß.
-  beschriftungen: { en: { erkennbarAn: "Directive or will: decide, wishes, heirs", name: "Directive", mehrzahl: "Directives", beschreibung: "Living will, care directive, will or contract of inheritance – with its form, where the original is and who knows about it." } }
+  beschriftungen: { en: { erkennbarAn: "Living will, care directive, funeral wishes, will, directive or deposit slip: decide, will or wish or heirs", name: "Directive", mehrzahl: "Directives", beschreibung: "Living will, care directive, will or contract of inheritance – with its form, where the original is and who knows about it." } }
   titelVorlage: "{art} – {fuer}"
-  erkennbarAn: "Verfügung, Testament: verfüge, Wille, Erben"
+  erkennbarAn: "Patientenverfügung, Betreuungsverfügung, Bestattungsverfügung, Testament, Verfügung oder Hinterlegungsschein: verfüge, Wille oder Wunsch oder Erben"
   felder:
     - key: art
       label: Art

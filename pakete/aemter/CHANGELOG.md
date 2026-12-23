@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.2
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Meldebescheinigung, Meisterbrief, Bauantrag, Feuerstättenbescheid und weitere Ämterpost, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.7.1
 
 - **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.

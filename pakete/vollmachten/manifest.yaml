@@ -3,7 +3,7 @@ schema: 1
 id: vollmachten
 name: Vollmachten
 herausgeber: app.ablago
-version: 1.1.2
+version: 1.1.3
 beschreibung: 'Vollmachten im Haushalt an einem Ort: wer wen bevollmächtigt hat, gegenüber wem, wie lange und wo das Original liegt – von der Vorsorgevollmacht bis zur Postvollmacht.'
 autor:
   name: Thomas Meissner

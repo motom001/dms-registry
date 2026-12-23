@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.3
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Patientenverfügung, Betreuungsverfügung und Hinterlegungsschein, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.1.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

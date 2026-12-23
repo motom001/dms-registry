@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.17.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Versicherungsschein, Rahmenvertrag und Kündigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
 ## 1.17.0
 
 - **Verträge gehören zu einem Projekt** (dms-registry #414): „Gehört zu“ bietet auch die Projekte aus dem Paket „Rechnungen und Bestellungen“ an, z. B. den Bauvertrag zur neuen Heizung.

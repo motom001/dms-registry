@@ -6,9 +6,9 @@
   name: Immobilie
   mehrzahl: Immobilien
   beschreibung: Haus, Wohnung, Ferienwohnung, Garage oder Grundstück – selbst genutzt, gemietet oder vermietet.
-  beschriftungen: { en: { erkennbarAn: "Land register extract, declaration of division, budget plan, service charge or owners’ meeting: plot, year built, living space", name: "Property", mehrzahl: "Properties", beschreibung: "House, flat, holiday flat, garage or plot – used by you, rented or let." } }
+  beschriftungen: { en: { erkennbarAn: "Land register extract, energy certificate, cadastral map, living space calculation, declaration of division, budget or service charge statement: plot, living space or parcel", name: "Property", mehrzahl: "Properties", beschreibung: "House, flat, holiday flat, garage or plot – used by you, rented or let." } }
   titelVorlage: "{bezeichnung}"
-  erkennbarAn: "Grundbuchauszug, Teilungserklärung, Wirtschaftsplan, Hausgeldabrechnung oder Eigentümerversammlung: Grundstück, Baujahr, Wohnfläche"
+  erkennbarAn: "Grundbuch, Grundbuchauszug, Energieausweis, Flurkarte, Liegenschaftskataster, Wohnflächenberechnung, Teilungserklärung, Wirtschaftsplan oder Hausgeldabrechnung: Grundstück, Wohnfläche oder Flurstück"
   felder:
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, eindeutig: true, maxLen: 120, hilfe: "z. B. „Einfamilienhaus Musterweg 1“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Detached house Musterweg 1”" } }  }
     # Ab 1.12.0 (dms-registry #412): Art nennt das Gebäude, „Besitz“, ob es euch gehört oder ihr mietet. Bis dahin stand
@@ -63,9 +63,9 @@
   name: Wartung
   mehrzahl: Wartungen
   beschreibung: Regelmäßige Wartung oder Prüfung – Heizung, Klimaanlage, Schornstein, Rauchmelder, Photovoltaik und mehr.
-  beschriftungen: { en: { erkennbarAn: "Maintenance, maintenance record, inspection record or commissioning report: system, findings, next inspection", name: "Maintenance", mehrzahl: "Maintenance tasks", beschreibung: "Regular maintenance or inspection – heating, air conditioning, chimney, smoke alarms, solar panels and more." } }
+  beschriftungen: { en: { erkennbarAn: "Maintenance report, proof of maintenance, inspection report, commissioning report, acceptance report or certificate of work: system, findings, next inspection", name: "Maintenance", mehrzahl: "Maintenance tasks", beschreibung: "Regular maintenance or inspection – heating, air conditioning, chimney, smoke alarms, solar panels and more." } }
   titelVorlage: "{gegenstand} – {immobilie}"
-  erkennbarAn: "Wartung, Wartungsprotokoll, Wartungsnachweis, Prüfprotokoll, Inbetriebnahmeprotokoll oder Bescheinigung über Arbeiten: Anlage, Befund, nächste Prüfung"
+  erkennbarAn: "Wartungsprotokoll, Wartungsnachweis, Prüfprotokoll, Inbetriebnahmeprotokoll, Abnahmeprotokoll oder Bescheinigung über Arbeiten: Anlage, Befund, nächste Prüfung"
   felder:
     - { key: immobilie, label: Immobilie, typ: referenz, ziel: immobilie, zielOptional: ["vermietung:wohnung"], verweisart: zugehoerigkeit, hilfe: "Das Haus – oder die einzelne Wohnung, wenn du vermietest", beschriftungen: { en: { label: "Property", hilfe: "The building – or the single unit if you let it" } }  }
     - key: gegenstand
