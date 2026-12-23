@@ -6,8 +6,8 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 
 | Mappentyp | wofür | wichtige Felder | Frist |
 | --- | --- | --- | --- |
-| Immobilie | Haus, Wohnung, Ferienwohnung, Garage, Grundstück | Bezeichnung (eindeutig), Art (Eigentum, Miete …), Anschrift, Baujahr, Wohnfläche, Grundstücksgröße, Eigentümer/Vermieter (Person oder Organisation) | – |
-| Wartung | Heizung, Schornstein, Rauchmelder, Dach, Lüftung, Photovoltaik, Aufzug | Immobilie, Gegenstand, Fachbetrieb, Wartungsvertrag, zuletzt am, Turnus (Monate), Notiz | **Nächste fällig** (30 Tage vorher) |
+| Immobilie | Haus, Wohnung, Ferienwohnung, Garage, Grundstück | Bezeichnung (eindeutig), Art, Besitz (Eigentum oder Miete), Anschrift, Baujahr, Wohnfläche, Grundstücksgröße, Eigentümer/Vermieter (Person oder Organisation); bei Eigentum Hausverwaltung und Aktenzeichen Grundsteuer | – |
+| Wartung | Heizung, Klimaanlage, Schornstein, Rauchmelder, Dach, Lüftung, Photovoltaik, Aufzug | Immobilie, Gegenstand, Gerät, Fachbetrieb, Wartungsvertrag, zuletzt am, Turnus (Monate), Notiz | **Nächste fällig** (30 Tage vorher) |
 | Zählerstand | eine Ablesung | Immobilie, Zählerart (Strom, Gas, Wasser, Wärme, Einspeisung), Zählernummer, abgelesen am, Stand, Einheit | – |
 
 **Register:** Die **Immobilie** zeigt unter *Wartungen* und *Zählerstände* alle Mappen, die auf sie verweisen; dazu *Dokumente*, *Verknüpfungen* und *Historie*. Wartung und Zählerstand gehören zu ihrer Immobilie.
@@ -15,6 +15,8 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 **Verweise:**
 
 - **Eigentümer/Vermieter (Person)** verweist auf eine oder mehrere **Personen** aus dem Paket Basis (z. B. ihr beide), **Eigentümer/Vermieter (Organisation)** auf eine **Organisation** (Gesellschaft, Erbengemeinschaft, Hausverwaltung).
+- **Immobilie** an Wartung und Zählerstand darf auch eine **Wohnung** aus dem Paket Vermietung sein.
+- **Gerät** ist eine **Anschaffung** aus dem Paket Haushalt, wenn es installiert ist – etwa die Heizung mit Seriennummer und Garantie.
 - **Fachbetrieb** ist eine **Organisation** aus dem Paket Basis.
 - **Wartungsvertrag** ist ein **Vertrag** aus dem Paket Verträge (Vertragsart z. B. „Sonstiges“).
 - **Verbleib Originaldokumente** zeigt auf einen **Ablageort** aus dem Paket Basis – wo Grundbuchauszug, Kauf- oder Mietvertrag liegen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.8.1
+
+- **Betrifft** zeigt auf Immobilien statt auf Mietobjekte (dms-registry #412).
+
 ## 3.8.0
 
 - **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt die Lohnsteuerbescheinigung als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.

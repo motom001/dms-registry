@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.1
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.
+
 ## 1.7.0
 
 - **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt Rentenbescheid, Rentenanpassung, Einkommensteuer-, Grundsteuer- und Kfz-Steuerbescheid, Kindergeld, Pflegegrad, Rundfunkbeitrag und die Meldebescheinigung zur Sozialversicherung als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.

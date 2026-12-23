@@ -1,69 +1,21 @@
 # Mappentypen des Pakets Vermietung. Schema: schema/inhalt.schema.json
 # Ablago legt sie als vermietung:<schluessel> an; angezeigt wird der Name.
 # Ab 2.0.0 (dms-registry #163): Mietverträge sind Verträge aus dem Paket Verträge (Vertragsart Miete, „Betrifft“ = Wohnung),
-# Ausgaben sind Rechnungen aus dem Paket Rechnungen („Betrifft“ = Mietobjekt oder Wohnung). Den Umzug bestehender Mappen
+# Ausgaben sind Rechnungen aus dem Paket Rechnungen („Betrifft“ = Immobilie oder Wohnung). Den Umzug bestehender Mappen
 # machen diese Pakete.
 # Mieter sind Personen (basis:person), Firmen Organisationen (basis:organisation),
-# das Haus selbst darf zusätzlich eine Immobilie aus dem Paket Haus sein (Wartungen, Zählerstände).
-
-- schluessel: mietobjekt
-  name: Mietobjekt
-  mehrzahl: Mietobjekte
-  beschreibung: Ein vermietetes Haus oder eine vermietete Eigentumswohnung – mit allen Wohnungen, Abrechnungen und Ausgaben.
-  beschriftungen: { en: { erkennbarAn: "Service charge, declaration of division, budget plan, owners' meeting", name: "Rental property", mehrzahl: "Rental properties", beschreibung: "A house or owned flat you let – with all units, statements and expenses." } }
-  titelVorlage: "{bezeichnung}"
-  erkennbarAn: "Hausgeld, Teilungserklärung, Wirtschaftsplan, Eigentümerversammlung"
-  felder:
-    - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, eindeutig: true, maxLen: 120, hilfe: "z. B. „Mehrfamilienhaus Lindenstraße 4“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Apartment building Lindenstraße 4”" } }  }
-    - key: art
-      label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Mehrfamilienhaus": "Apartment building", "Einfamilienhaus": "Detached house", "Eigentumswohnung": "Owned flat", "Gewerbe": "Commercial", "Garage/Stellplatz": "Garage/parking space", "Sonstiges": "Other" } } }
-      typ: auswahl
-      optionen: [Mehrfamilienhaus, Einfamilienhaus, Eigentumswohnung, Gewerbe, Garage/Stellplatz, Sonstiges]
-    - { key: strasse, label: Straße, typ: text, maxLen: 120, beschriftungen: { en: { label: "Street" } }  }
-    - { key: hausnummer, label: Hausnummer, typ: text, maxLen: 10, beschriftungen: { en: { label: "House number" } }  }
-    # Ab 1.1.0 (DMS 0.121): PLZ mit Format, dazu das Land.
-    - { key: plz, label: PLZ, typ: text, maxLen: 10, format: plz, landFeld: land, beschriftungen: { en: { label: "Postcode" } }  }
-    - { key: ort, label: Ort, typ: text, maxLen: 80, beschriftungen: { en: { label: "Town" } }  }
-    - { key: land, label: Land, typ: text, maxLen: 60, standard: Deutschland, beschriftungen: { en: { label: "Country" } }  }
-    - { key: baujahr, label: Baujahr, typ: text, maxLen: 4, muster: "[0-9]{4}", hilfe: "Vierstellig, z. B. 1965", beschriftungen: { en: { label: "Year built", hilfe: "Four digits, e.g. 1965" } }  }
-    - { key: einheiten, label: Anzahl Einheiten, typ: zahl, min: 1, nachkomma: 0, beschriftungen: { en: { label: "Number of units" } }  }
-    - { key: immobilie, label: Immobilie (Paket Haus), typ: referenz, ziel: "haus:immobilie", verweisart: bezug, hilfe: Falls du Wartungen und Zählerstände des Hauses im Paket Haus führst, beschriftungen: { en: { label: "Property (House package)", hilfe: "If you keep the building’s maintenance and meter readings in the House package" } }  }
-    - { key: verwalter, label: Hausverwaltung, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: Bei Eigentumswohnungen die WEG-Verwaltung, beschriftungen: { en: { label: "Property management", hilfe: "For owned flats, the owners’ association management" } }  }
-    # Für die Erkennung (DMS 0.113): Post mit diesem Aktenzeichen gehört zu diesem Mietobjekt.
-    - { key: grundsteuer_az, label: Aktenzeichen Grundsteuer, typ: text, maxLen: 40, hilfe: Steht auf dem Grundsteuerbescheid, erkennung: { art: nummer }, beschriftungen: { en: { label: "Property tax reference", hilfe: "Shown on the property tax assessment" } }  }
-    - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: "Wo Kaufvertrag, Grundbuchauszug und Teilungserklärung auf Papier liegen", beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the purchase contract, land register extract and declaration of division are kept on paper" } }  }
-  register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, strasse, hausnummer, plz, ort, land, baujahr, einheiten, immobilie, verwalter, grundsteuer_az, verbleib_original], beschriftungen: { en: { name: "General" } }  }
-    - key: wohnungen
-      name: Wohnungen
-      beschriftungen: { en: { name: "Units" } }
-      art: verknuepfungen
-      quellen: [{ typ: wohnung, feld: mietobjekt }]
-    - key: abrechnungen
-      name: Nebenkosten
-      beschriftungen: { en: { name: "Service charges" } }
-      art: verknuepfungen
-      quellen: [{ typ: nebenkostenabrechnung, feld: mietobjekt }]
-    - key: ausgaben
-      name: Ausgaben
-      beschriftungen: { en: { name: "Expenses" } }
-      art: verknuepfungen
-      quellen: [{ typ: "rechnung_bestellung:rechnung", feld: betrifft }]
-    - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
-    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
-    - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
-  trefferliste: [bezeichnung, art, ort, einheiten]
+# Ab 3.0.0 (dms-registry #412): Das Haus ist eine Immobilie aus dem Paket Haus, einen eigenen Typ Mietobjekt gibt es nicht
+# mehr. Das Verweisfeld heißt „Immobilie“, seine Kennung bleibt „mietobjekt“ – Regeln und Automatisierungen gelten weiter.
 
 - schluessel: wohnung
   name: Wohnung
   mehrzahl: Wohnungen
-  beschreibung: Eine vermietbare Einheit in einem Mietobjekt – Wohnung, Gewerbeeinheit, Garage oder Stellplatz.
-  beschriftungen: { en: { erkennbarAn: "Tenancy agreement: tenant, flat, basic rent, deposit", name: "Unit", mehrzahl: "Units", beschreibung: "A lettable unit in a rental property – flat, commercial unit, garage or parking space." } }
+  beschreibung: Eine vermietbare Einheit in einer Immobilie – Wohnung, Gewerbeeinheit, Garage oder Stellplatz.
+  beschriftungen: { en: { erkennbarAn: "Tenancy agreement: tenant, flat, basic rent, deposit", name: "Unit", mehrzahl: "Units", beschreibung: "A lettable unit in a property – flat, commercial unit, garage or parking space." } }
   titelVorlage: "{mietobjekt} – {bezeichnung}"
   erkennbarAn: "Mietvertrag: Mieter, Wohnung, Kaltmiete, Kaution"
   felder:
-    - { key: mietobjekt, label: Mietobjekt, typ: referenz, ziel: mietobjekt, verweisart: zugehoerigkeit, pflicht: true, beschriftungen: { en: { label: "Rental property" } }  }
+    - { key: mietobjekt, label: Immobilie, typ: referenz, ziel: "haus:immobilie", verweisart: zugehoerigkeit, pflicht: true, hilfe: Das Haus oder die Eigentumswohnung aus dem Paket Haus, beschriftungen: { en: { label: "Property", hilfe: "The building or owned flat from the House package" } }  }
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 60, hilfe: "z. B. „EG links“ oder „Whg. 3“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Ground floor left” or “Flat 3”" } }  }
     - key: art
       label: Art
@@ -96,12 +48,12 @@
 - schluessel: nebenkostenabrechnung
   name: Nebenkostenabrechnung
   mehrzahl: Nebenkostenabrechnungen
-  beschreibung: Die Betriebskostenabrechnung eines Jahres für ein Mietobjekt – mit Frist für den Versand an die Mieter.
-  beschriftungen: { en: { erkennbarAn: "Operating or service costs: billing period, advance payment, allocation", name: "Service charge statement", mehrzahl: "Service charge statements", beschreibung: "One year’s operating cost statement for a rental property – with the deadline for sending it to the tenants." } }
+  beschreibung: Die Betriebskostenabrechnung eines Jahres für eine Immobilie – mit Frist für den Versand an die Mieter.
+  beschriftungen: { en: { erkennbarAn: "Operating or service costs: billing period, advance payment, allocation", name: "Service charge statement", mehrzahl: "Service charge statements", beschreibung: "One year’s operating cost statement for a property – with the deadline for sending it to the tenants." } }
   titelVorlage: "Nebenkosten {jahr} – {mietobjekt}"
   erkennbarAn: "Betriebskosten oder Nebenkosten: Abrechnungszeitraum, Vorauszahlung, Verteilung"
   felder:
-    - { key: mietobjekt, label: Mietobjekt, typ: referenz, ziel: mietobjekt, verweisart: zugehoerigkeit, pflicht: true, beschriftungen: { en: { label: "Rental property" } }  }
+    - { key: mietobjekt, label: Immobilie, typ: referenz, ziel: "haus:immobilie", verweisart: zugehoerigkeit, pflicht: true, hilfe: Das Haus oder die Eigentumswohnung aus dem Paket Haus, beschriftungen: { en: { label: "Property", hilfe: "The building or owned flat from the House package" } }  }
     - { key: jahr, label: Abrechnungsjahr, typ: text, pflicht: true, muster: "[0-9]{4}", maxLen: 4, hilfe: "Vierstellig, z. B. 2025", beschriftungen: { en: { label: "Statement year", hilfe: "Four digits, e.g. 2025" } }  }
     - { key: von, label: Zeitraum von, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Period from" } }  }
     - { key: bis, label: Zeitraum bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Period until" } }  }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.2
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): Die Auswahl nennt sie nicht mehr doppelt.
+
 ## 1.1.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

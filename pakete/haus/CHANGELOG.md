@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.12.0
+
+- **Eine Immobilie für alles** (dms-registry #412): Auch vermietete Häuser und Wohnungen sind Immobilien. Neu sind **Besitz** (Eigentum oder Miete), **Hausverwaltung**, **Aktenzeichen Grundsteuer** und **Anzahl Einheiten**. **Art** nennt jetzt das Gebäude (Einfamilienhaus, Wohnung …). Stand dort bisher „Eigentum“ oder „Miete“, bleibt es stehen, bis du es änderst; trag es am besten unter Besitz ein.
+- **Klimaanlage** als Gegenstand einer Wartung, und das neue Feld **Gerät** verweist auf die Anschaffung dazu.
+- **Wartung und Zählerstand je Wohnung:** Unter Immobilie kannst du auch eine Wohnung aus dem Paket Vermietung wählen.
+
 ## 1.11.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

@@ -3,8 +3,8 @@ schema: 1
 id: vermietung
 name: Vermietung
 herausgeber: app.ablago
-version: 2.6.2
-beschreibung: Mietobjekte, Wohnungen und Nebenkostenabrechnungen – für Vermieter mit wenigen Wohnungen. Mietverträge und Ausgaben kommen aus den Paketen Verträge sowie Rechnungen und Bestellungen, mit Fristen für Abrechnung, Mieterhöhung und Kündigung.
+version: 3.0.0
+beschreibung: Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien – für Vermieter mit wenigen Wohnungen. Mietverträge und Ausgaben kommen aus den Paketen Verträge sowie Rechnungen und Bestellungen, mit Fristen für Abrechnung, Mieterhöhung und Kündigung.
 autor:
   name: Thomas Meissner
   github: motom001
@@ -21,21 +21,30 @@ dms: ">=0.341.0"
 # „So nutzt du es“ (dms-registry #164)
 kurzanleitung:
   de:
-    - Lege je Haus oder Eigentumswohnung ein Mietobjekt an und darin die Wohnungen.
+    - Lege je Haus oder Eigentumswohnung eine Immobilie an (Besitz „Eigentum“) und darin die Wohnungen.
     - Leg je Mietverhältnis einen Vertrag mit der Vertragsart Miete an – unter „Betrifft“ die Wohnung, als Kunde die Mieter.
-    - Rechnungen rund ums Haus legst du als Rechnung ab, mit dem Mietobjekt unter „Betrifft“ und „Umlagefähig“ – so findest du sie für Anlage V und Nebenkosten wieder.
+    - Rechnungen rund ums Haus legst du als Rechnung ab, mit der Immobilie unter „Betrifft“ und „Umlagefähig“ – so findest du sie für Anlage V und Nebenkosten wieder.
     - Leg jedes Jahr eine Nebenkostenabrechnung mit „Versenden bis“ an.
   en:
-    - Create a rental property for each house or owned flat, and the units in it.
+    - Create a property for each house or owned flat (ownership “Owned”), and the units in it.
     - Create a contract of the type rent for each tenancy – the unit under “Concerns”, the tenants as customer.
-    - File invoices for the building as an invoice, with the rental property under “Concerns” and “Recoverable” – so you find them again for the tax return and service charges.
+    - File invoices for the building as an invoice, with the property under “Concerns” and “Recoverable” – so you find them again for the tax return and service charges.
     - Create a service charge statement with “Send by” every year.
 abhaengigkeiten:
   # Ab 2.0.0 (dms-registry #163): Mietverträge aus Verträge, Ausgaben aus Rechnungen; Haushalt nicht mehr (Steuerjahr optional).
   basis: ">=1.13.0"
-  haus: ">=1.0.0"
+  haus: ">=1.12.0"
   vertraege: ">=1.1.0"
   rechnung_bestellung: ">=1.0.0"
+# Ab 3.0.0 (dms-registry #412): Aus Mietobjekten werden Immobilien (Paket Haus), mit allen Werten; Wohnungen, Abrechnungen,
+# Verträge und Rechnungen zeigen danach auf die Immobilie. Der frühere Verweis „Immobilie (Paket Haus)“ und die Art
+# „Eigentumswohnung“ (jetzt „Wohnung“ mit Besitz „Eigentum“) stehen danach in einer Notiz an der Mappe.
+umbau:
+  - von: mietobjekt
+    nach: "haus:immobilie"
+    felder: { bezeichnung: bezeichnung, art: art, strasse: strasse, hausnummer: hausnummer, plz: plz, ort: ort, land: land, baujahr: baujahr,
+              einheiten: einheiten, verwalter: verwalter, grundsteuer_az: grundsteuer_az, verbleib_original: verbleib_original }
+    setzen: { besitz: Eigentum }
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   sichten: inhalt/sichten.yaml

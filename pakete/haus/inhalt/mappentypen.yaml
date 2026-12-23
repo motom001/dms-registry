@@ -5,18 +5,25 @@
 - schluessel: immobilie
   name: Immobilie
   mehrzahl: Immobilien
-  beschreibung: Haus, Wohnung, Ferienwohnung, Garage oder Grundstück – gekauft oder gemietet.
-  beschriftungen: { en: { erkennbarAn: "Property: building or plot, land register, year of construction, living space", name: "Property", mehrzahl: "Properties", beschreibung: "House, flat, holiday flat, garage or plot – owned or rented." } }
+  beschreibung: Haus, Wohnung, Ferienwohnung, Garage oder Grundstück – selbst genutzt, gemietet oder vermietet.
+  beschriftungen: { en: { erkennbarAn: "Land register extract, declaration of division, budget plan, service charge or owners’ meeting: plot, year built, living space", name: "Property", mehrzahl: "Properties", beschreibung: "House, flat, holiday flat, garage or plot – used by you, rented or let." } }
   titelVorlage: "{bezeichnung}"
-  erkennbarAn: "Immobilie: Gebäude oder Grundstück, Grundbuch, Baujahr, Wohnfläche"
+  erkennbarAn: "Grundbuchauszug, Teilungserklärung, Wirtschaftsplan, Hausgeldabrechnung oder Eigentümerversammlung: Grundstück, Baujahr, Wohnfläche"
   felder:
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, eindeutig: true, maxLen: 120, hilfe: "z. B. „Einfamilienhaus Musterweg 1“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Detached house Musterweg 1”" } }  }
+    # Ab 1.12.0 (dms-registry #412): Art nennt das Gebäude, „Besitz“, ob es euch gehört oder ihr mietet. Bis dahin stand
+    # beides in einem Feld; eine Option von früher, die eine Mappe nutzt, bleibt an ihr stehen.
     - key: art
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Eigentum": "Owned", "Miete": "Rent", "Ferienwohnung": "Holiday flat", "Garage": "Garage", "Grundstück": "Plot" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Einfamilienhaus": "Detached house", "Mehrfamilienhaus": "Apartment building", "Wohnung": "Flat", "Ferienwohnung": "Holiday flat", "Gewerbe": "Commercial", "Garage/Stellplatz": "Garage/parking space", "Grundstück": "Plot", "Sonstiges": "Other" } } }
       typ: auswahl
-      pflicht: true
-      optionen: [Eigentum, Miete, Ferienwohnung, Garage, Grundstück]
+      optionen: [Einfamilienhaus, Mehrfamilienhaus, Wohnung, Ferienwohnung, Gewerbe, Garage/Stellplatz, Grundstück, Sonstiges]
+    - key: besitz
+      label: Besitz
+      beschriftungen: { en: { label: "Ownership", hilfe: "Does it belong to you, or do you rent it?", optionen: { "Eigentum": "Owned", "Miete": "Rented" } } }
+      typ: auswahl
+      optionen: [Eigentum, Miete]
+      hilfe: Gehört sie euch, oder wohnt ihr zur Miete?
     - { key: strasse, label: Straße, typ: text, maxLen: 120, beschriftungen: { en: { label: "Street" } }  }
     - { key: hausnummer, label: Hausnummer, typ: text, maxLen: 10, beschriftungen: { en: { label: "House number" } }  }
     # Ab 1.1.0 (DMS 0.121): PLZ mit Format, dazu das Land (Ferienwohnung im Ausland).
@@ -30,9 +37,13 @@
     # Firma. Das bisherige Feld bleibt für Gesellschaften, Erbengemeinschaften und die Hausverwaltung (Kennung unverändert).
     - { key: eigentuemer_person, label: Eigentümer/Vermieter (Person), typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, hilfe: "Wem die Immobilie gehört – z. B. ihr beide; bei Miete die Vermieterin oder der Vermieter", beschriftungen: { en: { label: "Owner/landlord (person)", hilfe: "Who owns the property – e.g. the two of you; if rented, the landlord" } }  }
     - { key: eigentuemer, label: Eigentümer/Vermieter (Organisation), typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Gesellschaft, Erbengemeinschaft oder bei Miete die Hausverwaltung", beschriftungen: { en: { label: "Owner/landlord (organisation)", hilfe: "Company, community of heirs or, if rented, the property management" } }  }
+    # Ab 1.12.0: aus dem Mietobjekt des Pakets Vermietung. Für die Erkennung: Post mit diesem Aktenzeichen gehört hierher.
+    - { key: verwalter, label: Hausverwaltung, typ: referenz, ziel: "basis:organisation", verweisart: bezug, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: besitz, op: einerVon, wert: { art: fest, wert: [Eigentum] } } }] }, hilfe: Bei Eigentumswohnungen die WEG-Verwaltung, beschriftungen: { en: { label: "Property management", hilfe: "For owned flats, the owners’ association management" } }  }
+    - { key: grundsteuer_az, label: Aktenzeichen Grundsteuer, typ: text, maxLen: 40, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: besitz, op: einerVon, wert: { art: fest, wert: [Eigentum] } } }] }, hilfe: Steht auf dem Grundsteuerbescheid, erkennung: { art: nummer }, beschriftungen: { en: { label: "Property tax reference", hilfe: "Shown on the property tax assessment" } }  }
+    - { key: einheiten, label: Anzahl Einheiten, typ: zahl, min: 1, nachkomma: 0, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Mehrfamilienhaus, Gewerbe] } } }] }, hilfe: Wohnungen und andere Einheiten im Haus, beschriftungen: { en: { label: "Number of units", hilfe: "Flats and other units in the building" } }  }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: "Wo Grundbuchauszug, Kauf- oder Mietvertrag auf Papier liegen", beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the land register extract, purchase or rental contract are kept on paper" } }  }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, strasse, hausnummer, plz, ort, land, baujahr, wohnflaeche, grundstueck, eigentuemer_person, eigentuemer, verbleib_original], beschriftungen: { en: { name: "General" } }  }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, besitz, strasse, hausnummer, plz, ort, land, baujahr, wohnflaeche, grundstueck, einheiten, eigentuemer_person, eigentuemer, verwalter, grundsteuer_az, verbleib_original], beschriftungen: { en: { name: "General" } }  }
     - key: wartungen
       name: Wartungen
       beschriftungen: { en: { name: "Maintenance" } }
@@ -46,24 +57,26 @@
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
-  trefferliste: [bezeichnung, art, ort, wohnflaeche]
+  trefferliste: [bezeichnung, art, besitz, ort, wohnflaeche]
 
 - schluessel: wartung
   name: Wartung
   mehrzahl: Wartungen
-  beschreibung: Regelmäßige Wartung oder Prüfung – Heizung, Schornstein, Rauchmelder, Photovoltaik und mehr.
-  beschriftungen: { en: { erkennbarAn: "Maintenance, maintenance record, inspection record or commissioning report: system, findings, next inspection", name: "Maintenance", mehrzahl: "Maintenance tasks", beschreibung: "Regular maintenance or inspection – heating, chimney, smoke alarms, solar panels and more." } }
+  beschreibung: Regelmäßige Wartung oder Prüfung – Heizung, Klimaanlage, Schornstein, Rauchmelder, Photovoltaik und mehr.
+  beschriftungen: { en: { erkennbarAn: "Maintenance, maintenance record, inspection record or commissioning report: system, findings, next inspection", name: "Maintenance", mehrzahl: "Maintenance tasks", beschreibung: "Regular maintenance or inspection – heating, air conditioning, chimney, smoke alarms, solar panels and more." } }
   titelVorlage: "{gegenstand} – {immobilie}"
   erkennbarAn: "Wartung, Wartungsprotokoll, Wartungsnachweis, Prüfprotokoll, Inbetriebnahmeprotokoll oder Bescheinigung über Arbeiten: Anlage, Befund, nächste Prüfung"
   felder:
-    - { key: immobilie, label: Immobilie, typ: referenz, ziel: immobilie, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Property" } }  }
+    - { key: immobilie, label: Immobilie, typ: referenz, ziel: immobilie, zielOptional: ["vermietung:wohnung"], verweisart: zugehoerigkeit, hilfe: "Das Haus – oder die einzelne Wohnung, wenn du vermietest", beschriftungen: { en: { label: "Property", hilfe: "The building – or the single unit if you let it" } }  }
     - key: gegenstand
       label: Gegenstand
-      beschriftungen: { en: { label: "Item", optionen: { "Heizung": "Heating", "Schornstein": "Chimney", "Rauchmelder": "Smoke alarm", "Dach": "Roof", "Lüftung": "Ventilation", "Photovoltaik": "Solar panels", "Aufzug": "Lift", "Sonstiges": "Other" } } }
+      beschriftungen: { en: { label: "Item", optionen: { "Heizung": "Heating", "Klimaanlage": "Air conditioning", "Schornstein": "Chimney", "Rauchmelder": "Smoke alarm", "Dach": "Roof", "Lüftung": "Ventilation", "Photovoltaik": "Solar panels", "Aufzug": "Lift", "Sonstiges": "Other" } } }
       typ: auswahl
       erkennung: {}
       pflicht: true
-      optionen: [Heizung, Schornstein, Rauchmelder, Dach, Lüftung, Photovoltaik, Aufzug, Sonstiges]
+      optionen: [Heizung, Klimaanlage, Schornstein, Rauchmelder, Dach, Lüftung, Photovoltaik, Aufzug, Sonstiges]
+    # Ab 1.12.0: das einzelne Gerät, wenn es eine Anschaffung (Paket Haushalt) dazu gibt.
+    - { key: geraet, label: Gerät, typ: referenz, zielOptional: ["haushalt:anschaffung"], verweisart: bezug, hilfe: "Die Anschaffung dazu, z. B. deine Heizung – mit Seriennummer und Garantie", beschriftungen: { en: { label: "Device", hilfe: "The purchase it belongs to, e.g. your heating – with serial number and warranty" } }  }
     - { key: fachbetrieb, label: Fachbetrieb, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Contractor" } }  }
     - { key: wartungsvertrag, label: Wartungsvertrag, typ: referenz, ziel: "vertraege:vertrag", verweisart: bezug, hilfe: Falls es einen Wartungsvertrag gibt – ein Vertrag aus dem Paket Verträge, beschriftungen: { en: { label: "Maintenance contract", hilfe: "If there is a maintenance contract – a contract from the Contracts package" } }  }
     - { key: zuletzt_am, label: Zuletzt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Last on" } }  }
@@ -77,7 +90,7 @@
       frist: { vorlauf: 30, einheit: tage }
     - { key: notiz, label: Notiz, typ: langtext, hilfe: "Was gemacht wurde, Auffälliges, Ersatzteile", beschriftungen: { en: { label: "Note", hilfe: "What was done, anything unusual, spare parts" } }  }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [immobilie, gegenstand, fachbetrieb, wartungsvertrag, zuletzt_am, turnus, naechste_faellig, notiz], beschriftungen: { en: { name: "General" } }  }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [immobilie, gegenstand, geraet, fachbetrieb, wartungsvertrag, zuletzt_am, turnus, naechste_faellig, notiz], beschriftungen: { en: { name: "General" } }  }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
@@ -91,7 +104,7 @@
   titelVorlage: "{zaehlerart} {abgelesen_am}: {stand} {einheit}"
   erkennbarAn: "Zählerstand, Ablesung, Ablesenotiz, Gaszähler, Stromzähler oder Wasserzähler mit Zählernummer und Ablesedatum"
   felder:
-    - { key: immobilie, label: Immobilie, typ: referenz, ziel: immobilie, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Property" } }  }
+    - { key: immobilie, label: Immobilie, typ: referenz, ziel: immobilie, zielOptional: ["vermietung:wohnung"], verweisart: zugehoerigkeit, hilfe: "Das Haus – oder die einzelne Wohnung, wenn du vermietest", beschriftungen: { en: { label: "Property", hilfe: "The building – or the single unit if you let it" } }  }
     - key: zaehlerart
       label: Zählerart
       beschriftungen: { en: { label: "Meter type", optionen: { "Strom": "Electricity", "Gas": "Gas", "Wasser": "Water", "Wärme": "Heat", "Einspeisung": "Feed-in" } } }

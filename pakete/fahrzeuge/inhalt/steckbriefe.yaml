@@ -2,9 +2,9 @@
 
 - schluessel: fahrzeugschein
   name: Zulassungsbescheinigung Teil I (Fahrzeugschein)
-  typ: zulassungsbescheinigung
+  typ: fahrzeugpapiere
   titel: [Zulassungsbescheinigung, Zulassungsbescheinigung Teil I, Fahrzeugschein]
   merkmale: [Fahrzeugschein, Gemeinschaft, Deutschland, Teil I, Certificat d'immatriculation, Permiso de circulación, Registration certificate, Kentekenbewijs, Der Inhaber der Zulassungsbescheinigung, nicht als Eigentümer des Fahrzeugs ausgewiesen, Monat und Jahr, Datum zur Emissionsklasse, Fz.z.Pers.bef.b.]
   mindestens: 4
   ohne: [Zulassungsbescheinigung Teil II, Teil II, Fahrzeugbrief, Kaufvertrag, Rechnung, Checkliste, Vollmacht, Sehr geehrte]
-  werte: { teil: Teil I }
+  werte: { art: Teil I }

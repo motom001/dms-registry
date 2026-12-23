@@ -124,10 +124,12 @@
       erkennung: { art: datum, woerter: { vor: [Garantie bis, Garantie gültig bis, Garantieschutz bis, also bis einschließlich, also bis] } }
       hilfe: Gewährleistung oder Herstellergarantie. Die mitgelieferte Automatisierung erinnert 30 Tage vorher.
       frist: { vorlauf: 30, einheit: tage }
+    # Ab 5.10.0 (dms-registry #412): wo das Gerät steht. Seine Wartungen (Paket Haus) zeigen auf die Anschaffung.
+    - { key: standort, label: Standort, typ: referenz, zielOptional: ["haus:immobilie", "vermietung:wohnung"], verweisart: bezug, hilfe: "In welchem Haus oder welcher Wohnung das Gerät steht, z. B. die Heizung", beschriftungen: { en: { label: "Location", hilfe: "The building or flat the device is in, e.g. the heating" } }  }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: kaufdatum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Anschaffung absetzt, z. B. Arbeitsmittel", beschriftungen: { en: { label: "Tax year", hilfe: "If you deduct the purchase, e.g. work equipment" } }  }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo der Kassenbon liegt – ohne ihn keine Garantie, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the receipt is – no warranty without it" } }  }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [gegenstand, haendler, kaufdatum, preis, seriennummer, garantie_bis, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [gegenstand, haendler, kaufdatum, preis, seriennummer, garantie_bis, standort, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }
     # Ab 2.0.0: Kassenbon und Rechnung sind Rechnungen (Paket Rechnungen) mit „Betrifft“ = diese Anschaffung.
     - key: rechnungen
       name: Rechnungen

@@ -3,7 +3,7 @@ schema: 1
 id: fahrzeuge
 name: Fahrzeuge
 herausgeber: app.ablago
-version: 2.17.0
+version: 3.0.0
 beschreibung: Auto, Motorrad, Wohnmobil und Anhänger mit HU-Termin, Halter, Fahrzeugbrief, Versicherung und allen Rechnungen – dazu die Vertragsarten Pkw-Kaufvertrag (mit Vorlage) und Leasing.
 autor:
   name: Thomas Meissner
@@ -27,7 +27,7 @@ kurzanleitung:
     - Lege je Fahrzeug eine Mappe an und übernimm „HU fällig“ von der Plakette.
     - Leg die Kfz-Versicherung als Vertrag mit der Vertragsart Versicherung an und wähle sie am Fahrzeug aus.
     - Rechnungen von Werkstatt und Reifenhändler legst du als Rechnung ab und wählst unter „Betrifft“ das Fahrzeug – am Fahrzeug stehen sie unter „Rechnungen“.
-    - Leg HU-Bericht und Zulassungsbescheinigung ab – nächste HU, Kennzeichen und technische Daten kommen ans Fahrzeug, wo sie fehlen.
+    - Leg HU-Bericht und Fahrzeugschein ab – nächste HU, Kennzeichen und technische Daten kommen ans Fahrzeug, wo sie fehlen.
     - Schalte unter Automatisierungen „HU wird bald fällig“ ein, wenn du einen Monat vorher erinnert werden willst.
   en:
     - Create a folder for each vehicle and copy “MOT due” from the sticker.
@@ -40,6 +40,13 @@ abhaengigkeiten:
   basis: ">=1.13.0"
   vertraege: ">=1.12.0"
   rechnung_bestellung: ">=1.0.0"
+# Ab 3.0.0 (dms-registry #412): Fahrzeugschein und -brief sind Fahrzeugpapiere. Die Mappen ziehen mit allen Werten um.
+umbau:
+  - von: zulassungsbescheinigung
+    nach: fahrzeugpapiere
+    felder: { fahrzeug: fahrzeug, teil: art, ausgestellt_am: datum, nummer: nummer, kennzeichen: kennzeichen, anlass: anlass, ersetzt: ersetzt, naechste_hu: naechste_hu,
+              hsn: hsn, tsn: tsn, typgenehmigung: typgenehmigung, hubraum: hubraum, emissionsklasse: emissionsklasse, co2: co2,
+              zul_gesamtmasse: zul_gesamtmasse, anhaengelast_gebremst: anhaengelast_gebremst, anhaengelast_ungebremst: anhaengelast_ungebremst, stuetzlast: stuetzlast, reifengroessen: reifengroessen, verbleib_original: verbleib_original }
 inhalt:
   mappentypen: inhalt/mappentypen.yaml
   steckbriefe: inhalt/steckbriefe.yaml

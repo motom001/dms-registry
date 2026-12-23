@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.16.4
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.
+
 ## 1.16.3
 
 - **Nachtrag, Preisanpassung und Versicherungspolice erkannt** (dms-registry #391): zählen jetzt als Beleg für einen Vertrag.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.12.2
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt. Der Abschnitt **Vermietung** (Umlagefähig, Kostenart) steht eingeklappt bei Rechnungen zu einer Immobilie oder Wohnung.
+
 ## 1.12.1
 
 - **Kilometerstand aus der Werkstattrechnung** (dms-registry #405): „Aus Dokument ausfüllen“ übernimmt ihn, wenn „Kilometerstand“, „km-Stand“ oder „Tachostand“ davorsteht.

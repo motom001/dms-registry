@@ -73,7 +73,7 @@
       label: Betrifft
       beschriftungen: { en: { label: "Concerns", hilfe: "What the notice is about – the tax year, a vehicle, a property, a job or a contract. It then shows up there." } }
       typ: referenz
-      zielOptional: ["finanzen:steuerjahr", "fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "vertraege:vertrag"]
+      zielOptional: ["finanzen:steuerjahr", "fahrzeuge:fahrzeug", "haus:immobilie", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "vertraege:vertrag"]
       mehrfach: true
       verweisart: bezug
       hilfe: Worum es geht – Steuerjahr, Fahrzeug, Immobilie, Arbeitsverhältnis oder Vertrag. Dort steht der Bescheid dann auch.

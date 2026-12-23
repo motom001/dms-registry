@@ -558,7 +558,7 @@ class Inhalt(unittest.TestCase):
         self.assertEqual([r['key'] for r in a['register']], ['allgemein', 'enthaelt', 'liegt_hier', 'fotos'])
         self.assertEqual(a['titelVorlage'], '{liegt_in} › {name}')
         self.assertIn('en', a['beschriftungen'])
-        for p in ('haushalt', 'haus', 'vermietung', 'fahrzeuge'):
+        for p in ('haushalt', 'haus', 'fahrzeuge'):
             m = yaml.safe_load((WURZEL / 'pakete' / p / 'manifest.yaml').read_text(encoding='utf-8'))
             self.assertIn(m['abhaengigkeiten']['basis'], ('>=1.6.0', '>=1.7.0', '>=1.10.0', '>=1.13.0'), p)
             self.assertIn('basis:ablageort', (WURZEL / 'pakete' / p / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'), p)
@@ -1216,7 +1216,7 @@ class Umbau(unittest.TestCase):
         for datei in sorted((WURZEL / 'pakete').glob('*/manifest.yaml')):
             m = yaml.safe_load(datei.read_text(encoding='utf-8'))
             for s in m.get('umbau') or []:
-                p, k = s['von'].split(':')
+                p, k = (s['von'] if ':' in s['von'] else f"{m['id']}:{s['von']}").split(':')
                 alt = pruefen.alter_typ(p, k)
                 self.assertIsNotNone(alt, s['von'])
                 # Jedes Feld des alten Typs hat ein Ziel oder steht bewusst in der Notiz (dann fehlt es hier).
