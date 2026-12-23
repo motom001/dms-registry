@@ -329,6 +329,8 @@ ergaenzt: { paket: texterkennung, gruppe: Weitere Sprachen }   # or short: ergae
 
 Ablago from 0.151.0 shows add-ons as checkboxes below the extended package during installation, grouped by `gruppe` (a short question without question mark, at most 40 characters; without a group: "Ergänzungen") – also afterwards, in the setup assistant and in the bundle file. Every add-on stays a package of its own with its own version. Older Ablago versions ignore the field, so no higher `dms` is needed. In the catalogue it appears per version as `ergaenzt: { paket, gruppe }`, on the catalogue website as a group of its own under "Passt dazu".
 
+If a package helps in a particular place, the catalogue build derives this from the manifest and records it per version as `bedarf` (motom001/dms#2403): actions and offers for folder types of the extended package together with the fields from their `bedingung`, plus the file types from `code.volltext` and `code.umwandeln`. Ablago offers the package where it is missing. Nothing has to be entered in the manifest for this.
+
 **What an add-on may do:** it adds something to the extended package – data (e.g. a language model) or documents on its defaults (e.g. a template on an existing contract type). It **changes no folder types and no permissions** of the extended package, brings no folder types of its own and changes no other templates. Removing it takes away only what it added itself.
 
 ## New id (move)
