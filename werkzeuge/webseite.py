@@ -138,9 +138,10 @@ TEXTE = {
         'symbole': 'Symbole: Lucide (ISC-Lizenz)',
         'zusammenhaenge': 'Wie alles zusammenhängt',
         'titel': 'Pakete für Ablago',
-        'einleitung_html': 'Fertige Mappentypen und Ansichten für dein <a href="https://github.com/motom001/dms">Ablago</a> – Open Source und vom Ablago-Projekt freigegeben. Installieren unter <strong>Werkbank → Pakete</strong> oder direkt von hier.',
+        'einleitung_html': 'Auto, Wohnung, Verträge oder Rechnungen: Such dir aus, was zu dir passt. Jedes Paket bringt deinem <a href="https://ablago.app/">Ablago</a> bei, was es über diese Unterlagen wissen muss. Alle sind kostenlos, und du kannst sie jederzeit wieder entfernen.',
         'hinweis_html': '',
         'suche': 'Paket suchen …',
+        'mehr_filter': 'Mehr Filter',
         'suche_label': 'Pakete durchsuchen',
         'art': 'Paketart',
         'alle': 'Alle Paketarten',
@@ -175,7 +176,7 @@ TEXTE = {
     'en': {
         'name': 'English',
         'marke': 'Ablago – package catalogue',
-        'beschreibung': 'Packages for Ablago: ready-made Mappe types and views',
+        'beschreibung': 'Packages for Ablago: ready-made folder types and views',
         'ohne_internet': 'Download packages',
         'registry': 'Registry',
         'registry_url': f'{REGISTRY}/blob/main/README.en.md',
@@ -190,9 +191,10 @@ TEXTE = {
         'symbole': 'Icons: Lucide (ISC licence)',
         'zusammenhaenge': 'How it all fits together (German)',
         'titel': 'Packages for Ablago',
-        'einleitung_html': 'Ready-made Mappe types and views for your <a href="https://github.com/motom001/dms">Ablago</a> – open source and approved by the Ablago project. Install them in Ablago under <strong>Werkbank → Pakete</strong> (Workbench → Packages) or right from here.',
+        'einleitung_html': 'Car, home, contracts or invoices: pick what fits you. Each package teaches your <a href="https://ablago.app/en/">Ablago</a> what it needs to know about these documents. All of them are free, and you can remove them at any time.',
         'hinweis_html': '<strong>Note:</strong> Package names and descriptions come from the packages themselves and are in German for now, as are the package pages (multilingual package content will follow). Where the German and English wording differ, the German one applies.',
         'suche': 'Search packages …',
+        'mehr_filter': 'More filters',
         'suche_label': 'Search packages',
         'art': 'Package type',
         'alle': 'All package types',
@@ -273,11 +275,11 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
 </head>
 <body>
 {kopf_fuss('kopf', sprache, vor, pfad=pfad)}
-  <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
-    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <main>
 {inhalt}
   </main>
+  <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
+    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <dialog id="dms-dialog">
     <form method="dialog" class="stapel">
       <h2>{e(t['dialog_titel'])}</h2>
@@ -420,17 +422,22 @@ def uebersicht(katalog: dict, pakete: list, sprache: str) -> str:
     <div class="werkzeuge">
       <input type="search" id="suche" placeholder="{e(t['suche'])}" aria-label="{e(t['suche_label'])}">
       <select id="kategorie" aria-label="{e(t['kategorie'])}"><option value="">{e(t['alle_kategorien'])}</option>{kat_opt}</select>
-      <select id="autor" aria-label="{e(t['autor'])}"><option value="">{e(t['alle_autoren'])}</option>{autor_opt}</select>
-      <select id="art" aria-label="{e(t['art'])}"><option value="">{e(t['alle'])}</option>{art_opt}</select>
       <span class="ansicht" role="group" aria-label="{e(t['ansicht'])}"><button type="button" class="umschalter" data-ansicht="kacheln" aria-pressed="true">{e(t['kacheln'])}</button><button type="button" class="umschalter" data-ansicht="liste" aria-pressed="false">{e(t['liste'])}</button></span>
     </div>
-    <div class="dmsversion">
-      <label for="dms-version">{e(t['dms_version'])}</label>
-      <input id="dms-version" inputmode="decimal" autocomplete="off" placeholder="{e(t['dms_version_platzhalter'])}" aria-describedby="dms-version-hilfe">
-      <label class="haken"><input type="checkbox" id="nur-passend" disabled> {e(t['nur_passend'])}</label>
+    <details class="mehr-filter" id="mehr-filter">
+      <summary>{e(t['mehr_filter'])}</summary>
+      <div class="werkzeuge">
+        <select id="autor" aria-label="{e(t['autor'])}"><option value="">{e(t['alle_autoren'])}</option>{autor_opt}</select>
+        <select id="art" aria-label="{e(t['art'])}"><option value="">{e(t['alle'])}</option>{art_opt}</select>
+      </div>
       <label class="haken"><input type="checkbox" id="nur-lokal"> {e(t['nur_lokal'])}</label>
-      <span id="dms-version-hilfe" class="leise klein">{e(t['dms_version_hilfe'])}</span>
-    </div>
+      <div class="dmsversion">
+        <label for="dms-version">{e(t['dms_version'])}</label>
+        <input id="dms-version" inputmode="decimal" autocomplete="off" placeholder="{e(t['dms_version_platzhalter'])}" aria-describedby="dms-version-hilfe">
+        <label class="haken"><input type="checkbox" id="nur-passend" disabled> {e(t['nur_passend'])}</label>
+        <span id="dms-version-hilfe" class="leise klein">{e(t['dms_version_hilfe'])}</span>
+      </div>
+    </details>
     <section id="anfang" class="gruppe"{' hidden' if not anfang else ''}>
       <h2>{e(t['anfang'])}</h2>
       <p class="leise klein">{e(t['anfang_text'])}</p>
@@ -1371,6 +1378,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
                     + '<div class="minis">' + ''.join(mini(x, '../../') for x in liste) + '</div>' for t, liste, link in beziehungen(p, pakete))
     melden = (f'{REGISTRY}/issues/new?template=paket-meldung.yml&title={quote("[" + p["name"] + "] ")}'
               f'&paket={quote(vorlagen_option(p))}')
+    technik = '<div id="dms-frage" class="dms-passt"></div>' + technik
     technik += (f'<p><a href="{e(melden)}">Fehler oder Wunsch zu diesem Paket melden</a> '
                 f'<span class="leise">(auf GitHub; übertragen wird nur der Paketname)</span></p>')
     kats = ''.join(f'<a class="chip" href="../../?kategorie={quote(k)}">{e(KATEGORIEN[k]["de"])}</a>' for k in (p.get('kategorien') or []) if k in KATEGORIEN)
@@ -1456,15 +1464,17 @@ def autorseite(name: str, github: str, liste: list) -> str:
 
 
 STIL = '''
-:root { --grund: #F5F7FA; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
-@media (prefers-color-scheme: dark) { :root { --grund: #0F151D; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
+@font-face { font-family: 'Source Sans 3'; src: url(source-sans-3.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+:root { --titel: #163A5B; --grund: #F5F7FA; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
+@media (prefers-color-scheme: dark) { :root { --titel: #B9D3EC; --grund: #0F151D; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--grund); color: var(--tinte); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font: 17px/1.55 'Source Sans 3', "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3 { color: var(--titel); text-wrap: balance; }
 a { color: var(--a); }
-.werkzeugzeile { display: flex; justify-content: flex-end; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 980px; margin: 0 auto; padding: 10px 16px 0; font-size: .95rem; }
+.werkzeugzeile { display: flex; justify-content: flex-start; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
-main { max-width: 980px; margin: 0 auto; padding: 16px 16px 40px; }
-h1 { font-size: 1.9rem; margin: 0 0 4px; }
+main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 40px; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 4px; }
 .leise { color: var(--leise); }
 a.hilfe { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-left: .3em; border: 1px solid var(--linie); border-radius: 50%; font-size: .8em; font-weight: 700; line-height: 1; color: var(--leise); text-decoration: none; vertical-align: .1em; }
 a.hilfe:hover, a.hilfe:focus-visible { color: var(--a); border-color: var(--a); }
@@ -1630,7 +1640,11 @@ a.chip:hover, a.chip:focus-visible { border-color: var(--a); color: var(--a); }
 .passt-marke.aelter { color: #b26a00; }
 .passt-marke.nein { color: #c62828; }
 @media (prefers-color-scheme: dark) { .passt-marke.ja { color: #81c784; } .passt-marke.aelter { color: #ffb74d; } .passt-marke.nein { color: #ef9a9a; } }
-.dmsversion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -8px 0 18px; }
+.mehr-filter { margin: -8px 0 22px; }
+.mehr-filter > summary { cursor: pointer; color: var(--a); width: max-content; padding: 4px 0; }
+.mehr-filter .werkzeuge { margin: 10px 0; }
+.mehr-filter .haken { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+.dmsversion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .dmsversion input#dms-version { font: inherit; padding: 6px 10px; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); color: var(--tinte); width: 9em; }
 .dmsversion .haken { display: inline-flex; gap: 6px; align-items: center; }
 .dms-passt:empty { display: none; }
@@ -1801,6 +1815,8 @@ SKRIPT = '''
       ansicht(b.dataset.ansicht); try { localStorage.setItem(ANSICHT, b.dataset.ansicht); } catch (e) { /* nur jetzt */ }
     }); });
     if (vfeld) vfeld.value = liesVersion();
+    // Ist einer der seltenen Filter gesetzt (Link mit ?autor= oder ?art=), steht er offen da.
+    var mehr = document.getElementById('mehr-filter'); if (mehr && ((autor && autor.value) || (art && art.value))) mehr.open = true;
     [suche, art, kat, autor, vfeld, nur, lokal].forEach(function (x) { if (x) x.addEventListener(x.tagName === 'INPUT' && x.type !== 'checkbox' ? 'input' : 'change', function () {
       if (x === vfeld) { var w = vfeld.value.trim(); if (!w || VERSION.test(w)) merkeVersion(w); }
       filtern();
@@ -1808,13 +1824,17 @@ SKRIPT = '''
     filtern();
   }
   // Paketseite: Hinweis „passt / ältere Version / braucht neueres DMS“ unter dem Kopf.
-  var kopf = document.querySelector('.paketkopf[data-versionen]'), feld = document.getElementById('dms-passt');
+  var kopf = document.querySelector('.paketkopf[data-versionen]'), feld = document.getElementById('dms-passt'),
+      frage = document.getElementById('dms-frage');
   function zeigePaket() {
     var versionen = JSON.parse(kopf.dataset.versionen), dms = liesVersion(), r = pruefe(versionen, dms), id = kopf.dataset.paket;
     var knopf = kopf.querySelector('.installieren');
     feld.className = 'dms-passt'; feld.textContent = ''; if (knopf) knopf.hidden = false;
+    if (frage) { frage.textContent = ''; frage.hidden = !!r; }
     if (!r) {
-      feld.innerHTML = '<p class="leise">Passt das Paket zu deinem Ablago? Deine Ablago-Version: <input id="dms-version-paket" inputmode="decimal" placeholder="z. B. 0.144.2" aria-label="Deine Ablago-Version"> <span class="klein">(steht in Ablago unter „Über Ablago“, bleibt nur in diesem Browser)</span></p>';
+      if (!frage) return;
+      // Kommt jemand nicht aus Ablago, fragt erst der Teil für Fortgeschrittene nach der Version.
+      frage.innerHTML = '<p class="leise">Passt das Paket zu deinem Ablago? Deine Ablago-Version: <input id="dms-version-paket" inputmode="decimal" placeholder="z. B. 0.144.2" aria-label="Deine Ablago-Version"> <span class="klein">(steht in Ablago unter „Über Ablago“, bleibt nur in diesem Browser)</span></p>';
       var i = document.getElementById('dms-version-paket');
       i.addEventListener('change', function () { var w = i.value.trim(); if (VERSION.test(w)) { merkeVersion(w); zeigePaket(); } });
       return;
@@ -2126,6 +2146,9 @@ def main():
         (ziel / 'index.html').write_text(autorseite(name, g, liste), encoding='utf-8')
     # Logo und Favicon von Ablago (Quelle: motom001/dms-website, Ordner marke/; Name und Logo nicht unter Apache-2.0)
     for d in (Path(__file__).parent / 'marke').iterdir():
+        (ausgabe / d.name).write_bytes(d.read_bytes())
+    # Source Sans 3 vom eigenen Server, wie auf ablago.app und help.ablago.app
+    for d in (Path(__file__).parent / 'schriften').iterdir():
         (ausgabe / d.name).write_bytes(d.read_bytes())
     (ausgabe / 'zusammenhaenge').mkdir(exist_ok=True)
     (ausgabe / 'zusammenhaenge' / 'index.html').write_text(zusammenhangseite(pakete), encoding='utf-8')
