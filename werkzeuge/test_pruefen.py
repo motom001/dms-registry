@@ -2003,6 +2003,16 @@ class IdsNurEinmal(unittest.TestCase):
             self.assertEqual(pruefen.id_pruefung([o], 'x', 'alt\n', 'alt\n', gab_es=lambda pid: True), [])
 
 
+class Laender(unittest.TestCase):
+    """Länder, für die ein Paket gemacht ist (Registry #423)."""
+    def test_form(self):
+        regel = pruefen.Draft202012Validator(pruefen.SCHEMA_MANIFEST['properties']['laender'])
+        for gut in (['DE'], ['AT', 'CH']):
+            self.assertEqual(list(regel.iter_errors(gut)), [])
+        for falsch in ('DE', [], ['de'], ['UK'], ['XX'], ['DE', 'DE'], ['Deutschland']):
+            self.assertTrue(list(regel.iter_errors(falsch)), falsch)
+
+
 class Dienst(unittest.TestCase):
     """Anbieter und Kosten eines Dienstes im Internet (Registry #420)."""
     FREI = {'anbieter': 'Beispielamt', 'ort': 'Deutschland', 'kosten': ['kostenlos'], 'datenschutz': 'https://example.org/datenschutz'}

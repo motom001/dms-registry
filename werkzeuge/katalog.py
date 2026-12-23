@@ -251,12 +251,13 @@ def herausgeber_und_umzug(pakete: dict, manifeste: dict) -> list[str]:
     fehler = []
     for pid, p in pakete.items():
         p['herausgeber'] = manifeste.get(pid, {}).get('herausgeber') or p.get('herausgeber') or HERAUSGEBER
-        # Für wen das Paket passt (#198): aus dem Manifest der neuesten Version, sonst wie bisher im Katalog.
-        z = manifeste[pid].get('passtZu') if pid in manifeste else p.get('passtZu')
-        if z:
-            p['passtZu'] = list(z)
-        else:
-            p.pop('passtZu', None)
+        # Für wen (#198) und für welche Länder (#423) das Paket passt: aus dem Manifest der neuesten Version, sonst wie bisher im Katalog.
+        for feld in ('passtZu', 'laender'):
+            z = manifeste[pid].get(feld) if pid in manifeste else p.get(feld)
+            if z:
+                p[feld] = list(z)
+            else:
+                p.pop(feld, None)
         e = manifeste[pid].get('ersetzt') if pid in manifeste else p.get('ersetzt')
         e = [e] if isinstance(e, str) else list(e or [])
         if e:

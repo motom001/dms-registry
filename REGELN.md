@@ -233,6 +233,19 @@ passtZu: [beruflich]   # z. B. Compliance
 - Ohne `passtZu` passt das Paket für alle. Möglich sind `privat` und `beruflich`.
 - Der Katalog übernimmt `passtZu` aus dem Manifest der neuesten Version. Ein neues, rein berufliches Paket braucht dafür kein Ablago-Update. Ältere Ablago-Versionen übergehen beide Felder.
 
+### Für welches Land { #laender }
+
+Stecken Gesetze, Fristen, Ämter oder Vordrucke eines Landes im Paket, sagt es das (#423, motom001/dms#2435):
+
+```yaml
+laender: [DE]   # Kennungen nach ISO 3166-1, auch mehrere: [DE, AT]
+```
+
+- Ohne `laender` passt das Paket überall. Deutsche Texte allein sind kein Grund für die Angabe.
+- Ein Paket, auf dem allgemeine Pakete aufbauen (z. B. Finanzen unter Haushalt), bleibt ohne Angabe, auch wenn einzelne Mappentypen nur in einem Land vorkommen.
+- Ablago vergleicht die Angabe mit dem Land der Ablage: Pakete für andere Länder stehen weiter unten und werden nicht empfohlen, vor dem Installieren kommt ein Hinweis. Gesperrt wird nichts.
+- Der Katalog übernimmt `laender` aus dem Manifest der neuesten Version. Ältere Ablago-Versionen übergehen das Feld.
+
 ## Namen
 
 Schlüssel von Mappentypen, Feldern und Registern sind **im Paket lokal**, z. B. `versicherung`. Ablago legt sie mit der Paket-Id davor an – ab 0.229.0 als `haushalt:versicherung` (Paket und Schlüssel getrennt, motom001/dms#1084), bis 0.228 als `haushalt_versicherung` –, damit sich zwei Pakete nicht in die Quere kommen. Angezeigt wird nur der Name („Versicherung“). Verweise auf Typen anderer Pakete schreibst du als `<paket>:<schluessel>`, z. B. `basis:organisation`. Das andere Paket muss dann unter `abhaengigkeiten` stehen. Auf Mappentypen, die Ablago selbst mitbringt, verweist du mit `dms:` – ohne Abhängigkeit: `dms:benutzer` und `dms:rolle`. Dafür muss im Manifest `dms: ">=0.75.0"` stehen. Den **Ablageort** (wo ein Original liegt) bringt seit Ablago 0.212.0 das Paket Basis mit: `basis:ablageort` mit `basis: ">=1.6.0"` unter `abhaengigkeiten` (Ablago #883, Registry #138). Das frühere `dms:ablageort` versteht Ablago bis 1.0 noch als Alias; `pruefen.py` warnt davor. Die Paket-Id `dms` ist deshalb vergeben.

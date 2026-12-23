@@ -22,6 +22,9 @@ lizenz: MIT                         # SPDX-Kennung aus REGELN.md, Text in LICENS
 # symbol: file-text                 # Lucide-Name aus werkzeuge/symbole/, z. B. car, house, image, mail
 # kuerzel: FR                       # optional, nur mit symbol: 2–3 Großbuchstaben unten rechts (z. B. Sprache)
 
+# Nur wenn Gesetze, Fristen, Ämter oder Vordrucke eines Landes drinstecken (REGELN.md, „Für welches Land“).
+# laender: [DE]
+
 # Ab welcher Ablago-Version das Paket läuft (SemVer-Bereich).
 dms: ">=0.41.0"
 

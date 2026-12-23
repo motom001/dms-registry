@@ -231,6 +231,19 @@ passtZu: [beruflich]   # e.g. Compliance
 - Without `passtZu`, the package suits everyone. Possible values are `privat` and `beruflich`.
 - The catalogue takes `passtZu` from the manifest of the newest version. A new, purely business package therefore needs no Ablago update. Older Ablago versions ignore both fields.
 
+### For which country { #laender }
+
+If a package contains laws, deadlines, authorities or forms of one country, it says so (#423, motom001/dms#2435):
+
+```yaml
+laender: [DE]   # codes by ISO 3166-1, several are possible: [DE, AT]
+```
+
+- Without `laender`, the package fits everywhere. German texts alone are no reason to state it.
+- A package that general packages build on (e.g. Finanzen under Haushalt) stays without it, even if single folder types exist in one country only.
+- Ablago compares it with the country of the library: packages for other countries are listed further down and not recommended, and a hint appears before installation. Nothing is blocked.
+- The catalogue takes `laender` from the manifest of the newest version. Older Ablago versions ignore the field.
+
 ## Names
 
 Keys of Mappe types, fields and tabs are **local to the package**, e.g. `versicherung`. Ablago creates them with the package id in front – from 0.229.0 as `haushalt:versicherung` (package and key stored separately, motom001/dms#1084), up to 0.228 as `haushalt_versicherung` – so that two packages do not get in each other's way. Only the name ("Versicherung") is displayed. You write references to types of other packages as `<paket>:<schluessel>`, e.g. `basis:organisation`. The other package must then be listed under `abhaengigkeiten` (dependencies). To Mappe types that Ablago brings itself, you refer with `dms:` – without a dependency: `dms:benutzer` (user) and `dms:rolle` (role). This requires `dms: ">=0.75.0"` in the manifest. The **storage location** (where an original is kept) comes with the Basis package since Ablago 0.212.0: `basis:ablageort` with `basis: ">=1.6.0"` under `abhaengigkeiten` (Ablago #883, Registry #138). Ablago still understands the former `dms:ablageort` as an alias until 1.0; `pruefen.py` warns about it. The package id `dms` is therefore taken.

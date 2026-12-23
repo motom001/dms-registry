@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.4
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
 ## 1.1.3
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Patientenverfügung, Betreuungsverfügung und Hinterlegungsschein, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
