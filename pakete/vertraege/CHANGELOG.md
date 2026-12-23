@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.17.0
+
+- **Verträge gehören zu einem Projekt** (dms-registry #414): „Gehört zu“ bietet auch die Projekte aus dem Paket „Rechnungen und Bestellungen“ an, z. B. den Bauvertrag zur neuen Heizung.
+
 ## 1.16.4
 
 - **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.

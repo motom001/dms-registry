@@ -1,13 +1,13 @@
 # Paket Rechnungen und Bestellungen (dms-registry #208, #210, #211, Etappe 15): Rechnung, Bestellung, Lieferschein,
-# Rechnungsposition und Steuerzeile – eingehend und ausgehend, mit Status, Summen und Summenprüfung. Nachfolger des
+# Rechnungsposition und Steuerzeile, eingehend und ausgehend, mit Status, Summen und Summenprüfung. Nachfolger des
 # Pakets Rechnungen (ohne Umzug: es gab nur eine Installation, und die wird neu aufgebaut, Thomas 20.11.2026).
 # Schema: schema/manifest.schema.json
 schema: 1
 id: rechnung_bestellung
 name: Rechnungen und Bestellungen
 herausgeber: app.ablago
-version: 1.12.2
-beschreibung: Rechnungen, Quittungen, Gutschriften und Bestellungen – eingehend und ausgehend, mit Lieferscheinen und Positionen. Das Paket zeigt, was offen, bezahlt oder überfällig ist, teilt die Umsatzsteuer nach Sätzen auf und meldet, wenn die Summen nicht zum Betrag passen.
+version: 1.14.0
+beschreibung: Rechnungen, Quittungen, Gutschriften, Angebote und Bestellungen – eingehend und ausgehend, mit Lieferscheinen, Positionen und Projekten. Das Paket zeigt, was offen, bezahlt oder überfällig ist, teilt die Umsatzsteuer nach Sätzen auf und meldet, wenn die Summen nicht zum Betrag passen.
 autor:
   name: Thomas Meissner
   github: motom001
@@ -24,13 +24,13 @@ kurzanleitung:
     - Trage „Bezahlt am“ ein oder nimm „Als bezahlt markieren“ im Menü „Mappe“; den Status rechnet das Paket gleich und jeden Morgen neu.
     - Unter „Einzelheiten“ ordnest du sie einem Vertrag oder einer Bestellung, einem Fahrzeug oder einer Wohnung zu – dann findest du sie dort wieder.
     - Positionen und Steuerzeilen („+ Position“, „+ Satz“) rechnet das Paket zusammen; passt die Summe nicht zum Betrag, zeigt die Rechnung einen Hinweis.
-    - "Online bestellt? Lena legt eine Bestellung an und hängt die Bestätigung an; Rechnung und Lieferschein zeigen über „Gehört zu“ darauf."
+    - "Bestellt? Leg eine Bestellung an, Rechnung und Lieferschein zeigen über „Gehört zu“ darauf. Mehrere Angebote, z. B. für die neue Heizung, bündelst du in einem Projekt."
   en:
     - Create an invoice or take it over from the mail – from whom, to whom, how much, when due.
     - Enter “Paid on” or use “Mark as paid” in the “Folder” menu; the package recalculates the status right away and every morning.
     - Under “Details” you link it to a contract or order, a vehicle or a flat – then you find it there too.
     - The package adds up items and VAT lines (“+ Item”, “+ Rate”); if the total does not match the amount, the invoice shows a note.
-    - "Ordered online? Lena creates an order and attaches the confirmation; invoice and delivery note point to it via “Belongs to”."
+    - "Ordered something? Create an order; invoice and delivery note point to it via “Belongs to”. Several offers, e.g. for the new heating, go together in a project."
 abhaengigkeiten:
   basis: ">=1.7.0"
   vertraege: ">=1.0.0"
