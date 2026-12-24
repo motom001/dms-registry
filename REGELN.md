@@ -399,7 +399,37 @@ Ablago ab 0.151.0 zeigt Ergänzungen beim Installieren als Häkchen unter dem er
 
 Hilft ein Paket an einer bestimmten Stelle, leitet der Katalogbau das aus dem Manifest ab und trägt es je Version als `bedarf` ein (motom001/dms#2403): Aktionen und Angebote an Mappentypen des ergänzten Pakets samt den Feldern aus ihrer `bedingung`, dazu die Dateitypen aus `code.volltext` und `code.umwandeln`. Ablago bietet das Paket dort an, wo es fehlt. Im Manifest ist dafür nichts einzutragen.
 
-**Was eine Ergänzung darf:** Sie fügt dem ergänzten Paket etwas hinzu – Daten (z. B. ein Sprachmodell) oder Dokumente an dessen Vorgaben (z. B. eine Vorlage an eine vorhandene Vertragsart). Sie **ändert keine Mappentypen und keine Rechte** des ergänzten Pakets, bringt keine eigenen Mappentypen mit und ändert keine fremden Vorlagen. Entfernt man sie, nimmt sie nur mit, was sie selbst hinzugefügt hat.
+**Was eine Ergänzung darf:** Sie fügt dem ergänzten Paket etwas hinzu – Daten (z. B. ein Sprachmodell) oder Dokumente an dessen Vorgaben (z. B. eine Vorlage an eine vorhandene Vertragsart). Auch Auswahlwerte, Erkennungswörter, Hilfetexte und Steckbriefe für dessen Mappentypen darf sie dazugeben (siehe [Länderteile](#laenderteile)). Sie **nimmt nie etwas weg und ändert keine Rechte** des ergänzten Pakets, bringt keine eigenen Mappentypen mit und ändert keine fremden Vorlagen. Entfernt man sie, nimmt sie nur mit, was sie selbst hinzugefügt hat.
+
+### Länderteile { #laenderteile }
+
+Ein Bescheid ist überall ein Bescheid, nur Ämter, Begriffe und Fristen sind andere. Deshalb steht im Hauptpaket, was überall gilt, und je Land gibt es einen **Länderteil**: eine Ergänzung mit `laender`, ohne Code (ab Ablago 0.357.0, motom001/dms#2441, #2442, Registry #426). Der Teil für das eingestellte Land kommt mit dem Hauptpaket von selbst mit. Beispiele sind `aemter.de` und `aemter.at`; das Format steht im [Entwicklerhandbuch unter „Zusätze und Länderteile“](https://help.ablago.app/entwickler/aktuell/pakete/#typzusaetze).
+
+```yaml
+# manifest.yaml
+id: aemter.at
+laender: [AT]
+dms: ">=0.357.0"
+abhaengigkeiten: { aemter: ">=2.0.0" }
+ergaenzt: { paket: aemter, gruppe: Post aus welchem Land }
+inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.yaml }
+# inhalt/typzusaetze.yaml
+- typ: aemter:bescheid
+  felder:
+    - key: art
+      optionen: [Pension]
+      vor: Sonstiges
+      beschriftungen: { en: { optionen: { Pension: Pension } } }
+```
+
+- **Nur dazu, nie weg:** `pruefen.py` lehnt ab, was es im Hauptpaket nicht gibt (Mappentyp, Feld, `vor`) oder was dort schon steht.
+- **Steckbriefe** nennen den Mappentyp als `aemter:bescheid`.
+- **Recht und Fristen nur mit amtlicher Quelle:** Nennt ein Hilfetext eine Vorschrift oder Frist, steht sie mit dem Tag der Prüfung in `quellen.yaml` (`art: recht`, siehe [Amtliche Quellen](#amtliche-quellen)).
+- **Erfundene Briefe als Probe:** `tests/briefe.yaml` nennt je Brief Name, Text und den Steckbrief, der passen muss; ohne `steckbrief` darf keiner passen. Nie echte Briefe, auch nicht geschwärzt.
+- **Ehrlich sagen, wer geprüft hat:** Hat noch niemand aus dem Land das Paket geprüft, steht das im README.
+- **Verschiebst du Angaben aus dem Hauptpaket in einen Länderteil,** müssen beide zusammen ergeben, was vorher da war. Das Hauptpaket verlangt dann `dms: ">=0.357.0"`, damit niemand sie verliert.
+
+**Der Länder-Reisepass** (`laender.json`) sagt je Land, welche der fünf Stempel es hat: Sprechen, Lesen, Verstehen, Rechnen, Zu Hause. Einen Stempel gibt es erst, wenn alles darunter stimmt; „Verstehen“ und „Zu Hause“ setzt ein Mensch, „Zu Hause“ nur jemand, der dort lebt. Die Seite [ablago.app/laender](https://ablago.app/laender) entsteht aus dieser Datei.
 
 ## Neue Id (Umzug)
 
@@ -693,7 +723,7 @@ Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passende Pakete,
 
 ## Steckbriefe für Standardbriefe { #steckbriefe }
 
-Verbreitete Briefe wie den Rentenbescheid kann ein Paket genau beschreiben; passt die Beschreibung, schlägt Ablago den Mappentyp als *sicher* vor (ab Ablago 0.357.0, Ablago #2331). Im Manifest steht `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` bleibt, wie es ist, denn ältere Ablago übergehen die Angabe. Das Format beschreibt das [Entwicklerhandbuch unter „Steckbriefe“](https://help.ablago.app/entwickler/aktuell/pakete/#steckbriefe), Beispiele sind *Ämter & Urkunden* und *Haushalt*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt.
+Verbreitete Briefe wie den Rentenbescheid kann ein Paket genau beschreiben; passt die Beschreibung, schlägt Ablago den Mappentyp als *sicher* vor (ab Ablago 0.357.0, Ablago #2331). Im Manifest steht `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` bleibt, wie es ist, denn ältere Ablago übergehen die Angabe. Das Format beschreibt das [Entwicklerhandbuch unter „Steckbriefe“](https://help.ablago.app/entwickler/aktuell/pakete/#steckbriefe), Beispiele sind *Ämter & Urkunden* und *Haushalt*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt. Erfundene Probebriefe in `tests/briefe.yaml` vergleicht es mit den Steckbriefen.
 
 - **Lieber nicht passen als falsch „sicher“:** nur Titel und Merkmale, die wirklich im Brief stehen, und so viele Merkmale verlangen, dass ein Brief *über* den Standardbrief (Widerspruch, Rückfrage, Werbung) nicht reicht. Solche Wendungen gehören unter `ohne`.
 - **Nie echte Briefe** oder Angaben daraus ins Repository: Prüfbriefe sind erfunden und liegen bei den Demo-Daten (Ordner `standardbriefe`).
@@ -871,6 +901,14 @@ Jedes Paket bekommt im Katalog Plaketten mit objektiven Merkmalen, die die Katal
 - art: eucaris-ecoc
   ordner: IVI 2.0 Release documentation
   dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+# Gesetz oder amtliche Seite hinter einer Frist oder Vorschrift (#426)
+- art: recht
+  titel: Zustellgesetz § 26 – Zustellung ohne Zustellnachweis
+  link: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10005522
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
 ```
+
+Gesetze liest ein Mensch. Ein Jahr nach `geprueft` legt der Workflow ein Issue an, damit jemand noch einmal nachsieht.
 
 Andere Schnittstellen, etwa der Abruf beim KBA, fragt der Workflow nicht ab. Nach dem Anpassen an die neue Version die Angabe in `quellen.yaml` nachziehen; wie jede Änderung braucht das eine neue Paketversion.

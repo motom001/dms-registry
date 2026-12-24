@@ -8,7 +8,7 @@ Prüft Pakete nach den Regeln der Registry (REGELN.md).
 
 Braucht: pip install pyyaml jsonschema
 """
-import json, re, subprocess, sys
+import copy, datetime, json, re, subprocess, sys
 from pathlib import Path
 
 import yaml
@@ -90,7 +90,13 @@ def pruefe_quellen(ordner: Path) -> list[str]:
         return fehler
     gesehen: set[str] = set()
     for i, e in enumerate(q):
-        k = e.get('kennung') or e.get('ordner')
+        k = e.get('kennung') or e.get('ordner') or e.get('link')
+        if e['art'] == 'recht':
+            try:
+                if datetime.date.fromisoformat(e['geprueft']) > datetime.date.today():
+                    fehler.append(f'quellen.yaml[{i}]: geprueft liegt in der Zukunft')
+            except ValueError:
+                fehler.append(f'quellen.yaml[{i}]: geprueft „{e["geprueft"]}“ ist kein Datum')
         if k in gesehen:
             fehler.append(f'quellen.yaml[{i}]: „{k}“ steht doppelt')
         gesehen.add(k)
@@ -168,6 +174,9 @@ DMS_REGION_WERBUNG_AB = (0, 355, 0)
 # Notfall-Übersicht (inhalt.notfall: Seite „Im Notfall“ an einer Person, Ablago #2279, Registry #372), ab DMS 0.355.0
 DMS_NOTFALL_AB = (0, 355, 0)
 # Steckbriefe für Standardbriefe (inhalt.steckbriefe, Ablago #2331) kennt Ablago ab 0.357.0; ältere übergehen sie still.
+# Zusätze an Mappentypen des ergänzten Pakets (inhalt.typzusaetze, Ablago #2441) kennt Ablago ab 0.357.0, ebenso
+# Steckbriefe zu dessen Mappentypen; ältere übergehen beides still oder lehnen es ab.
+DMS_TYPZUSAETZE_AB = (0, 357, 0)
 STECKBRIEF_ANGABEN = {'schluessel', 'name', 'typ', 'titel', 'aussteller', 'merkmale', 'mindestens', 'ohne', 'werte', 'woerter', 'offen'}
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
 DMS_ALLE_TYPEN_AB = (0, 182, 0)
@@ -1189,14 +1198,17 @@ def _steckbrief_offen(b: dict, felder: dict, wo: str, fehler: list[str]) -> None
             fehler.append(f'{wo}: offen: „{k}“ ist kein Feld des Mappentyps oder steht schon unter werte oder woerter')
 
 
-def pruefe_steckbriefe(daten, mappentypen: list) -> list[str]:
-    """inhalt.steckbriefe (Standardbriefe, Ablago #2331) – lehnt ab, was Ablago beim Installieren ablehnt."""
+def pruefe_steckbriefe(daten, mappentypen: list, ergaenzt: str | None = None, zusaetze: list | None = None) -> list[str]:
+    """inhalt.steckbriefe (Standardbriefe, Ablago #2331) – lehnt ab, was Ablago beim Installieren ablehnt. `ergaenzt`:
+    das ergänzte Paket, auch dessen Mappentypen sind erlaubt, als `paket:schluessel` (Ablago #2441)."""
     fehler: list[str] = []
     if not isinstance(daten, list) or not all(isinstance(b, dict) for b in daten):
         return ['inhalt.steckbriefe: erwartet eine Liste mit einer Angabe je Standardbrief']
     if len(daten) > 60:
         fehler.append('inhalt.steckbriefe: höchstens 60 Steckbriefe')
     typen = {t.get('schluessel'): t for t in mappentypen if isinstance(t, dict)}
+    if ergaenzt:
+        typen |= {f'{ergaenzt}:{k}': t for k, t in typen_mit_zusaetzen(ergaenzt, zusaetze or []).items()}
     gesehen: set = set()
     for i, b in enumerate(daten[:60], 1):
         wo = f'inhalt.steckbriefe: [{i}]'
@@ -1213,7 +1225,7 @@ def pruefe_steckbriefe(daten, mappentypen: list) -> list[str]:
             fehler.append(f'{wo}: name mit höchstens 80 Zeichen')
         typ = typen.get(b.get('typ'))
         if typ is None:
-            fehler.append(f'{wo}: typ „{b.get("typ")}“ ist kein eigener Mappentyp des Pakets')
+            fehler.append(f'{wo}: typ „{b.get("typ")}“ ist kein Mappentyp dieses oder des ergänzten Pakets')
         for k in ('titel', 'merkmale', 'aussteller', 'ohne'):
             if k in b or k in ('titel', 'merkmale'):
                 _steckbrief_liste(b.get(k), f'{wo}: {k}', fehler)
@@ -1224,6 +1236,180 @@ def pruefe_steckbriefe(daten, mappentypen: list) -> list[str]:
         felder = {f.get('key'): f for f in (typ or {}).get('felder') or [] if isinstance(f, dict)}
         _steckbrief_felder(b, felder, wo, fehler)
         _steckbrief_offen(b, felder, wo, fehler)
+    return fehler
+
+
+def mappentypen_von(paket: str) -> dict[str, dict]:
+    """Mappentypen eines Pakets dieser Registry, nach Schlüssel; leer, wenn es das Paket oder die Datei nicht gibt."""
+    pfad = WURZEL / 'pakete' / paket / 'inhalt' / 'mappentypen.yaml'
+    daten = lies_yaml(pfad, []) if pfad.exists() else None
+    return {t['schluessel']: t for t in daten or [] if isinstance(t, dict) and 'schluessel' in t}
+
+
+def typen_mit_zusaetzen(paket: str, zusaetze: list) -> dict[str, dict]:
+    """Mappentypen des ergänzten Pakets samt den Auswahlwerten aus den Zusätzen."""
+    typen = copy.deepcopy(mappentypen_von(paket))
+    for z in zusaetze:
+        typ = typen.get(str(z.get('typ')).split(':', 1)[-1]) if isinstance(z, dict) else None
+        felder = {f.get('key'): f for f in (typ or {}).get('felder') or []}
+        for x in (z.get('felder') if isinstance(z, dict) else None) or []:
+            if isinstance(x, dict) and x.get('key') in felder and isinstance(x.get('optionen'), list):
+                f = felder[x['key']]
+                f['optionen'] = [*(f.get('optionen') or []), *x['optionen']]
+    return typen
+
+
+FRIST_IM_TEXT = re.compile(r'§|\b(\d+|zwei|drei|vier|sechs|acht|zwölf|einen?|one|two|three|four|six) (Werktage?n?|Tage?n?|Wochen?|Monate?n?|'
+                           r'(working )?days?|weeks?|months?)\b', re.I)
+
+
+def _zusatz_liste(v, wo: str, fehler: list[str]) -> list[str]:
+    if not isinstance(v, list) or not 1 <= len(v) <= 40 or not all(isinstance(x, str) and x.strip() and len(x) <= 100 for x in v):
+        fehler.append(f'{wo}: erwartet eine Liste mit 1 bis 40 Texten bis 100 Zeichen')
+        return []
+    if len(set(v)) != len(v):
+        fehler.append(f'{wo}: ein Text steht doppelt')
+    return v
+
+
+def _zusatz_beschriftungen(z: dict, neu: list[str], wo: str, fehler: list[str]) -> None:
+    """hilfe und Auswahlwerte je Sprache; jeder neue Auswahlwert braucht einen englischen Namen."""
+    b = z.get('beschriftungen', {})
+    if not isinstance(b, dict) or not all(isinstance(x, dict) and set(x) <= {'hilfe', 'optionen'} for x in b.values()):
+        fehler.append(f'{wo}: beschriftungen je Sprache nur mit hilfe und optionen')
+        return
+    for sprache, x in b.items():
+        o = x.get('optionen', {})
+        if not isinstance(o, dict) or (fremd := set(o) - set(neu)):
+            fehler.append(f'{wo}: beschriftungen.{sprache}.optionen nennt Werte, die der Zusatz nicht bringt: {", ".join(sorted(map(str, fremd)))}'
+                          if isinstance(o, dict) else f'{wo}: beschriftungen.{sprache}.optionen als Angaben je Wert')
+    en = b.get('en', {})
+    if ohne := [o for o in neu if o not in (en.get('optionen') or {})]:
+        fehler.append(f'{wo}: ohne englischen Namen: {", ".join(ohne)} (beschriftungen.en.optionen)')
+    if 'hilfe' in z and 'hilfe' not in en:
+        fehler.append(f'{wo}: hilfe ohne englische Fassung (beschriftungen.en.hilfe)')
+
+
+def _zusatz_feld(z, felder: dict, wo: str, fehler: list[str]) -> None:
+    if not isinstance(z, dict) or z.get('key') not in felder:
+        fehler.append(f'{wo}: Feld „{z.get("key") if isinstance(z, dict) else z}“ gibt es im ergänzten Mappentyp nicht')
+        return
+    f = felder[z['key']]
+    wo = f'{wo}.{z["key"]}'
+    if (fremd := set(z) - {'key', 'optionen', 'vor', 'woerter', 'hilfe', 'beschriftungen'}):
+        fehler.append(f'{wo}: unbekannte Angabe {", ".join(sorted(map(str, fremd)))} – ein Zusatz kann nur etwas dazugeben')
+    neu = _zusatz_liste(z['optionen'], f'{wo}: optionen', fehler) if 'optionen' in z else []
+    da = f.get('optionen') or []
+    if neu and f.get('typ') != 'auswahl':
+        fehler.append(f'{wo}: optionen nur an einem Auswahlfeld')
+    if doppelt := set(neu) & set(da):
+        fehler.append(f'{wo}: optionen: {", ".join(sorted(doppelt))} gibt es dort schon')
+    if 'vor' in z and z['vor'] not in da:
+        fehler.append(f'{wo}: vor: „{z["vor"]}“ ist kein Auswahlwert des ergänzten Pakets')
+    w = z.get('woerter', {})
+    if not isinstance(w, dict) or set(w) - {'vor', 'jeOption'} or not isinstance(w.get('jeOption', {}), dict):
+        fehler.append(f'{wo}: woerter nur mit vor und jeOption')
+    else:
+        if 'vor' in w:
+            _zusatz_liste(w['vor'], f'{wo}: woerter.vor', fehler)
+        for o, liste in w.get('jeOption', {}).items():
+            _zusatz_liste(liste, f'{wo}: woerter.jeOption.{o}', fehler)
+            if o not in da and o not in neu:
+                fehler.append(f'{wo}: woerter.jeOption: „{o}“ ist kein Auswahlwert')
+    texte = [z.get('hilfe', ''), *(x.get('hilfe', '') for x in (z.get('beschriftungen') or {}).values() if isinstance(x, dict))]
+    if not all(isinstance(x, str) and len(x) <= 500 for x in texte):
+        fehler.append(f'{wo}: hilfe als Text bis 500 Zeichen')
+    _zusatz_beschriftungen(z, neu, wo, fehler)
+
+
+def _erkennbar_laenge(text: str, dazu: list[str]) -> int:
+    """Länge von „Woran man ihn erkennt“ mit den Wörtern des Zusatzes; über 300 Zeichen lässt Ablago hinten welche weg."""
+    return len(text) + sum(len(x) + 2 for x in dazu)
+
+
+def pruefe_typzusaetze(daten, haupt: str | None, dms_bereich: str) -> list[str]:
+    """inhalt.typzusaetze (Ablago #2441): Mappentyp, Feld und Auswahlwert müssen im ergänzten Paket dieser Registry stehen."""
+    wo = 'inhalt.typzusaetze'
+    if not haupt:
+        return [f'{wo}: nur in einem Paket, das ein anderes ergänzt (ergaenzt im Manifest)']
+    fehler: list[str] = []
+    ab = dms_untergrenze(dms_bereich)
+    if ab is None or ab < DMS_TYPZUSAETZE_AB:
+        fehler.append(f'{wo}: kennt Ablago erst ab 0.357.0 – bitte dms: ">=0.357.0" angeben')
+    if not isinstance(daten, list) or not 1 <= len(daten) <= 30 or not all(isinstance(z, dict) for z in daten):
+        return [*fehler, f'{wo}: erwartet eine Liste mit 1 bis 30 Mappentypen']
+    typen = mappentypen_von(haupt)
+    namen = [z.get('typ') for z in daten]
+    for x in sorted({str(n) for n in namen if namen.count(n) > 1}):
+        fehler.append(f'{wo}: „{x}“ steht doppelt')
+    for z in daten:
+        typ = str(z.get('typ'))
+        if (fremd := set(z) - {'typ', 'erkennbarAn', 'felder'}):
+            fehler.append(f'{wo}: {typ}: unbekannte Angabe {", ".join(sorted(map(str, fremd)))}')
+        paket, _, schluessel = typ.partition(':')
+        if paket != haupt or schluessel not in typen:
+            fehler.append(f'{wo}: „{typ}“ ist kein Mappentyp des ergänzten Pakets ({haupt}:…)')
+            continue
+        t = typen[schluessel]
+        if 'erkennbarAn' in z:
+            dazu = _zusatz_liste(z['erkennbarAn'], f'{wo}: {typ}: erkennbarAn', fehler)
+            if _erkennbar_laenge(str(t.get('erkennbarAn', '')), dazu) > 300:
+                fehler.append(f'{wo}: {typ}: erkennbarAn passt mit dem Text des Pakets nicht in 300 Zeichen')
+        felder = z.get('felder', [])
+        keys = [f.get('key') for f in felder if isinstance(f, dict)] if isinstance(felder, list) else None
+        if keys is None or len(set(keys)) != len(keys):
+            fehler.append(f'{wo}: {typ}: felder als Liste, jedes Feld einmal')
+            continue
+        eigene = {f.get('key'): f for f in t.get('felder') or []}
+        for f in felder:
+            _zusatz_feld(f, eigene, f'{wo}: {typ}', fehler)
+    return fehler
+
+
+def ohne_rechtsquelle(zusaetze, ordner: Path) -> list[str]:
+    """Nennt ein Hilfetext eine Vorschrift oder Frist, steht deren Quelle samt Tag der Prüfung in quellen.yaml (#426)."""
+    texte = [str(f.get('hilfe', '')) for z in zusaetze if isinstance(z, dict) for f in z.get('felder') or [] if isinstance(f, dict)]
+    if not any(FRIST_IM_TEXT.search(x) for x in texte):
+        return []
+    pfad = ordner / 'quellen.yaml'
+    quellen = (lies_yaml(pfad, []) if pfad.exists() else None) or []
+    if any(isinstance(q, dict) and q.get('art') == 'recht' for q in quellen):
+        return []
+    return ['inhalt.typzusaetze: ein Hilfetext nennt eine Vorschrift oder Frist – bitte die amtliche Quelle mit Tag der Prüfung '
+            'in quellen.yaml nennen (art: recht, REGELN.md „Amtliche Quellen“)']
+
+
+def steckbriefe_im_text(text: str, steckbriefe: list) -> list[str]:
+    """Schlüssel der Steckbriefe, die zu einem Brief passen – wie Ablago (shared/src/steckbriefe.ts), die Überschrift
+    vereinfacht: ein Titel steht am Anfang einer Zeile, die nicht mitten im Satz beginnt."""
+    t = f' {_steckbrief_text(text)} '
+    zeilen = [_steckbrief_text(z) for z in text.splitlines() if not re.search(r'[.,;!?]\s*$', z)]
+
+    def hat(w: str) -> bool:
+        return f' {_steckbrief_text(w)} ' in t
+
+    def passt(b: dict) -> bool:
+        return ((not b.get('aussteller') or any(map(hat, b['aussteller']))) and not any(map(hat, b.get('ohne', [])))
+                and sum(map(hat, b['merkmale'])) >= b.get('mindestens', 2 if 'aussteller' in b else 3)
+                and any(f'{z} '.startswith(f'{_steckbrief_text(x)} ') for z in zeilen for x in b['titel']))
+    return [b['schluessel'] for b in steckbriefe if passt(b)]
+
+
+def pruefe_briefe(ordner: Path, steckbriefe) -> list[str]:
+    """tests/briefe.yaml (#426): erfundene Briefe, die zu genau einem Steckbrief passen müssen – oder zu keinem."""
+    pfad = ordner / 'tests' / 'briefe.yaml'
+    if not pfad.exists():
+        return []
+    fehler: list[str] = []
+    briefe = lies_yaml(pfad, fehler)
+    if fehler:
+        return fehler
+    if not isinstance(briefe, list) or not all(isinstance(b, dict) and {'name', 'text'} <= set(b) <= {'name', 'text', 'steckbrief'} for b in briefe):
+        return ['tests/briefe.yaml: erwartet eine Liste mit name, text und optional steckbrief']
+    for b in briefe:
+        soll = [b['steckbrief']] if 'steckbrief' in b else []
+        if (ist := steckbriefe_im_text(str(b['text']), steckbriefe)) != soll:
+            fehler.append(f'tests/briefe.yaml: „{b["name"]}“ passt zu {", ".join(ist) or "keinem Steckbrief"}, erwartet: {soll[0] if soll else "keiner"}')
     return fehler
 
 
@@ -3306,7 +3492,20 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
         if not pfad.exists():
             fehler.append(f'inhalt.steckbriefe: Datei {inhalte["steckbriefe"]} fehlt')
         else:
-            fehler += pruefe_steckbriefe(lies_yaml(pfad, fehler), geladen.get('mappentypen', []))
+            briefe = lies_yaml(pfad, fehler)
+            pfad_z = ordner / str(inhalte.get('typzusaetze', ''))
+            zusaetze = lies_yaml(pfad_z, []) if pfad_z.is_file() else None
+            falsch = pruefe_steckbriefe(briefe, geladen.get('mappentypen', []), erg_paket, zusaetze if isinstance(zusaetze, list) else None)
+            fehler += falsch or pruefe_briefe(ordner, briefe)
+
+    if 'typzusaetze' in inhalte:
+        pfad = ordner / str(inhalte['typzusaetze'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.typzusaetze: Datei {inhalte["typzusaetze"]} fehlt')
+        else:
+            zusaetze = lies_yaml(pfad, fehler)
+            falsch = pruefe_typzusaetze(zusaetze, erg_paket, str(m.get('dms', '')))
+            fehler += falsch or ohne_rechtsquelle(zusaetze, ordner)
 
     typen = {t.get('schluessel') for t in geladen.get('mappentypen', []) if isinstance(t, dict)}
     abh = set((m.get('abhaengigkeiten') or {}).keys())

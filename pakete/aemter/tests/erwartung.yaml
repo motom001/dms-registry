@@ -1,5 +1,5 @@
 # Was nach der Installation in Ablago vorhanden sein muss (pruefen.py vergleicht das mit inhalt/).
 mappentypen: [antrag, bescheid, widerspruch, ausweis, urkunde, bescheinigung]
 sichten: [aemter, antraege, bescheide, widersprueche, ausweise, urkunden, bescheinigungen]
-wortlisten: 4
+wortlisten: 3
 automatisierungen: 5

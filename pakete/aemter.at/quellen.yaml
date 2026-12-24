@@ -1,0 +1,62 @@
+# Vorschriften und amtliche Seiten hinter den Angaben dieses Pakets (REGELN.md, „Amtliche Quellen“).
+# Ein Jahr nach „geprueft“ meldet der Workflow „Codelisten prüfen“, dass jemand noch einmal nachsehen soll.
+- art: recht
+  titel: 'Zustellgesetz § 26 – Zustellung ohne Zustellnachweis'
+  link: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10005522
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
+- art: recht
+  titel: 'Beschwerde bei den Verwaltungsgerichten – vier Wochen, bei Bundesabgaben ein Monat'
+  link: https://www.oesterreich.gv.at/de/themen/gesetze_und_recht/verwaltungsgerichtsbarkeit/Seite.3130005
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist, Widerspruch → Art]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – Beschwerde gegen Steuerbescheide (§ 245 BAO)'
+  link: https://www.bmf.gv.at/themen/steuern/fristen-verfahren/beschwerde-zahlungserleichterung-nachsicht.html
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
+- art: recht
+  titel: 'Verwaltungsstrafgesetz §§ 49, 49a – Einspruch gegen die Strafverfügung, Anonymverfügung'
+  link: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10005770
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist, Strafverfügung, Anonymverfügung]
+- art: recht
+  titel: 'Formular 43 – Strafverfügung'
+  link: https://www.ris.bka.gv.at/Dokumente/Begut/BEGUT_COO_2026_100_2_898149/COO_2026_100_2_901074.pdf
+  geprueft: '2026-12-24'
+  felder: [Strafverfügung]
+- art: recht
+  titel: 'Studienbeihilfenbehörde – Vorstellung und Vorlageantrag'
+  link: https://www.stipendium.at/fristen/rechtsmittelfristen
+  geprueft: '2026-12-24'
+  felder: [Widerspruch → Art]
+- art: recht
+  titel: 'Arbeiterkammer – Pflegegeld, Klage beim Arbeits- und Sozialgericht'
+  link: https://noe.arbeiterkammer.at/service/broschueren/arbeitundrecht/Pflegegeld_2026.pdf
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist, Pflegegeldbescheid]
+- art: recht
+  titel: 'Reisepass und Personalausweis – zuständige Passbehörden'
+  link: https://www.oesterreich.gv.at/de/themen/persoenliche_dokumente_und_bestaetigungen/personalausweis/Seite.030300
+  geprueft: '2026-12-24'
+  felder: [Ausweis → Gültig bis]
+- art: recht
+  titel: 'Grundsteuergesetz 1955 §§ 18, 27 bis 29'
+  link: https://ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10003845
+  geprueft: '2026-12-24'
+  felder: [Grundsteuerbescheid]
+- art: recht
+  titel: 'Finanzamt Österreich – Beispiel einer Bestätigung zur Familienbeihilfe'
+  link: https://finanzonline.bmf.gv.at/html/demo/pdf/familienbeihilfeBescheid.pdf?v=1.1
+  geprueft: '2026-12-24'
+  felder: [Familienbeihilfe]
+- art: recht
+  titel: 'Bundesfinanzgericht – Begriffe des Einkommensteuerbescheids'
+  link: https://findok.bmf.gv.at/findok/iwg/144/144837/144837.1.pdf
+  geprueft: '2026-12-24'
+  felder: [Einkommensteuerbescheid]
+- art: recht
+  titel: 'Bundesverwaltungsgericht – Schreiben zum ORF-Beitrag'
+  link: https://ris.bka.gv.at/Dokumente/Bvwg/BVWGT_20251203_W179_2317792_1_00/BVWGT_20251203_W179_2317792_1_00.pdf
+  geprueft: '2026-12-24'
+  felder: [ORF-Beitrag]

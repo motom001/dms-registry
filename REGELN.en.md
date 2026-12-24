@@ -397,7 +397,37 @@ Ablago from 0.151.0 shows add-ons as checkboxes below the extended package durin
 
 If a package helps in a particular place, the catalogue build derives this from the manifest and records it per version as `bedarf` (motom001/dms#2403): actions and offers for folder types of the extended package together with the fields from their `bedingung`, plus the file types from `code.volltext` and `code.umwandeln`. Ablago offers the package where it is missing. Nothing has to be entered in the manifest for this.
 
-**What an add-on may do:** it adds something to the extended package – data (e.g. a language model) or documents on its defaults (e.g. a template on an existing contract type). It **changes no folder types and no permissions** of the extended package, brings no folder types of its own and changes no other templates. Removing it takes away only what it added itself.
+**What an add-on may do:** it adds something to the extended package – data (e.g. a language model) or documents on its defaults (e.g. a template on an existing contract type). It may also add options, recognition words, help texts and profiles to its folder types (see [Country parts](#country-parts)). It **never removes anything and changes no permissions** of the extended package, brings no folder types of its own and changes no other templates. Removing it takes away only what it added itself.
+
+### Country parts { #country-parts }
+
+An official notice is an official notice everywhere; only authorities, terms and deadlines differ. So the main package holds what is true everywhere, and each country has a **country part**: an add-on with `laender`, without code (from Ablago 0.357.0, motom001/dms#2441, #2442, registry #426). The part for the configured country comes along with the main package by itself. Examples are `aemter.de` and `aemter.at`; the format is in the [developer handbook under "Additions and country parts"](https://help.ablago.app/entwickler/aktuell/en/pakete/#typzusaetze).
+
+```yaml
+# manifest.yaml
+id: aemter.at
+laender: [AT]
+dms: ">=0.357.0"
+abhaengigkeiten: { aemter: ">=2.0.0" }
+ergaenzt: { paket: aemter, gruppe: Post aus welchem Land }
+inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.yaml }
+# inhalt/typzusaetze.yaml
+- typ: aemter:bescheid
+  felder:
+    - key: art
+      optionen: [Pension]
+      vor: Sonstiges
+      beschriftungen: { en: { optionen: { Pension: Pension } } }
+```
+
+- **Only add, never remove:** `pruefen.py` rejects what the main package doesn't have (folder type, field, `vor`) or already has.
+- **Profiles** name the folder type as `aemter:bescheid`.
+- **Law and deadlines only with an official source:** if a help text names a rule or a deadline, it is listed in `quellen.yaml` with the day of the check (`art: recht`, see [Official sources](#official-sources)).
+- **Invented letters as a test:** `tests/briefe.yaml` has the name, the text and the profile that has to match for each letter; without `steckbrief`, none may match. Never real letters, not even blacked out.
+- **Say honestly who checked it:** if nobody from the country has checked the package yet, the README says so.
+- **If you move entries from the main package into a country part,** both together have to give what was there before. The main package then requires `dms: ">=0.357.0"` so that nobody loses them.
+
+**The country passport** (`laender.json`) says which of the five stamps a country has: speaking, reading, understanding, reckoning, at home. A stamp is only given when everything under it is right; "understanding" and "at home" are given by a person, "at home" only by someone who lives there. The page [ablago.app/en/countries](https://ablago.app/en/countries) is made from this file.
 
 ## New id (move)
 
@@ -665,7 +695,7 @@ At the start Ablago asks a few questions and then prepares fitting packages, fol
 
 ## Profiles for standard letters { #steckbriefe }
 
-A package can describe common letters such as the German pension notice exactly; if the description matches, Ablago suggests the folder type as *sure* (from Ablago 0.357.0, Ablago #2331). The manifest has `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` stays as it is, because older Ablago versions ignore the entry. The format is described in the [developer handbook under "Profiles"](https://help.ablago.app/entwickler/aktuell/en/pakete/#steckbriefe), examples are *Ämter & Urkunden* and *Haushalt*. `pruefen.py` rejects what Ablago rejects when installing.
+A package can describe common letters such as the German pension notice exactly; if the description matches, Ablago suggests the folder type as *sure* (from Ablago 0.357.0, Ablago #2331). The manifest has `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` stays as it is, because older Ablago versions ignore the entry. The format is described in the [developer handbook under "Profiles"](https://help.ablago.app/entwickler/aktuell/en/pakete/#steckbriefe), examples are *Ämter & Urkunden* and *Haushalt*. `pruefen.py` rejects what Ablago rejects when installing. It compares invented test letters in `tests/briefe.yaml` with the profiles.
 
 - **Rather no match than a wrong "sure":** only titles and marks that really are in the letter, and enough of them that a letter *about* the standard letter (objection, query, advertising) does not match. Such phrases go under `ohne`.
 - **Never real letters** or details from them in the repository: test letters are invented and are part of the demo data (folder `standardbriefe`).
@@ -815,6 +845,14 @@ If a package takes values from an official code list or reads an official data f
 - art: eucaris-ecoc
   ordner: IVI 2.0 Release documentation
   dateien: ["IVI 2.0 - Initial Vehicle Information XSD-20260928.xsd"]
+# Law or official page behind a deadline or rule (#426)
+- art: recht
+  titel: Zustellgesetz § 26 – Zustellung ohne Zustellnachweis
+  link: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10005522
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
 ```
+
+Laws are read by a person. One year after `geprueft` the workflow opens an issue so that somebody looks again.
 
 Other interfaces, such as the query at the KBA, are not checked. After adapting to the new version, update `quellen.yaml`; like every change, this needs a new package version.

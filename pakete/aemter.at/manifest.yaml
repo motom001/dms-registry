@@ -1,0 +1,25 @@
+# Länderteil zu „Ämter & Papiere“ (dms-registry #428). Schema: schema/manifest.schema.json
+# Kommt für das Land unter „Sprache und Region“ mit dem Paket mit (Ablago #2442). Nur Angaben, kein Code.
+schema: 1
+id: aemter.at
+name: Ämter & Papiere Österreich
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: 'Was österreichische Ämterpost eigen hat: Einkommensteuerbescheid, Pension, Pflegegeld, Familienbeihilfe, Strafverfügung und andere verbreitete Briefe, dazu Beschwerdefrist, Meldebestätigung und e-card. Ergänzt „Ämter & Papiere“.'
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+laender: [AT]
+kategorien: [vorlagen]
+symbol: file-text
+kuerzel: AT
+# 0.357.0: Zusätze an Mappentypen eines anderen Pakets (Ablago #2441) und Steckbriefe (Ablago #2331)
+dms: ">=0.357.0"
+abhaengigkeiten:
+  aemter: ">=2.0.0"
+ergaenzt: { paket: aemter, gruppe: Post aus welchem Land }
+inhalt:
+  typzusaetze: inhalt/typzusaetze.yaml
+  steckbriefe: inhalt/steckbriefe.yaml
+  wortlisten: inhalt/wortlisten.yaml

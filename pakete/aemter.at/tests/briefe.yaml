@@ -1,0 +1,100 @@
+# Erfundene Briefe, keine echten: Namen, Nummern und Beträge sind ausgedacht. pruefen.py vergleicht sie mit den
+# Steckbriefen – `steckbrief` nennt den, der passen muss; ohne ihn darf keiner passen.
+- name: Einkommensteuerbescheid mit Gutschrift
+  steckbrief: einkommensteuerbescheid
+  text: |
+    Finanzamt Österreich
+    Frau Lena Beispiel
+    Musterweg 1, 9999 Musterdorf
+    Abgabenkontonummer: 00 000/0000
+    12. März 2026
+
+    EINKOMMENSTEUERBESCHEID 2025
+
+    Die Einkommensteuer für das Jahr 2025 wird festgesetzt mit 2.140,00 €
+    Einkünfte aus nichtselbständiger Arbeit
+    Gesamtbetrag der Einkünfte 31.200,00 €
+    Verkehrsabsetzbetrag -496,00 €
+    Festgesetzte Einkommensteuer 2.140,00 €
+    Anrechenbare Lohnsteuer -2.552,00 €
+    Abgabengutschrift 412,00 €
+    Gegen diesen Bescheid kann innerhalb eines Monats Beschwerde eingebracht werden (BAO).
+- name: Bestätigung zur Familienbeihilfe
+  steckbrief: familienbeihilfe
+  text: |
+    Finanzamt Österreich
+    Bestätigung über den Bezug von Familienbeihilfe und Kinderabsetzbetrag
+    Es wird bestätigt, dass Sie Familienbeihilfe und Kinderabsetzbetrag beziehen.
+    Name des Kindes: Mia Beispiel, Geburtsdatum 01.02.2020, Wohnstaat Österreich
+- name: Alterspension
+  steckbrief: pensionsbescheid
+  text: |
+    Pensionsversicherungsanstalt
+    Versicherungsnummer: 0000 010160
+    BESCHEID ÜBER DIE ALTERSPENSION
+    Die Alterspension gebührt ab dem Stichtag 1. Februar 2026.
+    Gesamtgutschrift im Pensionskonto 21.000,00 €
+    Gegen diesen Bescheid kann Klage beim Arbeits- und Sozialgericht erhoben werden.
+- name: Pflegegeld
+  steckbrief: pflegegeldbescheid
+  text: |
+    Pensionsversicherungsanstalt
+    Versicherungsnummer: 0000 020240
+    Bescheid über das Pflegegeld
+    Pflegegeld der Stufe 3 gebührt ab 1. April 2026.
+    Der Pflegebedarf beträgt laut Gutachten 130 Stunden monatlich (Bundespflegegeldgesetz).
+- name: Strafverfügung
+  steckbrief: strafverfuegung
+  text: |
+    Bezirkshauptmannschaft Musterbezirk
+    Geschäftszahl: MB-2026/0001
+    STRAFVERFÜGUNG
+    Tatort: Musterdorf, Hauptstraße. Tatzeit: 03.05.2026, 14:20 Uhr
+    Sie haben eine Verwaltungsübertretung begangen.
+    Geldstrafe 80,00 €, Ersatzfreiheitsstrafe 16 Stunden
+    Einspruch ist binnen zwei Wochen möglich (VStG).
+- name: Anonymverfügung
+  steckbrief: anonymverfuegung
+  text: |
+    Bezirkshauptmannschaft Musterbezirk
+    ANONYMVERFÜGUNG
+    Aktenzahl: MB-2026/0002, Kennzeichen MB-000XX
+    Tatort: Musterdorf, Tatzeit: 04.05.2026
+    Geldstrafe 50,00 €, zu zahlen binnen vier Wochen. Es ist kein Rechtsmittel zulässig.
+    Zahlungsreferenz: 000000000001
+- name: Grundsteuer der Gemeinde
+  steckbrief: grundsteuerbescheid
+  text: |
+    Marktgemeinde Musterdorf
+    Der Bürgermeister
+    Grundsteuerbescheid
+    Einheitswert, Katastralgemeinde Musterdorf, Einlagezahl 1
+    Steuermessbetrag 40,00 €, Hebesatz 500 %, Jahresbetrag 200,00 €
+    Fällig am 15. Februar, 15. Mai, 15. August und 15. November
+- name: ORF-Beitrag
+  steckbrief: orf_beitrag
+  text: |
+    ORF-Beitrags Service GmbH
+    Beitragsnummer: 0000000000
+    Zahlungsaufforderung
+    ORF-Beitrag für den Beitragszeitraum Jänner bis Dezember 2026, Hauptwohnsitz Musterdorf
+- name: Eigene Beschwerde gegen den Steuerbescheid
+  text: |
+    An das Finanzamt Österreich
+    Abgabenkontonummer 00 000/0000
+    Beschwerde
+    Gegen den Einkommensteuerbescheid 2025 erhebe ich Beschwerde. Die Abgabennachforderung ist zu hoch,
+    die anrechenbare Lohnsteuer fehlt, ebenso der Verkehrsabsetzbetrag und die Sonderausgaben.
+- name: Rentenbescheid aus Deutschland
+  text: |
+    Deutsche Rentenversicherung Bund
+    Rentenbescheid
+    Versicherungsnummer 00 000000 X 000
+    Ihre Altersrente beginnt am 1. März 2026. Entgeltpunkte und Zahlbetrag stehen auf Seite 2.
+- name: Zeitungsartikel zur Strafverfügung
+  text: |
+    Was tun bei einer Strafverfügung? Unsere Expertin erklärt, wie Tatort, Tatzeit und Geldstrafe zusammenhängen.
+- name: Gemeindezeitung
+  text: |
+    Marktgemeinde Musterdorf, an einen Haushalt
+    Neue Hebesätze: Die Grundsteuer wird am 15. Februar, 15. Mai, 15. August und 15. November fällig.

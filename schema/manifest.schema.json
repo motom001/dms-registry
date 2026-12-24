@@ -505,7 +505,8 @@
         "kennenlernen": {
           "type": "string",
           "description": "Kennenlernen: Fragen beim Einstieg und was Ablago daraus vorbereitet (Ablago #2519, ab 0.357.0, dms: \">=0.357.0\"), meist inhalt/kennenlernen.yaml"
-        }
+        },
+        "typzusaetze": { "type": "string", "description": "Zusätze an Mappentypen des ergänzten Pakets: Auswahlwerte, Erkennungswörter, Hilfetexte (Ablago #2441, ab 0.357.0, dms: \">=0.357.0\"), nur mit ergaenzt, meist inhalt/typzusaetze.yaml" }
       }
     },
     "sprache": {

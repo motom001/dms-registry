@@ -73,3 +73,5 @@ uebersetzen.tr
 region_at
 kennenlernen_beruflich_de
 kennenlernen_privat_de
+aemter.de
+aemter.at

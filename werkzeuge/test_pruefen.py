@@ -1709,20 +1709,93 @@ class Steckbriefe(unittest.TestCase):
         lies = lambda datei: yaml.safe_load((ordner / datei).read_text(encoding='utf-8'))
         return lies('steckbriefe.yaml'), lies('mappentypen.yaml')
 
+    def laenderteil(self, land):
+        ordner = WURZEL / 'pakete' / f'aemter.{land}' / 'inhalt'
+        lies = lambda datei: yaml.safe_load((ordner / datei).read_text(encoding='utf-8'))
+        return lies('steckbriefe.yaml'), [], 'aemter', lies('typzusaetze.yaml')
+
+    def test_mappentypen_des_ergaenzten_pakets(self):
+        for land in ('de', 'at'):
+            self.assertEqual(pruefen.pruefe_steckbriefe(*self.laenderteil(land)), [], land)
+        briefe, *_, zusaetze = self.laenderteil('at')
+        self.assertTrue(any('„Pension“ steht nicht' in x for x in pruefen.pruefe_steckbriefe(briefe, [], 'aemter')))
+        self.assertTrue(any('kein Mappentyp' in x for x in pruefen.pruefe_steckbriefe(briefe, [], None, zusaetze)))
+
+    def test_erfundene_briefe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ordner = Path(tmp)
+            (ordner / 'tests').mkdir()
+            brief = {'name': 'Post', 'text': 'Finanzamt\nBescheid\nKennwort eins, Kennwort zwei'}
+            steckbrief = {'schluessel': 'x', 'titel': ['Bescheid'], 'aussteller': ['Finanzamt'], 'merkmale': ['Kennwort eins', 'Kennwort zwei']}
+            for b, passt in (({**brief, 'steckbrief': 'x'}, True), (brief, False), ({**brief, 'steckbrief': 'y'}, False)):
+                (ordner / 'tests' / 'briefe.yaml').write_text(yaml.safe_dump([b], allow_unicode=True), encoding='utf-8')
+                self.assertEqual(pruefen.pruefe_briefe(ordner, [steckbrief]) == [], passt, b)
+        self.assertEqual(pruefen.steckbriefe_im_text('Der Bescheid vom Finanzamt: Kennwort eins, Kennwort zwei.', [steckbrief]), [])
+
     def test_pakete_fehlerfrei(self):
-        for name in ('aemter', 'fahrzeuge', 'finanzen', 'haushalt'):
+        for name in ('fahrzeuge', 'finanzen', 'haushalt'):
             self.assertEqual(pruefen.pruefe_steckbriefe(*self.paket(name)), [], name)
 
     def test_fehler(self):
-        daten, typen = self.paket('aemter')
+        daten, typen, *rest = self.laenderteil('de')
         daten[0].update(typ='fremd', farbe='rot', titel=['ab'], mindestens=1)
         daten[1].update(schluessel=daten[2]['schluessel'], merkmale=['Kfz-Steuer', 'kfz steuer', 'Zahlbetrag'], mindestens=2,
                         werte={'art': 'Gibtsnicht', 'betrag': 'x'}, woerter={'von': ['Absender'], 'fehlt': ['Wort']}, offen=['art'])
-        f = '\n'.join(pruefen.pruefe_steckbriefe(daten, typen))
+        f = '\n'.join(pruefen.pruefe_steckbriefe(daten, typen, *rest))
         for erwartet in ('unbekannte Angabe farbe', 'typ „fremd“', '[1]: titel: erwartet eine Liste', 'mindestens als Zahl von 2',
                          'steht doppelt', '„Gibtsnicht“ steht nicht', '„betrag“ ist kein Auswahlfeld', 'Feld „von“', 'Feld „fehlt“', 'offen: „art“'):
             self.assertIn(erwartet, f)
         self.assertTrue(pruefen.pruefe_steckbriefe({'typ': 'bescheid'}, typen))
+
+
+class Typzusaetze(unittest.TestCase):
+    """inhalt.typzusaetze (Registry #426, Ablago #2441): Ein Länderteil gibt nur dazu, und nur, wo es das Ziel gibt."""
+
+    def pruefe(self, feld=None, **typ):
+        z = {'typ': 'aemter:bescheid', 'felder': [{'key': 'art', **(feld or {})}], **typ}
+        return '\n'.join(pruefen.pruefe_typzusaetze([z], 'aemter', '>=0.357.0'))
+
+    def test_pakete_fehlerfrei(self):
+        for land in ('de', 'at'):
+            ordner = WURZEL / 'pakete' / f'aemter.{land}'
+            z = yaml.safe_load((ordner / 'inhalt/typzusaetze.yaml').read_text(encoding='utf-8'))
+            self.assertEqual(pruefen.pruefe_typzusaetze(z, 'aemter', '>=0.357.0') + pruefen.ohne_rechtsquelle(z, ordner), [], land)
+            self.assertTrue(pruefen.ohne_rechtsquelle(z, WURZEL / 'pakete' / 'basis'), 'Frist ohne Quelle')
+
+    def test_ziel_muss_es_geben(self):
+        self.assertIn('kein Mappentyp', self.pruefe(typ='aemter:gibtsnicht'))
+        self.assertIn('kein Mappentyp', self.pruefe(typ='finanzen:steuerjahr'))
+        self.assertIn('Feld „farbe“', self.pruefe({'key': 'farbe'}))
+        self.assertIn('vor: „Mitte“', self.pruefe({'vor': 'Mitte'}))
+        self.assertIn('„Rente“ ist kein Auswahlwert', self.pruefe({'woerter': {'jeOption': {'Rente': ['Rentenbescheid']}}}))
+
+    def test_nur_dazu(self):
+        self.assertIn('unbekannte Angabe entfernen', self.pruefe({'entfernen': ['Steuer']}))
+        self.assertIn('Steuer gibt es dort schon', self.pruefe({'optionen': ['Steuer']}))
+        self.assertIn('nur an einem Auswahlfeld', self.pruefe({'key': 'betrag', 'optionen': ['x']}))
+
+    def test_englisch_und_laenge(self):
+        self.assertIn('ohne englischen Namen: Pension', self.pruefe({'optionen': ['Pension']}))
+        self.assertIn('hilfe ohne englische', self.pruefe({'hilfe': 'Kurz.'}))
+        self.assertIn('nicht in 300 Zeichen', self.pruefe(erkennbarAn=[f'Bescheid Nummer {i} mit langem Namen' for i in range(9)]))
+
+    def test_nur_ergaenzungen_ab_0_357(self):
+        self.assertIn('ergaenzt im Manifest', pruefen.pruefe_typzusaetze([], None, '>=0.357.0')[0])
+        self.assertIn('erst ab 0.357.0', pruefen.pruefe_typzusaetze([{'typ': 'aemter:bescheid'}], 'aemter', '>=0.356.0')[0])
+
+
+class Laenderpass(unittest.TestCase):
+    """laender.json (Registry #426): welches Land welche Stempel hat – Quelle für ablago.app/laender."""
+
+    def test_form_und_pakete(self):
+        daten = json.loads((WURZEL / 'laender.json').read_text(encoding='utf-8'))
+        schema = json.loads((WURZEL / 'schema/laender.schema.json').read_text(encoding='utf-8'))
+        self.assertEqual(pruefen.schema_fehler(pruefen.Draft202012Validator(schema), daten, 'laender.json'), [])
+        laender = [x['land'] for x in daten['laender']]
+        self.assertEqual(len(laender), len(set(laender)))
+        ids = pruefen.lies_ids((WURZEL / 'werkzeuge/ids.txt').read_text(encoding='utf-8'))
+        for x in daten['laender']:
+            self.assertEqual([p for p in x['pakete'] if p not in ids], [], x['land'])
 
 
 class FristenOrdner(unittest.TestCase):
