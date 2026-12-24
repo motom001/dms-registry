@@ -43,6 +43,7 @@ body:
         - PDF/A (pdfa)
         - Rechnungen und Bestellungen (rechnung_bestellung)
         - Region Deutschland (region_de)
+        - Region Österreich (region_at)
         - Sicherungsziel S3-kompatibel (sicherung_s3)
         - Sicherungsziel WebDAV (sicherung_webdav)
         - 'Sprache: Französisch (Français) (sprache_fr)'

@@ -1,0 +1,20 @@
+# Regionspaket Österreich (Registry #425). Schema: schema/manifest.schema.json
+# Nur Daten: Bundesländer, Feiertage und Hinweise auf Werbung (inhalt/region.yaml) – kein Code, legt nichts in der Ablage an.
+schema: 1
+id: region_at
+name: Region Österreich
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: Bringt die neun Bundesländer und die 13 gesetzlichen Feiertage Österreichs mit, damit Fristen und Erinnerungen stimmen. Hilft Ablago außerdem, Werbung in neuer Post zu erkennen.
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+laender: [AT]
+symbol: languages
+kuerzel: AT
+kategorien: [sprachen]
+# Regionspakete gibt es ab Ablago 0.333.0 (Ablago #1696), Hinweise auf Werbung ab 0.355.0 (Ablago #1694).
+dms: ">=0.355.0"
+inhalt:
+  region: inhalt/region.yaml
