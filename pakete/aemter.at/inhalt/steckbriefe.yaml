@@ -1,0 +1,102 @@
+# Steckbriefe (Ablago #2331): verbreitete Briefe österreichischer Ämter, die Ablago ab 0.357.0 sicher erkennt.
+# Im Zweifel lieber nicht passen: Titel als Überschrift, Absender genannt, genug typische Angaben, kein Ausschluss.
+# Aus amtlichen Beschreibungen, Formularen und Entscheidungen (quellen.yaml), nicht aus echten Briefen.
+
+- schluessel: einkommensteuerbescheid
+  name: Einkommensteuerbescheid (Österreich)
+  typ: aemter:bescheid
+  titel: [Einkommensteuerbescheid]
+  aussteller: [Finanzamt Österreich]
+  merkmale: [Abgabengutschrift, Abgabennachforderung, Festgesetzte Einkommensteuer, Bisher festgesetzte Einkommensteuer, Anrechenbare Lohnsteuer, Gesamtbetrag der Einkünfte, Einkünfte aus nichtselbständiger Arbeit, Verkehrsabsetzbetrag, Sonderausgaben, Kirchenbeitrag, Pauschbetrag für Werbungskosten, Familienbonus Plus, Abgabenkontonummer, Bundesabgabenordnung, BAO]
+  mindestens: 4
+  ohne: [erhebe ich Beschwerde, Ihre Beschwerde vom, Beschwerdevorentscheidung, Vorlageantrag, Solidaritätszuschlag]
+  werte: { art: Steuer }
+  woerter:
+    aktenzeichen: [Abgabenkontonummer, Steuernummer]
+    betrag: [Abgabengutschrift]
+
+- schluessel: familienbeihilfe
+  name: Familienbeihilfe
+  typ: aemter:bescheid
+  titel: [Mitteilung über den Bezug der Familienbeihilfe, Mitteilung über den Bezug von Familienbeihilfe, Bestätigung über den Bezug von Familienbeihilfe, Bestätigung über den Bezug von Familienbeihilfe und Kinderabsetzbetrag]
+  aussteller: [Finanzamt]
+  merkmale: [Familienbeihilfe, Kinderabsetzbetrag, Name des Kindes, Wohnstaat, Bezug, Geburtsdatum]
+  mindestens: 3
+  ohne: [erhebe ich Beschwerde, Ihre Beschwerde vom, Rückforderung, Abweisungsbescheid]
+  werte: { art: Familienleistung }
+  offen: [betrag]  # Oft stehen mehrere Kinder und Zeiträume darin.
+
+- schluessel: pensionsbescheid
+  name: Pensionsbescheid
+  typ: aemter:bescheid
+  titel: [Bescheid über die Zuerkennung der Alterspension, Bescheid über Alterspension, Bescheid über die Alterspension, Bescheid über die Korridorpension, Bescheid über die Witwenpension, Bescheid über die Witwerpension, Bescheid über die Invaliditätspension, Bescheid über die Pension, Pensionsbescheid]
+  aussteller: [Pensionsversicherungsanstalt, Sozialversicherungsanstalt der Selbständigen, Versicherungsanstalt öffentlich Bediensteter]
+  merkmale: [Stichtag, Versicherungsnummer, Alterspension, Korridorpension, Schwerarbeitspension, Witwenpension, Witwerpension, Invaliditätspension, Gesamtgutschrift, Pensionskonto, Versicherungsmonate, Bruttopension, Krankenversicherungsbeitrag, Arbeits- und Sozialgericht, gebührt]
+  mindestens: 4
+  ohne: [erhebe ich Klage, Deutsche Rentenversicherung, unverbindliche Auskunft, Pensionsvorausberechnung, Kontomitteilung]
+  werte: { art: Pension }
+  woerter:
+    aktenzeichen: [Versicherungsnummer]
+    gilt_ab: [Stichtag]
+
+- schluessel: pflegegeldbescheid
+  name: Pflegegeldbescheid
+  typ: aemter:bescheid
+  titel: [Bescheid über Pflegegeld, Bescheid über das Pflegegeld, Bescheid über die Zuerkennung des Pflegegeldes, Bescheid über die Zuerkennung von Pflegegeld, Pflegegeldbescheid]
+  aussteller: [Pensionsversicherungsanstalt, Sozialversicherungsanstalt der Selbständigen, Versicherungsanstalt öffentlich Bediensteter, Sozialministeriumservice]
+  merkmale: [Pflegegeld, Pflegegeldstufe, Pflegebedarf, Bundespflegegeldgesetz, Pflegegeldgesetz, Stufe, Stunden monatlich, Gutachten, Begutachtung, Versicherungsnummer, Arbeits- und Sozialgericht]
+  mindestens: 4
+  ohne: [erhebe ich Klage, Pflegekasse, Pflegegrad, Terminankündigung]
+  werte: { art: Pflege }
+  woerter:
+    aktenzeichen: [Versicherungsnummer]
+
+- schluessel: strafverfuegung
+  name: Strafverfügung
+  typ: aemter:bescheid
+  titel: [Strafverfügung]
+  aussteller: [Bezirkshauptmannschaft, Magistrat, Magistratisches Bezirksamt, Landespolizeidirektion]
+  merkmale: [Verwaltungsstrafgesetz, VStG, Geldstrafe, Ersatzfreiheitsstrafe, Tatort, Tatzeit, Tatdatum, Verwaltungsübertretung, verletzte Rechtsvorschriften, Rechtsmittelbelehrung, Einspruch, Zahlungsfrist]
+  mindestens: 4
+  ohne: [erhebe ich Einspruch, Ihr Einspruch vom, Vollstreckungsverfügung]
+  werte: { art: Strafe }
+  woerter:
+    aktenzeichen: [Geschäftszahl, Aktenzahl]
+    kassenzeichen: [Zahlungsreferenz]
+  offen: [betrag]  # Geldstrafe und Gesamtbetrag stehen nebeneinander.
+
+- schluessel: anonymverfuegung
+  name: Anonymverfügung
+  typ: aemter:bescheid
+  titel: [Anonymverfügung]
+  aussteller: [Bezirkshauptmannschaft, Magistrat, Magistratisches Bezirksamt, Landespolizeidirektion]
+  merkmale: [Verwaltungsstrafgesetz, VStG, Geldstrafe, Tatort, Tatzeit, Kennzeichen, vier Wochen, kein Rechtsmittel, gegenstandslos, Zahlungsreferenz, Einzahlung]
+  mindestens: 3
+  werte: { art: Strafe }
+  woerter:
+    aktenzeichen: [Geschäftszahl, Aktenzahl]
+    kassenzeichen: [Zahlungsreferenz]
+
+- schluessel: grundsteuerbescheid
+  name: Grundsteuerbescheid (Österreich)
+  typ: aemter:bescheid
+  titel: [Grundsteuerbescheid, Bescheid über die Grundsteuer, Abgabenbescheid Grundsteuer]
+  aussteller: [Marktgemeinde, Gemeindeamt, Stadtgemeinde, Magistrat, Bürgermeister, Bürgermeisterin]
+  merkmale: [Grundsteuergesetz 1955, Grundsteuer, Steuermessbetrag, Grundsteuermessbetrag, Hebesatz, Einheitswert, Einlagezahl, Katastralgemeinde, 15. Februar, 15. Mai, 15. August, 15. November, Bundesabgabenordnung, BAO, Jahresbetrag]
+  mindestens: 5
+  ohne: [erhebe ich Beschwerde, An alle Haushalte, An einen Haushalt, Betriebskostenabrechnung, Hauptveranlagung 2022, Grundsteuerwert]
+  werte: { art: Grundsteuer }
+  woerter:
+    betrag: [Jahresbetrag]
+
+- schluessel: orf_beitrag
+  name: ORF-Beitrag
+  typ: aemter:bescheid
+  titel: [Zahlungsaufforderung, ORF-Beitrag, Ihr ORF-Beitrag, Bescheid]
+  aussteller: [ORF-Beitrags Service GmbH]
+  merkmale: [ORF-Beitrag, Beitragsnummer, ORF-Beitrags-Gesetz, Beitragszeitraum, Hauptwohnsitz, Säumniszuschlag, Landesabgabe]
+  mindestens: 3
+  ohne: [Antrag auf Befreiung, erhebe ich Beschwerde, Kontoauszug, Mietvertrag]
+  werte: { art: Gebühren }
+  woerter:
+    aktenzeichen: [Beitragsnummer]

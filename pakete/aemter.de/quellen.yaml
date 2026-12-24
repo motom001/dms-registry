@@ -1,0 +1,28 @@
+# Amtliche Codelisten, deren Werte dieses Paket übernimmt, und Vorschriften, die es nennt (REGELN.md, „Amtliche Quellen“).
+# „Verwendungszweck“ gibt es bei XPersonenstand je Art der Urkunde. Hier steht die Liste zur Lebenspartnerschaftsurkunde.
+- art: xrepository
+  kennung: urn:xoev-de:xpassausweis:codeliste:xpassausweis.ausweistypen
+  version: "2"
+  felder: [Ausweis → Art]
+- art: xrepository
+  kennung: urn:xoev-de:xpassausweis:codeliste:xpassausweis.passtypen
+  version: "2"
+  felder: [Ausweis → Art]
+- art: xrepository
+  kennung: urn:xoev-de:xpersonenstand:codeliste:ausweisart
+  version: "1"
+  felder: [Ausweis → Art]
+- art: xrepository
+  kennung: urn:xoev-de:xpersonenstand:codeliste:verwendungszwecklpurkunde
+  version: "1"
+  felder: [Urkunde → Verwendungszweck]
+- art: recht
+  titel: Abgabenordnung § 122 Abs. 2 – Bekanntgabe am vierten Tag
+  link: https://www.gesetze-im-internet.de/ao_1977/__122.html
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
+- art: recht
+  titel: Abgabenordnung § 355 – Einspruchsfrist
+  link: https://www.gesetze-im-internet.de/ao_1977/__355.html
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]

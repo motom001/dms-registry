@@ -1,23 +1,25 @@
 # Mappentypen des Pakets „Ämter & Papiere“ (dms-registry #225). Schema: schema/inhalt.schema.json
 # Post vom Amt: Antrag → Bescheid → Widerspruch zeigen aufeinander und stehen dort unter „Verknüpfungen“ (keine eigenen Register).
+# Hier steht nur, was überall gilt. Was es nur in einem Land gibt (Auswahlwerte, Suchwörter, Fristen im Hilfetext, verbreitete
+# Briefe), bringt der Länderteil mit: aemter.de, aemter.at (Registry #427, Ablago #2441).
 # Eigene Papiere nach Verhalten: Ausweis (läuft ab), Urkunde (gilt für immer), Bescheinigung (Nummer oder Stand).
 # Ab 1.0.0 statt „Ausweis & Urkunde“ aus Haushalt und der Bescheid-Felder am Steuerjahr (Finanzen) – ohne Umzug.
 
 - schluessel: antrag
   name: Antrag
   mehrzahl: Anträge
-  beschreibung: Was du bei einem Amt beantragt hast – Kindergeld, Elterngeld, Wohngeld, Pflegegrad, BAföG und mehr.
-  beschriftungen: { en: { erkennbarAn: "Application, building application, child benefit application or application for benefits: apply for, signature", name: "Application", mehrzahl: "Applications", beschreibung: "What you applied for at an authority – child benefit, parental allowance, housing benefit, care level, student aid and more." } }
+  beschreibung: Was du bei einem Amt beantragt hast – eine Genehmigung, eine Familienleistung, eine Rente und mehr.
+  beschriftungen: { en: { erkennbarAn: "Application, building application or application for benefits: apply for, signature", name: "Application", mehrzahl: "Applications", beschreibung: "What you applied for at an authority – a permit, a family benefit, a pension and more." } }
   titelVorlage: "{art} – {behoerde|kurz:25} – {gestellt_am}"
-  erkennbarAn: "Antrag, Bauantrag, Kindergeldantrag, Antrag auf Erteilung, Antrag auf Leistungen oder Antrag auf Erlass: beantrage, Unterschrift"
+  erkennbarAn: "Antrag, Bauantrag, Antrag auf Erteilung, Antrag auf Leistungen oder Antrag auf Erlass: beantrage, Unterschrift"
   felder:
     - { key: behoerde, label: Behörde, typ: referenz, ziel: "basis:organisation", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Authority" } } }
     - key: art
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Kindergeld": "Child benefit", "Elterngeld": "Parental allowance", "Wohngeld": "Housing benefit", "Pflegegrad": "Care level", "BAföG": "Student aid (BAföG)", "Rente": "Pension", "Sonstiges": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Genehmigung": "Permit", "Sonstiges": "Other" } } }
       typ: auswahl
       pflicht: true
-      optionen: [Kindergeld, Elterngeld, Wohngeld, Pflegegrad, BAföG, Rente, Sonstiges]
+      optionen: [Genehmigung, Sonstiges]
     - { key: an, label: Für, typ: referenz, ziel: ["basis:person", "basis:organisation"], verweisart: bezug, beschriftungen: { en: { label: "For" } } }
     - { key: gestellt_am, label: Gestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Submitted on" } } }
     - { key: aktenzeichen, label: Aktenzeichen, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Reference" } } }
@@ -51,18 +53,18 @@
 - schluessel: bescheid
   name: Bescheid
   mehrzahl: Bescheide
-  beschreibung: Post vom Amt mit Rechtsbehelfsbelehrung – Steuer, Grundsteuer, Kfz-Steuer, Rente, Pflege, Beiträge, Gebühren und mehr.
-  beschriftungen: { en: { erkennbarAn: "Official notice, fine notice, fee notice, revised notice, chimney inspection notice or written warning with instructions on how to appeal or a file number, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority – tax, property tax, vehicle tax, pension, care, contributions, fees and more." } }
+  beschreibung: Post vom Amt, gegen die du dich wehren kannst – Steuer, Pflege, Beiträge, Gebühren und mehr.
+  beschriftungen: { en: { erkennbarAn: "Official notice, fine notice, fee notice, revised notice or written warning with instructions on how to appeal or a file number, assessed", name: "Notice", mehrzahl: "Notices", beschreibung: "Official notice from an authority that you can appeal against – tax, care, contributions, fees and more." } }
   titelVorlage: "{art} – {von|kurz:25} – {bescheid_vom}"
-  erkennbarAn: "Bescheid, Bußgeldbescheid, Gebührenbescheid, Abhilfebescheid, Feuerstättenbescheid, Leistungsübersicht oder Schriftliche Verwarnung mit Rechtsbehelfsbelehrung oder Aktenzeichen, festgesetzt"
+  erkennbarAn: "Bescheid, Gebührenbescheid oder Leistungsübersicht mit Rechtsbehelfsbelehrung, Rechtsmittelbelehrung oder Aktenzeichen, festgesetzt"
   felder:
     - key: art
-      erkennung: { art: auswahl, woerter: { jeOption: { Steuer: [Einkommensteuer, Einkommensteuerbescheid, Steuerbescheid], Grundsteuer: [Grundsteuerbescheid, Grundsteuermessbescheid, Grundsteuerwert, Grundsteuerwerte], Kfz-Steuer: [Kraftfahrzeugsteuer, Kfz-Steuerbescheid], Rente: [Rentenbescheid, Rentenanpassung, Altersrente], Pflege: [Pflegebedürftigkeit, Pflegegrad, Pflegegrades], Familienleistung: [Kindergeld, Elterngeld, Familienkasse], Gebühren: [Gebührenbescheid], Bußgeld: [Bußgeldbescheid, Verwarnungsgeld] } } }
+      erkennung: { art: auswahl, woerter: { jeOption: { Steuer: [Einkommensteuer, Einkommensteuerbescheid, Steuerbescheid], Grundsteuer: [Grundsteuerbescheid], Gebühren: [Gebührenbescheid] } } }
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Steuer": "Tax", "Grundsteuer": "Property tax", "Kfz-Steuer": "Vehicle tax", "Rente": "Pension", "Pflege": "Care", "Beiträge Sozialversicherung": "Social security contributions", "Familienleistung": "Family benefit", "Sozialleistung": "Social benefit", "Gebühren": "Fees", "Bußgeld": "Fine", "Sonstiges": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Steuer": "Tax", "Grundsteuer": "Property tax", "Pflege": "Care", "Beiträge Sozialversicherung": "Social security contributions", "Familienleistung": "Family benefit", "Sozialleistung": "Social benefit", "Gebühren": "Fees", "Sonstiges": "Other" } } }
       typ: auswahl
       pflicht: true
-      optionen: [Steuer, Grundsteuer, Kfz-Steuer, Rente, Pflege, Beiträge Sozialversicherung, Familienleistung, Sozialleistung, Gebühren, Bußgeld, Sonstiges]
+      optionen: [Steuer, Grundsteuer, Pflege, Beiträge Sozialversicherung, Familienleistung, Sozialleistung, Gebühren, Sonstiges]
     - { key: von, label: Von, typ: referenz, ziel: "basis:organisation", pflicht: true, verweisart: bezug, hilfe: Die Behörde, beschriftungen: { en: { label: "From", hilfe: "The authority" } } }
     - { key: an, label: Für, typ: referenz, ziel: ["basis:person", "basis:organisation"], mehrfach: true, verweisart: bezug, beschriftungen: { en: { label: "For" } } }
     - { key: aktenzeichen, label: Aktenzeichen/Steuernummer, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Reference/tax number" } } }
@@ -89,9 +91,9 @@
     - { key: vorlaeufig, label: Vorläufig/unter Vorbehalt, typ: janein, standard: false, hilfe: Steht so im Bescheid – er kann sich noch ändern, beschriftungen: { en: { label: "Provisional/subject to review", hilfe: "Says so in the notice – it may still change" } } }
     - key: einspruch_bis
       label: Widerspruchsfrist
-      beschriftungen: { en: { label: "Objection deadline", hilfe: "Since 2025 a notice counts as delivered on the fourth day after it was posted (§ 122 AO); the deadline is then one month. What counts is the instruction on legal remedies in the notice – Ablago does not calculate the deadline. The included automation reminds you 7 days before." } }
+      beschriftungen: { en: { label: "Objection deadline", hilfe: "By when you can appeal against the notice. What counts is the date or period stated in the notice – Ablago does not calculate the deadline. The included automation reminds you 7 days before." } }
       typ: datum
-      hilfe: Beim Finanzamt heißt sie Einspruchsfrist. Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat. Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid – Ablago rechnet die Frist nicht selbst. Die mitgelieferte Automatisierung erinnert 7 Tage vorher.
+      hilfe: Bis wann du dich gegen den Bescheid wehren kannst. Maßgeblich ist, was im Bescheid steht – Ablago rechnet die Frist nicht selbst. Die mitgelieferte Automatisierung erinnert 7 Tage vorher.
       frist: { vorlauf: 7, einheit: tage }
     - key: status
       label: Status
@@ -113,18 +115,18 @@
 - schluessel: widerspruch
   name: Widerspruch
   mehrzahl: Widersprüche
-  beschreibung: Einspruch beim Finanzamt oder Widerspruch gegen einen Bescheid – mit Frist für die Begründung und Ergebnis.
-  beschriftungen: { en: { erkennbarAn: "Objection or appeal against a notice: file number, reasons", name: "Objection", mehrzahl: "Objections", beschreibung: "Objection to the tax office or appeal against a notice – with deadline for the reasons and the result." } }
+  beschreibung: Widerspruch, Einspruch, Beschwerde oder Klage gegen einen Bescheid – mit Frist für die Begründung und Ergebnis.
+  beschriftungen: { en: { erkennbarAn: "Objection or appeal against a notice: file number, reasons", name: "Objection", mehrzahl: "Objections", beschreibung: "Objection, appeal or lawsuit against a notice – with deadline for the reasons and the result." } }
   titelVorlage: "{art} {eingelegt_am} – {bescheid|kurz:40}"
-  erkennbarAn: "Widerspruch oder Einspruch gegen einen Bescheid: Aktenzeichen, Begründung"
+  erkennbarAn: "Widerspruch, Einspruch oder Beschwerde gegen einen Bescheid: Aktenzeichen, Begründung"
   felder:
     - key: art
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Einspruch beim Finanzamt": "Objection (tax office)", "Widerspruch": "Appeal" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Klage": "Lawsuit", "Sonstiges": "Other" } } }
       typ: auswahl
-      erkennung: { art: auswahl, woerter: { jeOption: { Widerspruch: [Widerspruch], Einspruch beim Finanzamt: [Einspruch] } } }
+      erkennung: { art: auswahl, woerter: { jeOption: { Klage: [Klage] } } }
       pflicht: true
-      optionen: [Einspruch beim Finanzamt, Widerspruch]
+      optionen: [Klage, Sonstiges]
     - { key: bescheid, label: Gegen Bescheid, typ: referenz, ziel: bescheid, pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Against notice" } } }
     - { key: eingelegt_am, label: Eingelegt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Filed on" } } }
     - key: begruendung_bis
@@ -155,27 +157,27 @@
   name: Ausweis
   mehrzahl: Ausweise
   beschreibung: Ausweise, die ablaufen – Personalausweis, Reisepass, Führerschein und mehr.
-  beschriftungen: { en: { erkennbarAn: "Identity card, passport, child passport, driving licence or residence permit: place of birth, nationality, valid until", name: "ID document", mehrzahl: "ID documents", beschreibung: "IDs that expire – identity card, passport, driving licence and more." } }
+  beschriftungen: { en: { erkennbarAn: "Identity card, passport, driving licence or residence permit: place of birth, nationality, valid until", name: "ID document", mehrzahl: "ID documents", beschreibung: "IDs that expire – identity card, passport, driving licence and more." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Ausweis, Personalausweis, Reisepass, Kinderreisepass, Führerschein oder Aufenthaltstitel: Geburtsort, Staatsangehörigkeit, gültig bis"
+  erkennbarAn: "Ausweis, Personalausweis, Reisepass, Führerschein oder Aufenthaltstitel: Geburtsort, Staatsangehörigkeit, gültig bis"
   felder:
     - key: art
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Personalausweis": "ID card", "Vorläufiger Personalausweis": "Temporary ID card", "Ersatz-Personalausweis": "Substitute ID card", "Reisepass": "Passport", "Vorläufiger Reisepass": "Temporary passport", "Reiseausweis": "Travel document", "Kinderreisepass": "Child passport", "Führerschein": "Driving licence", "Sozialversicherungsausweis": "Social security card", "Schwerbehindertenausweis": "Disability card", "Sonstige": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Personalausweis": "ID card", "Reisepass": "Passport", "Führerschein": "Driving licence", "Aufenthaltstitel": "Residence permit", "Sonstige": "Other" } } }
       typ: auswahl
       erkennung: {}
       pflicht: true
-      optionen: [Personalausweis, Vorläufiger Personalausweis, Ersatz-Personalausweis, Reisepass, Vorläufiger Reisepass, Reiseausweis, Kinderreisepass, Führerschein, Sozialversicherungsausweis, Schwerbehindertenausweis, Sonstige]
+      optionen: [Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Sonstige]
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: nummer, label: Nummer, typ: text, erkennung: { art: nummer }, maxLen: 60, beschriftungen: { en: { label: "Number" } } }
     - { key: behoerde, label: Ausstellende Behörde, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Issuing authority" } } }
     - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Issued on" } } }
     - key: ende
       label: Gültig bis
-      beschriftungen: { en: { label: "Valid until", hilfe: "The included automation reminds you 90 days before – enough time for an appointment at the citizens’ office." } }
+      beschriftungen: { en: { label: "Valid until", hilfe: "The included automation reminds you 90 days before." } }
       typ: datum
       erkennung: { art: datum }
-      hilfe: Die mitgelieferte Automatisierung erinnert 90 Tage vorher – Zeit genug für einen Termin beim Bürgeramt.
+      hilfe: Die mitgelieferte Automatisierung erinnert 90 Tage vorher.
       frist: { vorlauf: 90, einheit: tage }
     # Auswahl aus der Codeliste dokumentenstatus (#281); behördeninterne Werte wie „sichergestellt“ fehlen bewusst.
     - key: status
@@ -203,10 +205,10 @@
     - key: art
       erkennung: { art: auswahl }
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Geburtsurkunde": "Birth certificate", "Heiratsurkunde": "Marriage certificate", "Lebenspartnerschaftsurkunde": "Civil partnership certificate", "Scheidungsurteil": "Divorce decree", "Sterbeurkunde": "Death certificate", "Taufurkunde": "Baptism certificate", "Konfirmation": "Confirmation", "Kommunion/Firmung": "Communion/confirmation", "Namensänderung": "Change of name", "Sonstige": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Geburtsurkunde": "Birth certificate", "Heiratsurkunde": "Marriage certificate", "Scheidungsurteil": "Divorce decree", "Sterbeurkunde": "Death certificate", "Taufurkunde": "Baptism certificate", "Konfirmation": "Confirmation", "Kommunion/Firmung": "Communion/confirmation", "Namensänderung": "Change of name", "Sonstige": "Other" } } }
       typ: auswahl
       pflicht: true
-      optionen: [Geburtsurkunde, Heiratsurkunde, Lebenspartnerschaftsurkunde, Scheidungsurteil, Sterbeurkunde, Taufurkunde, Konfirmation, Kommunion/Firmung, Namensänderung, Sonstige]
+      optionen: [Geburtsurkunde, Heiratsurkunde, Scheidungsurteil, Sterbeurkunde, Taufurkunde, Konfirmation, Kommunion/Firmung, Namensänderung, Sonstige]
     - { key: personen, label: Personen, typ: referenz, ziel: "basis:person", mehrfach: true, verweisart: bezug, beschriftungen: { en: { label: "People" } } }
     - { key: ereignis_am, label: Datum des Ereignisses, typ: datum, erkennung: { art: datum, woerter: { vor: [Tag der Eheschließung, Datum der Eheschließung, ist am, wurde am, Tag der Geburt, Tag des Todes, Sterbedatum] } }, max: heute, beschriftungen: { en: { label: "Date of the event" } } }
     - { key: ort, label: Ort, typ: text, maxLen: 80, beschriftungen: { en: { label: "Place" } } }
@@ -216,10 +218,10 @@
     # Codeliste „Verwendungszweck“ aus XPersonenstand (#281).
     - key: verwendungszweck
       label: Verwendungszweck
-      beschriftungen: { en: { label: "Purpose", hilfe: "Only if the registry office issued it for a particular purpose", optionen: { "Rentenversicherung": "Pension insurance", "Krankenversicherung": "Health insurance", "Beantragung von Sozialleistungen": "Applying for social benefits", "Verwendung im Ausland": "Use abroad", "Ahnenforschung": "Family history research", "Sonstige Zwecke": "Other purposes" } } }
+      beschriftungen: { en: { label: "Purpose", hilfe: "Only if the registry office issued it for a particular purpose", optionen: { "Verwendung im Ausland": "Use abroad", "Ahnenforschung": "Family history research", "Sonstige Zwecke": "Other purposes" } } }
       typ: auswahl
       hilfe: Nur wenn das Standesamt sie für einen bestimmten Zweck ausgestellt hat
-      optionen: [Rentenversicherung, Krankenversicherung, Beantragung von Sozialleistungen, Verwendung im Ausland, Ahnenforschung, Sonstige Zwecke]
+      optionen: [Verwendung im Ausland, Ahnenforschung, Sonstige Zwecke]
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the originals are" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, personen, ereignis_am, ort, stelle, registernummer, ausgestellt_am, verwendungszweck, verbleib_original], beschriftungen: { en: { name: "General" } } }
@@ -231,23 +233,23 @@
 - schluessel: bescheinigung
   name: Bescheinigung
   mehrzahl: Bescheinigungen
-  beschreibung: Amtliche Nummern und Bescheinigungen – Steuer-ID, Meldebescheinigung, Rentenversicherungsnummer und mehr.
-  beschriftungen: { en: { erkennbarAn: "Certificate of residence, school certificate, eye test certificate, craftsman's card or social security card: certifies, surname, date of birth", name: "Official record", mehrzahl: "Official records", beschreibung: "Official numbers and certificates – tax ID, certificate of registration, pension insurance number and more." } }
+  beschreibung: Amtliche Nummern und Bescheinigungen – Steuernummer, Wohnsitz, Sozialversicherung und mehr.
+  beschriftungen: { en: { erkennbarAn: "Certificate of residence, school certificate or social security card: certifies, surname, date of birth", name: "Official record", mehrzahl: "Official records", beschreibung: "Official numbers and certificates – tax number, place of residence, social security and more." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Bescheinigung, Meldebescheinigung, Einfache Meldebescheinigung, Schulbescheinigung, Sehtestbescheinigung, Handwerkskarte oder Sozialversicherungsausweis: bescheinigt, Familienname, Geburtsdatum"
+  erkennbarAn: "Bescheinigung oder Schulbescheinigung: bescheinigt, Familienname, Geburtsdatum"
   felder:
     - key: art
       erkennung: { art: auswahl }
       label: Art
-      beschriftungen: { en: { label: "Type", optionen: { "Steuer-Identifikationsnummer": "Tax identification number", "Meldebescheinigung": "Certificate of registration", "Rentenversicherungsnummer": "Pension insurance number", "Sonstige": "Other" } } }
+      beschriftungen: { en: { label: "Type", optionen: { "Steuernummer": "Tax number", "Sonstige": "Other" } } }
       typ: auswahl
       pflicht: true
-      optionen: [Steuer-Identifikationsnummer, Meldebescheinigung, Rentenversicherungsnummer, Sonstige]
+      optionen: [Steuernummer, Sonstige]
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: nummer, label: Nummer, typ: text, maxLen: 60, erkennung: { art: nummer }, hilfe: So findest du sie über die Suche, beschriftungen: { en: { label: "Number", hilfe: "So you can find it with the search" } } }
     - { key: behoerde, label: Behörde, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Authority" } } }
     - { key: ausgestellt_am, label: Ausgestellt am, typ: datum, erkennung: { art: datum }, max: heute, beschriftungen: { en: { label: "Issued on" } } }
-    - { key: anschrift, label: Anschrift, typ: langtext, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Meldebescheinigung] } } }] }, beschriftungen: { en: { label: "Address" } } }
+    - { key: anschrift, label: Anschrift, typ: langtext, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: art, op: einerVon, wert: { art: fest, wert: [Meldebescheinigung, Meldebestätigung] } } }] }, beschriftungen: { en: { label: "Address" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, person_verweis, nummer, behoerde, ausgestellt_am, anschrift], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }

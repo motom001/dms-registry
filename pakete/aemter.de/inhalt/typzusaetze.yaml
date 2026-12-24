@@ -1,0 +1,56 @@
+# Was „Ämter & Papiere“ in Deutschland dazubekommt (Registry #427, Ablago #2441): Auswahlwerte, Suchwörter, Hilfetexte.
+# Bis Ämter & Papiere 1.7.3 stand das im Paket selbst. Nur dazu, nie weg – Felder und Werte des Pakets bleiben.
+- typ: aemter:antrag
+  erkennbarAn: [Kindergeldantrag]
+  felder:
+    - key: art
+      optionen: [Kindergeld, Elterngeld, Wohngeld, Pflegegrad, BAföG, Rente]
+      vor: Genehmigung
+      beschriftungen: { en: { optionen: { Kindergeld: Child benefit, Elterngeld: Parental allowance, Wohngeld: Housing benefit, Pflegegrad: Care level, BAföG: Student aid (BAföG), Rente: Pension } } }
+- typ: aemter:bescheid
+  erkennbarAn: [Bußgeldbescheid, Abhilfebescheid, Feuerstättenbescheid, Schriftliche Verwarnung]
+  felder:
+    - key: art
+      optionen: [Kfz-Steuer, Rente, Bußgeld]
+      vor: Sonstiges
+      woerter: { jeOption: { Grundsteuer: [Grundsteuermessbescheid, Grundsteuerwert, Grundsteuerwerte], Kfz-Steuer: [Kraftfahrzeugsteuer, Kfz-Steuerbescheid], Rente: [Rentenbescheid, Rentenanpassung, Altersrente], Pflege: [Pflegebedürftigkeit, Pflegegrad, Pflegegrades], Familienleistung: [Kindergeld, Elterngeld, Familienkasse], Bußgeld: [Bußgeldbescheid, Verwarnungsgeld] } }
+      beschriftungen: { en: { optionen: { Kfz-Steuer: Vehicle tax, Rente: Pension, Bußgeld: Fine } } }
+    # Quellen und Tag der Prüfung in quellen.yaml.
+    - key: einspruch_bis
+      hilfe: Beim Finanzamt heißt sie Einspruchsfrist. Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat.
+      beschriftungen: { en: { hilfe: "In Germany a notice counts as delivered on the fourth day after it was posted since 2025 (§ 122 AO); the deadline is then one month." } }
+- typ: aemter:widerspruch
+  felder:
+    - key: art
+      optionen: [Einspruch beim Finanzamt, Widerspruch]
+      vor: Klage
+      woerter: { jeOption: { Widerspruch: [Widerspruch], Einspruch beim Finanzamt: [Einspruch] } }
+      beschriftungen: { en: { optionen: { Einspruch beim Finanzamt: Objection (tax office), Widerspruch: Appeal } } }
+- typ: aemter:ausweis
+  erkennbarAn: [Kinderreisepass]
+  felder:
+    # Amtliche Namen aus Codelisten, siehe quellen.yaml.
+    - key: art
+      optionen: [Vorläufiger Personalausweis, Ersatz-Personalausweis, Vorläufiger Reisepass, Reiseausweis, Kinderreisepass, Sozialversicherungsausweis, Schwerbehindertenausweis]
+      vor: Sonstige
+      beschriftungen: { en: { optionen: { Vorläufiger Personalausweis: Temporary ID card, Ersatz-Personalausweis: Substitute ID card, Vorläufiger Reisepass: Temporary passport, Reiseausweis: Travel document, Kinderreisepass: Child passport, Sozialversicherungsausweis: Social security card, Schwerbehindertenausweis: Disability card } } }
+    - key: ende
+      hilfe: Das reicht für einen Termin beim Bürgeramt.
+      beschriftungen: { en: { hilfe: That is enough time for an appointment at the citizens’ office. } }
+- typ: aemter:urkunde
+  felder:
+    - key: art
+      optionen: [Lebenspartnerschaftsurkunde]
+      vor: Scheidungsurteil
+      beschriftungen: { en: { optionen: { Lebenspartnerschaftsurkunde: Civil partnership certificate } } }
+    - key: verwendungszweck
+      optionen: [Rentenversicherung, Krankenversicherung, Beantragung von Sozialleistungen]
+      vor: Verwendung im Ausland
+      beschriftungen: { en: { optionen: { Rentenversicherung: Pension insurance, Krankenversicherung: Health insurance, Beantragung von Sozialleistungen: Applying for social benefits } } }
+- typ: aemter:bescheinigung
+  erkennbarAn: [Meldebescheinigung, Einfache Meldebescheinigung, Sehtestbescheinigung, Handwerkskarte, Sozialversicherungsausweis]
+  felder:
+    - key: art
+      optionen: [Steuer-Identifikationsnummer, Meldebescheinigung, Rentenversicherungsnummer]
+      vor: Steuernummer
+      beschriftungen: { en: { optionen: { Steuer-Identifikationsnummer: Tax identification number, Meldebescheinigung: Certificate of registration, Rentenversicherungsnummer: Pension insurance number } } }

@@ -10,6 +10,9 @@ Werkzeug die Quelle selbst:
     eucaris-ecoc   die Dateinamen in einem Ordner der eCoC-Dokumentation bei EUCARIS (XSD, Messagebook). Die
                    Versionsnummer bleibt dort bei neuen Werten gleich, nur das Datum im Dateinamen ändert sich.
 
+    recht          Gesetz oder amtliche Seite (#426). Die liest ein Mensch; hier zählt nur das Datum: Ein Jahr nach
+                   „geprueft“ erinnert ein Issue daran, noch einmal nachzusehen.
+
 Zu jeder Quelle gibt es höchstens ein offenes Issue: Der Text trägt eine unsichtbare Marke, und steht sie schon in
 einem offenen Issue, legt der Lauf kein zweites an. Ist eine Quelle nicht erreichbar, schlägt der Lauf nicht fehl;
 erst nach drei Fehlversuchen hintereinander gibt es ein Issue. Die Fehlversuche stehen in einer kleinen JSON-Datei
@@ -20,7 +23,7 @@ erst nach drei Fehlversuchen hintereinander gibt es ein Issue. Die Fehlversuche 
 """
 from __future__ import annotations
 
-import argparse, json, os, re, subprocess, sys, urllib.request
+import argparse, datetime, json, os, re, subprocess, sys, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Callable
@@ -51,10 +54,14 @@ def lies_quellen(pakete: Path) -> list[tuple[str, dict]]:
 
 
 def schluessel(e: dict) -> str:
+    if e['art'] == 'recht':
+        return f'recht:{e["link"]}'
     return e['kennung'] if e['art'] == 'xrepository' else f'eucaris-ecoc:{e["ordner"]}'
 
 
 def kurzname(e: dict) -> str:
+    if e['art'] == 'recht':
+        return e['titel']
     return e['kennung'].rsplit(':', 1)[-1] if e['art'] == 'xrepository' else e['ordner']
 
 
@@ -213,6 +220,28 @@ def meldung_neu(e: dict, pakete: list[str], stand) -> dict | None:
             'text': marke(schluessel(e)) + '\n' + '\n'.join(zeilen) + FUSS}
 
 
+RECHT_TAGE = 365
+
+
+def meldung_recht(e: dict, pakete: list[str], heute: datetime.date) -> dict | None:
+    """Issue zu einem Gesetz oder einer amtlichen Seite, deren letzte Prüfung über ein Jahr her ist, oder None."""
+    if (heute - datetime.date.fromisoformat(str(e['geprueft']))).days <= RECHT_TAGE:
+        return None
+    liste = ', '.join(f'`{p}`' for p in pakete)
+    text = '\n'.join([
+        f'Als Nutzer möchte ich, dass Fristen und Vorschriften in {liste} noch stimmen, damit ich keine Frist verpasse.',
+        '',
+        f'- Quelle: [{e["titel"]}]({e["link"]})',
+        f'- Zuletzt geprüft: {e["geprueft"]}',
+        f'- Angaben im Paket: {"; ".join(e["felder"])}',
+        '',
+        '**Zu tun:** die Quelle lesen, die Angaben im Paket vergleichen, `geprueft` in `quellen.yaml` nachziehen (mit neuer '
+        'Paketversion und Eintrag im CHANGELOG) und dieses Issue schließen.',
+    ])
+    return {'schluessel': schluessel(e), 'pakete': pakete, 'titel': f'Noch aktuell? „{e["titel"]}“ ({", ".join(pakete)})',
+            'text': marke(schluessel(e)) + '\n' + text + FUSS}
+
+
 def meldung_fehler(e: dict, pakete: list[str], grund: str, n: int) -> dict:
     quelle = 'XRepository' if e['art'] == 'xrepository' else 'EUCARIS (eCoC)'
     text = '\n'.join([
@@ -232,7 +261,8 @@ def meldung_fehler(e: dict, pakete: list[str], grund: str, n: int) -> dict:
             'text': marke(schluessel(e), fehler=True) + '\n' + text + FUSS}
 
 
-def pruefe(quellen: list[tuple[str, dict]], hole: Holen, zustand: dict[str, int]) -> tuple[list[dict], dict[str, int], list[str]]:
+def pruefe(quellen: list[tuple[str, dict]], hole: Holen, zustand: dict[str, int],
+           heute: datetime.date | None = None) -> tuple[list[dict], dict[str, int], list[str]]:
     """Fragt jede Quelle einmal. Gibt die Meldungen, den neuen Zustand (Fehlversuche je Quelle) und Protokollzeilen zurück."""
     gruppen: dict[str, list[tuple[str, dict]]] = {}
     for paket, e in quellen:
@@ -240,6 +270,12 @@ def pruefe(quellen: list[tuple[str, dict]], hole: Holen, zustand: dict[str, int]
     meldungen, neu_zustand, protokoll = [], {}, []
     for s, eintraege in gruppen.items():
         e0 = eintraege[0][1]
+        if e0['art'] == 'recht':
+            aeltester = min((e for _, e in eintraege), key=lambda e: str(e['geprueft']))
+            if m := meldung_recht(aeltester, sorted({p for p, _ in eintraege}), heute or datetime.date.today()):
+                meldungen.append(m)
+            protokoll.append(f'{s}: {"nachsehen" if m else "aktuell"}, zuletzt geprüft {aeltester["geprueft"]}')
+            continue
         try:
             stand = xrepository_stand(e0['kennung'], hole) if e0['art'] == 'xrepository' else ecoc_stand(e0['ordner'], hole)
         except Exception as fehler:  # noqa: BLE001 – jede Störung der Quelle zählt als Fehlversuch

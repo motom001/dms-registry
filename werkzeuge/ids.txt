@@ -72,3 +72,5 @@ uebersetzen.pl
 uebersetzen.tr
 region_at
 kennenlernen_privat_de
+aemter.de
+aemter.at

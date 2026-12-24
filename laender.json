@@ -1,0 +1,86 @@
+{
+  "stand": "2026-12-24",
+  "laender": [
+    {
+      "land": "DE",
+      "name": {"de": "Deutschland", "en": "Germany"},
+      "pakete": ["region_de", "aemter.de"],
+      "stempel": {
+        "sprechen": {
+          "stand": "da",
+          "text": {"de": "Deutsch ist vollständig, die Hilfe auch.", "en": "German is complete, and so is the help."}
+        },
+        "lesen": {
+          "stand": "da",
+          "text": {"de": "Texterkennung und Suche können Deutsch.", "en": "Text recognition and search know German."}
+        },
+        "verstehen": {
+          "stand": "da",
+          "text": {"de": "Ämter, Fahrzeuge, Steuern, Rente: Pakete kennen die üblichen Briefe und Fristen.", "en": "Authorities, vehicles, taxes, pensions: packages know the usual letters and deadlines."}
+        },
+        "rechnen": {
+          "stand": "da",
+          "text": {"de": "Feiertage für alle 16 Bundesländer.", "en": "Public holidays for all 16 federal states."}
+        },
+        "zu_hause": {
+          "stand": "da",
+          "text": {"de": "Hier wird Ablago gebaut.", "en": "This is where Ablago is built."}
+        }
+      }
+    },
+    {
+      "land": "AT",
+      "name": {"de": "Österreich", "en": "Austria"},
+      "pakete": ["region_at", "aemter.at"],
+      "stempel": {
+        "sprechen": {
+          "stand": "da",
+          "text": {"de": "Deutsch ist vollständig, die Hilfe auch.", "en": "German is complete, and so is the help."}
+        },
+        "lesen": {
+          "stand": "da",
+          "text": {"de": "Texterkennung und Suche können Deutsch.", "en": "Text recognition and search know German."}
+        },
+        "verstehen": {
+          "stand": "angefangen",
+          "text": {"de": "Acht verbreitete Behördenbriefe samt Fristen. Fahrzeuge, Finanzen und Vermietung kennen nur deutsche Begriffe.", "en": "Eight common letters from authorities with their deadlines. Vehicles, finances and letting only know German terms."}
+        },
+        "rechnen": {
+          "stand": "da",
+          "text": {"de": "Neun Bundesländer und 13 gesetzliche Feiertage.", "en": "Nine federal states and 13 public holidays."}
+        },
+        "zu_hause": {
+          "stand": "fehlt",
+          "text": {"de": "Wir suchen jemanden, der in Österreich lebt und mitprüft.", "en": "We are looking for someone who lives in Austria and helps check."}
+        }
+      }
+    },
+    {
+      "land": "ES",
+      "name": {"de": "Spanien", "en": "Spain"},
+      "pakete": ["sprache_es"],
+      "stempel": {
+        "sprechen": {
+          "stand": "angefangen",
+          "text": {"de": "Erst 105 von rund 16.900 Texten sind übersetzt.", "en": "Only 105 of about 16,900 texts are translated."}
+        },
+        "lesen": {
+          "stand": "da",
+          "text": {"de": "Texterkennung und Suche können Spanisch.", "en": "Text recognition and search know Spanish."}
+        },
+        "verstehen": {
+          "stand": "fehlt",
+          "text": {"de": "Noch kein Paket kennt spanische Ämter.", "en": "No package knows Spanish authorities yet."}
+        },
+        "rechnen": {
+          "stand": "angefangen",
+          "text": {"de": "Datum, Zahlen und Währung stimmen. Feiertage fehlen.", "en": "Dates, numbers and currency are right. Public holidays are missing."}
+        },
+        "zu_hause": {
+          "stand": "fehlt",
+          "text": {"de": "Wir suchen jemanden, der in Spanien lebt und mitprüft.", "en": "We are looking for someone who lives in Spain and helps check."}
+        }
+      }
+    }
+  ]
+}

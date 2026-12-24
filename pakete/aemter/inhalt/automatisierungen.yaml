@@ -2,7 +2,7 @@
 # welche gleich eingeschaltet werden. Einspruchsfrist bis Finanzen 1.x am Steuerjahr, „Ausweis läuft ab“ bis Haushalt 3.x.
 - schluessel: einspruch
   name: Einspruchsfrist beim Bescheid
-  beschreibung: 7 Tage vor dem Ende der Einspruchs- oder Widerspruchsfrist.
+  beschreibung: 7 Tage vor dem Ende der Frist, in der du dich gegen einen Bescheid wehren kannst.
   wenn: { art: datum, typ: bescheid, feld: einspruch_bis, vorlauf: 7, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Einspruch bis {datum}: {titel}" }
@@ -14,7 +14,7 @@
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Begründung bis {datum}: {titel}" }
 - schluessel: ausweis_gueltig
   name: Ausweis läuft bald ab
-  beschreibung: 90 Tage vor dem Ablauf – Zeit genug für einen Termin beim Bürgeramt.
+  beschreibung: 90 Tage vor dem Ablauf – Zeit genug für einen Termin beim Amt.
   wenn: { art: datum, typ: ausweis, feld: ende, vorlauf: 90, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Gültig bis {datum}: {titel}" }

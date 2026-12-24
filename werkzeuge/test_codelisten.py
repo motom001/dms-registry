@@ -2,7 +2,7 @@
 
     python3 -m unittest werkzeuge/test_codelisten.py
 """
-import json, sys, tempfile, unittest
+import datetime, json, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -111,6 +111,16 @@ class AlteVersion(unittest.TestCase):
         self.assertEqual(len(netz.anfragen), 1)
         self.assertEqual(len(meldungen), 1)
         self.assertIn('(fahrzeuge, fahrzeuge.kba)', meldungen[0]['titel'])
+
+    def test_recht_nach_einem_jahr(self):
+        e = {'art': 'recht', 'titel': 'Zustellgesetz § 26', 'link': 'https://example.org/26', 'geprueft': '2026-12-24', 'felder': ['Bescheid → Frist']}
+        def pruefe(heute):
+            return codelisten.pruefe([('aemter.at', e)], lambda *_: self.fail('Gesetze fragt niemand ab'), {}, heute)
+        self.assertEqual(pruefe(datetime.date(2027, 12, 24))[0], [])
+        meldungen, zustand, _ = pruefe(datetime.date(2027, 12, 25))
+        self.assertEqual(zustand, {})
+        self.assertEqual(meldungen[0]['titel'], 'Noch aktuell? „Zustellgesetz § 26“ (aemter.at)')
+        self.assertIn('<!-- codeliste: recht:https://example.org/26 -->', meldungen[0]['text'])
 
     def test_ohne_aenderung_zur_vorversion(self):
         xml = ANTWORT.replace(b'<aenderungZurVorversion>Neuer Wert 3 \xe2\x80\x9eNachpr\xc3\xbcfung nach Unfall\xe2\x80\x9c.</aenderungZurVorversion>', b'')

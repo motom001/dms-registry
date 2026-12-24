@@ -1,0 +1,58 @@
+# Was „Ämter & Papiere“ in Österreich dazubekommt (Registry #428, Ablago #2441): Auswahlwerte, Suchwörter, Hilfetexte.
+# Quellen und Tag der Prüfung in quellen.yaml. Noch niemand aus Österreich hat das geprüft (README, „Mithelfen“).
+- typ: aemter:antrag
+  felder:
+    - key: art
+      optionen: [Familienbeihilfe, Kinderbetreuungsgeld, Wohnbeihilfe, Pflegegeld, Studienbeihilfe, Pension]
+      vor: Genehmigung
+      beschriftungen: { en: { optionen: { Familienbeihilfe: Family allowance, Kinderbetreuungsgeld: Childcare allowance, Wohnbeihilfe: Housing allowance, Pflegegeld: Care allowance, Studienbeihilfe: Student grant, Pension: Pension } } }
+- typ: aemter:bescheid
+  erkennbarAn: [Strafverfügung, Straferkenntnis, Anonymverfügung, Abgabenbescheid]
+  felder:
+    - key: art
+      optionen: [Pension, Strafe]
+      vor: Sonstiges
+      woerter: { jeOption: { Steuer: [Arbeitnehmerveranlagung], Pension: [Pensionsbescheid, Alterspension, Hinterbliebenenpension, Witwenpension, Witwerpension, Invaliditätspension], Pflege: [Pflegegeld, Pflegegeldstufe], Familienleistung: [Familienbeihilfe, Kinderbetreuungsgeld], Strafe: [Strafverfügung, Straferkenntnis, Anonymverfügung] } }
+      beschriftungen: { en: { optionen: { Pension: Pension, Strafe: Fine } } }
+    - key: aktenzeichen
+      woerter: { vor: [Geschäftszahl, GZ, Aktenzahl, Abgabenkontonummer, Steuernummer, Aktenzeichen] }
+      hilfe: In Österreich heißt es oft Geschäftszahl (GZ), beim Finanzamt Abgabenkontonummer.
+      beschriftungen: { en: { hilfe: "In Austria it is often called “Geschäftszahl” (GZ), at the tax office “Abgabenkontonummer”." } }
+    - key: kassenzeichen
+      woerter: { vor: [Zahlungsreferenz, Kassenzeichen] }
+      hilfe: In Österreich heißt es Zahlungsreferenz.
+      beschriftungen: { en: { hilfe: In Austria it is called “Zahlungsreferenz”. } }
+    - key: einspruch_bis
+      hilfe: "In Österreich heißt sie meist Beschwerdefrist: vier Wochen ab Zustellung, bei Steuern ein Monat, für den Einspruch gegen eine Strafverfügung nur zwei Wochen. Ohne Zustellnachweis gilt ein Brief am dritten Werktag nach der Übergabe an die Post als zugestellt (§ 26 Zustellgesetz). Gegen Bescheide der Pensionsversicherung hilft eine Klage."
+      beschriftungen: { en: { hilfe: "In Austria: usually four weeks from delivery, one month for taxes, only two weeks to object to a penal order (Strafverfügung). Without proof of delivery a letter counts as delivered on the third working day after it was handed to the postal service (§ 26 Zustellgesetz). Notices of the pension insurance are challenged in court." } }
+- typ: aemter:widerspruch
+  felder:
+    - key: art
+      optionen: [Beschwerde, Einspruch, Vorstellung, Vorlageantrag]
+      vor: Klage
+      woerter: { jeOption: { Beschwerde: [Beschwerde, Bescheidbeschwerde], Einspruch: [Einspruch], Vorstellung: [Vorstellung], Vorlageantrag: [Vorlageantrag] } }
+      beschriftungen: { en: { optionen: { Beschwerde: Appeal (Beschwerde), Einspruch: Objection (Einspruch), Vorstellung: Remonstration (Vorstellung), Vorlageantrag: Request for referral (Vorlageantrag) } } }
+- typ: aemter:ausweis
+  erkennbarAn: [Notpass, Behindertenpass]
+  felder:
+    - key: art
+      optionen: [Notpass, e-card, Behindertenpass]
+      vor: Sonstige
+      beschriftungen: { en: { optionen: { Notpass: Emergency passport, e-card: e-card (health insurance), Behindertenpass: Disability pass } } }
+    - key: ende
+      hilfe: Pass und Personalausweis beantragst du bei jeder Passbehörde in Österreich, egal wo du wohnst. Das ist meist die Bezirkshauptmannschaft oder der Magistrat.
+      beschriftungen: { en: { hilfe: "You can apply for a passport or identity card at any passport authority in Austria, wherever you live. Usually that is the Bezirkshauptmannschaft or the Magistrat." } }
+- typ: aemter:urkunde
+  felder:
+    - key: art
+      optionen: [Partnerschaftsurkunde]
+      vor: Scheidungsurteil
+      beschriftungen: { en: { optionen: { Partnerschaftsurkunde: Civil partnership certificate } } }
+- typ: aemter:bescheinigung
+  erkennbarAn: [Meldebestätigung, Meldezettel, Staatsbürgerschaftsnachweis, Strafregisterbescheinigung]
+  felder:
+    - key: art
+      optionen: [Meldebestätigung, Staatsbürgerschaftsnachweis, Sozialversicherungsnummer, Strafregisterbescheinigung]
+      vor: Steuernummer
+      woerter: { jeOption: { Meldebestätigung: [Meldebestätigung, Meldezettel, Bestätigung der Meldung] } }
+      beschriftungen: { en: { optionen: { Meldebestätigung: Confirmation of registration, Staatsbürgerschaftsnachweis: Proof of citizenship, Sozialversicherungsnummer: Social security number, Strafregisterbescheinigung: Criminal record certificate } } }
