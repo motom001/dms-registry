@@ -31,6 +31,11 @@
   geprueft: '2026-12-24'
   felder: [Widerspruch → Art]
 - art: recht
+  titel: 'Arbeits- und Sozialgerichtsgesetz § 67 Abs. 2 – Klage binnen vier Wochen, bei Pension und Pflegegeld drei Monate'
+  link: https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40150743/NOR40150743.pdf
+  geprueft: '2026-12-24'
+  felder: [Bescheid → Widerspruchsfrist]
+- art: recht
   titel: 'Arbeiterkammer – Pflegegeld, Klage beim Arbeits- und Sozialgericht'
   link: https://noe.arbeiterkammer.at/service/broschueren/arbeitundrecht/Pflegegeld_2026.pdf
   geprueft: '2026-12-24'

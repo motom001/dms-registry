@@ -23,8 +23,8 @@
       hilfe: In Österreich heißt es Zahlungsreferenz.
       beschriftungen: { en: { hilfe: In Austria it is called “Zahlungsreferenz”. } }
     - key: einspruch_bis
-      hilfe: "In Österreich heißt sie meist Beschwerdefrist: vier Wochen ab Zustellung, bei Steuern ein Monat, für den Einspruch gegen eine Strafverfügung nur zwei Wochen. Ohne Zustellnachweis gilt ein Brief am dritten Werktag nach der Übergabe an die Post als zugestellt (§ 26 Zustellgesetz). Gegen Bescheide der Pensionsversicherung hilft eine Klage."
-      beschriftungen: { en: { hilfe: "In Austria: usually four weeks from delivery, one month for taxes, only two weeks to object to a penal order (Strafverfügung). Without proof of delivery a letter counts as delivered on the third working day after it was handed to the postal service (§ 26 Zustellgesetz). Notices of the pension insurance are challenged in court." } }
+      hilfe: "In Österreich heißt sie meist Beschwerdefrist: vier Wochen ab Zustellung, bei Steuern ein Monat, für den Einspruch gegen eine Strafverfügung nur zwei Wochen. Ohne Zustellnachweis gilt ein Brief am dritten Werktag nach der Übergabe an die Post als zugestellt (§ 26 Zustellgesetz). Gegen einen Pensions- oder Pflegegeldbescheid hilft eine Klage binnen drei Monaten."
+      beschriftungen: { en: { hilfe: "In Austria: usually four weeks from delivery, one month for taxes, only two weeks to object to a penal order (Strafverfügung). Without proof of delivery a letter counts as delivered on the third working day after it was handed to the postal service (§ 26 Zustellgesetz). A pension or care allowance notice is challenged in court within three months." } }
 - typ: aemter:widerspruch
   felder:
     - key: art
@@ -40,8 +40,8 @@
       vor: Sonstige
       beschriftungen: { en: { optionen: { Notpass: Emergency passport, e-card: e-card (health insurance), Behindertenpass: Disability pass } } }
     - key: ende
-      hilfe: Pass und Personalausweis beantragst du bei jeder Passbehörde in Österreich, egal wo du wohnst. Das ist meist die Bezirkshauptmannschaft oder der Magistrat.
-      beschriftungen: { en: { hilfe: "You can apply for a passport or identity card at any passport authority in Austria, wherever you live. Usually that is the Bezirkshauptmannschaft or the Magistrat." } }
+      hilfe: In Österreich beantragst du Pass und Personalausweis bei jeder Passbehörde, egal wo du wohnst. Das ist meist die Bezirkshauptmannschaft oder der Magistrat.
+      beschriftungen: { en: { hilfe: "In Austria you can apply for a passport or identity card at any passport authority, wherever you live. Usually that is the Bezirkshauptmannschaft or the Magistrat." } }
 - typ: aemter:urkunde
   felder:
     - key: art

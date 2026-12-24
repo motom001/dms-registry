@@ -423,6 +423,7 @@ inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.
 ```
 
 - **Nur dazu, nie weg:** `pruefen.py` lehnt ab, was es im Hauptpaket nicht gibt (Mappentyp, Feld, `vor`) oder was dort schon steht.
+- **Hilfetexte nennen ihr Land** („In Österreich heißt …“): Mehrere Länderteile stehen hintereinander im selben Hilfetext, und ohne Land gälte die Angabe scheinbar überall.
 - **Steckbriefe** nennen den Mappentyp als `aemter:bescheid`.
 - **Recht und Fristen nur mit amtlicher Quelle:** Nennt ein Hilfetext eine Vorschrift oder Frist, steht sie mit dem Tag der Prüfung in `quellen.yaml` (`art: recht`, siehe [Amtliche Quellen](#amtliche-quellen)).
 - **Erfundene Briefe als Probe:** `tests/briefe.yaml` nennt je Brief Name, Text und den Steckbrief, der passen muss; ohne `steckbrief` darf keiner passen. Nie echte Briefe, auch nicht geschwärzt.

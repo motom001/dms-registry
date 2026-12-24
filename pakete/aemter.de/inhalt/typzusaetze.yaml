@@ -17,7 +17,7 @@
       beschriftungen: { en: { optionen: { Kfz-Steuer: Vehicle tax, Rente: Pension, Bußgeld: Fine } } }
     # Quellen und Tag der Prüfung in quellen.yaml.
     - key: einspruch_bis
-      hilfe: Beim Finanzamt heißt sie Einspruchsfrist. Bescheide gelten seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat.
+      hilfe: In Deutschland heißt sie beim Finanzamt Einspruchsfrist. Bescheide gelten dort seit 2025 am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 AO), die Frist beträgt dann einen Monat.
       beschriftungen: { en: { hilfe: "In Germany a notice counts as delivered on the fourth day after it was posted since 2025 (§ 122 AO); the deadline is then one month." } }
 - typ: aemter:widerspruch
   felder:
@@ -35,8 +35,8 @@
       vor: Sonstige
       beschriftungen: { en: { optionen: { Vorläufiger Personalausweis: Temporary ID card, Ersatz-Personalausweis: Substitute ID card, Vorläufiger Reisepass: Temporary passport, Reiseausweis: Travel document, Kinderreisepass: Child passport, Sozialversicherungsausweis: Social security card, Schwerbehindertenausweis: Disability card } } }
     - key: ende
-      hilfe: Das reicht für einen Termin beim Bürgeramt.
-      beschriftungen: { en: { hilfe: That is enough time for an appointment at the citizens’ office. } }
+      hilfe: In Deutschland reicht das für einen Termin beim Bürgeramt.
+      beschriftungen: { en: { hilfe: "In Germany that is enough time for an appointment at the citizens’ office." } }
 - typ: aemter:urkunde
   felder:
     - key: art

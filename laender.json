@@ -47,7 +47,7 @@
         },
         "rechnen": {
           "stand": "da",
-          "text": {"de": "Neun Bundesländer und 13 gesetzliche Feiertage.", "en": "Nine federal states and 13 public holidays."}
+          "text": {"de": "Neun Bundesländer, 13 gesetzliche Feiertage und die Vorwahl +43.", "en": "Nine federal states, 13 public holidays and the country code +43."}
         },
         "zu_hause": {
           "stand": "fehlt",
@@ -74,7 +74,7 @@
         },
         "rechnen": {
           "stand": "angefangen",
-          "text": {"de": "Datum, Zahlen und Währung stimmen. Feiertage fehlen.", "en": "Dates, numbers and currency are right. Public holidays are missing."}
+          "text": {"de": "Datum, Zahlen und Währung lassen sich einstellen. Feiertage fehlen.", "en": "Dates, numbers and currency can be set. Public holidays are missing."}
         },
         "zu_hause": {
           "stand": "fehlt",
