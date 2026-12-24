@@ -2019,6 +2019,9 @@ class Dienst(unittest.TestCase):
     ABO = {**FREI, 'kosten': ['freikontingent', 'abo'], 'preise': 'https://example.org/preise',
            'kostenText': {'de': '5 € im Monat', 'en': '€5 a month'}}
 
+    NEU = {**FREI, 'impressum': 'https://example.org/impressum', 'serverstandort': 'nicht_genannt',
+           'daten': {'de': 'Die Kennung.', 'en': 'The id.'}, 'auftragsverarbeitung': 'nicht_noetig'}
+
     def schema(self, dienst) -> bool:
         regel = pruefen.SCHEMA_MANIFEST['properties']['dienst']
         return not list(pruefen.Draft202012Validator(regel).iter_errors(dienst))
@@ -2033,10 +2036,21 @@ class Dienst(unittest.TestCase):
                        {k: v for k, v in self.ABO.items() if k != 'preise'}, {k: v for k, v in self.FREI.items() if k != 'ort'}):
             self.assertFalse(self.schema(falsch), falsch)
 
+    def test_form_der_weiteren_angaben(self):
+        """Impressum, Serverstandort, gesendete Daten und Auftragsverarbeitung (#432)."""
+        self.assertTrue(self.schema(self.NEU))
+        self.assertTrue(self.schema({**self.NEU, 'serverstandort': 'Deutschland', 'auftragsverarbeitung': 'https://example.org/avv'}))
+        for falsch in ({'impressum': 'http://example.org/'}, {'serverstandort': ' '}, {'daten': {'de': 'nur deutsch'}},
+                       {'daten': 'Kennung'}, {'auftragsverarbeitung': 'nein'}, {'auftragsverarbeitung': 'http://example.org/avv'}):
+            self.assertFalse(self.schema({**self.NEU, **falsch}), falsch)
+
     def test_pflicht_mit_fester_adresse(self):
         netz = {'code': {'netz': ['https://api.example.org']}}
         self.assertTrue(pruefen.dienst_fehlt(netz))
-        self.assertEqual(pruefen.dienst_fehlt({**netz, 'dienst': self.FREI}), [])
+        self.assertEqual(pruefen.dienst_fehlt({**netz, 'dienst': self.NEU}), [])
+        self.assertIn('impressum, serverstandort, daten, auftragsverarbeitung', pruefen.dienst_fehlt({**netz, 'dienst': self.FREI})[0])
+        for k in pruefen.DIENST_PFLICHT:
+            self.assertIn(k, pruefen.dienst_fehlt({**netz, 'dienst': {x: v for x, v in self.NEU.items() if x != k}})[0])
         self.assertEqual(pruefen.dienst_fehlt({'code': {'netz': []}}), [])
         self.assertEqual(pruefen.dienst_fehlt({}), [])
 

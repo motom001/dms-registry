@@ -89,13 +89,24 @@ dienst:
     en: 25 invoices a month free, then €5 a month.
   preise: https://beispiel.example/preise
   datenschutz: https://beispiel.example/datenschutz
+  impressum: https://beispiel.example/impressum       # with the provider's name and postal address
+  serverstandort: Deutschland             # country of the servers, otherwise nicht_genannt
+  daten:                                  # in one sentence, what is sent to the service
+    de: Die Rechnung als XML-Datei.
+    en: The invoice as an XML file.
+  auftragsverarbeitung: https://beispiel.example/avv  # or nicht_noetig
 ```
 
 - **Mandatory** for every new version with `code.netz`; otherwise `pruefen.py` reports it. If the administrator enters the address (setting of type `adresse`), the details are optional – the provider is not known in advance. Packages without network access do not need them, and `pruefen.py` rejects them there.
 - **`kosten`**: `kostenlos` (free; stands alone), `freikontingent` (free up to a limit), `einmalig` (one-off), `abo` (subscription, runs until cancelled), `nutzung` (by request or volume). If anything can cost money, `kostenText` (German and English) and `preise` are mandatory.
+- **`impressum`** (registry #432): the page with the provider’s legal name and postal address (imprint). A brand name alone is not enough: whoever sends data has to know who receives it.
+- **`serverstandort`:** the country the servers are in; if there are several, all of them. If the provider does not say, use `nicht_genannt` (not stated); the catalogue and Ablago then openly show that the provider does not state it.
+- **`daten`:** what the package sends to the service, in one sentence, German and English. The README has the full details.
+- **`auftragsverarbeitung`:** if the service processes documents on someone’s behalf, such as invoices or letters, the provider offers a data processing agreement (Art. 28 GDPR), and this is the link to it. If the package only looks something up, for example at a public authority, use `nicht_noetig` (not needed), and the README gives the reason.
 - **Open and complete:** the same costs are clearly visible on the provider’s website, with price, term and cancellation. A subscription never starts by itself: neither the package nor the service turns free use into paid use without consent.
-- **Free services** without a contract, such as those of public authorities, name provider, country and privacy policy; `kosten: [kostenlos]` is enough.
+- **Free services** without a contract, such as those of public authorities, state the same details; for the costs, `kosten: [kostenlos]` is enough.
 - **Changes:** if costs are added or the provider changes, this needs a new version and an entry in the CHANGELOG. Ablago asks on update. If only prices change, a new version with a new `kostenText` is enough.
+- **The same for everyone:** these rules also apply to the packages of the Ablago project.
 - Older Ablago versions skip the field, so `dms:` does not need to rise.
 
 ## Mandatory
@@ -122,6 +133,7 @@ People who use a package should see whom they trust. Ablago shows the publisher 
 - **Proving a domain:** put a file with your GitHub name at `https://<your-domain>/.well-known/ablago.txt`, or set the same text as a TXT record in the DNS, and say so in the pull request. The maintainer checks it by hand and adds domain and account to [`werkzeuge/herausgeber.yaml`](werkzeuge/herausgeber.yaml). Without an entry `pruefen.py` rejects the package.
 - We do not accept names that look like `app.ablago` or another publisher.
 - **Add-ons with a dot** in the id (`texterkennung.fra`) always come from the publisher of the main package. To extend someone else’s package, use your own id without a dot and `ergaenzt`.
+- **Several packages of your own:** start the ids with the same name – separate packages with an underscore (`mycompany_export`), add-ons to your own main package with a dot (`mycompany.export`). Ids have no hyphens. We do not accept ids that look like the package of another publisher.
 - **Changing it:** Ablago accepts no update from a different publisher. The publisher of a package therefore stays the same for as long as the package exists.
 
 **What we check:** source code, permissions, network addresses and details of a package against these rules, for every new version; it is built in our CI from the checked source code. **What we do not check:** a provider’s service itself – what it does with the data, whether it stays available and whether its prices are right. The provider is responsible for that. Being in the catalogue is not a recommendation.

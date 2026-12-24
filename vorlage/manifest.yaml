@@ -42,6 +42,10 @@ abhaengigkeiten: {}
 #   ort: Deutschland                 # Sitz des Anbieters
 #   kosten: [kostenlos]              # kostenlos | freikontingent | einmalig | abo | nutzung
 #   datenschutz: https://beispiel.example/datenschutz
+#   impressum: https://beispiel.example/impressum   # mit Name und Anschrift
+#   serverstandort: Deutschland      # Land der Server; nicht_genannt, wenn der Anbieter es nicht sagt
+#   daten: { de: "Die Rechnung als XML-Datei.", en: "The invoice as an XML file." }   # was hingeht
+#   auftragsverarbeitung: https://beispiel.example/avv   # Vertrag (Art. 28 DSGVO) oder nicht_noetig
 #   # Kann etwas kosten? Dann auch:
 #   # kostenText: { de: "5 € im Monat, monatlich kündbar.", en: "€5 a month, cancel monthly." }
 #   # preise: https://beispiel.example/preise
