@@ -585,10 +585,15 @@ def laender_text(p: dict) -> str:
 def dienst_text(d: dict) -> str:
     """Anbieter und Kosten des Dienstes hinter der festen Adresse (#420) – dieselben Angaben wie in der Vorschau in Ablago."""
     text = (d.get('kostenText') or {}).get('de')
+    daten, server, avv = (d.get('daten') or {}).get('de'), d.get('serverstandort'), d.get('auftragsverarbeitung')
+    links = {**d, 'avv': avv if str(avv).startswith('https://') else None}
     zeilen = [f'Anbieter: {e(d["anbieter"])}, Sitz: {e(d["ort"])}',
+              *([f'Serverstandort: {"vom Anbieter nicht genannt" if server == "nicht_genannt" else e(server)}'] if server else []),
+              *([f'Gesendet wird: {e(daten)}'] if daten else []),
               f'Kosten: {e(", ".join(KOSTEN[k] for k in d["kosten"]))}' + (f' – {e(text)}' if text else ''),
-              ' · '.join(f'<a href="{e(d[k])}" rel="noopener noreferrer">{name}</a>' for k, name in
-                         (('preise', 'Preise des Anbieters'), ('datenschutz', 'Datenschutzerklärung des Anbieters')) if d.get(k))]
+              ' · '.join(f'<a href="{e(links[k])}" rel="noopener noreferrer">{name}</a>' for k, name in
+                         (('preise', 'Preise des Anbieters'), ('datenschutz', 'Datenschutzerklärung des Anbieters'),
+                          ('impressum', 'Impressum des Anbieters'), ('avv', 'Vertrag zur Auftragsverarbeitung')) if links.get(k))]
     return 'Dienst im Internet (Angaben des Paketautors):<ul>' + ''.join(f'<li>{z}</li>' for z in zeilen) + '</ul>'
 
 

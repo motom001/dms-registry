@@ -3623,11 +3623,20 @@ def hat_festes_netz(m: dict) -> bool:
     return isinstance(code, dict) and bool(code.get('netz'))
 
 
+DIENST_PFLICHT = ('impressum', 'serverstandort', 'daten', 'auftragsverarbeitung')
+
+
 def dienst_fehlt(m: dict) -> list[str]:
     """Feste Adresse im Internet nur mit Anbieter und Kosten (Registry #420). Trägt der Administrator die Adresse selbst
-    ein, steht der Anbieter nicht vorher fest – dann ist die Angabe freiwillig. Die Form prüft das Schema."""
-    if not hat_festes_netz(m) or m.get('dienst'):
+    ein, steht der Anbieter nicht vorher fest – dann ist die Angabe freiwillig. Die Form prüft das Schema. Impressum,
+    Serverstandort, gesendete Daten und Auftragsverarbeitung (#432) sind im Schema freiwillig, weil ältere Versionen sie
+    nicht nennen; für neue Versionen verlangt sie diese Prüfung."""
+    if not hat_festes_netz(m):
         return []
+    if d := m.get('dienst'):
+        offen = [k for k in DIENST_PFLICHT if not (isinstance(d, dict) and d.get(k))]
+        return [f'manifest.yaml: dienst nennt {", ".join(offen)} nicht – für neue Versionen Pflicht (REGELN.md, „Dienste im '
+                'Internet“, Registry #432)'] if offen else []
     return ['manifest.yaml: dienst fehlt – wer eine feste Adresse im Internet nutzt (code.netz), nennt Anbieter, Kosten und '
             'Datenschutzerklärung des Dienstes (REGELN.md, „Dienste im Internet“, Registry #420)']
 

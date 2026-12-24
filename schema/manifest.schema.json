@@ -301,7 +301,16 @@
           "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 200, "pattern": "^[^<>]*\\S[^<>]*$" }
         },
         "preise": { "description": "Seite des Anbieters mit den Preisen", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
-        "datenschutz": { "description": "Datenschutzerklärung des Anbieters", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" }
+        "datenschutz": { "description": "Datenschutzerklärung des Anbieters", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+        "impressum": { "description": "#432: Impressum des Anbieters mit Name und Anschrift", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+        "serverstandort": { "description": "#432: Land, in dem die Server stehen; nicht_genannt, wenn der Anbieter es nicht sagt", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+        "daten": {
+          "description": "#432: In einem Satz je Sprache, welche Daten an den Dienst gehen, de und en",
+          "type": "object", "required": ["de", "en"], "maxProperties": 30,
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+          "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 300, "pattern": "^[^<>]*\\S[^<>]*$" }
+        },
+        "auftragsverarbeitung": { "description": "#432: Seite mit dem Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) oder nicht_noetig (Grund im README)", "type": "string", "maxLength": 300, "pattern": "^(nicht_noetig|https://[^/@\\s<>]+(/[^\\s<>]*)?)$" }
       },
       "if": { "properties": { "kosten": { "not": { "contains": { "const": "kostenlos" } } } } },
       "then": { "required": ["preise", "kostenText"] }

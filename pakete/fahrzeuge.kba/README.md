@@ -25,6 +25,9 @@ Die Ergänzung zum Paket **Fahrzeuge** holt auf Knopfdruck Daten beim **Kraftfah
 - Der Link aus dem QR-Code ist laut KBA zum Weitergeben gedacht, etwa beim Verkauf als Nachweis der letzten HU.
 - Das Paket schickt nur die genannten Angaben, nur an die beiden Adressen unten und nur nach deinem Klick – beim Zuordnen auf „Beim KBA abrufen“, im Menü „Mappe“ auf „Abrufen“ – oder, wenn ihr es unter „Was Ablago darf“ erlaubt habt, beim Zuordnen von selbst. Es speichert nichts außer den Feldern der Mappe; beim Zuordnen auch die erst, wenn du die Mappe anlegst.
 
+- **Wer die Angaben bekommt:** das Kraftfahrt-Bundesamt, Fördestraße 16, 24944 Flensburg ([Impressum](https://www.kba.de/EN/Service/Impressum_en/impressum_node_en.html), [Datenschutzerklärung](https://www.kba.de/DE/Service/Hinweise/Datenschutz/datenschutz_node.html)). Die Datenschutzerklärung gilt für die Webseite des KBA; die Abrufe über `kba-online.de` erwähnt sie nicht, und wo die Server stehen, nennt das KBA nicht.
+- **Kein Vertrag zur Auftragsverarbeitung:** Das KBA verarbeitet keine Unterlagen in deinem Auftrag, sondern gibt als Behörde Auskunft aus seinen eigenen Daten. Das ist unsere Einschätzung, keine Rechtsberatung.
+
 ## Schnittstelle und Quellen
 
 Das KBA bietet für diese Abrufe **keine offizielle Programmierschnittstelle** an. Das Paket arbeitet **auf Basis der von uns erkannten Schnittstelle** – es macht dieselben Aufrufe wie die öffentlichen Seiten des KBA:

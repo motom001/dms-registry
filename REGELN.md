@@ -89,13 +89,24 @@ dienst:
     en: 25 invoices a month free, then €5 a month.
   preise: https://beispiel.example/preise
   datenschutz: https://beispiel.example/datenschutz
+  impressum: https://beispiel.example/impressum       # mit Name und Anschrift des Anbieters
+  serverstandort: Deutschland             # Land der Server, sonst nicht_genannt
+  daten:                                  # in einem Satz, was an den Dienst geht
+    de: Die Rechnung als XML-Datei.
+    en: The invoice as an XML file.
+  auftragsverarbeitung: https://beispiel.example/avv  # oder nicht_noetig
 ```
 
 - **Pflicht** für jede neue Version mit `code.netz`; `pruefen.py` meldet es sonst. Trägt der Administrator die Adresse selbst ein (Einstellung vom Typ `adresse`), ist die Angabe freiwillig – der Anbieter steht dann nicht vorher fest. Pakete ohne Netzzugriff brauchen sie nicht, `pruefen.py` lehnt sie dort ab.
 - **`kosten`**: `kostenlos` (steht allein), `freikontingent` (bis zu einer Grenze frei), `einmalig`, `abo` (läuft weiter, bis man kündigt), `nutzung` (je Abruf oder Menge). Kann etwas Geld kosten, sind `kostenText` (Deutsch und Englisch) und `preise` Pflicht.
+- **`impressum`** (Registry #432): Seite, auf der Name und Anschrift des Anbieters stehen. Ein Markenname allein genügt nicht: Wer Daten schickt, muss wissen, wer sie bekommt.
+- **`serverstandort`:** das Land, in dem die Server stehen, bei mehreren alle. Sagt der Anbieter es nicht, steht dort `nicht_genannt`; Katalog und Ablago zeigen dann offen „vom Anbieter nicht genannt“.
+- **`daten`:** was das Paket an den Dienst schickt, in einem Satz auf Deutsch und Englisch. Ausführlich steht es im README.
+- **`auftragsverarbeitung`:** Verarbeitet der Dienst Unterlagen im Auftrag, z. B. Rechnungen oder Briefe, bietet der Anbieter einen Vertrag zur Auftragsverarbeitung an (Art. 28 DSGVO); hier steht der Link dazu. Fragt das Paket nur etwas ab, z. B. bei einer Behörde, steht dort `nicht_noetig`, und das README nennt den Grund.
 - **Offen und vollständig:** Dieselben Kosten stehen gut sichtbar auf der Webseite des Anbieters, mit Preis, Laufzeit und Kündigung. Ein Abo beginnt nie von selbst: Weder das Paket noch der Dienst macht aus einer kostenlosen Nutzung ohne Zustimmung eine bezahlte.
-- **Kostenlose Dienste** ohne Vertrag, z. B. von Behörden, nennen Anbieter, Sitz und Datenschutzerklärung; `kosten: [kostenlos]` genügt.
+- **Kostenlose Dienste** ohne Vertrag, z. B. von Behörden, machen dieselben Angaben; bei den Kosten genügt `kosten: [kostenlos]`.
 - **Änderungen:** Kommen Kosten dazu oder wechselt der Anbieter, braucht das eine neue Version und einen Eintrag im CHANGELOG. Ablago fragt beim Update nach. Ändern sich nur die Preise, genügt eine neue Version mit neuem `kostenText`.
+- **Für alle gleich:** Die Regeln gelten auch für die Pakete des Ablago-Projekts.
 - Ältere Ablago-Versionen übergehen das Feld, `dms:` muss dafür nicht steigen.
 
 ## Pflicht
@@ -123,6 +134,7 @@ Wer ein Paket nutzt, soll sehen, wem er vertraut. Ablago zeigt den Herausgeber n
 - **Domain nachweisen:** Lege unter `https://<deine-domain>/.well-known/ablago.txt` eine Datei mit deinem GitHub-Namen ab oder setze denselben Text als TXT-Eintrag im DNS, und nenne das im Pull Request. Der Maintainer prüft es von Hand und trägt Domain und Konto in [`werkzeuge/herausgeber.yaml`](werkzeuge/herausgeber.yaml) ein. Ohne Eintrag lehnt `pruefen.py` das Paket ab.
 - Namen, die wie `app.ablago` oder ein anderer Herausgeber aussehen, nehmen wir nicht auf.
 - **Ergänzungen mit Punkt** in der Id (`texterkennung.fra`) kommen immer vom Herausgeber des Hauptpakets. Willst du ein fremdes Paket ergänzen, nimm eine eigene Id ohne Punkt und `ergaenzt`.
+- **Mehrere eigene Pakete:** Beginne die Ids mit demselben Namen – eigenständige mit Unterstrich (`meinefirma_export`), Ergänzungen zu deinem eigenen Hauptpaket mit Punkt (`meinefirma.export`). Einen Bindestrich gibt es in Ids nicht. Ids, die nach dem Paket eines anderen Herausgebers aussehen, nehmen wir nicht auf.
 - **Wechsel:** Ablago nimmt kein Update von einem anderen Herausgeber. Der Herausgeber eines Pakets bleibt deshalb, solange es das Paket gibt.
 
 **Was wir prüfen:** Quellcode, Rechte, Netzadressen und Angaben eines Pakets gegen diese Regeln, bei jeder neuen Version; gebaut wird in unserer CI aus dem geprüften Quellcode. **Was wir nicht prüfen:** den Dienst eines Anbieters selbst – also was er mit den Daten macht, ob er erreichbar bleibt und ob seine Preise stimmen. Dafür steht der Anbieter ein. Die Aufnahme in den Katalog ist keine Empfehlung.

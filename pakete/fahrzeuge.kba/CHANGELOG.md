@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.4
+
+- **Wohin die Daten gehen** (dms-registry #432): Das Paket nennt jetzt auch das Impressum des KBA, welche Angaben hingehen und dass das KBA den Standort seiner Server nicht nennt. Das README sagt, warum kein Vertrag zur Auftragsverarbeitung nötig ist. An den Abrufen ändert sich nichts.
+
 ## 1.2.3
 
 - **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.

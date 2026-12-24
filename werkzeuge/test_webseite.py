@@ -462,6 +462,15 @@ class WerMachtDas(unittest.TestCase):
         for x in ('Beispiel &lt;GmbH&gt;, Sitz: Deutschland', 'laufende Kosten (Abo) – 5 € im Monat', 'href="https://example.org/preise"', 'Datenschutzerklärung'):
             self.assertIn(x, h)
         self.assertNotIn('Anbieter:', w.rechte_text({'netz': []}))
+        self.assertNotIn('Serverstandort', h)
+        mehr = {**d, 'impressum': 'https://example.org/impressum', 'serverstandort': 'nicht_genannt',
+                'daten': {'de': 'Nur die <Kennung>.', 'en': 'x'}, 'auftragsverarbeitung': 'https://example.org/avv'}
+        h = w.dienst_text(mehr)
+        for x in ('Serverstandort: vom Anbieter nicht genannt', 'Gesendet wird: Nur die &lt;Kennung&gt;.', 'href="https://example.org/impressum"', 'href="https://example.org/avv"'):
+            self.assertIn(x, h)
+        h = w.dienst_text({**mehr, 'serverstandort': 'Irland', 'auftragsverarbeitung': 'nicht_noetig'})
+        self.assertIn('Serverstandort: Irland', h)
+        self.assertNotIn('Auftragsverarbeitung', h)
 
     def test_laender(self):
         self.assertEqual(w.laender_text({'laender': ['DE', 'FR']}), 'Deutschland, FR')
