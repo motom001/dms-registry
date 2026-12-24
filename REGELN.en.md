@@ -421,13 +421,14 @@ inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.
 ```
 
 - **Only add, never remove:** `pruefen.py` rejects what the main package doesn't have (folder type, field, `vor`) or already has.
+- **Help texts name their country** ("In Austria …"): several country parts follow each other in the same help text, and without the country a statement would seem to apply everywhere.
 - **Profiles** name the folder type as `aemter:bescheid`.
 - **Law and deadlines only with an official source:** if a help text names a rule or a deadline, it is listed in `quellen.yaml` with the day of the check (`art: recht`, see [Official sources](#official-sources)).
 - **Invented letters as a test:** `tests/briefe.yaml` has the name, the text and the profile that has to match for each letter; without `steckbrief`, none may match. Never real letters, not even blacked out.
 - **Say honestly who checked it:** if nobody from the country has checked the package yet, the README says so.
 - **If you move entries from the main package into a country part,** both together have to give what was there before. The main package then requires `dms: ">=0.357.0"` so that nobody loses them.
 
-**The country passport** (`laender.json`) says which of the five stamps a country has: speaking, reading, understanding, reckoning, at home. A stamp is only given when everything under it is right; "understanding" and "at home" are given by a person, "at home" only by someone who lives there. The page [ablago.app/en/countries](https://ablago.app/en/countries) is made from this file.
+**The country passport** (`laender.json`) says which of the five stamps a country has: speaking, reading, understanding, calculating, at home. A stamp is only given when everything under it is right; "understanding" and "at home" are given by a person, "at home" only by someone who lives there. The page [ablago.app/en/countries](https://ablago.app/en/countries) is made from this file.
 
 ## New id (move)
 

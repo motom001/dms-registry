@@ -4,6 +4,7 @@
 
 - **Für jedes Land** (dms-registry #427): Hier steht nur noch, was überall gilt. Was es nur in Deutschland gibt – Kindergeld, BAföG, Kfz-Steuer, Steuer-ID, die deutschen Standardbriefe und Fristen –, bringt der neue Länderteil „Ämter & Papiere Deutschland“ mit. Er kommt bei diesem Update von selbst dazu; deine Mappen, Auswahlwerte und Erkennungswörter bleiben. Für Österreich gibt es „Ämter & Papiere Österreich“.
 - **Neue Auswahlwerte:** „Genehmigung“ beim Antrag, „Klage“ und „Sonstiges“ beim Widerspruch, „Aufenthaltstitel“ beim Ausweis und „Steuernummer“ bei der Bescheinigung.
+- **Ohne Internet:** Wähle für die Sammeldatei auch den Länderteil deines Landes aus und lade beide zusammen hoch. Von selbst kommt er nur mit Verbindung zum Katalog.
 - Braucht Ablago ab 0.357.0.
 
 ## 1.7.3

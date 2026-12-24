@@ -18,6 +18,7 @@ Der **Länderteil** für Österreich zum Paket **Ämter & Papiere**. Er kommt be
 | Bescheid einer Behörde | meist vier Wochen ab Zustellung |
 | Steuerbescheid | ein Monat ab Zustellung |
 | Strafverfügung | zwei Wochen ab Zustellung |
+| Pensions- oder Pflegegeldbescheid | drei Monate ab Zustellung, mit einer Klage |
 | Anonymverfügung | kein Rechtsmittel; zahlen binnen vier Wochen ab Ausstellung |
 
 Ohne Zustellnachweis gilt ein Brief am dritten Werktag nach der Übergabe an die Post als zugestellt. Maßgeblich ist immer, was im Bescheid steht; Ablago rechnet die Frist nicht selbst. Keine Rechtsberatung.
