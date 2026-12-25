@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.6
+
+- **„Aus Dokument ausfüllen“ klappt auch bei Mappentypen mit vielen Feldern** (dms-registry #434): Bei einem Vertrag nahm die Beschreibung der 28 Felder fast die ganze Standard-Kontextlänge von 8 192 Token ein. Die Meldung „Die Kontextlänge reicht nicht …“ kam deshalb bei jedem Brief, auch bei kurzen. Wird der Platz knapp, beschreibt das Paket jedes Feld jetzt in einer Zeile (etwa 1 500 statt 5 700 Token). Erst danach fallen Hilfetexte weg, dann Felder, die nicht für „Aus Dokument füllen“ markiert sind. Außerdem sagt die kurze Beschreibung dem Modell ausdrücklich, dass es nichts raten soll. Du musst nichts umstellen.
+
 ## 1.5.5
 
 - **Frag deine Ablage im Zusammenhang** (DMS #1553): Die Hilfe zur Höchstmenge nennt, dass Ablago bei einer Frage in einer Mappe, einem Dokument oder einer Ansicht nur Ausschnitte von dort mitgibt und bei einem einzelnen Dokument mehr Stellen aus ihm. Den Hinweis an den KI-Dienst dazu bringt Ablago mit; am Code des Pakets ändert sich nichts.

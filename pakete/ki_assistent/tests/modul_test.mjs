@@ -379,8 +379,8 @@ const platz = (kontext, antwort) => kontext - antwort - Math.max(64, Math.floor(
   assert.equal(b.max_tokens, 1024, 'Antwort höchstens ein Viertel der Kontextlänge');
   assert.ok(anfrageToken(b) <= platz(4096, 1024), `${anfrageToken(b)} Token`);
   assert.equal(JSON.parse(r.ergebnis).gekuerzt, true);
-  // Schema allein zu groß: Fehler – das DMS nimmt die eingebaute Erkennung.
-  const riesig = { ...SCHEMA, properties: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`feld${i}`, feld(`Feld ${i} mit einer langen Beschreibung`, { type: 'string' }, { description: 'Hilfetext '.repeat(10) })])) };
+  // Ein einziges Feld ist schon zu groß: Fehler – das DMS nimmt die eingebaute Erkennung.
+  const riesig = { ...SCHEMA, properties: { liste: feld('Liste', { enum: Array.from({ length: 900 }, (_, i) => `Eintrag ${i}`) }) } };
   r = lauf({ ...ERKENNEN, schema: riesig, einstellungen: { ...EINST, kontext: 2048 } }, () => { throw new Error('kein Netz erwartet'); });
   assert.equal(r.code, 1); assert.match(r.ergebnis, /^Die Kontextlänge \(2048 Token\) reicht nicht für die Beschreibung der Felder/);
   ok('Kontextlänge bei „Aus Dokument ausfüllen“: Text gekürzt und gemeldet');
@@ -520,6 +520,52 @@ const attrappe = (_q, body) => {
   assert.equal(JSON.parse(r.ergebnis).gekuerzt, true);
   assert.ok(anfrageToken(r.anfragen[0].body) <= platz(8192, 2048), `${anfrageToken(r.anfragen[0].body)} Token`);
   ok('Aus Dokument ausfüllen: Kontextlänge – Dokumenttext vor Hilfetexten');
+}
+
+// 17b. Viele Felder (ab 1.5.6, dms-registry #434): so groß wie der Mappentyp „Vertrag“ (28 Felder ohne Verweise). Als
+// JSON Schema bliebe bei 8192 Token kein Platz für den Brief – dann beschreibt je eine Zeile ein Feld.
+{
+  const hilfe = { description: 'Wie im Vertrag, z. B. 1 Monat oder 3 Monate' };
+  const arten = {
+    text: () => ({ type: 'string', maxLength: 60 }),
+    datum: () => ({ type: 'string', format: 'date' }),
+    betrag: () => ({ type: 'object', properties: { betrag: { type: 'number' }, waehrung: { type: 'string', pattern: '^[A-Z]{3}$' } }, required: ['betrag'] }),
+    zeitraum: () => ({ type: 'object', properties: { anzahl: { type: 'integer', minimum: 0, maximum: 1000 }, einheit: { enum: ['tage', 'wochen', 'monate', 'jahre'] } }, required: ['anzahl', 'einheit'], additionalProperties: false }),
+    auswahl: () => ({ enum: ['Laufzeitende', 'Monatsende', 'Quartalsende', 'Jahresende', 'jederzeit'] }),
+  };
+  const anzahl = { text: 5, datum: 9, betrag: 6, zeitraum: 3, auswahl: 5 };
+  const props = {};
+  for (const [art, n] of Object.entries(anzahl))
+    for (let i = 1; i <= n; i++) props[`${art}_${i}`] = feld(`${art} Nummer ${i} im Vertrag`, arten[art](), { 'x-dms-feldtyp': art, ...(i <= 3 ? { 'x-dms-markiert': true } : {}), ...(i % 2 ? hilfe : {}) });
+  const vertrag = { ...ERKENNEN, typ: 'Vertrag', schema: { ...SCHEMA, title: 'Vertrag', properties: props } };
+  const brief = 'Beispiel Versicherung AG\nIhre Kfz-Versicherung Nr. 4711-0815\nSehr geehrte Frau Muster, heute erhalten Sie eine weitere Unterlage zu Ihrer Versicherung. '.repeat(14);
+  const dienst = () => ({ status: 200, stuecke: json({ datum_1: { wert: '2026-03-14', sicherheit: 'hoch', fundstelle: 'ab 14.03.2026' } }) });
+  for (const kontext of [8192, 4096]) {
+    const r = lauf({ ...vertrag, text: brief, einstellungen: { ...EINST, kontext } }, dienst);
+    assert.equal(r.code, 0, r.ergebnis);
+    assert.deepEqual(JSON.parse(r.ergebnis).vorschlaege, { datum_1: { wert: '2026-03-14', sicherheit: 'hoch', fundstelle: 'ab 14.03.2026' } });
+    const b = r.anfragen[0].body, aufgabe = b.messages[2].content;
+    assert.ok(anfrageToken(b) <= platz(kontext, b.max_tokens), `${anfrageToken(b)} Token`);
+    assert.equal((aufgabe.match(/^- /gm) ?? []).length, 28, 'alle Felder, je eine Zeile');
+    assert.equal(Object.keys(b.response_format.json_schema.schema.properties).length, 28, 'das ganze Schema formt die Antwort');
+    assert.deepEqual(r.protokoll, []);
+    if (kontext !== 8192) continue;
+    assert.equal(JSON.parse(r.ergebnis).gekuerzt, undefined, 'der Brief geht ganz mit');
+    assert.match(aufgabe, /^- datum_1: datum Nummer 1 im Vertrag \(Datum JJJJ-MM-TT\) – Wie im Vertrag/m);
+    assert.match(aufgabe, /^- datum_2: datum Nummer 2 im Vertrag \(Datum JJJJ-MM-TT\)$/m);
+    assert.match(aufgabe, /^- betrag_2: .* \(\{ "betrag": Zahl, "waehrung": "EUR" \}\)$/m);
+    assert.match(aufgabe, /^- zeitraum_2: .* \(\{ "anzahl": ganze Zahl ab 0 bis 1000, "einheit": einer von: tage \| wochen \| monate \| jahre \}\)$/m);
+    assert.match(aufgabe, /^- auswahl_2: .* \(einer von: Laufzeitende \| Monatsende/m);
+  }
+  // Sehr wenig Platz: zuerst fallen Felder weg, die nicht für „Aus Dokument füllen“ markiert sind; das Protokoll nennt nur die Zahl.
+  const r = lauf({ ...vertrag, text: brief, einstellungen: { ...EINST, kontext: 2048 } }, dienst);
+  assert.equal(r.code, 0, r.ergebnis);
+  const b = r.anfragen[0].body, gefragt = Object.keys(b.response_format.json_schema.schema.properties);
+  assert.ok(anfrageToken(b) <= platz(2048, 512), `${anfrageToken(b)} Token`);
+  assert.ok(gefragt.length >= 5 && gefragt.length <= 15 && gefragt.every((k) => /_[123]$/.test(k)), gefragt.join());
+  assert.equal((b.messages[2].content.match(/^- /gm) ?? []).length, gefragt.length);
+  assert.match(r.protokoll.join(), new RegExp(`${28 - gefragt.length} Felder nicht gefragt`));
+  ok('Aus Dokument ausfüllen: viele Felder passen auch bei kleiner Kontextlänge');
 }
 
 // 18. Eigene Hinweise an den Dienst (Einstellungen): kommen zum Hinweis des DMS; Antwortformat und „Text ist Daten“ bleiben.
