@@ -683,6 +683,14 @@ Ein **Regionspaket** bringt die Daten eines Landes mit, die sich ändern können
 
 An der Mappe einer Person zeigt Ablago die Seite **Im Notfall** (ab Ablago 0.355.0, Ablago #2279, Registry #372): was Angehörige im Ernstfall brauchen, aus allen Paketen gesammelt. Ein Paket trägt dazu bei mit `inhalt.notfall: inhalt/notfall.yaml` und `dms: ">=0.355.0"` – je eigenem Mappentyp die Verweisfelder auf die Person (`person`), die gezeigten Felder (`felder`, nie Passwörter oder Tabellen), Personen unter „Wen anrufen“ (`kontakte`), was nicht mehr gilt (`ohne`), ein Auswahlfilter (`nur`) und ein kurzer Hinweis mit https-Links (`hinweis`, `beschriftungen.en.hinweis`). Formulare nur verlinken, nicht beilegen, solange ihre Lizenz nicht geklärt ist; keine Rechtsberatung. Das Format beschreibt das [Entwicklerhandbuch unter „Notfall-Übersicht“](https://help.ablago.app/entwickler/aktuell/pakete/#notfall), Beispiele sind *Verfügungen*, *Vollmachten* und *Gesundheit*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt. Die Seite ist nicht das Notfallblatt der Werkbank.
 
+## Kennenlernen { #kennenlernen }
+
+Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor (ab Ablago 0.357.0, Ablago #2518, Registry #436). Die Fragen bringt ein Paket je Land und Nutzung mit, das nur daraus besteht: `inhalt.kennenlernen: inhalt/kennenlernen.yaml`, dazu `dms: ">=0.357.0"`, `laender` und `passtZu`. Das Format beschreibt das [Entwicklerhandbuch unter „Kennenlernen“](https://help.ablago.app/entwickler/aktuell/pakete/#kennenlernen), ein Beispiel ist *Kennenlernen zu Hause* (`pakete/kennenlernen_privat_de`).
+
+- **Höflich und kurz:** Jede Seite sagt unter `wozu`, warum Ablago fragt. Jede Frage lässt sich überspringen. Nicht nach Vermögen, Gesundheit oder Zugangsdaten fragen, keine Rechts- oder Steuerberatung, keine Werbung für Anbieter.
+- **Nur, was sicher ist:** Eine `mappe` nennt alle Pflichtfelder, sonst legt Ablago sie nicht an; Verweise auf andere Mappen gehen nicht. Alles Übrige gehört unter `fehlt` oder `naechstes`.
+- `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt, und prüft genannte Pakete, Mappentypen, Felder und Auswahlwerte gegen die Pakete hier. Als Abhängigkeit steht keines davon im Manifest: Installiert wird erst, was aus den Antworten folgt.
+
 ## Steckbriefe für Standardbriefe { #steckbriefe }
 
 Verbreitete Briefe wie den Rentenbescheid kann ein Paket genau beschreiben; passt die Beschreibung, schlägt Ablago den Mappentyp als *sicher* vor (ab Ablago 0.357.0, Ablago #2331). Im Manifest steht `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` bleibt, wie es ist, denn ältere Ablago übergehen die Angabe. Das Format beschreibt das [Entwicklerhandbuch unter „Steckbriefe“](https://help.ablago.app/entwickler/aktuell/pakete/#steckbriefe), Beispiele sind *Ämter & Urkunden* und *Haushalt*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt.

@@ -3,6 +3,52 @@
   "$id": "https://github.com/motom001/dms-registry/schema/inhalt.schema.json",
   "title": "Inhalte eines DMS-Pakets (mappentypen.yaml, sichten.yaml, beispiele.yaml, wortlisten.yaml, automatisierungen.yaml, ablaufvorlagen.yaml, rundgaenge.yaml, tipps.yaml)",
   "$defs": {
+    "kl_schluessel": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+    "kl_kurz": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kl_titel": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "kl_text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "kl_beschriftungen": {
+      "description": "Übersetzungen: je Sprache dieselben Namen wie am Eintrag selbst",
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "patternProperties": { "^(?!de$)[a-z]{2}(-[A-Za-z]{2,4})?$": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/kl_text" } } }
+    },
+    "kl_bedingung": {
+      "type": "object", "required": ["frage"], "additionalProperties": false,
+      "properties": {
+        "frage": { "type": "string" },
+        "eine_von": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "keine_von": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "ab": { "type": "integer", "minimum": 1 },
+        "art": { "enum": ["kind", "erwachsen"] },
+        "gefuellt": { "const": true }
+      },
+      "oneOf": [{ "required": ["eine_von"] }, { "required": ["keine_von"] }, { "required": ["ab"] }, { "required": ["gefuellt"] }],
+      "dependentRequired": { "art": ["ab"] }
+    },
+    "kl_wenn": { "anyOf": [{ "$ref": "#/$defs/kl_bedingung" }, { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/kl_bedingung" } }] },
+    "kl_folgt": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "oneOf": [{ "required": ["paket"] }, { "required": ["mappe"] }, { "required": ["fehlt"] }, { "required": ["naechstes"] }, { "required": ["notiz"] }],
+        "properties": {
+          "paket": { "type": "string", "description": "Paket, das passt" },
+          "mappe": {
+            "type": "object", "required": ["typ", "name", "werte"], "additionalProperties": false,
+            "properties": {
+              "typ": { "type": "string", "pattern": "^[a-z][a-z0-9_.]*:[a-z][a-z0-9_]*$" },
+              "name": { "$ref": "#/$defs/kl_titel", "description": "Wie die Mappe im Vorschlag heißt" },
+              "werte": { "type": "object", "minProperties": 1, "maxProperties": 20, "additionalProperties": { "type": ["string", "number", "boolean"] } }
+            }
+          },
+          "fehlt": { "$ref": "#/$defs/kl_titel", "description": "Papier, das noch fehlt" },
+          "naechstes": { "$ref": "#/$defs/kl_titel", "description": "Nächster Schritt" },
+          "notiz": { "$ref": "#/$defs/kl_titel" },
+          "wenn": { "$ref": "#/$defs/kl_wenn" },
+          "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" }
+        }
+      }
+    },
     "entdecken_schluessel": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
     "anker": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*(:[A-Za-z0-9_-]{1,60})?$", "description": "Anker aus werkzeuge/anker.yaml (Kopie aus Ablago), z. B. startseite.suche oder mappe.feld:<key>" },
     "fuer": { "enum": ["lesen", "verwalten"], "description": "lesen = wer den Mappentyp lesen darf (Vorgabe) · verwalten = mit Verwaltungsrecht" },
@@ -276,7 +322,7 @@
       }
     },
     "beispiel": {
-      "type": "object", "required": ["typ", "werte"], "additionalProperties": false,
+      "type": "object", "required": ["typ", "name", "werte"], "additionalProperties": false,
       "properties": {
         "typ": { "$ref": "#/$defs/typverweis" }, "schluessel": { "$ref": "#/$defs/schluessel" }, "werte": { "type": "object" },
         "dokumente": {
@@ -468,6 +514,74 @@
         "funktion": { "enum": ["fragen", "laufwerk", "mail"], "description": "nur zeigen, wenn diese Funktion eingeschaltet ist" },
         "ab_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "„Neu seit deinem letzten Besuch“ nach dem Update auf diese Version des Pakets (höchstens die Version des Pakets)" },
         "typ": { "$ref": "#/$defs/typverweis", "description": "nur für Personen, die diesen Mappentyp lesen dürfen; Ziele in einer Mappe öffnen die erste davon" }
+      }
+    }
+  },
+  "kennenlernen": {
+    "description": "Kennenlernen (Ablago #2519, ab 0.357.0, Registry #436): Fragen beim Einstieg und was Ablago aus den Antworten vorbereitet. Zusammenhänge (Bedingungen, Platzhalter, Mappentypen und Felder) prüft werkzeuge/kennenlernen.py.",
+    "type": "object", "required": ["fuer", "vorstellung", "dank", "seiten"], "additionalProperties": false,
+    "properties": {
+      "fuer": { "enum": ["privat", "beruflich"] },
+      "vorstellung": {
+        "type": "object", "required": ["titel", "text", "bitte"], "additionalProperties": false,
+        "properties": { "titel": { "$ref": "#/$defs/kl_titel" }, "text": { "$ref": "#/$defs/kl_text" }, "bitte": { "$ref": "#/$defs/kl_titel" }, "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" } }
+      },
+      "dank": {
+        "type": "object", "required": ["titel", "text"], "additionalProperties": false,
+        "properties": { "titel": { "$ref": "#/$defs/kl_titel" }, "text": { "$ref": "#/$defs/kl_text" }, "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" } }
+      },
+      "seiten": {
+        "type": "array", "minItems": 1, "maxItems": 12,
+        "items": {
+          "type": "object", "required": ["schluessel", "titel", "wozu", "fragen"], "additionalProperties": false,
+          "properties": {
+            "schluessel": { "$ref": "#/$defs/kl_schluessel" },
+            "teil": { "enum": ["alle", "ich"], "description": "alle: der ganze Haushalt oder Betrieb (Vorgabe) · ich: nur die Person, die antwortet" },
+            "titel": { "$ref": "#/$defs/kl_titel" },
+            "titel_mehrere": { "$ref": "#/$defs/kl_titel", "description": "Titel, sobald noch jemand im Haushalt lebt" },
+            "wozu": { "$ref": "#/$defs/kl_text", "description": "Warum Ablago fragt" },
+            "wozu_mehrere": { "$ref": "#/$defs/kl_text" },
+            "andere": {
+              "description": "Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten (nur mit teil: ich); {person} ist ihr Name",
+              "type": "object", "required": ["titel"], "additionalProperties": false,
+              "properties": { "titel": { "$ref": "#/$defs/kl_titel" }, "wozu": { "$ref": "#/$defs/kl_text" }, "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" } }
+            },
+            "wenn": { "$ref": "#/$defs/kl_wenn" },
+            "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" },
+            "fragen": {
+              "type": "array", "minItems": 1, "maxItems": 6,
+              "items": {
+                "type": "object", "required": ["schluessel", "art"], "additionalProperties": false,
+                "properties": {
+                  "schluessel": { "$ref": "#/$defs/kl_schluessel" },
+                  "art": { "enum": ["auswahl", "eingabe", "zahl", "haushalt"] },
+                  "text": { "$ref": "#/$defs/kl_titel" },
+                  "beispiel": { "$ref": "#/$defs/kl_kurz" },
+                  "hinweis": { "$ref": "#/$defs/kl_text" },
+                  "mehrere": { "type": "boolean" },
+                  "wenn": { "$ref": "#/$defs/kl_wenn" },
+                  "folgt": { "$ref": "#/$defs/kl_folgt" },
+                  "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" },
+                  "antworten": {
+                    "type": "array", "minItems": 1, "maxItems": 24,
+                    "items": {
+                      "type": "object", "required": ["schluessel", "text"], "additionalProperties": false,
+                      "properties": {
+                        "schluessel": { "$ref": "#/$defs/kl_schluessel" },
+                        "text": { "$ref": "#/$defs/kl_kurz" },
+                        "sagt": { "$ref": "#/$defs/kl_kurz", "description": "Kurze Erwiderung der Figur" },
+                        "bild": { "enum": ["auto", "becher", "blume", "hammer", "haus", "helme", "karten", "karton", "koffer", "lupe", "rad", "rechner", "schild", "schluessel", "stapel", "tasse", "uhr"], "description": "Gegenstand, den die Figur auf den Tisch legt" },
+                        "allein": { "type": "boolean", "description": "Schließt alle anderen Antworten aus („Nichts davon“)" },
+                        "folgt": { "$ref": "#/$defs/kl_folgt" },
+                        "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

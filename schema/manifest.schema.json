@@ -501,6 +501,10 @@
         "steckbriefe": {
           "type": "string",
           "description": "Steckbriefe: woran Ablago verbreitete Standardbriefe wie den Rentenbescheid sicher erkennt (Ablago #2331, ab 0.357.0; ältere übergehen die Angabe), meist inhalt/steckbriefe.yaml"
+        },
+        "kennenlernen": {
+          "type": "string",
+          "description": "Kennenlernen: Fragen beim Einstieg und was Ablago daraus vorbereitet (Ablago #2519, ab 0.357.0, dms: \">=0.357.0\"), meist inhalt/kennenlernen.yaml"
         }
       }
     },
