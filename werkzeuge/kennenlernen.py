@@ -210,6 +210,9 @@ class Pruefung:
                 self.melde(wo, 'andere geht nur mit teil: ich')
         if 'mehr' in s:
             self.texte(s['mehr'], f'{wo}.mehr', {*MIT_PERSON, 'nr'})
+        if 'weiter' in s:
+            # Ob die Seite ohne andere auskommt, prüft Ablago selbst (pakete-pruefen).
+            self.texte(s['weiter'], f'{wo}.weiter', set())
         if 'mappe' in s:
             self.texte({k: v for k, v in s['mappe'].items() if k in ('leer', 'reiter')}, f'{wo}.mappe', {*MIT_PERSON, 'nr'})
             self.mappe(s['mappe'], f'{wo}.mappe', {'person', 'vorname', 'nachname', 'jahr', *self.fragen})

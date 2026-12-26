@@ -257,6 +257,7 @@ seiten:
 
   - schluessel: kunden
     teil: alle
+    weiter: { kurz: Kunden, ueber: "eure Kunden", beschriftungen: { en: { kurz: Customers, ueber: "your customers" } } }
     titel: "Für wen arbeitet ihr?"
     wozu: "Firmen, Privatleute und Behörden bringen ganz verschiedene Papiere mit."
     wenn: { frage: branche, keine_von: [verein] }
@@ -287,6 +288,7 @@ seiten:
 
   - schluessel: kontakte
     teil: alle
+    weiter: { kurz: Ansprechpartner, ueber: "die Stellen, mit denen ihr zu tun habt", beschriftungen: { en: { kurz: Contacts, ueber: "the people you deal with" } } }
     titel: "Mit wem habt ihr zu tun?"
     wozu: "Mitglieder, Sponsoren und Behörden bringen ganz verschiedene Papiere mit."
     wenn: { frage: branche, eine_von: [verein] }
@@ -627,6 +629,7 @@ seiten:
 
   - schluessel: buch
     teil: alle
+    weiter: { kurz: Buchhaltung, ueber: "eure Buchhaltung", beschriftungen: { en: { kurz: Bookkeeping, ueber: "your bookkeeping" } } }
     titel: "Wer macht die Buchhaltung?"
     wozu: "Dann weiß ich, für wen ich Belege zusammenstelle."
     beschriftungen:
@@ -756,6 +759,7 @@ themen:
     seiten:
       - schluessel: firma
         teil: alle
+        weiter: { kurz: Betrieb, ueber: "euren Betrieb", beschriftungen: { en: { kurz: Business, ueber: "your business" } } }
         titel: Was soll ich über euren Betrieb selbst wissen?
         wozu: Das meiste steht im Impressum eurer Webseite. Der Name genügt für den Anfang.
         beschriftungen:
@@ -824,6 +828,7 @@ themen:
     seiten:
       - schluessel: anmeldung
         teil: alle
+        weiter: { kurz: Anmeldung, ueber: "eure Anmeldung", beschriftungen: { en: { kurz: Sign-in, ueber: "your sign-in" } } }
         titel: Habt ihr schon eine zentrale Anmeldung?
         wozu: Dann bauen wir die Benutzer darauf auf. Technische Angaben frage ich hier noch nicht ab.
         beschriftungen:
@@ -903,6 +908,7 @@ themen:
               en: {kurz: Staff documents, text: 'Who may see documents about staff?'}
       - schluessel: vertretung
         teil: alle
+        weiter: { kurz: Vertretung, ueber: "eure Vertretung", beschriftungen: { en: { kurz: Cover, ueber: "who covers for whom" } } }
         titel: Wer macht weiter, wenn jemand ausfällt?
         wozu: Dann liegt Post nie bei jemandem, der nicht da ist.
         beschriftungen:
@@ -940,6 +946,7 @@ themen:
     seiten:
       - schluessel: lieferant
         teil: alle
+        weiter: { kurz: Lieferanten, ueber: "eure Lieferanten", beschriftungen: { en: { kurz: Suppliers, ueber: "your suppliers" } } }
         titel: Wer liefert euch am meisten?
         wozu: Dann lege ich den Kontakt an und erkenne Lieferscheine und Rechnungen von dort sofort.
         beschriftungen:
@@ -997,6 +1004,7 @@ themen:
     seiten:
       - schluessel: projekte
         teil: alle
+        weiter: { kurz: Projekte, ueber: "eure Projekte", beschriftungen: { en: { kurz: Projects, ueber: "your projects" } } }
         titel: Arbeitet ihr in Projekten?
         wozu: Dann lege ich je Auftrag ein Projekt an, mit Angebot, Lieferschein, Rechnung und Abnahme.
         beschriftungen:
@@ -1611,6 +1619,7 @@ themen:
                     notiz: Prüfung Feuerlöscher
       - schluessel: bus
         teil: alle
+        weiter: { kurz: Fahrzeug, ueber: "euer Fahrzeug", beschriftungen: { en: { kurz: Vehicle, ueber: "your vehicle" } } }
         titel: Erzählt ihr mir etwas über euer Fahrzeug?
         wozu: Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen.
         beschriftungen:
@@ -1772,6 +1781,7 @@ themen:
     seiten:
       - schluessel: raum
         teil: alle
+        weiter: { kurz: Räume, ueber: "eure Räume", beschriftungen: { en: { kurz: Premises, ueber: "your premises" } } }
         titel: Gehören euch eure Räume?
         wozu: Dann weiß ich, ob ein Mietvertrag oder ein Grundsteuerbescheid fehlt.
         beschriftungen:
@@ -1941,6 +1951,7 @@ themen:
     seiten:
       - schluessel: schutz
         teil: alle
+        weiter: { kurz: Versicherungen, ueber: "eure Versicherungen", beschriftungen: { en: { kurz: Insurance, ueber: "your insurance" } } }
         titel: Welche Versicherungen hat der Betrieb?
         wozu: Ich sage nur, wo ein Schein fehlt. Zu einer Versicherung rate ich nie.
         beschriftungen:
@@ -2070,6 +2081,7 @@ themen:
     seiten:
       - schluessel: system
         teil: alle
+        weiter: { kurz: Systeme, ueber: "eure Systeme", beschriftungen: { en: { kurz: Systems, ueber: "your systems" } } }
         titel: Womit arbeitet ihr schon?
         wozu: Ich möchte nichts doppelt führen. Was sich verbinden lässt, sehen wir uns danach in Ruhe an.
         beschriftungen:
