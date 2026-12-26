@@ -85,6 +85,11 @@
           "type": "object", "required": ["text", "titel"], "additionalProperties": false,
           "properties": { "text": { "$ref": "#/$defs/kl_titel" }, "titel": { "$ref": "#/$defs/kl_titel" }, "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" } }
         },
+        "weiter": {
+          "description": "Die Seite lässt sich an jemanden weitergeben, der mehr weiß (ab Ablago 0.358.0): kurz nennt das Thema, ueber ergänzt „Erzählst du mir etwas über …?“",
+          "type": "object", "required": ["kurz", "ueber"], "additionalProperties": false,
+          "properties": { "kurz": { "$ref": "#/$defs/kl_kurz" }, "ueber": { "$ref": "#/$defs/kl_kurz" }, "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" } }
+        },
         "mappe": {
           "description": "Auf dieser Seite entsteht eine Mappe; sie füllt sich neben den Fragen",
           "$ref": "#/$defs/kl_mappe", "required": ["reiter", "leer"], "unevaluatedProperties": false,

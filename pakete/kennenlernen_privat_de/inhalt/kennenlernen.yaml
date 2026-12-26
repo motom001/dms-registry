@@ -172,6 +172,7 @@ seiten:
 
   - schluessel: beruf
     teil: ich
+    weiter: { kurz: Arbeit, ueber: "deine Arbeit", beschriftungen: { en: { kurz: Work, ueber: "your work" } } }
     titel: Was machst du beruflich?
     titel_mehrere: Was machst du selbst beruflich, {name}?
     wozu: Daraus sehe ich, ob Gehaltszettel, Bescheide oder Rentenpost kommen.
@@ -415,6 +416,7 @@ themen:
             wenn: { frage: notfall_gleich, keine_von: [ja] }
       - schluessel: heizen
         teil: alle
+        weiter: { kurz: Heizung, ueber: "eure Heizung", beschriftungen: { en: { kurz: Heating, ueber: "your heating" } } }
         titel: Wie wird es bei dir warm?
         titel_mehrere: Wie wird es bei euch warm?
         wozu: "Daran sehe ich, wer regelmäßig vorbeikommt und welche Papiere dazugehören."
@@ -447,6 +449,7 @@ themen:
             folgt: [{ mappe: { typ: "basis:organisation", kennung: feger, gleich: [name], name: "{wert}", werte: { name: "{wert}", art: Handwerker } } }]
       - schluessel: handwerk
         teil: alle
+        weiter: { kurz: Handwerker, ueber: "die Handwerker, die zuletzt da waren", beschriftungen: { en: { kurz: Tradespeople, ueber: "the tradespeople who came recently" } } }
         titel: Wer hat in letzter Zeit am Haus gearbeitet?
         wozu: "Dann finde ich die Rechnung wieder, wenn etwas nachgebessert werden muss oder die Steuer ansteht."
         beschriftungen: { en: { titel: "Who has worked on the house lately?", wozu: Then I find the invoice again when something needs fixing or the tax return is due. } }
@@ -520,6 +523,7 @@ themen:
     seiten:
       - schluessel: auto
         teil: alle
+        weiter: { kurz: Auto, ueber: "das Auto", beschriftungen: { en: { kurz: Car, ueber: "the car" } } }
         titel: Erzählst du mir etwas über das Auto?
         wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
         beschriftungen: { en: { titel: "Will you tell me about the car?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
@@ -554,6 +558,7 @@ themen:
             folgt: [{ wenn: { frage: auto_wer, andere: true }, notiz: "{auto_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{auto_name}: {wert} looks after it" } } }]
       - schluessel: motorrad
         teil: alle
+        weiter: { kurz: Motorrad, ueber: "das Motorrad", beschriftungen: { en: { kurz: Motorbike, ueber: "the motorbike" } } }
         titel: Erzählst du mir etwas über das Motorrad?
         wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
         beschriftungen: { en: { titel: "Will you tell me about the motorbike?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
@@ -588,6 +593,7 @@ themen:
             folgt: [{ wenn: { frage: motorrad_wer, andere: true }, notiz: "{motorrad_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{motorrad_name}: {wert} looks after it" } } }]
       - schluessel: wohnmobil
         teil: alle
+        weiter: { kurz: Wohnmobil, ueber: "das Wohnmobil", beschriftungen: { en: { kurz: Motorhome, ueber: "the motorhome" } } }
         titel: Erzählst du mir etwas über das Wohnmobil?
         wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
         beschriftungen: { en: { titel: "Will you tell me about the motorhome?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
@@ -622,6 +628,7 @@ themen:
             folgt: [{ wenn: { frage: wohnmobil_wer, andere: true }, notiz: "{wohnmobil_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{wohnmobil_name}: {wert} looks after it" } } }]
       - schluessel: anhaenger
         teil: alle
+        weiter: { kurz: Anhänger, ueber: "den Anhänger", beschriftungen: { en: { kurz: Trailer, ueber: "the trailer" } } }
         titel: Erzählst du mir etwas über den Anhänger?
         wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
         beschriftungen: { en: { titel: "Will you tell me about the trailer?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
@@ -647,6 +654,7 @@ themen:
             folgt: [{ wenn: { frage: anhaenger_wer, andere: true }, notiz: "{anhaenger_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{anhaenger_name}: {wert} looks after it" } } }]
       - schluessel: rad
         teil: alle
+        weiter: { kurz: Fahrrad, ueber: "das Fahrrad", beschriftungen: { en: { kurz: Bicycle, ueber: "the bicycle" } } }
         titel: Erzählst du mir etwas über das Fahrrad?
         wozu: Bei Diebstahl fragt die Versicherung nach Rechnung und Rahmennummer.
         beschriftungen: { en: { titel: "Will you tell me about the bicycle?", wozu: "If it is stolen, the insurer asks for the receipt and the frame number." } }
@@ -667,6 +675,7 @@ themen:
           - { schluessel: rad_wem, art: personen, mehrere: true, wen: alle, text: "Wem gehört es?", voll: "Gehört {wert}", beschriftungen: { en: { text: "Whose is it?", voll: "Belongs to {wert}" } }, folgt: [{ wenn: { frage: rad_wem, andere: true }, notiz: "{rad_name} gehört {wert}", beschriftungen: { en: { notiz: "{rad_name} belongs to {wert}" } } }] }
       - schluessel: frueher
         teil: alle
+        weiter: { kurz: Frühere Fahrzeuge, ueber: "deine früheren Fahrzeuge", beschriftungen: { en: { kurz: Former vehicles, ueber: "your former vehicles" } } }
         titel: Welche Fahrzeuge hattest du früher?
         titel_mehrere: Welche Fahrzeuge hattet ihr früher?
         wozu: "Alles zählt, zu dem es noch Papiere gibt: Autos, Motorräder, Wohnmobile, Anhänger und auch Fahrräder. Erinnern werde ich daran nicht."
@@ -691,6 +700,7 @@ themen:
     seiten:
       - schluessel: dinge
         teil: alle
+        weiter: { kurz: Wertvolle Dinge, ueber: "Dinge, die euch wichtig sind", beschriftungen: { en: { kurz: Valuable things, ueber: "things that matter to you" } } }
         titel: "Was wäre ärgerlich, wenn es morgen kaputtgeht?"
         wozu: "Dafür merke ich mir Kaufbeleg und Garantie. Zwei oder drei Dinge genügen, es muss nichts Besonderes sein."
         beschriftungen: { en: { titel: "What would annoy you if it broke tomorrow?", wozu: "I remember the receipt and the warranty for it. Two or three things are enough, nothing special needed." } }
@@ -919,6 +929,7 @@ themen:
               - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
       - schluessel: geraete
         teil: alle
+        weiter: { kurz: Geräte, ueber: "eure Geräte", beschriftungen: { en: { kurz: Appliances, ueber: "your appliances" } } }
         titel: Um welche Geräte geht es?
         wozu: "Dann lege ich für jedes eine Mappe an, mit Kaufbeleg, Garantie und Versicherung."
         beschriftungen: { en: { titel: "Which devices is it about?", wozu: "Then I create a folder for each, with receipt, warranty and insurance." } }
