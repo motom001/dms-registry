@@ -132,6 +132,13 @@
   handy: true
   clients: false
 
+# ---------- Zum Nachsehen (#1568) ----------
+- anker: nachsehen.liste
+  seite: /ablage/nachsehen
+  beschreibung: Überschrift der Liste „Zum Nachsehen“ – was Ablago von sich aus erledigt hat
+  handy: true
+  clients: false
+
 # ---------- Eine Mappe (nur, wenn eine geöffnet ist) ----------
 - anker: mappe.aktionen
   beschreibung: Menü „Mappe ▾“ einer geöffneten Mappe (Aufgabe vergeben, Erinnern, E-Mail …)
@@ -189,8 +196,8 @@
   handy: true
   clients: false
 - anker: werkbank.anmeldeart
-  seite: /werkbank/anmeldeschutz
-  beschreibung: Abschnitt „Wie ihr euch anmeldet“ unter Werkbank → Einstellungen → Anmeldeschutz (#2200)
+  seite: /werkbank/benutzerregeln
+  beschreibung: Abschnitt „Anmeldeart“ unter Werkbank → Einstellungen → Benutzer (#2200, #2305)
   handy: true
   clients: false
 - anker: konto.browser-meldung
@@ -215,7 +222,7 @@
 
 # ---------- Ablago entdecken ----------
 - anker: entdecken.rundgaenge
-  seite: /entdecken
+  seite: /entdecken/rundgaenge
   beschreibung: Abschnitt „Rundgänge“ auf der Seite „Ablago entdecken“
   handy: true
   clients: false
