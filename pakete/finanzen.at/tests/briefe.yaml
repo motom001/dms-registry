@@ -1,0 +1,38 @@
+# Erfundene Unterlagen, keine echten: Namen, Nummern und Beträge sind ausgedacht. pruefen.py vergleicht sie mit den
+# Steckbriefen – `steckbrief` nennt den, der passen muss; ohne ihn darf keiner passen.
+- name: Lohnzettel vom Arbeitgeber
+  steckbrief: lohnzettel
+  text: |
+    Beispiel Handels GmbH, Musterweg 1, 9999 Musterdorf
+    Lohnzettel und Beitragsgrundlagennachweis
+    Bezugszeitraum 01.01.2025 bis 31.12.2025
+    Arbeitnehmerin: Lena Beispiel, Sozialversicherungsnummer 0000 010190
+    Soziale Stellung 2
+    Bruttobezüge 38.500,00
+    Pendlereuro 40,00
+    Steuerpflichtige Bezüge 27.900,00
+    Anrechenbare Lohnsteuer 3.210,00
+- name: Steuerreporting
+  steckbrief: steuerreporting
+  text: |
+    Musterbank AG
+    Steuerreporting für Einkünfte aus Kapitalvermögen
+    Kalenderjahr 2025
+    Depotinhaber: Tom Beispiel
+    Kapitalertragsteuer (KESt) 118,20 EUR
+    Ausländische Quellensteuer 12,00 EUR
+    Kennzahl laut Beilage E 1kv
+    Saldo 429,80 EUR
+- name: Monatliche Gehaltsabrechnung
+  text: |
+    Beispiel Handels GmbH
+    Gehaltsabrechnung März 2026
+    Sozialversicherungsnummer 0000 010190, Bruttobezüge 2.750,00
+    Pendlerpauschale, Familienbonus Plus
+    Auszahlungsbetrag 2.050,00
+- name: Deutsche Lohnsteuerbescheinigung
+  text: |
+    Ausdruck der elektronischen Lohnsteuerbescheinigung für 2025
+    Bruttoarbeitslohn einschl. Sachbezüge 40.000,00
+    Einbehaltene Lohnsteuer 5.000,00
+    Solidaritätszuschlag 0,00

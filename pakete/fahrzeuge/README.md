@@ -2,6 +2,8 @@
 
 Das Paket **Fahrzeuge** bringt den Mappentyp **Fahrzeug** und die Vertragsarten **Pkw-Kaufvertrag** und **Leasing**. Damit verpasst du die HU nicht, findest Fahrzeugbrief und Versicherung schnell und hast beim Verkauf alle Rechnungen beisammen. Installiert wird es unter **Werkbank → Pakete**; die Pakete **Basis**, **Verträge** und **Rechnungen und Bestellungen** kommen dabei automatisch mit.
 
+**Österreich:** Begriffe, Fristen und typische Unterlagen bringt der Länderteil [Fahrzeuge Österreich](../fahrzeuge.at/README.md) mit (Ablago ab 0.357.0). Fristen in diesem Text gelten für Deutschland.
+
 ## Inhalt
 
 | Mappentyp | wofür | wichtige Felder | Frist |

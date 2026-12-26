@@ -123,9 +123,9 @@
     - key: nachpruefung_bis
       label: Nachprüfung bis
       erkennung: { woerter: { vor: [bis zum, Nachprüfung bis] } }
-      beschriftungen: { en: { label: "Re-inspection by", hilfe: "With major or dangerous defects within one month. The included automation reminds you a week before." } }
+      beschriftungen: { en: { label: "Re-inspection by", hilfe: "In Germany with major or dangerous defects within one month. The included automation reminds you a week before." } }
       typ: datum
-      hilfe: Bei erheblichen oder gefährlichen Mängeln innerhalb eines Monats. Die mitgelieferte Automatisierung erinnert eine Woche vorher.
+      hilfe: In Deutschland bei erheblichen oder gefährlichen Mängeln innerhalb eines Monats. Die mitgelieferte Automatisierung erinnert eine Woche vorher.
       frist: { vorlauf: 7, einheit: tage }
       anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: ergebnis, op: einerVon, wert: { art: fest, wert: [erhebliche Mängel, gefährliche Mängel] } } }] }
     - { key: maengel, label: Mängel und Hinweise, typ: langtext, hilfe: "Wie im Prüfbericht – je Mangel eine Zeile, darunter die Hinweise", beschriftungen: { en: { label: "Defects and notes", hilfe: "As in the report – one line per defect, the notes below" } } }

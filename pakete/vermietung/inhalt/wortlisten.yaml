@@ -2,6 +2,6 @@
 # Schema: schema/inhalt.schema.json (wortlisten)
 - woerter: [Nebenkosten, Betriebskosten]
 - woerter: [Nebenkostenabrechnung, Betriebskostenabrechnung]
-- woerter: [Kaltmiete, Nettokaltmiete, Grundmiete]
+- woerter: [Kaltmiete, Nettokaltmiete, Grundmiete, Hauptmietzins]
 - woerter: [Kaution, Mietkaution, Mietsicherheit]
 - woerter: [Mieter, Mietpartei]

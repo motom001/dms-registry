@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.8.3
+
+- **Österreich** (dms-registry #442): Der Länderteil „Finanzen Österreich“ bringt Lohnzettel, Steuerreporting und Fristen mit. Die Suche kennt jetzt auch „Spendenbestätigung“.
+
 ## 3.8.2
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Finanzstatus, Saldenbestätigung, Kontoeröffnung und geänderter Freistellungsauftrag, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.

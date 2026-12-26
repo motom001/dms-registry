@@ -3,13 +3,13 @@ schema: 1
 id: vermietung
 name: Vermietung
 herausgeber: app.ablago
-version: 3.0.2
+version: 3.1.0
 beschreibung: Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien – für Vermieter mit wenigen Wohnungen. Mietverträge und Ausgaben kommen aus den Paketen Verträge sowie Rechnungen und Bestellungen, mit Fristen für Abrechnung, Mieterhöhung und Kündigung.
 autor:
   name: Thomas Meissner
   github: motom001
 lizenz: Apache-2.0
-laender: [DE]
+laender: [DE, AT]
 # 0.79.0: Beispiele verweisen auf Beispiele ({ beispiel: … }), Verweis auf den Ablageort von Ablago
 # 0.113.0: Feld-Eigenschaft „für die Erkennung nutzen“ (erkennung, DMS #336/#391)
 # 0.121.0: Feldformate und Datumsgrenzen (format, landFeld, min/max bei Datum, DMS #535)

@@ -1,0 +1,37 @@
+# Vorschriften und amtliche Seiten hinter den Angaben dieses Pakets (REGELN.md, „Amtliche Quellen“).
+# Ein Jahr nach „geprueft“ meldet der Workflow „Codelisten prüfen“, dass jemand noch einmal nachsehen soll.
+- art: recht
+  titel: 'Kraftfahrgesetz 1967 § 57a, § 132 Abs. 37, § 135 Abs. 51 in der Fassung BGBl. I Nr. 79/2026'
+  link: https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_79/BGBLA_2026_I_79.html
+  geprueft: '2026-12-26'
+  felder: [Fahrzeug → HU fällig]
+- art: recht
+  titel: 'Wirtschaftskammer Österreich – § 57a-Begutachtung, Termine und Übergang ab 2027'
+  link: https://www.wko.at/paragraph-57a/begutachtungstermine
+  geprueft: '2026-12-26'
+  felder: [Fahrzeug → HU fällig]
+- art: recht
+  titel: 'Prüf- und Begutachtungsstellenverordnung § 10 – Mängelgruppen'
+  link: https://www.jusline.at/gesetz/pbstv/paragraf/10.pdf
+  geprueft: '2026-12-26'
+  felder: [Hauptuntersuchung → Ergebnis, Hauptuntersuchung → Nachprüfung bis]
+- art: recht
+  titel: 'Prüf- und Begutachtungsstellenverordnung § 5 – Begutachtungsformblatt'
+  link: https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40245306/NOR40245306.pdf
+  geprueft: '2026-12-26'
+  felder: [Gutachten der § 57a-Begutachtung]
+- art: recht
+  titel: 'Zulassungsstellenverordnung § 13 – Zulassungsbescheinigung Teil I und II'
+  link: https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40267681/NOR40267681.html
+  geprueft: '2026-12-26'
+  felder: [Fahrzeugpapiere → Art]
+- art: recht
+  titel: 'Kfz-Zulassung – Zulassungsbescheinigung und Genehmigungsnachweis'
+  link: https://www.oesterreich.gv.at/de/themen/mobilitaet/kfz/2/Seite.060118
+  geprueft: '2026-12-26'
+  felder: [Fahrzeugpapiere → Art, Fahrzeug → Verbleib Originaldokumente]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – motorbezogene Versicherungssteuer'
+  link: https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/motorbezogene-versicherungsteuer/steuersatz-motorbezogene-vers.html
+  geprueft: '2026-12-26'
+  felder: [Fahrzeug → CO₂]

@@ -2,6 +2,8 @@
 
 Das Paket **Finanzen** bringt Konten, Kontoauszüge, Freistellungsaufträge und Steuerjahre nach Ablago – für den Haushalt genauso wie für den Betrieb. Die Pakete **Haushalt** und **Rechnungen und Bestellungen** bauen darauf auf. **Ablago bucht nicht:** Kontostände, Buchungen, Kassenbuch und Budgets bleiben im Online-Banking bzw. in der Buchhaltung.
 
+**Österreich:** Lohnzettel, Steuerreporting und die Fristen bringt der Länderteil [Finanzen Österreich](../finanzen.at/README.md) mit (Ablago ab 0.357.0).
+
 ## Inhalt
 
 | Mappentyp | wofür | wichtige Felder | Frist |

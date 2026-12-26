@@ -59,15 +59,15 @@
     - { key: bis, label: Zeitraum bis, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Period until" } }  }
     - key: versenden_bis
       label: Versenden bis
-      beschriftungen: { en: { label: "Send by", hilfe: "End of the statement period plus twelve months – after that, back claims are usually excluded. The included automation reminds you 60 days before." } }
+      beschriftungen: { en: { label: "Send by", hilfe: "In Germany the end of the statement period plus twelve months – after that, back claims are usually excluded. The included automation reminds you 60 days before." } }
       typ: datum
-      hilfe: Ende des Abrechnungszeitraums plus zwölf Monate – danach sind Nachforderungen in der Regel ausgeschlossen. Die mitgelieferte Automatisierung erinnert 60 Tage vorher.
+      hilfe: In Deutschland das Ende des Abrechnungszeitraums plus zwölf Monate – danach sind Nachforderungen in der Regel ausgeschlossen. Die mitgelieferte Automatisierung erinnert 60 Tage vorher.
       frist: { vorlauf: 60, einheit: tage }
     - { key: versendet_am, label: Versendet am, typ: datum, max: heute, beschriftungen: { en: { label: "Sent on" } }  }
     - { key: kosten, label: Umlagefähige Kosten gesamt, typ: betrag, waehrung: EUR, beschriftungen: { en: { label: "Total rechargeable costs" } }  }
     - { key: ergebnis, label: Nachzahlungen/Guthaben gesamt, typ: betrag, waehrung: EUR, hilfe: "Summe über alle Mieter – Nachzahlungen positiv, Guthaben negativ. Die Abrechnung je Wohnung liegt als Dokument dabei.", beschriftungen: { en: { label: "Total back payments/credits", hilfe: "Sum over all tenants – back payments positive, credits negative. The statement for each flat is attached as a document." } }  }
     # Ab 2.0.0 ohne Abhängigkeit von Haushalt: das Steuerjahr, wenn Haushalt installiert ist (zielOptional, DMS #1036).
-    - { key: steuerjahr, label: Steuerjahr, typ: referenz, zielOptional: ["finanzen:steuerjahr"], ausDatum: { datumFeld: bis, zielFeld: jahr }, verweisart: bezug, hilfe: Für die Anlage V, beschriftungen: { en: { label: "Tax year", hilfe: "For the rental income form (Anlage V)" } }  }
+    - { key: steuerjahr, label: Steuerjahr, typ: referenz, zielOptional: ["finanzen:steuerjahr"], ausDatum: { datumFeld: bis, zielFeld: jahr }, verweisart: bezug, hilfe: In Deutschland für die Anlage V, beschriftungen: { en: { label: "Tax year", hilfe: "In Germany for the rental income form (Anlage V)" } }  }
     # Ab 2.0.0: die Rechnungen, die in diese Abrechnung eingeflossen sind (Paket Rechnungen).
     - { key: rechnungen, label: Rechnungen, typ: referenz, ziel: "rechnung_bestellung:rechnung", mehrfach: true, verweisart: bezug, hilfe: "Die umgelegten Rechnungen dieses Jahres – Grundsteuer, Versicherung, Müll …", beschriftungen: { en: { label: "Invoices", hilfe: "The recharged invoices of this year – property tax, insurance, waste …" } }  }
   register:

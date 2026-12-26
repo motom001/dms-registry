@@ -1,0 +1,12 @@
+# Steckbriefe (Ablago #2331): was Ablago ab 0.357.0 sicher erkennt. Im Zweifel lieber nicht passen.
+# Aus Vorschriften (quellen.yaml), nicht aus echten Unterlagen. Das Layout des Gutachtens ist nicht veröffentlicht.
+
+- schluessel: begutachtung_57a
+  name: Gutachten der § 57a-Begutachtung
+  typ: fahrzeuge:hauptuntersuchung
+  # „gemäss“: in Großbuchstaben steht im Brief GEMÄSS statt GEMÄß.
+  titel: [Gutachten gemäß § 57a, Gutachten gemäss § 57a, Gutachten nach § 57a, Prüfgutachten, Begutachtungsformblatt]
+  merkmale: [§ 57a, KFG 1967, wiederkehrende Begutachtung, Begutachtungsstelle, Begutachtungsplakette, Leichte Mängel, Schwere Mängel, Gefahr im Verzug, Fahrzeugidentifizierungsnummer, Kilometerstand, Erstzulassung, Kennzeichen]
+  mindestens: 5
+  ohne: [Hauptuntersuchung, Rechnungsnummer, Rechnungsbetrag, Terminerinnerung, Kaufvertrag]
+  werte: { art_untersuchung: § 57a-Begutachtung }

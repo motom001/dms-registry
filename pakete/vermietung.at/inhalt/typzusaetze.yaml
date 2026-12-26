@@ -1,0 +1,20 @@
+# Was „Vermietung“ in Österreich dazubekommt (Registry #442, Ablago #2441): Suchwörter und Hilfetexte.
+# Quellen und Tag der Prüfung in quellen.yaml. Noch niemand aus Österreich hat das geprüft (README, „Mithelfen“).
+- typ: vermietung:wohnung
+  erkennbarAn: [Hauptmietzins, Nutzfläche]
+  felder:
+    - key: wohnflaeche
+      hilfe: In Österreich ist das die Nutzfläche. Nach ihr werden die Betriebskosten meist aufgeteilt.
+      beschriftungen: { en: { hilfe: "In Austria this is the usable area (Nutzfläche). Operating costs are usually split by it." } }
+- typ: vermietung:nebenkostenabrechnung
+  erkennbarAn: [Nutzflächenschlüssel]
+  felder:
+    - key: versenden_bis
+      hilfe: "In Österreich ist es der 30. Juni des Folgejahres, wenn das Mietrechtsgesetz gilt und du monatlich einen Pauschalbetrag vorschreibst (§ 21 Abs. 3 MRG). Bis dahin legst du die Abrechnung im Haus auf und lässt die Belege einsehen."
+      beschriftungen: { en: { hilfe: "In Austria it is 30 June of the following year if the Tenancy Act (MRG) applies and you charge a monthly flat amount (§ 21 (3) MRG). By then you display the statement in the building and let tenants see the receipts." } }
+    - key: ergebnis
+      hilfe: "In Österreich sind Nachzahlung und Guthaben zum übernächsten Zinstermin fällig (§ 21 Abs. 3 MRG)."
+      beschriftungen: { en: { hilfe: "In Austria back payments and credits are due on the second rent day after the statement (§ 21 (3) MRG)." } }
+    - key: steuerjahr
+      hilfe: In Österreich für die Beilage E 1b zur Einkommensteuererklärung.
+      beschriftungen: { en: { hilfe: "In Austria for form E 1b of the income tax return." } }

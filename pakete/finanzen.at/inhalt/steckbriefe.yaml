@@ -1,0 +1,20 @@
+# Steckbriefe (Ablago #2331): was Ablago ab 0.357.0 sicher erkennt. Im Zweifel lieber nicht passen.
+# Aus Formularen und Beschreibungen des Finanzministeriums (quellen.yaml), nicht aus echten Unterlagen.
+
+- schluessel: lohnzettel
+  name: Lohnzettel (Österreich)
+  typ: finanzen:steuernachweis
+  titel: [Lohnzettel, Jahreslohnzettel, Lohnzettel und Beitragsgrundlagennachweis]
+  merkmale: [Bruttobezüge, Steuerpflichtige Bezüge, Anrechenbare Lohnsteuer, Soziale Stellung, Pendler-Pauschale, Pendlerpauschale, Pendlereuro, Familienbonus Plus, Übrige Abzüge, Steuerfreie Bezüge, Sozialversicherungsnummer, Steuernummer, L 16, Bezugszeitraum]
+  mindestens: 4
+  ohne: [Gehaltsabrechnung, Lohnabrechnung, Bezugsabrechnung, Auszahlungsbetrag, Solidaritätszuschlag, Kontoauszug, Einkommensteuerbescheid]
+  werte: { art: Lohnzettel }
+
+- schluessel: steuerreporting
+  name: Steuerreporting der Bank
+  typ: finanzen:kontoauszug
+  titel: [Steuerreporting, Steuerreporting für Einkünfte aus Kapitalvermögen, Gesetzliches Steuerreporting]
+  merkmale: [Einkünfte aus Kapitalvermögen, Kapitalertragsteuer, KESt, E 1kv, E1kv, Kennzahl, Quellensteuer, Verlustausgleich, Kalenderjahr, Realisierte Verluste, Saldo]
+  mindestens: 4
+  ohne: [Preisverzeichnis, Geschäftsbedingungen, Antrag auf, Freistellungsauftrag, Solidaritätszuschlag]
+  werte: { art: Steuerreporting }
