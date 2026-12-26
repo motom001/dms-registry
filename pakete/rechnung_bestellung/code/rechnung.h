@@ -138,4 +138,61 @@ inline std::map<double, Steuerzeile> aus_positionen(const std::vector<Position> 
   return je;
 }
 
+// Pflichtangaben auf eingehenden Rechnungen (dms#1905, § 14 Abs. 4 UStG; Kleinbetrag § 33 UStDV): nur, ob die Angaben da
+// sind. Im Zweifel kein Hinweis – was in Ablago nur nicht erfasst ist (Positionen, Netto), gilt nicht als fehlend.
+struct Pruefling {
+  std::optional<double> betrag;
+  double grenze = 250;                      // bis zu diesem Betrag (brutto) genügen weniger Angaben
+  bool ausgehend = false;                   // wir sind Rechnungssteller
+  bool versicherung = false;                // Beiträge sind steuerfrei (§ 4 Nr. 10 UStG)
+  bool aussteller = false, aussteller_anschrift = true, empfaenger_anschrift = true;
+  bool aussteller_steuernummer = false;     // an der Organisation – zählt nur, wenn die Erkennung nichts eintrug
+  bool datum = false, nummer = false, leistungsdatum = false;
+  std::string steuerangabe;                 // Feld „Gefundene Steuerangabe“, etwa „ustid: DE123456789; satz: 19“
+  std::vector<Steuerzeile> zeilen;
+};
+inline bool enthaelt(const std::string &s, const char *teil) { return s.find(teil) != std::string::npos; }
+
+// Weist die Rechnung Umsatzsteuer aus? Ohne sie gibt es keine Vorsteuer und nichts zu prüfen.
+inline bool umsatzsteuer_ausgewiesen(const Pruefling &p) {
+  for (const Steuerzeile &z : p.zeilen)
+    if (steuer(z).value_or(0) > 0 || z.satz.value_or(0) > 0) return true;
+  // „Gemäß § 19 UStG keine 19 % MwSt.“ nennt einen Satz, ohne ihn auszuweisen.
+  if (enthaelt(p.steuerangabe, "kleinunternehmer") || enthaelt(p.steuerangabe, "befreiung") || enthaelt(p.steuerangabe, "reverse-charge")) return false;
+  return enthaelt(p.steuerangabe, "satz: ");
+}
+
+// Was fehlt, in der Reihenfolge des Gesetzes; leer, wenn alles da ist oder nicht geprüft wird.
+inline std::vector<std::string> pflichtangaben_fehlen(const Pruefling &p) {
+  std::vector<std::string> f;
+  if (!p.betrag || *p.betrag <= 0 || p.ausgehend || p.versicherung || !umsatzsteuer_ausgewiesen(p)) return f;
+  if (!p.aussteller) f.push_back("Rechnungssteller");
+  else if (!p.aussteller_anschrift) f.push_back("Anschrift des Ausstellers");
+  if (*p.betrag <= p.grenze) {
+    if (!p.datum) f.push_back("Rechnungsdatum");
+    bool satz = enthaelt(p.steuerangabe, "satz: ");
+    for (const Steuerzeile &z : p.zeilen) satz = satz || z.satz;
+    if (!satz) f.push_back("Steuersatz");
+    return f;
+  }
+  if (!p.empfaenger_anschrift) f.push_back("Anschrift des Empfängers");
+  const bool nummer_da = p.steuerangabe.empty() ? p.aussteller_steuernummer : enthaelt(p.steuerangabe, "ustid: ") || enthaelt(p.steuerangabe, "steuernummer: ");
+  if (!nummer_da) f.push_back("Steuernummer oder USt-IdNr. des Ausstellers");
+  if (!p.datum) f.push_back("Rechnungsdatum");
+  if (!p.nummer) f.push_back("Rechnungsnummer");
+  if (!p.leistungsdatum) f.push_back("Leistungsdatum");
+  for (const Steuerzeile &z : p.zeilen)
+    if (z.satz.value_or(0) > 0 && !z.netto) { f.push_back("Nettobetrag je Steuersatz"); break; }
+  return f;
+}
+// Text des Hinweises (Ablago erlaubt 300 Zeichen).
+inline std::string pflichthinweis(const Pruefling &p) {
+  const std::vector<std::string> f = pflichtangaben_fehlen(p);
+  if (f.empty()) return "";
+  std::string t = *p.betrag <= p.grenze ? "Kleinbetragsrechnung: Für den Vorsteuerabzug " : "Für den Vorsteuerabzug ";
+  t += f.size() == 1 ? "fehlt vielleicht: " : "fehlen vielleicht: ";
+  for (size_t i = 0; i < f.size(); i++) t += (i ? ", " : "") + f[i];
+  return t + ". Ablago prüft nur, ob die Angaben da sind. Keine Steuerberatung.";
+}
+
 }  // namespace rechnung

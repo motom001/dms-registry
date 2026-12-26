@@ -574,10 +574,14 @@ _TEXTARTEN = {'name', 'vorname', 'nachname', 'funktion', 'nummer', 'iban', 'usti
 # Erkennungsart code (DMS #1723, ab 0.337.0): Inhalt eines QR-Codes oder Barcodes, nur an Text und Langtext; dazu
 # codeart (Art wie im Paket Barcodes) und muster (regulärer Ausdruck auf den ganzen Inhalt, höchstens 200 Zeichen).
 DMS_CODE_ERKENNUNG_AB = (0, 337, 0)
+# Angaben auf Rechnungen (DMS #1905), nur an Text und Langtext: Steuerangabe (USt-IdNr., Steuernummer, Sätze, Hinweise)
+# ab 0.355.0, Leistungszeit (Tag, Zeitraum oder Monat der Leistung) ab 0.357.0.
+DMS_RECHNUNG_ERKENNUNG_AB = {'steuerangabe': (0, 355, 0), 'leistungszeit': (0, 357, 0)}
+_TEXTARTEN = _TEXTARTEN | {'code'} | set(DMS_RECHNUNG_ERKENNUNG_AB)
 # Zeitraum und Prozent (DMS #1035, ab 0.227.0): „Aus Dokument ausfüllen“ liest „3 Monate“ und „19 %“.
 DMS_ZEITRAUM_ERKENNUNG_AB = (0, 227, 0)
 ERKENNUNG_ARTEN = {
-    'text': _TEXTARTEN | {'code'}, 'langtext': _TEXTARTEN | {'code'}, 'zahl': {'nummer', 'plz', 'hausnummer', 'betrag'},
+    'text': _TEXTARTEN, 'langtext': _TEXTARTEN, 'zahl': {'nummer', 'plz', 'hausnummer', 'betrag'},
     'betrag': {'betrag'}, 'datum': {'datum'}, 'auswahl': {'auswahl'}, 'referenz': {'verweis'},
     'zeitraum': {'zeitraum'}, 'prozent': {'prozent'},
 }
@@ -587,6 +591,7 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
     """erkennung an Feldern: nur bei geeigneten Feldarten, Art passend zur Feldart; braucht dms: ">=0.113.0"."""
     fehler: list[str] = []
     benutzt = code = zeitraum = False
+    rechnung: set[str] = set()
     for t in typen:
         if not isinstance(t, dict):
             continue
@@ -598,6 +603,7 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
             benutzt = True
             zeitraum = zeitraum or typ in ('zeitraum', 'prozent')
             if isinstance(e, dict):
+                rechnung |= {e.get('art')} & set(DMS_RECHNUNG_ERKENNUNG_AB)
                 if e.get('art') == 'code':
                     code = True
                     if isinstance(e.get('muster'), str):
@@ -619,6 +625,10 @@ def pruefe_erkennung(typen: list, dms_bereich: str) -> list[str]:
             fehler.append('mappentypen: erkennung.art code kennt das DMS erst ab 0.337.0 – bitte dms: ">=0.337.0" angeben')
         elif zeitraum and ab < DMS_ZEITRAUM_ERKENNUNG_AB:
             fehler.append('mappentypen: erkennung an Zeitraum und Prozent kennt das DMS erst ab 0.227.0 – bitte dms: ">=0.227.0" angeben')
+        for art in sorted(rechnung) if ab is not None else []:
+            if ab < DMS_RECHNUNG_ERKENNUNG_AB[art]:
+                v = '.'.join(map(str, DMS_RECHNUNG_ERKENNUNG_AB[art]))
+                fehler.append(f'mappentypen: erkennung.art {art} kennt das DMS erst ab {v} – bitte dms: ">={v}" angeben')
     return fehler
 
 

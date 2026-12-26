@@ -19,7 +19,7 @@ Es ist der Nachfolger des Pakets **Rechnungen**. Einen Umzug aus dem alten Paket
 
 | Teil | Felder | zu sehen |
 | --- | --- | --- |
-| oben | Rechnungssteller · Rechnungsempfänger (leer = wir) · *Status*; Betrag · Rechnungsnummer · Rechnungsdatum; Fällig am · Bezahlt am · Bezahlt per; Konto · **Mahnstufe** | immer |
+| oben | Rechnungssteller · Rechnungsempfänger (leer = wir) · *Status*; Betrag · Rechnungsnummer · Rechnungsdatum; Fällig am · Bezahlt am · Bezahlt per; Konto · **Mahnstufe** · **Leistungsdatum** (nur beruflich) | immer |
 | Einzelheiten | **Betrifft** – der Gegenstand, für den das Geld ist (Fahrzeug, Immobilie, Wohnung, Anschaffung – je nachdem, welche Pakete installiert sind), **Gehört zu** – der Vorgang, aufgrund dessen die Rechnung kam (Vertrag, Bestellung, Behandlungsfall, Therapie, Wartung, Hauptuntersuchung, Gutachten, Bildung; mehrfach, auch gemischt), **Gehört zu Projekt**, Steuerjahr | immer |
 | Fahrzeug | Kilometerstand, Arbeiten | wenn die Rechnung ein Fahrzeug betrifft |
 | Vermietung | Umlagefähig, Kostenart | bei Immobilie oder Wohnung, eingeklappt |
@@ -27,7 +27,7 @@ Es ist der Nachfolger des Pakets **Rechnungen**. Einen Umzug aus dem alten Paket
 | Ausgangsrechnung | Zahlungseingang am, interne Nummer | wenn der Rechnungssteller eine eigene Organisation ist |
 | Kontierung | Kostenstelle, Kostenträger, Sachkonto – Auswahl aus dem Paket [Kontierung](../kontierung/), ohne es bleiben die Felder leer. Für Kundenaufträge reicht „Gehört zu Projekt“ | nur beruflich; eingeklappt |
 | Positionen | Tabelle der Rechnungspositionen mit „+ Position“ | immer |
-| Archiv | Verbleib Original, **Gefundene Kundennummer**, **Gefundene Vertragskontonummer** – so, wie sie auf dem Beleg standen | eingeklappt |
+| Archiv | Verbleib Original, **Gefundene Kundennummer**, **Gefundene Vertragskontonummer** – so, wie sie auf dem Beleg standen –, **Gefundene Steuerangabe** (nur beruflich) | eingeklappt |
 
 Register: *Rechnung*, *Dokumente*, *Verknüpfungen* (dort auch Lieferscheine), *Historie*.
 
@@ -64,32 +64,57 @@ Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *
 
 An der Rechnung trägt **Mappe → Als bezahlt markieren** *Bezahlt am* ein – heute oder ein Datum, das du wählst. Den Status rechnet das Paket danach neu. Ist die Rechnung schon bezahlt, steht das im Menü.
 
+## Rechnungspositionen auslesen
+
+**Mappe → Rechnungspositionen auslesen** liest Artikel, Menge und Preis aus dem Dokument an der Rechnung:
+
+- **E-Rechnung** (XRechnung, ZUGFeRD): genau aus den Daten, mit Umsatzsteuersatz.
+- **Andere Belege:** Zeilen im Text, in denen Menge × Einzelpreis = Gesamtpreis aufgeht. Zeilen mit nur einem Preis (Versand, Brot auf dem Kassenbon) kommen dazu, wenn damit die Summe zum Rechnungsbetrag passt. Einen Scan muss vorher eine Texterkennung gelesen haben.
+
+Du siehst zuerst alle Zeilen mit Haken und den Vergleich mit dem Rechnungsbetrag. Angelegt wird nur, was angehakt ist; vorhandene Positionen bleiben. Bei einer Gutschrift bekommen die Preise ein Minus. Den Umsatzsteuersatz trägt das Paket nur ein, wenn die Rechnung damit aufgeht – mit Satz gelten die Preise netto. Mit einer eigenen Datei testest du das unter *Ausprobieren* am Paket.
+
+## Pflichtangaben prüfen
+
+Nur, wenn Ablago **beruflich genutzt** wird: Fehlt an einer eingehenden Rechnung vielleicht eine Angabe, die man für den Vorsteuerabzug braucht (§ 14 Abs. 4 UStG), steht dort etwa „Für den Vorsteuerabzug fehlen vielleicht: Steuernummer oder USt-IdNr. des Ausstellers, Leistungsdatum.“ Speichern und Bezahlen gehen immer.
+
+- **Geprüft wird:** Rechnungssteller und seine Anschrift, Anschrift des Empfängers (leer = wir), Steuernummer oder USt-IdNr., Rechnungsdatum, Rechnungsnummer, Leistungsdatum, Netto je Steuerzeile.
+- **Bis 250 € brutto** (Kleinbetragsrechnung, § 33 UStDV) genügen Rechnungssteller mit Anschrift, Datum und Steuersatz.
+- **Nicht geprüft** werden Rechnungen ohne Umsatzsteuer, Versicherungsbeiträge, Gutschriften und Rechnungen, die du selbst stellst. Fehlende Positionen oder Nettobeträge meldet das Paket nicht, weil sie auf dem Beleg stehen können, ohne in Ablago erfasst zu sein.
+- Geprüft wird, wenn eine Rechnung neu ist oder sich eine der Angaben ändert. Steht ein Hinweis da, sieht das Paket jeden Morgen nach, ob er noch stimmt.
+
+Ablago prüft nur, ob die Angaben da sind, nicht ob sie stimmen. **Das ist keine Steuerberatung.**
+
 ## Einstellungen
 
 | Einstellung | Vorgabe | Bedeutung |
 | --- | --- | --- |
 | Positionen mit dem Betrag vergleichen | an | Aus: kein Hinweis zu den Positionen. |
 | Steuerzeilen aus den Positionen füllen | an | Aus: Steuerzeilen nur von Hand. |
+| Pflichtangaben prüfen (§ 14 UStG) | an | Wirkt nur bei beruflicher Nutzung. Aus: kein Hinweis; vorhandene verschwinden am nächsten Morgen. |
+| Kleinbetragsrechnung bis | 250 | Grenze in Euro brutto (§ 33 UStDV). |
 
 ## Voraussetzungen
 
-- Ablago ab 0.248.0 (Aktionen im Menü „Mappe“, Anzeige-Bedingungen, mehrere Ziele, berechnete Felder, Hinweise, Tabelle, „gehört immer zu“, eigene Organisation, Vorbelegen).
+- Ablago ab 0.357.0 (Leistungsdatum erkennen, Text und E-Rechnung für das Auslesen; dazu Aktionen im Menü „Mappe“, Anzeige-Bedingungen, mehrere Ziele, berechnete Felder, Hinweise, Tabelle, „gehört immer zu“, eigene Organisation, Vorbelegen).
 - Pakete Basis ab 1.7.0, Verträge ab 1.0.0 und Finanzen ab 1.0.0 (Steuerjahr und Konto). Fahrzeuge, Haus, Vermietung, Haushalt und Kontierung sind nicht nötig – sind sie installiert, bieten *Betrifft*, *Kontierung* und *Steuerschlüssel* ihre Mappen an.
 
 ## Rechte und Netzwerkzugriff
 
-- **Mappen lesen:** Rechnung, Rechnungsposition, Steuerzeile · **Mappen anlegen und ändern:** Rechnung (nur *Status*, *Netto gesamt*, *Umsatzsteuer gesamt*), Rechnungsposition (nur *Umsatzsteuer* und leere Gesamtpreise), Steuerzeile (leere Steuerbeträge; Zeilen „aus Positionen“ anlegen und aktuell halten; *Herkunft* auf „von Hand“, wenn du eine solche Zeile änderst).
-- **Hinweise an Mappen setzen** (dms:hinweise) – nur an Rechnungen, nur zu den Summen.
-- Keine Dokumente, **kein Zugriff auf Netzwerk und Internet**.
+- **Mappen lesen:** Rechnung, Rechnungsposition, Steuerzeile, Organisation und Person (für die Pflichtangaben: Anschrift, Art, Steuernummer, „Eigene Organisation“) · **Mappen anlegen und ändern:** Rechnung (nur *Status*, *Netto gesamt*, *Umsatzsteuer gesamt*), Rechnungsposition (nur *Umsatzsteuer* und leere Gesamtpreise), Steuerzeile (leere Steuerbeträge; Zeilen „aus Positionen“ anlegen und aktuell halten; *Herkunft* auf „von Hand“, wenn du eine solche Zeile änderst).
+- **Hinweise an Mappen setzen** (dms:hinweise) – nur an Rechnungen, zu den Summen und Pflichtangaben.
+- **Dokumente lesen** – nur für „Rechnungspositionen auslesen“, wenn du es anklickst, und nur die Dokumente dieser Rechnung. Die Positionen legt Ablago mit deinen Rechten an.
+- **Kein Zugriff auf Netzwerk und Internet**.
 - Reagiert auf: `mappe.angelegt`, `mappe.geaendert` (Rechnungen, Positionen, Steuerzeilen), `zeitplan.ausgefuehrt` (Automatisierung „Rechnungen täglich prüfen“).
 
 ## Entwickeln
 
 | Datei | Inhalt |
 | --- | --- |
-| [`code/rechnung.h`](code/rechnung.h) | Status, Positionen, Steuerzeilen, Summenprüfungen – ohne Ablago testbar |
+| [`code/rechnung.h`](code/rechnung.h) | Status, Positionen, Steuerzeilen, Summenprüfungen, Pflichtangaben – ohne Ablago testbar |
+| [`code/positionen.h`](code/positionen.h) | Positionen aus dem Text lesen – ohne Ablago testbar |
 | [`code/rechnungen.cpp`](code/rechnungen.cpp) | Ereignisse, Lesen und Schreiben über die API, Hinweise |
 | [`tests/rechnung_test.cpp`](tests/rechnung_test.cpp) | läuft nativ in `code/bauen.sh` |
+| [`tests/positionen_test.cpp`](tests/positionen_test.cpp) | erfundene Belege: Handwerker, Online-Händler, Kassenbon, Gutschrift |
 | [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago |
 
 ## Pflege

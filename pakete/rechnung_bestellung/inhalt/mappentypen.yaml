@@ -55,6 +55,8 @@
       typ: auswahl
       erkennung: { art: auswahl, ueberschrift: true, woerter: { jeOption: { Erinnerung: [Zahlungserinnerung, Erinnerung], 1. Mahnung: ["1. Mahnung", Erste Mahnung, Mahnung], 2. Mahnung: ["2. Mahnung", Zweite Mahnung, Letzte Mahnung], Inkasso: [Inkasso, Inkassoauftrag] } } }
       optionen: [keine, Erinnerung, 1. Mahnung, 2. Mahnung, Inkasso]
+    # Ab 1.15.0 (dms#1905): Zeitpunkt der Leistung (§ 14 Abs. 4 Nr. 6 UStG) – Tag, Zeitraum oder Monat, deshalb Text.
+    - { key: leistungsdatum, label: Leistungsdatum, typ: text, maxLen: 80, erkennung: { art: leistungszeit }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, hilfe: "Wann geliefert oder geleistet wurde – ein Tag, ein Zeitraum oder ein Monat, z. B. „November 2026“. Steht „wie Rechnungsdatum“ da, genügt das", beschriftungen: { en: { label: "Supply date", hilfe: "When goods or services were supplied – a day, a period or a month, e.g. “November 2026”. If it says “wie Rechnungsdatum” (same as invoice date), that is enough" } } }
     # Einzelheiten
     # Ab 1.8.0 (#296, Thomas 27.11.2026): „Betrifft“ = Gegenstand (wofür das Geld ist), „Gehört zu“ = Vorgang (aufgrund
     # wessen die Rechnung gestellt wurde). Vertrag und Behandlungsfall stehen nur noch in „Gehört zu“ – sonst landete ein
@@ -125,12 +127,14 @@
     - { key: verbleib_original, label: Verbleib Original, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, beschriftungen: { en: { label: "Where the original is" } } }
     - { key: gefundene_kundennummer, label: Gefundene Kundennummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Kundennummer, Kunden-Nr., Kd.-Nr., Kd-Nr., Kundennr.] } }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Customer number found", hilfe: "As printed on the document" } } }
     - { key: gefundene_vertragskontonummer, label: Gefundene Vertragskontonummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Vertragskontonummer, Vertragskonto-Nr., Vertragskonto] } }, hilfe: So stand sie auf dem Beleg, beschriftungen: { en: { label: "Contract account number found", hilfe: "As printed on the document" } } }
+    # Ab 1.15.0 (dms#1905): USt-IdNr., Steuernummer, Steuersätze und Hinweise wie „steuerfrei“ – nur für die Prüfung der Pflichtangaben.
+    - { key: gefundene_steuerangabe, label: Gefundene Steuerangabe, typ: text, maxLen: 200, erkennung: { art: steuerangabe }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, hilfe: "Steuernummer, Steuersatz und Hinweise wie „steuerfrei“, wie Ablago sie auf dem Beleg fand – für die Prüfung der Pflichtangaben", beschriftungen: { en: { label: "Tax details found", hilfe: "Tax number, VAT rate and notes such as “steuerfrei” (exempt), as Ablago found them on the document – for checking the mandatory details" } } }
   register:
     - key: rechnung
       name: Rechnung
       beschriftungen: { en: { name: "Invoice" } }
       art: felder
-      felder: [von, an, status, betrag, rechnungsnummer, datum, faellig_am, bezahlt_am, zahlweise, konto, mahnstufe,
+      felder: [von, an, status, betrag, rechnungsnummer, datum, faellig_am, bezahlt_am, zahlweise, konto, mahnstufe, leistungsdatum,
                betrifft, gehoert_zu, projekt, steuerjahr,
                kilometerstand, arbeiten,
                umlagefaehig, kostenart,
@@ -138,7 +142,7 @@
                zahlungseingang_am, interne_nummer,
                kostenstelle, kostentraeger, sachkonto,
                positionen,
-               verbleib_original, gefundene_kundennummer, gefundene_vertragskontonummer]
+               verbleib_original, gefundene_kundennummer, gefundene_vertragskontonummer, gefundene_steuerangabe]
       abschnitte:
         - { vor: betrifft, titel: Einzelheiten, beschriftungen: { en: { titel: "Details" } } }
         - { vor: kilometerstand, titel: Fahrzeug, beschriftungen: { en: { titel: "Vehicle" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["fahrzeuge:fahrzeug"] } } }] } }

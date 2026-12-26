@@ -6,30 +6,31 @@ schema: 1
 id: rechnung_bestellung
 name: Rechnungen und Bestellungen
 herausgeber: app.ablago
-version: 1.14.0
-beschreibung: Rechnungen, Quittungen, Gutschriften, Angebote und Bestellungen – eingehend und ausgehend, mit Lieferscheinen, Positionen und Projekten. Das Paket zeigt, was offen, bezahlt oder überfällig ist, teilt die Umsatzsteuer nach Sätzen auf und meldet, wenn die Summen nicht zum Betrag passen.
+version: 1.15.0
+beschreibung: Rechnungen, Gutschriften, Angebote und Bestellungen – eingehend und ausgehend, mit Lieferscheinen, Positionen und Projekten. Zeigt, was offen, bezahlt oder überfällig ist, liest Positionen aus dem Dokument, teilt die Umsatzsteuer auf und meldet, wenn Summen nicht passen oder Pflichtangaben fehlen.
 autor:
   name: Thomas Meissner
   github: motom001
 lizenz: Apache-2.0
 kategorien: [vorlagen]
 symbol: receipt-text
+# 0.357.0: Leistungsdatum (Erkennungsart leistungszeit, DMS #1905), Text und E-Rechnung für Aktionen (#162).
 # 0.335.0: Erkennungswörter je Option (jeOption, DMS #1714) an „Bezahlt per“ (1.8.2).
 # 0.248.0 wie Fahrzeuge, Haushalt und Vermietung; darin enthalten Aktionen im Menü „Mappe“ (0.245.0, #1039), Bedingungen auf zielOptional-Ziele (0.245.3, #1122), eigene Organisation (0.238.0),
 # Vorgaben und Vorbelegen (0.234.0/0.236.0), gehört immer zu (0.235.0), Tabelle (0.232.0), berechnete Felder (0.231.0)
-dms: ">=0.352.0"
+dms: ">=0.357.0"
 kurzanleitung:
   de:
     - Lege eine Rechnung an oder übernimm sie aus der Post – von wem, an wen, wie viel, wann fällig.
     - Trage „Bezahlt am“ ein oder nimm „Als bezahlt markieren“ im Menü „Mappe“; den Status rechnet das Paket gleich und jeden Morgen neu.
     - Unter „Einzelheiten“ ordnest du sie einem Vertrag oder einer Bestellung, einem Fahrzeug oder einer Wohnung zu – dann findest du sie dort wieder.
-    - Positionen und Steuerzeilen („+ Position“, „+ Satz“) rechnet das Paket zusammen; passt die Summe nicht zum Betrag, zeigt die Rechnung einen Hinweis.
+    - Positionen trägst du mit „+ Position“ ein oder holst sie mit „Rechnungspositionen auslesen“ (Menü „Mappe“) aus dem Dokument; passt die Summe nicht zum Betrag, zeigt die Rechnung einen Hinweis.
     - "Bestellt? Leg eine Bestellung an, Rechnung und Lieferschein zeigen über „Gehört zu“ darauf. Mehrere Angebote, z. B. für die neue Heizung, bündelst du in einem Projekt."
   en:
     - Create an invoice or take it over from the mail – from whom, to whom, how much, when due.
     - Enter “Paid on” or use “Mark as paid” in the “Folder” menu; the package recalculates the status right away and every morning.
     - Under “Details” you link it to a contract or order, a vehicle or a flat – then you find it there too.
-    - The package adds up items and VAT lines (“+ Item”, “+ Rate”); if the total does not match the amount, the invoice shows a note.
+    - Add items with “+ Item” or fetch them from the document with “Read out invoice items” (“Folder” menu); if the total does not match the amount, the invoice shows a note.
     - "Ordered something? Create an order; invoice and delivery note point to it via “Belongs to”. Several offers, e.g. for the new heating, go together in a project."
 abhaengigkeiten:
   basis: ">=1.7.0"
@@ -52,6 +53,13 @@ mappenaktionen:
       modus: alle
       bedingungen: [{ art: feld, bedingung: { feld: bezahlt_am, op: leer } }]
       grund: Die Rechnung ist schon als bezahlt markiert.
+  - schluessel: positionen
+    name: Rechnungspositionen auslesen
+    beschreibung: Liest Artikel, Menge und Preis aus dem Dokument – genau aus einer E-Rechnung, sonst aus dem Text. Du siehst die Zeilen vorher und hakst an, was angelegt wird.
+    beschriftungen: { en: { name: "Read out invoice items", beschreibung: "Reads article, quantity and price from the document – exactly from an e-invoice, otherwise from the text. You see the lines first and tick what to add." } }
+    mappentypen: [rechnung]
+    rechte: [mappen_anlegen]
+    anlegen: [rechnungsposition]
 code:
   sprache: c
   quelle: code/
@@ -60,13 +68,18 @@ code:
   ereignisse: [mappe.angelegt, mappe.geaendert, zeitplan.ausgefuehrt]
   mappentypen: [rechnung, rechnungsposition, steuerzeile]
   rechte:
-    lesen: [rechnung, rechnungsposition, steuerzeile]
+    # Organisation und Person: Anschrift, Art und „Eigene Organisation“ für die Pflichtangaben (dms#1905).
+    lesen: [rechnung, rechnungsposition, steuerzeile, "basis:organisation", "basis:person"]
     # Status und Summen der Rechnung, Umsatzsteuer und leere Gesamtpreise der Position, leere Steuerbeträge;
     # Steuerzeilen „aus Positionen“ legt das Paket an und hält sie aktuell (Zeilen „von Hand“ fasst es nie an).
     schreiben: [rechnung, rechnungsposition, steuerzeile]
-    dokumente: keine
-    schnittstellen: ["dms:hinweise"]           # Hinweis an der Rechnung, wenn die Positionen nicht zum Betrag passen
+    dokumente: lesen                           # nur für „Rechnungspositionen auslesen“
+    schnittstellen: ["dms:hinweise"]           # Hinweis an der Rechnung: Summen, Pflichtangaben
   netz: []
+  ausprobieren:
+    ereignis: mappe.geaendert
+    dateiarten: [application/pdf, application/xml, text/xml, "image/*"]
+    hilfe: Zeigt, welche Rechnungspositionen das Paket in einer Rechnung findet. Angelegt wird nichts.
   einstellungen:
     - abschnitt: Rechnungen
       felder:
@@ -80,3 +93,13 @@ code:
           typ: janein
           standard: true
           hilfe: Haben Positionen einen Umsatzsteuersatz, legt das Paket je Satz eine Steuerzeile „aus Positionen“ an und hält sie aktuell. Zeilen von Hand bleiben, wie sie sind.
+        - schluessel: pflichtangaben
+          name: Pflichtangaben prüfen (§ 14 UStG)
+          typ: janein
+          standard: true
+          hilfe: Nur bei beruflicher Nutzung und nur bei eingehenden Rechnungen mit Umsatzsteuer. Fehlt vielleicht eine Angabe für den Vorsteuerabzug, steht ein Hinweis an der Rechnung. Keine Steuerberatung.
+        - schluessel: kleinbetrag_bis
+          name: Kleinbetragsrechnung bis (Euro, brutto)
+          typ: zahl
+          standard: 250
+          hilfe: Bis zu diesem Betrag genügen weniger Angaben (§ 33 UStDV). Ändere ihn nur, wenn sich das Gesetz ändert.

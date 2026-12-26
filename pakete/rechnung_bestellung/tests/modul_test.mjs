@@ -13,8 +13,8 @@ const E = (b) => ({ betrag: b, waehrung: 'EUR' });
 
 /** Ein Aufruf wie im Paket-Läufer: frischer Speicher, Ereignis rein, Ergebnis und API-Aufrufe raus. */
 // konflikt: so viele PUT auf eine Mappe bekommen 409 (true = alle); ohneHuelle: GET /mappen/{id} in der alten Form ohne „mappe“.
-function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = 0, ohneHuelle = false, einstellungen = { summenpruefung: true }, erstellt = '2026-11-10T06:00:00.000Z' }) {
-  const aufrufe = [], geschrieben = {}, protokoll = [], hinweise = {}, steuerhinweise = {}, angelegt = [];
+function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = 0, ohneHuelle = false, einstellungen = { summenpruefung: true }, beruflich = null, speicher = {}, probe = null, erstellt = '2026-11-10T06:00:00.000Z' }) {
+  const aufrufe = [], geschrieben = {}, protokoll = [], hinweise = {}, steuerhinweise = {}, angelegt = [], pflicht = {};
   let antwort = new Uint8Array(0), ergebnis = '';
   const memory = new WebAssembly.Memory({ initial: 32, maximum: 4096 });
   const u8 = () => new Uint8Array(memory.buffer);
@@ -23,8 +23,10 @@ function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = 0, 
   const api = (q) => {
     aufrufe.push(`${q.methode} ${q.pfad}`);
     if (q.methode === 'GET' && q.pfad === '/typen') return json(200, [{ id: 't-r', schluessel: 'rechnung_bestellung:rechnung' }, { id: 't-p', schluessel: 'rechnung_bestellung:rechnungsposition' }, { id: 't-s', schluessel: 'rechnung_bestellung:steuerzeile' }]);
-    let h = /^\/mappen\/([^/?]+)\/hinweise\/(summe|steuer)$/.exec(q.pfad);
-    if (h) { (h[2] === 'summe' ? hinweise : steuerhinweise)[h[1]] = q.methode === 'PUT' ? q.body.text : null; return json(200, {}); }
+    if (q.methode === 'GET' && q.pfad === '/merkmale') return beruflich === null ? json(404, {}) : json(200, { beruflich });
+    if (probe && q.pfad.startsWith('/dokumente/d-probe/')) return probe[q.pfad.split('/').pop()] ? json(200, probe[q.pfad.split('/').pop()]) : json(404, {});
+    let h = /^\/mappen\/([^/?]+)\/hinweise\/(summe|steuer|pflichtangaben)$/.exec(q.pfad);
+    if (h) { ({ summe: hinweise, steuer: steuerhinweise, pflichtangaben: pflicht })[h[2]][h[1]] = q.methode === 'PUT' ? q.body.text : null; return json(200, {}); }
     if (q.methode === 'POST' && q.pfad === '/mappen') {
       const id = `neu-${angelegt.length + 1}`;
       angelegt.push({ id, ...q.body });
@@ -57,28 +59,39 @@ function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = 0, 
     antwort_laenge: () => antwort.length,
     antwort_lesen: (p, max) => { const n = Math.min(max, antwort.length); u8().set(antwort.subarray(0, n), p); return n; },
     ergebnis: (p, l) => { ergebnis = text(p, l); return 0; },
+    speicher_lesen: (p, l) => { const w = speicher[text(p, l)]; if (w === undefined) return -1; antwort = new TextEncoder().encode(w); return antwort.length; },
+    speicher_schreiben: (p, l, w, wl) => { speicher[text(p, l)] = text(w, wl); return 0; },
     log: (s, p, l) => { protokoll.push(`${s} ${text(p, l)}`); return 0; },
   };
   const importe = { env: { memory }, dms, wasi_snapshot_preview1: {} };
   for (const i of WebAssembly.Module.imports(modul)) if (i.module === 'wasi_snapshot_preview1') importe.wasi_snapshot_preview1[i.name] = () => 52;
   const inst = new WebAssembly.Instance(modul, importe);
   inst.exports._initialize?.();
-  const e = new TextEncoder().encode(JSON.stringify({ art, id: 'e-1', versuch: 1, erstellt, daten, paket: { id: 'rechnung_bestellung', version: '1.0.0' }, einstellungen }));
+  const e = new TextEncoder().encode(JSON.stringify({ art, id: 'e-1', versuch: 1, erstellt, daten, paket: { id: 'rechnung_bestellung', version: '1.0.0' }, einstellungen, ...(probe ? { probe: true } : {}) }));
   const p = inst.exports.dms_puffer(e.length);
   u8().set(e, p);
   const code = inst.exports.dms_ereignis(p, e.length);
-  return { code, ergebnis, protokoll, aufrufe, geschrieben, hinweise, steuerhinweise, angelegt, mappen };
+  return { code, ergebnis, protokoll, aufrufe, geschrieben, hinweise, steuerhinweise, angelegt, mappen, pflicht, speicher };
 }
 
 /** Eine Aktion im Menü „Mappe“ wie im Läufer (DMS #1039): dms_aktion mit Eingabe, Antwort per ergebnis(). `ms`: Uhr (oder null). */
-function aktion(eingabe, ms = Date.UTC(2026, 10, 11, 9, 30)) {
-  let ergebnis = '';
+function aktion(eingabe, ms = Date.UTC(2026, 10, 11, 9, 30), gelesen = {}) {
+  let ergebnis = '', antwort = new Uint8Array(0);
   const memory = new WebAssembly.Memory({ initial: 32, maximum: 4096 });
   const u8 = () => new Uint8Array(memory.buffer);
   const text = (p, l) => new TextDecoder().decode(u8().subarray(p, p + l));
   const aufrufe = [];
   const dms = {
-    api: () => { aufrufe.push('api'); return 403; }, antwort_laenge: () => 0, antwort_lesen: () => 0,
+    // gelesen: { 'd1/volltext': { text }, 'd2/erechnung': { positionen } } – alles andere gibt es nicht.
+    api: (p, l) => {
+      const q = JSON.parse(text(p, l)), x = q.methode === 'GET' ? gelesen[q.pfad.replace('/dokumente/', '')] : undefined;
+      aufrufe.push(`${q.methode} ${q.pfad}`);
+      antwort = new TextEncoder().encode(JSON.stringify(x ?? {}));
+      return x ? 200 : 404;
+    },
+    antwort_laenge: () => antwort.length,
+    antwort_lesen: (p, max) => { const n = Math.min(max, antwort.length); u8().set(antwort.subarray(0, n), p); return n; },
+    speicher_lesen: () => -1, speicher_schreiben: () => -1,
     ergebnis: (p, l) => { ergebnis = text(p, l); return 0; }, log: () => 0,
   };
   const importe = { env: { memory }, dms, wasi_snapshot_preview1: {} };
@@ -195,6 +208,77 @@ a = aktion({ mappenaktion: 'bezahlt', schritt: 2, mappe, antworten: { am: 'geste
 pruefe('Bezahlt: kaputtes Datum ändert nichts', a.antwort?.ergebnis && !a.antwort.ergebnis.felder, a);
 a = aktion({ mappenaktion: 'gibtsnicht', schritt: 1, mappe });
 pruefe('Unbekannte Aktion: Fehler', a.code === 2, a);
+
+// Pflichtangaben (dms#1905): nur beruflich, Hinweis setzen, merken, wieder entfernen
+const pflichtBasis = () => ({
+  r7: { typ: 't-r', werte: { von: 'o1', an: 'o2', betrag: E(1190), datum: '2026-11-02', rechnungsnummer: 'R-7', gefundene_steuerangabe: 'ustid: DE123456789; satz: 19' } },
+  o1: { typ: 't-o', werte: { name: 'Malerbetrieb Beispiel', strasse: 'Musterweg', plz: '12345', ort: 'Musterstadt', art: 'Handwerker' } },
+  o2: { typ: 't-o', werte: { name: 'Eigene Firma', strasse: 'Hauptstraße', ort: 'Musterstadt', eigene_organisation: true } },
+});
+const LEISTUNG = 'Für den Vorsteuerabzug fehlt vielleicht: Leistungsdatum. Ablago prüft nur, ob die Angaben da sind. Keine Steuerberatung.';
+const neu7 = (o = {}) => lauf({ art: 'mappe.angelegt', daten: { mappe: 'r7', typ: 't-r' }, mappen: pflichtBasis(), beruflich: true, ...o });
+r = neu7();
+pruefe('Pflichtangaben: Hinweis gesetzt und gemerkt', r.code === 0 && r.pflicht.r7 === LEISTUNG && r.speicher.pflichtangaben === '["r7"]', r);
+for (const [name, o] of [['nicht beruflich', { beruflich: false }], ['älteres Ablago ohne Merkmale', { beruflich: null }], ['ausgeschaltet', { einstellungen: { pflichtangaben: false } }]]) {
+  r = neu7(o);
+  pruefe(`Pflichtangaben: ${name} – kein Hinweis`, r.code === 0 && !Object.keys(r.pflicht).length, r);
+}
+const mitWerten = (id, werte) => { const m = pflichtBasis(); Object.assign(m[id].werte, werte); return m; };
+r = neu7({ mappen: mitWerten('o1', { eigene_organisation: true, name: 'Eigene Firma' }), });
+pruefe('Pflichtangaben: von uns an uns zählt als eingehend', r.pflicht.r7 === LEISTUNG, r);
+r = neu7({ mappen: mitWerten('r7', { von: 'o2', an: 'o1' }) });
+pruefe('Pflichtangaben: Ausgangsrechnung – nichts', !('r7' in r.pflicht), r);
+r = neu7({ mappen: mitWerten('o1', { art: 'Versicherung' }) });
+pruefe('Pflichtangaben: Versicherung – nichts', !('r7' in r.pflicht), r);
+r = neu7({ mappen: mitWerten('r7', { von: 'geheim', leistungsdatum: 'November 2026' }) });
+pruefe('Pflichtangaben: Rechnungssteller nicht lesbar – nichts behauptet', !('r7' in r.pflicht), r);
+r = neu7({ mappen: mitWerten('r7', { betrag: E(300) }), einstellungen: { kleinbetrag_bis: 400 } });
+pruefe('Pflichtangaben: Grenze aus den Einstellungen', !('r7' in r.pflicht), r);
+const nur = (felder, mappen, speicher = {}) => lauf({ daten: { mappe: 'r7', typ: 't-r', felder }, mappen, beruflich: true, speicher });
+r = nur(['bezahlt_am'], pflichtBasis());
+pruefe('Pflichtangaben: „Bezahlt am“ prüft nicht', !('r7' in r.pflicht) && !r.aufrufe.includes('GET /merkmale'), r);
+r = nur(['leistungsdatum'], mitWerten('r7', { leistungsdatum: 'wie Rechnungsdatum' }), { pflichtangaben: '["r7"]' });
+pruefe('Pflichtangaben: nachgetragen – Hinweis weg', r.pflicht.r7 === null && r.speicher.pflichtangaben === '[]', r);
+const morgens = (o) => lauf({ art: 'zeitplan.ausgefuehrt', daten: { datum: '2026-11-20' }, mappen: pflichtBasis(), beruflich: true, speicher: { pflichtangaben: '["r7","weg"]' }, ...o });
+r = morgens({});
+pruefe('Pflichtangaben morgens: Hinweis bleibt, gelöschte Rechnung vergessen', r.pflicht.r7 === LEISTUNG && r.speicher.pflichtangaben === '["r7"]', r);
+r = morgens({ beruflich: false });
+pruefe('Pflichtangaben morgens: ausgeschaltet – aufgeräumt', r.pflicht.r7 === null && r.speicher.pflichtangaben === '[]', r);
+r = morgens({ speicher: {} });
+pruefe('Pflichtangaben morgens: alte Rechnungen bekommen keinen Hinweis', !('r7' in r.pflicht) && !r.aufrufe.includes('GET /merkmale'), r);
+
+// Rechnungspositionen auslesen (#162): Text, E-Rechnung, Gutschrift, nichts gefunden
+const TEXT = { text: 'Schrauben M6 3 Stk 12,99 38,97\nArbeitszeit 2 h 40,00 80,00\nGesamtbetrag 118,97\n' };
+const mitDok = (betrag, ...ids) => ({ id: 'r1', typ: 'rechnung_bestellung:rechnung', titel: 'Beispiel', werte: { betrag: betrag === null ? null : E(betrag) }, dokumente: ids.map((id) => ({ id, name: `${id}.pdf`, mime: 'application/pdf' })) });
+const auslesen = (m, gelesen, mehr = {}) => aktion({ mappenaktion: 'positionen', schritt: 1, mappe: m, ...mehr }, null, gelesen);
+a = auslesen(mitDok(118.97, 'd1'), { 'd1/volltext': TEXT });
+let [kopf, wahl] = a.antwort?.dialog?.felder ?? [];
+pruefe('Auslesen: Dialog mit Haken und Abgleich', a.code === 0 && kopf?.text.includes('Zusammen 118,97 € – das passt zum Rechnungsbetrag.') && wahl?.optionen[0].name === 'Schrauben M6 · 3 Stk × 12,99 € = 38,97 €' && wahl.standard.join() === 'z1,z2' && a.antwort.stand.dokument === 'd1', a);
+const { stand } = a.antwort;
+a = auslesen(mitDok(118.97, 'd1'), { 'd1/volltext': TEXT }, { schritt: 2, stand, antworten: { zeilen: ['z2'] } });
+let [erste] = a.antwort?.ergebnis?.mappen ?? [];
+pruefe('Auslesen: nur Angehaktes anlegen', a.antwort?.ergebnis?.mappen.length === 1 && erste.typ === 'rechnungsposition' && erste.werte.rechnung === 'r1' && erste.werte.beschreibung === 'Arbeitszeit' && erste.werte.menge === 2 && erste.werte.einheit === 'h' && erste.werte.gesamtpreis.betrag === 80 && a.antwort.ergebnis.meldung === '1 Position angelegt.', a);
+a = auslesen(mitDok(118.97, 'd1'), { 'd1/volltext': TEXT }, { schritt: 2, stand, antworten: { zeilen: [] } });
+pruefe('Auslesen: nichts angehakt', a.antwort?.ergebnis && !a.antwort.ergebnis.mappen, a);
+a = auslesen(mitDok(118.97, 'd1'), { 'd1/volltext': { text: 'anders' } }, { schritt: 2, stand, antworten: { zeilen: ['z1'] } });
+pruefe('Auslesen: Dokument inzwischen anders – nichts angelegt', a.antwort?.ergebnis?.meldung.includes('noch einmal') && !a.antwort.ergebnis.mappen, a);
+const ERECHNUNG = { gutschrift: false, positionen: [{ nr: '1', beschreibung: 'Beratung', menge: 1.5, einheit: 'Std', einzelpreis: 100, gesamt: 150, ustSatz: 19, artikelnummer: 'B-1' }, { beschreibung: 'Fachbuch', menge: 1, gesamt: 20, ustSatz: 7 }] };
+a = auslesen(mitDok(199.9, 'd1', 'd2'), { 'd1/volltext': TEXT, 'd2/erechnung': ERECHNUNG });
+[kopf, wahl] = a.antwort?.dialog?.felder ?? [];
+pruefe('Auslesen: E-Rechnung geht vor und passt mit Umsatzsteuer', kopf?.text.startsWith('Genau aus der E-Rechnung „d2.pdf“') && kopf.text.includes('199,90 € – das passt') && wahl.optionen[0].name === 'Beratung · 1,5 Std × 100,00 € = 150,00 € + 19 % USt', a);
+a = auslesen(mitDok(199.9, 'd2'), { 'd2/erechnung': ERECHNUNG }, { schritt: 2, stand: a.antwort.stand, antworten: { zeilen: ['z1', 'z2'] } });
+[erste] = a.antwort?.ergebnis?.mappen ?? [];
+pruefe('Auslesen: E-Rechnung mit Satz und Artikelnummer', erste?.werte.ust_satz === 19 && erste.werte.artikelnummer === 'B-1' && a.antwort.ergebnis.mappen[1].werte.nr === 2, a);
+a = auslesen(mitDok(null, 'd2'), { 'd2/erechnung': { ...ERECHNUNG, gutschrift: true } });
+pruefe('Auslesen: Gutschrift als E-Rechnung wird negativ', a.antwort?.dialog?.felder[1].optionen[1].name === 'Fachbuch · −20,00 € + 7 % USt', a);
+a = auslesen(mitDok(200, 'd1'), { 'd1/volltext': TEXT });
+pruefe('Auslesen: Abweichung wird genannt', a.antwort?.dialog?.felder[0].text.includes('Zusammen 118,97 €, die Rechnung sagt 200,00 €.'), a);
+a = auslesen(mitDok(10), {});
+pruefe('Auslesen: ohne Dokument', a.antwort?.ergebnis?.meldung.startsWith('An der Rechnung hängt kein Dokument'), a);
+a = auslesen(mitDok(10, 'd1'), { 'd1/volltext': { text: '' } });
+pruefe('Auslesen: nichts gefunden', a.antwort?.ergebnis?.meldung.startsWith('Keine Positionen gefunden'), a);
+r = lauf({ daten: { dokument: 'd-probe', name: 'beleg.pdf' }, probe: { volltext: TEXT } });
+pruefe('Ausprobieren: zeigt die Positionen, schreibt nichts', r.code === 0 && JSON.parse(r.ergebnis).zeilen.length === 3 && r.aufrufe.every((x) => x.startsWith('GET /dokumente/')), r);
 
 if (fehler) { console.log(`${fehler} Fehler`); process.exit(1); }
 console.log('alle Prüfungen bestanden');
