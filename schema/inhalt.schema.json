@@ -322,7 +322,7 @@
       }
     },
     "beispiel": {
-      "type": "object", "required": ["typ", "name", "werte"], "additionalProperties": false,
+      "type": "object", "required": ["typ", "werte"], "additionalProperties": false,
       "properties": {
         "typ": { "$ref": "#/$defs/typverweis" }, "schluessel": { "$ref": "#/$defs/schluessel" }, "werte": { "type": "object" },
         "dokumente": {
