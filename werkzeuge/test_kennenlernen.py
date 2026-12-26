@@ -11,8 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kennenlernen  # noqa: E402
 import pruefen  # noqa: E402
 
-DATEI = kennenlernen.WURZEL / 'pakete/kennenlernen_privat_de/inhalt/kennenlernen.yaml'
-PRIVAT = yaml.safe_load(DATEI.read_text(encoding='utf-8'))
+
+def lies(paket):
+    return yaml.safe_load((kennenlernen.WURZEL / 'pakete' / paket / 'inhalt/kennenlernen.yaml').read_text(encoding='utf-8'))
+
+
+PRIVAT, BERUFLICH = lies('kennenlernen_privat_de'), lies('kennenlernen_beruflich_de')
 
 
 class Kennenlernen(unittest.TestCase):
@@ -23,9 +27,21 @@ class Kennenlernen(unittest.TestCase):
     def fehler(self, ab=(0, 357, 0)):
         return '\n'.join(kennenlernen.pruefe(self.d, ab, 10))
 
-    def test_paket_fehlerfrei(self):
-        self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
-        self.assertEqual(self.fehler(), '')
+    def test_pakete_fehlerfrei(self):
+        for self.d in (PRIVAT, BERUFLICH):
+            self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
+            self.assertEqual(self.fehler(), '')
+
+    def test_betrieb_je_branche_genau_eine_auswahl(self):
+        seiten = {s['schluessel']: s for s in BERUFLICH['seiten']}
+        for branche in [a['schluessel'] for a in seiten['branche']['fragen'][0]['antworten']] + [None]:
+            for seite, anfang in (('team', 'bereiche_'), ('berg', 'berg_')):
+                bedingungen = [
+                    next(b for b in (f['wenn'] if isinstance(f['wenn'], list) else [f['wenn']]) if b['frage'] == 'branche')
+                    for f in seiten[seite]['fragen'] if f['schluessel'].startswith(anfang)
+                ]
+                dran = [b for b in bedingungen if (branche in b['eine_von'] if 'eine_von' in b else branche not in b['keine_von'])]
+                self.assertEqual(len(dran), 1, (branche, seite))
 
     def test_zu_altes_ablago(self):
         self.assertIn('erst ab 0.357.0', self.fehler((0, 356, 0)))
@@ -77,10 +93,11 @@ class Kennenlernen(unittest.TestCase):
             vertrag(bezeichnung={'person': 'person'}),
             {'mappe': {**vertrag()['mappe'], 'gleich': ['von']}},
             {'mappe': {'typ': 'haus:immobilie', 'name': 'x', 'werte': {'bezeichnung': 'x', 'art': '{wert}'}}},
+            {'mappe': {'typ': 'haus:wartung', 'name': 'x', 'werte': {'gegenstand': 'Heizung', 'naechste_faellig': '{wert}'}}},
         ]
         f = self.fehler()
         for erwartet in ('Vorgabe „vertraege:gibtsnicht“', '„art“ zeigt nicht auf „basis:organisation“', '„wohnen“ ist keine Frage nach Personen',
-                         'nimmt nur eine Mappe', '„bezeichnung“ ist kein Verweis', 'gleich: „von“', 'nur eine feste Option'):
+                         'nimmt nur eine Mappe', '„bezeichnung“ ist kein Verweis', 'gleich: „von“', 'nur eine feste Option', 'ist ein Datum'):
             self.assertIn(erwartet, f)
 
     def test_themen_und_neue_fragen(self):

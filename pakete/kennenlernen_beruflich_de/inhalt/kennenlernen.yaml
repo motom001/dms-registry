@@ -1,0 +1,2119 @@
+# Kennenlernen im Betrieb in Deutschland (dms-registry #437, Ablago #2518). Ablago stellt diese Fragen beim Einstieg und
+# rechnet aus den Antworten, was es vorbereitet. Installiert und angelegt wird erst, wenn die Person zustimmt.
+# Bereiche und Dokumentenberg gibt es je Branche einmal (bereiche_<branche>, berg_<branche>); „wenn“ zeigt nur die passende.
+fuer: beruflich
+
+vorstellung:
+  titel: "Guten Tag, ich bin Ablago."
+  text: "Ich bewerbe mich bei euch als Assistent fürs Büro. Ich sortiere Post, finde Unterlagen wieder und denke an Fristen. Buchen, Rechnungen schreiben und Löhne abrechnen kann ich nicht, das sage ich lieber gleich."
+  bitte: "Darf ich euch ein paar Fragen stellen?"
+  beschriftungen:
+    en:
+      titel: "Good day, I’m Ablago."
+      text: "I’m applying to be your office assistant. I sort mail, find documents again and think of deadlines. Bookkeeping, writing invoices and payroll are not for me, I’d rather say so right away."
+      bitte: "May I ask you a few questions?"
+
+dank:
+  titel: "Danke für das Gespräch! Ich habe einen ersten Eindruck."
+  text: Damit kann ich anfangen. Mehr muss es heute nicht sein.
+  beschriftungen:
+    en:
+      titel: "Thank you for the talk! I have a first impression."
+      text: That is enough for me to start. No more is needed today.
+
+seiten:
+  - schluessel: branche
+    teil: alle
+    titel: "Was macht ihr?"
+    wozu: Eine Tischlerei bekommt andere Papiere als ein Café. Danach richte ich mich.
+    beschriftungen:
+      en:
+        titel: "What do you do?"
+        wozu: A joinery gets different papers than a café. I’ll go by that.
+    fragen:
+      - schluessel: branche
+        art: auswahl
+        antworten:
+          - schluessel: handwerk
+            text: Handwerk
+            sagt: Dann geht es um Aufträge und Maschinen.
+            bild: hammer
+            beschriftungen: { en: { text: Trades, sagt: Then it is about jobs and machines. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { fehlt: Handwerkskarte, beschriftungen: { en: { fehlt: Trade card (Handwerkskarte) } } }
+              - { fehlt: Betriebshaftpflicht, beschriftungen: { en: { fehlt: Business liability insurance } } }
+          - schluessel: kreativ
+            text: Kreatives und Beratung
+            sagt: Dann geht es um Projekte und Rechte.
+            bild: koffer
+            beschriftungen: { en: { text: Creative work and consulting, sagt: Then it is about projects and rights. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { fehlt: Rahmenverträge mit Kunden, beschriftungen: { en: { fehlt: Framework agreements with customers } } }
+              - { fehlt: Berufshaftpflicht, beschriftungen: { en: { fehlt: Professional liability insurance } } }
+          - schluessel: handel
+            text: Handel
+            sagt: Dann geht es um Lieferanten.
+            bild: koffer
+            beschriftungen: { en: { text: Trade and retail, sagt: Then it is about suppliers. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { fehlt: Betriebshaftpflicht, beschriftungen: { en: { fehlt: Business liability insurance } } }
+          - schluessel: gastronomie
+            text: Gastronomie
+            sagt: Dann geht es auch um Kasse und Hygiene.
+            bild: becher
+            beschriftungen: { en: { text: Food and drink, sagt: Then it is also about the till and hygiene. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { fehlt: Unterlagen zur Kasse, beschriftungen: { en: { fehlt: Documents about the till } } }
+              - { fehlt: Nachweise zur Hygiene, beschriftungen: { en: { fehlt: Hygiene certificates } } }
+          - schluessel: gesundheit
+            text: Gesundheit
+            sagt: Dann bin ich besonders diskret.
+            bild: koffer
+            beschriftungen: { en: { text: Health, sagt: Then I am especially discreet. } }
+            folgt:
+              - { fehlt: Berufshaftpflicht, beschriftungen: { en: { fehlt: Professional liability insurance } } }
+          - schluessel: vermietung
+            text: Vermietung
+            sagt: Dann sortiere ich je Objekt.
+            bild: haus
+            beschriftungen: { en: { text: Letting, sagt: Then I sort by property. } }
+            folgt:
+              - { paket: vermietung }
+              - { fehlt: Gebäudeversicherung, beschriftungen: { en: { fehlt: Buildings insurance } } }
+          - schluessel: verein
+            text: Verein
+            sagt: Protokolle hebe ich gut auf.
+            bild: karten
+            beschriftungen: { en: { text: Club or association, sagt: I will keep your minutes safe. } }
+            folgt:
+              - { fehlt: Satzung, beschriftungen: { en: { fehlt: Articles of association } } }
+              - { fehlt: Auszug aus dem Vereinsregister, beschriftungen: { en: { fehlt: Extract from the register of associations } } }
+          - { schluessel: anders, text: Etwas anderes, sagt: "Auch gut, wir finden es heraus.", bild: koffer, beschriftungen: { en: { text: Something else, sagt: "That’s fine, too. We’ll find out." } } }
+
+  - schluessel: form
+    teil: alle
+    titel: "Wie ist der Betrieb aufgestellt?"
+    wozu: "Davon hängt ab, welche Unterlagen es zur Firma selbst gibt."
+    wenn: { frage: branche, keine_von: [verein] }
+    beschriftungen:
+      en:
+        titel: "How is the business set up?"
+        wozu: This decides which documents about the company itself exist.
+    fragen:
+      - schluessel: form
+        art: auswahl
+        antworten:
+          - schluessel: frei
+            text: Freiberuflich
+            sagt: Also ohne Gewerbeanmeldung.
+            bild: schild
+            beschriftungen: { en: { text: Freelance, sagt: So without a trade registration. } }
+            folgt:
+              - { fehlt: Anmeldung beim Finanzamt, beschriftungen: { en: { fehlt: Registration with the tax office } } }
+          - schluessel: einzel
+            text: Einzelunternehmen
+            sagt: Also mit Gewerbeanmeldung.
+            bild: schild
+            beschriftungen: { en: { text: Sole trader, sagt: So with a trade registration. } }
+            folgt:
+              - { fehlt: Gewerbeanmeldung, beschriftungen: { en: { fehlt: Trade registration } } }
+          - schluessel: gbr
+            text: GbR
+            sagt: Notiert.
+            bild: schild
+            beschriftungen: { en: { text: GbR (civil law partnership), sagt: Noted. } }
+            folgt:
+              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Partnership agreement } } }
+              - { fehlt: Gewerbeanmeldung, beschriftungen: { en: { fehlt: Trade registration } } }
+          - schluessel: ohg
+            text: OHG oder KG
+            sagt: Notiert.
+            bild: schild
+            beschriftungen: { en: { text: OHG or KG (commercial partnership), sagt: Noted. } }
+            folgt:
+              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Partnership agreement } } }
+              - { fehlt: Auszug aus dem Handelsregister, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
+          - schluessel: gmbh
+            text: GmbH oder UG
+            sagt: Dann gibt es einen Registerauszug.
+            bild: schild
+            beschriftungen: { en: { text: GmbH or UG (limited company), sagt: Then there is a register extract. } }
+            folgt:
+              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Articles of association } } }
+              - { fehlt: Auszug aus dem Handelsregister, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
+
+  - schluessel: team
+    teil: alle
+    titel: "Wer arbeitet mit?"
+    wozu: "Je Bereich passt später eine eigene Rolle. Wer was sehen darf, legt ihr fest, bevor die erste Einladung hinausgeht."
+    beschriftungen:
+      en:
+        titel: "Who works with you?"
+        wozu: Each area can get its own role later. You decide who may see what before the first invitation goes out.
+    fragen:
+      - schluessel: anzahl
+        art: zahl
+        text: "Wie viele seid ihr?"
+        beschriftungen: { en: { text: "How many of you are there?" } }
+        folgt:
+          - { fehlt: Post der Berufsgenossenschaft, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Letters from the employers’ liability insurance association } } }
+          - { fehlt: Betriebsnummer der Arbeitsagentur, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Company number from the employment agency } } }
+          - { naechstes: "Die anderen einladen, sobald die Rechte stimmen", wenn: { frage: anzahl, ab: 2 }, beschriftungen: { en: { naechstes: Invite the others once the permissions are right } } }
+      - schluessel: bereiche_handwerk
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [handwerk] }]
+        antworten:
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: werkstatt, text: Werkstatt, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Workshop, sagt: Noted. } } }
+          - { schluessel: montage, text: Montage, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Installation, sagt: Noted. } } }
+          - { schluessel: verkauf, text: Verkauf, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Sales, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_kreativ
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [kreativ] }]
+        antworten:
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: gestaltung, text: Gestaltung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Design, sagt: Noted. } } }
+          - { schluessel: beratung, text: Beratung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Consulting, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_handel
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [handel] }]
+        antworten:
+          - { schluessel: verkauf, text: Verkauf, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Sales, sagt: Noted. } } }
+          - { schluessel: einkauf, text: Einkauf, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Purchasing, sagt: Noted. } } }
+          - { schluessel: lager, text: Lager, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Warehouse, sagt: Noted. } } }
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_gastronomie
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [gastronomie] }]
+        antworten:
+          - { schluessel: kueche, text: Küche, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Kitchen, sagt: Noted. } } }
+          - { schluessel: service, text: Service, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Service, sagt: Noted. } } }
+          - { schluessel: theke, text: Theke, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Counter, sagt: Noted. } } }
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_gesundheit
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [gesundheit] }]
+        antworten:
+          - { schluessel: empfang, text: Empfang, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Reception, sagt: Noted. } } }
+          - { schluessel: behandlung, text: Behandlung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Treatment, sagt: Noted. } } }
+          - { schluessel: abrechnung, text: Abrechnung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Billing, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_vermietung
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [vermietung] }]
+        antworten:
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: hausmeister, text: Hausmeister, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Caretaker, sagt: Noted. } } }
+          - { schluessel: vermietung, text: Vermietung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Letting, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+      - schluessel: bereiche_verein
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, eine_von: [verein] }]
+        antworten:
+          - { schluessel: vorstand, text: Vorstand, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Board, sagt: Noted. } } }
+          - { schluessel: kasse, text: Kasse, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Treasurer, sagt: Noted. } } }
+          - { schluessel: geschaeftsstelle, text: Geschäftsstelle, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Club office, sagt: Noted. } } }
+          - { schluessel: uebungsleitung, text: Übungsleitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Coaches, sagt: Noted. } } }
+      - schluessel: bereiche_anders
+        art: auswahl
+        text: "Welche Bereiche gibt es?"
+        beschriftungen: { en: { text: "Which areas are there?" } }
+        mehrere: true
+        wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [handwerk, kreativ, handel, gastronomie, gesundheit, vermietung, verein] }]
+        antworten:
+          - { schluessel: buero, text: Büro, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Office, sagt: Noted. } } }
+          - { schluessel: aussendienst, text: Außendienst, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Field service, sagt: Noted. } } }
+          - { schluessel: lager, text: Lager, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Warehouse, sagt: Noted. } } }
+          - { schluessel: leitung, text: Leitung, sagt: Notiert., bild: helme, beschriftungen: { en: { text: Management, sagt: Noted. } } }
+
+  - schluessel: kunden
+    teil: alle
+    titel: "Für wen arbeitet ihr?"
+    wozu: "Firmen, Privatleute und Behörden bringen ganz verschiedene Papiere mit."
+    wenn: { frage: branche, keine_von: [verein] }
+    beschriftungen:
+      en:
+        titel: "Who do you work for?"
+        wozu: "Companies, private customers and authorities bring very different papers."
+    fragen:
+      - schluessel: kunden
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: firmen
+            text: Firmen
+            sagt: Dann wird die E-Rechnung wichtig.
+            bild: karten
+            beschriftungen: { en: { text: Companies, sagt: Then e-invoices matter. } }
+            folgt:
+              - { naechstes: "Prüfen, ob euer Rechnungsprogramm E-Rechnungen schreibt", beschriftungen: { en: { naechstes: Check whether your invoicing software writes e-invoices } } }
+          - schluessel: privat
+            text: Privatleute
+            sagt: Mit ihren Daten gehe ich sorgsam um.
+            bild: karten
+            beschriftungen: { en: { text: Private customers, sagt: I handle their data with care. } }
+            folgt:
+              - { paket: auskunft }
+          - { schluessel: behoerden, text: Behörden, sagt: Auf das Aktenzeichen achte ich., bild: karten, beschriftungen: { en: { text: Public authorities, sagt: I watch the file reference. } } }
+
+  - schluessel: kontakte
+    teil: alle
+    titel: "Mit wem habt ihr zu tun?"
+    wozu: "Mitglieder, Sponsoren und Behörden bringen ganz verschiedene Papiere mit."
+    wenn: { frage: branche, eine_von: [verein] }
+    beschriftungen:
+      en:
+        titel: "Who do you deal with?"
+        wozu: "Members, sponsors and authorities bring very different papers."
+    fragen:
+      - schluessel: kontakte
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: mitglieder
+            text: Mitglieder
+            sagt: Ihre Daten behandle ich vertraulich.
+            bild: karten
+            beschriftungen: { en: { text: Members, sagt: I treat their data as confidential. } }
+            folgt:
+              - { paket: auskunft }
+          - { schluessel: firmen, text: Firmen und Sponsoren, sagt: Gemerkt., bild: karten, beschriftungen: { en: { text: Companies and sponsors, sagt: Noted. } } }
+          - schluessel: behoerden
+            text: Behörden
+            sagt: Auf das Aktenzeichen achte ich.
+            bild: karten
+            beschriftungen: { en: { text: Public authorities, sagt: I watch the file reference. } }
+            folgt:
+              - { paket: aemter }
+
+  - schluessel: berg
+    teil: alle
+    titel: "Wo ist euer größter Dokumentenberg?"
+    wozu: "Dort fange ich an, denn da hilft es am meisten."
+    beschriftungen:
+      en:
+        titel: "Where is your biggest pile of documents?"
+        wozu: "That is where I start, because it helps most there."
+    fragen:
+      - schluessel: berg_allgemein
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, keine_von: [kreativ, handel, gastronomie, gesundheit, vermietung, verein] }
+        antworten:
+          - schluessel: lieferscheine
+            text: Lieferscheine
+            sagt: Die ordne ich dem Lieferanten zu.
+            bild: stapel
+            beschriftungen: { en: { text: Delivery notes, sagt: I match them to the supplier. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: auftraege
+            text: Aufträge
+            sagt: Je Auftrag alles an einem Ort.
+            bild: stapel
+            beschriftungen: { en: { text: Jobs, sagt: Everything about a job in one place. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_kreativ
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [kreativ] }
+        antworten:
+          - schluessel: angebote
+            text: Angebote
+            sagt: Vom Angebot bis zur Rechnung.
+            bild: stapel
+            beschriftungen: { en: { text: Quotes, sagt: From the quote to the invoice. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: belege
+            text: Belege
+            sagt: Die sammle ich fürs Steuerjahr.
+            bild: stapel
+            beschriftungen: { en: { text: Receipts, sagt: I collect them for the tax year. } }
+            folgt:
+              - { paket: finanzen }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_handel
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [handel] }
+        antworten:
+          - schluessel: lieferscheine
+            text: Lieferscheine
+            sagt: Die ordne ich dem Lieferanten zu.
+            bild: stapel
+            beschriftungen: { en: { text: Delivery notes, sagt: I match them to the supplier. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: bestellungen
+            text: Bestellungen
+            sagt: "Dann sehe ich, was noch fehlt."
+            bild: stapel
+            beschriftungen: { en: { text: Orders, sagt: Then I see what is still missing. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_gastronomie
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [gastronomie] }
+        antworten:
+          - schluessel: lieferscheine
+            text: Lieferscheine
+            sagt: Die ordne ich dem Lieferanten zu.
+            bild: stapel
+            beschriftungen: { en: { text: Delivery notes, sagt: I match them to the supplier. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: kassenbelege
+            text: Belege zur Kasse
+            sagt: Die sammle ich je Monat.
+            bild: stapel
+            beschriftungen: { en: { text: Till receipts, sagt: I collect them by month. } }
+            folgt:
+              - { paket: finanzen }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_gesundheit
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [gesundheit] }
+        antworten:
+          - { schluessel: abrechnung, text: Abrechnung, sagt: Notiert., bild: stapel, beschriftungen: { en: { text: Billing, sagt: Noted. } } }
+          - schluessel: bestellungen
+            text: Bestellungen
+            sagt: "Dann sehe ich, was noch fehlt."
+            bild: stapel
+            beschriftungen: { en: { text: Orders, sagt: Then I see what is still missing. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_vermietung
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [vermietung] }
+        antworten:
+          - schluessel: mietvertraege
+            text: Mietverträge
+            sagt: "Je Wohnung einer, das passt."
+            bild: stapel
+            beschriftungen: { en: { text: Tenancy agreements, sagt: "One per flat, that works." } }
+            folgt:
+              - { paket: vermietung }
+          - schluessel: handwerker
+            text: Handwerkerrechnungen
+            sagt: Die gehören zum Objekt.
+            bild: stapel
+            beschriftungen: { en: { text: Tradespeople’s invoices, sagt: They belong to the property. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: nebenkosten
+            text: Nebenkosten
+            sagt: Dann denke ich an die Abrechnung.
+            bild: stapel
+            beschriftungen: { en: { text: Service charges, sagt: Then I’ll think of the statement. } }
+            folgt:
+              - { paket: vermietung }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: personal
+            text: Personal
+            sagt: "Das sieht nur, wer es sehen darf."
+            bild: stapel
+            beschriftungen: { en: { text: Staff, sagt: Only those allowed will see it. } }
+            folgt:
+              - { naechstes: "Festlegen, wer Unterlagen über Beschäftigte sehen darf", beschriftungen: { en: { naechstes: Decide who may see documents about staff } } }
+      - schluessel: berg_verein
+        art: auswahl
+        text: "Was stapelt sich?"
+        beschriftungen: { en: { text: "What piles up?" } }
+        mehrere: true
+        wenn: { frage: branche, eine_von: [verein] }
+        antworten:
+          - { schluessel: protokolle, text: Protokolle, sagt: Dann findet ihr jeden Beschluss wieder., bild: stapel, beschriftungen: { en: { text: Minutes, sagt: Then you’ll find every decision again. } } }
+          - { schluessel: antraege, text: Mitgliedsanträge, sagt: Die behandle ich vertraulich., bild: stapel, beschriftungen: { en: { text: Membership applications, sagt: I treat them as confidential. } } }
+          - schluessel: vertraege
+            text: Verträge
+            sagt: An die Kündigungsfristen denke ich.
+            bild: stapel
+            beschriftungen: { en: { text: Contracts, sagt: I’ll think of the notice periods. } }
+            folgt:
+              - { paket: vertraege }
+          - schluessel: rechnungen
+            text: Rechnungen
+            sagt: Offene zeige ich zuerst.
+            bild: stapel
+            beschriftungen: { en: { text: Invoices, sagt: I show unpaid ones first. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+          - schluessel: zuschuesse
+            text: Zuschüsse
+            sagt: Da zählen die Fristen.
+            bild: stapel
+            beschriftungen: { en: { text: Grants, sagt: Deadlines matter there. } }
+            folgt:
+              - { paket: aemter }
+      - schluessel: weg
+        art: auswahl
+        text: "Wie kommen Papiere heute zu euch?"
+        beschriftungen: { en: { text: "How do papers reach you today?" } }
+        mehrere: true
+        antworten:
+          - schluessel: post
+            text: Per Post
+            sagt: Dann hilft ein Scanner.
+            beschriftungen: { en: { text: By post, sagt: Then a scanner helps. } }
+            folgt:
+              - { naechstes: Scanner einrichten, beschriftungen: { en: { naechstes: Set up the scanner } } }
+          - schluessel: mail
+            text: Per E-Mail
+            sagt: Dann verbinden wir ein Postfach.
+            beschriftungen: { en: { text: By e-mail, sagt: Then we connect a mailbox. } }
+            folgt:
+              - { naechstes: Postfach verbinden, beschriftungen: { en: { naechstes: Connect the mailbox } } }
+          - schluessel: systeme
+            text: Aus anderen Systemen
+            sagt: Das sehen wir uns zusammen an.
+            beschriftungen: { en: { text: From other systems, sagt: We’ll look at that together. } }
+            folgt:
+              - { naechstes: "Ansehen, was sich anbinden lässt", beschriftungen: { en: { naechstes: See what can be connected } } }
+
+  - schluessel: buch
+    teil: alle
+    titel: "Wer macht die Buchhaltung?"
+    wozu: "Dann weiß ich, für wen ich Belege zusammenstelle."
+    beschriftungen:
+      en:
+        titel: "Who does the bookkeeping?"
+        wozu: Then I know who I put receipts together for.
+    fragen:
+      - schluessel: buch
+        art: auswahl
+        antworten:
+          - schluessel: selbst
+            text: Wir selbst
+            sagt: Dann bleiben die Belege im Haus.
+            bild: rechner
+            beschriftungen: { en: { text: We do it ourselves, sagt: Then the receipts stay in-house. } }
+            folgt:
+              - { paket: kontierung }
+          - schluessel: steuerbuero
+            text: Ein Steuerbüro
+            sagt: Dann stelle ich alles zusammen.
+            bild: rechner
+            beschriftungen: { en: { text: A tax adviser, sagt: Then I put everything together. } }
+            folgt:
+              - { paket: finanzen }
+          - schluessel: beides
+            text: Beides
+            sagt: Dann teile ich es auf.
+            bild: rechner
+            beschriftungen: { en: { text: Both, sagt: Then I split it up. } }
+            folgt:
+              - { paket: finanzen }
+              - { paket: kontierung }
+      - schluessel: belege
+        art: auswahl
+        text: "Wie möchte das Steuerbüro die Belege haben?"
+        beschriftungen: { en: { text: "How does the tax adviser want the receipts?" } }
+        wenn: { frage: buch, eine_von: [steuerbuero, beides] }
+        antworten:
+          - schluessel: mail
+            text: Per E-Mail
+            sagt: Notiert.
+            beschriftungen: { en: { text: By e-mail, sagt: Noted. } }
+            folgt:
+              - { notiz: Das Steuerbüro bekommt die Belege per E-Mail, beschriftungen: { en: { notiz: The tax adviser gets the receipts by e-mail } } }
+          - schluessel: download
+            text: Als Download zum Steuerjahr
+            sagt: Das geht gut.
+            beschriftungen: { en: { text: As a download for the tax year, sagt: That works well. } }
+            folgt:
+              - { notiz: Das Steuerbüro bekommt die Belege als Download, beschriftungen: { en: { notiz: The tax adviser gets the receipts as a download } } }
+          - schluessel: zugang
+            text: Mit eigenem Zugang
+            sagt: Der sieht nur die Belege.
+            beschriftungen: { en: { text: With their own access, sagt: It only sees the receipts. } }
+            folgt:
+              - { naechstes: Zugang für das Steuerbüro einrichten, beschriftungen: { en: { naechstes: Set up access for the tax adviser } } }
+
+  - schluessel: nerv
+    teil: alle
+    titel: "Was kostet euch heute am meisten Nerven?"
+    wozu: Dabei biete ich zuerst meine Hilfe an.
+    beschriftungen:
+      en:
+        titel: "What gets on your nerves most today?"
+        wozu: That is where I offer my help first.
+    fragen:
+      - schluessel: nerv
+        art: auswahl
+        antworten:
+          - schluessel: rechnungen
+            text: Rechnungen suchen oder zu spät bezahlen
+            sagt: Da kann ich helfen.
+            bild: lupe
+            beschriftungen: { en: { text: Searching for invoices or paying late, sagt: I can help with that. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { naechstes: Zuerst die offenen Rechnungen zusammentragen, beschriftungen: { en: { naechstes: First gather the unpaid invoices } } }
+          - schluessel: abschluss
+            text: Der Monatsabschluss fürs Steuerbüro
+            sagt: Da kann ich helfen.
+            bild: rechner
+            beschriftungen: { en: { text: The monthly closing for the tax adviser, sagt: I can help with that. } }
+            folgt:
+              - { paket: finanzen }
+              - { naechstes: Zuerst das laufende Steuerjahr füllen, beschriftungen: { en: { naechstes: First fill the current tax year } } }
+          - schluessel: auftrag
+            text: Unterlagen zu einem Auftrag liegen überall
+            sagt: Da kann ich helfen.
+            bild: stapel
+            beschriftungen: { en: { text: Papers about one job are everywhere, sagt: I can help with that. } }
+            folgt:
+              - { paket: rechnung_bestellung }
+              - { naechstes: Zuerst einen laufenden Auftrag zusammenlegen, beschriftungen: { en: { naechstes: First put one current job together } } }
+          - schluessel: termine
+            text: Verpasste Prüfungen und Kündigungen
+            sagt: An Termine denke ich gern.
+            bild: uhr
+            beschriftungen: { en: { text: Missed inspections and notice periods, sagt: I like to think of dates. } }
+            folgt:
+              - { paket: vertraege }
+              - { naechstes: "Zuerst die Verträge ablegen, dann kennt ihr die Fristen", beschriftungen: { en: { naechstes: "File the contracts first, then you know the deadlines" } } }
+          - schluessel: kopf
+            text: Alles steckt im Kopf einer Person
+            sagt: Das verteilen wir.
+            bild: tasse
+            beschriftungen: { en: { text: Everything is in one person’s head, sagt: We’ll spread that. } }
+            folgt:
+              - { naechstes: "Aufschreiben, was im Notfall jemand wissen muss", beschriftungen: { en: { naechstes: Write down what someone must know in an emergency } } }
+          - schluessel: pruefung
+            text: Sorge vor der Betriebsprüfung
+            sagt: Das bereiten wir ruhig vor.
+            bild: lupe
+            beschriftungen: { en: { text: Worry about a tax audit, sagt: We’ll prepare that calmly. } }
+            folgt:
+              - { paket: compliance }
+              - { naechstes: Verfahrensdokumentation ansehen, beschriftungen: { en: { naechstes: Look at the procedural documentation } } }
+
+# Themen zum Vertiefen (Ablago #2522): nach den kurzen Fragen, jedes für sich und jederzeit. Mappen mit derselben
+# „kennung“ gehören zusammen: Die Prüfung entsteht mit der Antwort, der Termin kommt auf der nächsten Seite dazu.
+themen:
+  - schluessel: t_firma
+    teil: alle
+    titel: Euer Betrieb
+    kurz: Name, Anschrift, Steuernummern
+    beschriftungen:
+      en: {titel: Your business, kurz: 'Name, address, tax numbers'}
+    seiten:
+      - schluessel: firma
+        teil: alle
+        titel: Was soll ich über euren Betrieb selbst wissen?
+        wozu: Das meiste steht im Impressum eurer Webseite. Der Name genügt für den Anfang.
+        beschriftungen:
+          en: {titel: 'What should I know about your business itself?', wozu: Most of it is in the legal notice on your website. The name is enough to start with.}
+        mappe:
+          typ: basis:organisation
+          kennung: firma
+          gleich: [name]
+          reiter: Organisation
+          leer: Euer Betrieb
+          name: '{firma_name}'
+          werte: {name: '{firma_name}', eigene_organisation: true, strasse: '{firma_strasse}', hausnummer: '{firma_nr}', ort: '{firma_ort}', ustid: '{firma_ustid}', steuernummer: '{firma_steuer}'}
+          beschriftungen:
+            en: {reiter: Organisation, leer: Your business}
+        fragen:
+          - schluessel: firma_name
+            art: eingabe
+            text: Name
+            beispiel: z. B. Tischlerei Ahornfeld GmbH
+            leer: 'Name: so erkenne ich eure Post'
+            voll: Post an {wert} gehört euch
+            beschriftungen:
+              en: {text: Name, beispiel: e.g. Ahornfeld Joinery Ltd, leer: 'Name: tells me which mail is yours', voll: 'Mail to {wert} is yours'}
+          - schluessel: firma_strasse
+            art: eingabe
+            text: Straße
+            beispiel: z. B. Musterweg
+            beschriftungen:
+              en: {text: Street, beispiel: e.g. Musterweg}
+          - schluessel: firma_nr
+            art: eingabe
+            text: Hausnummer
+            beschriftungen:
+              en: {text: House number}
+          - schluessel: firma_ort
+            art: eingabe
+            text: Ort
+            beispiel: z. B. Ahornfeld
+            leer: 'Anschrift: daran erkenne ich Post an euch'
+            voll: 'Sitz: {wert}'
+            beschriftungen:
+              en: {text: Town, beispiel: e.g. Ahornfeld, leer: 'Address: tells me which mail is addressed to you', voll: 'Located in {wert}'}
+          - schluessel: firma_ustid
+            art: eingabe
+            text: Umsatzsteuer-ID
+            beispiel: z. B. DE000000000
+            leer: 'Umsatzsteuer-ID: so trenne ich eigene Rechnungen von fremden'
+            voll: Rechnungen mit {wert} sind eure eigenen
+            beschriftungen:
+              en: {text: VAT ID, beispiel: e.g. DE000000000, leer: 'VAT ID: tells your own invoices from others', voll: 'Invoices with {wert} are your own'}
+          - schluessel: firma_steuer
+            art: eingabe
+            text: Steuernummer
+            beispiel: z. B. 21/815/08150
+            leer: 'Steuernummer: daran erkenne ich Post vom Finanzamt'
+            voll: Post vom Finanzamt zu {wert} kommt hierher
+            beschriftungen:
+              en: {text: Tax number, beispiel: e.g. 21/815/08150, leer: 'Tax number: tells me which mail is from the tax office', voll: 'Tax office mail about {wert} comes here'}
+  - schluessel: t_team
+    teil: alle
+    titel: Team und Rechte
+    kurz: Anmeldung, Personalunterlagen, Vertretung
+    beschriftungen:
+      en: {titel: Team and permissions, kurz: 'Sign-in, staff documents, cover'}
+    wenn: {frage: anzahl, ab: 2}
+    seiten:
+      - schluessel: anmeldung
+        teil: alle
+        titel: Habt ihr schon eine zentrale Anmeldung?
+        wozu: Dann bauen wir die Benutzer darauf auf. Technische Angaben frage ich hier noch nicht ab.
+        beschriftungen:
+          en: {titel: 'Do you already have a central sign-in?', wozu: Then we build the user accounts on it. I won’t ask for technical details here.}
+        fragen:
+          - schluessel: sso
+            art: auswahl
+            antworten:
+              - schluessel: microsoft
+                text: Microsoft 365
+                sagt: Das richten wir mit eurer IT ein.
+                beschriftungen:
+                  en: {text: Microsoft 365, sagt: We set that up with your IT.}
+                folgt:
+                  - naechstes: Anmeldung über Microsoft 365 mit der IT einrichten
+                    beschriftungen:
+                      en: {naechstes: Set up sign-in with Microsoft 365 together with IT}
+              - schluessel: google
+                text: Google
+                sagt: Das richten wir mit eurer IT ein.
+                beschriftungen:
+                  en: {text: Google, sagt: We set that up with your IT.}
+                folgt:
+                  - naechstes: Anmeldung über Google mit der IT einrichten
+                    beschriftungen:
+                      en: {naechstes: Set up sign-in with Google together with IT}
+              - schluessel: anders
+                text: Etwas anderes
+                sagt: Das klären wir mit eurer IT.
+                beschriftungen:
+                  en: {text: Something else, sagt: We’ll sort that out with your IT.}
+                folgt:
+                  - naechstes: Anmeldung über euren Anbieter mit der IT einrichten
+                    beschriftungen:
+                      en: {naechstes: Set up sign-in with your provider together with IT}
+              - schluessel: nein
+                text: Nein
+                sagt: Dann bekommt jeder ein eigenes Konto.
+                beschriftungen:
+                  en: {text: 'No', sagt: Then everyone gets their own account.}
+            kurz: Anmeldung
+            beschriftungen:
+              en: {kurz: Sign-in}
+          - schluessel: personal
+            art: auswahl
+            antworten:
+              - schluessel: leitung
+                text: Nur die Leitung
+                sagt: Das stellt ihr als Erstes ein.
+                beschriftungen:
+                  en: {text: Management only, sagt: You set that up first.}
+                folgt:
+                  - naechstes: Personalunterlagen nur für die Leitung freigeben
+                    beschriftungen:
+                      en: {naechstes: Share staff documents with management only}
+              - schluessel: buero
+                text: Leitung und Büro
+                sagt: Das stellt ihr als Erstes ein.
+                beschriftungen:
+                  en: {text: Management and office, sagt: You set that up first.}
+                folgt:
+                  - naechstes: Personalunterlagen für Leitung und Büro freigeben
+                    beschriftungen:
+                      en: {naechstes: Share staff documents with management and office}
+              - schluessel: spaeter
+                text: Klären wir später
+                sagt: Bis dahin sieht sie nur, wer verwaltet.
+                beschriftungen:
+                  en: {text: We’ll decide later, sagt: Until then only administrators see them.}
+                folgt:
+                  - naechstes: Festlegen, wer Unterlagen über Beschäftigte sehen darf
+                    beschriftungen:
+                      en: {naechstes: Decide who may see documents about staff}
+            kurz: Personalunterlagen
+            text: Wer darf Unterlagen über Beschäftigte sehen?
+            beschriftungen:
+              en: {kurz: Staff documents, text: 'Who may see documents about staff?'}
+      - schluessel: vertretung
+        teil: alle
+        titel: Wer macht weiter, wenn jemand ausfällt?
+        wozu: Dann liegt Post nie bei jemandem, der nicht da ist.
+        beschriftungen:
+          en: {titel: 'Who carries on when someone is away?', wozu: Then mail never waits with someone who isn’t there.}
+        fragen:
+          - schluessel: vertretung
+            art: auswahl
+            antworten:
+              - schluessel: geregelt
+                text: Das ist geregelt
+                sagt: Sehr gut.
+                beschriftungen:
+                  en: {text: That is settled, sagt: Very good.}
+              - schluessel: offen
+                text: Das müssen wir noch klären
+                sagt: Ich setze es auf die Liste.
+                beschriftungen:
+                  en: {text: We still need to sort that out, sagt: I’ll put it on the list.}
+                folgt:
+                  - naechstes: Vertretung festlegen
+                    beschriftungen:
+                      en: {naechstes: Decide who covers for whom}
+            kurz: Vertretung
+            beschriftungen:
+              en: {kurz: Cover}
+  - schluessel: t_einkauf
+    teil: alle
+    titel: Einkauf
+    kurz: Lieferanten und Kundennummern
+    beschriftungen:
+      en: {titel: Purchasing, kurz: Suppliers and customer numbers}
+    wenn:
+      frage: branche
+      keine_von: [kreativ, vermietung, verein]
+    seiten:
+      - schluessel: lieferant
+        teil: alle
+        titel: Wer liefert euch am meisten?
+        wozu: Dann lege ich den Kontakt an und erkenne Lieferscheine und Rechnungen von dort sofort.
+        beschriftungen:
+          en: {titel: 'Who supplies you most?', wozu: Then I create the contact and recognise delivery notes and invoices from there at once.}
+        mehr:
+          text: Es gibt noch einen wichtigen Lieferanten
+          titel: Und der {nr}. Lieferant?
+          beschriftungen:
+            en: {text: There is another important supplier, titel: 'And supplier no. {nr}?'}
+        mappe:
+          typ: basis:organisation
+          kennung: lieferant
+          gleich: [name]
+          reiter: Organisation
+          leer: Euer Lieferant
+          name: '{lieferant_name}'
+          werte: {name: '{lieferant_name}', art: Lieferant, ort: '{lieferant_ort}', kundennummer: '{lieferant_nr}'}
+          beschriftungen:
+            en: {reiter: Organisation, leer: Your supplier}
+        fragen:
+          - schluessel: lieferant_name
+            art: eingabe
+            text: Name
+            beispiel: z. B. Holzhandel Ahorn
+            leer: 'Name: mehr brauche ich nicht zum Anlegen'
+            voll: 'Name: {wert}'
+            beschriftungen:
+              en: {text: Name, beispiel: e.g. Ahorn Timber, leer: 'Name: that is all I need to create it', voll: 'Name: {wert}'}
+          - schluessel: lieferant_ort
+            art: eingabe
+            text: Ort
+            beispiel: z. B. Ahornfeld
+            voll: Aus {wert}
+            beschriftungen:
+              en: {text: Town, beispiel: e.g. Ahornfeld, voll: 'From {wert}'}
+          - schluessel: lieferant_nr
+            art: eingabe
+            text: Eure Kundennummer, wenn ihr sie wisst
+            beispiel: z. B. 40217
+            hinweis: Sie steht auf jeder Rechnung und hilft mir am meisten beim Zuordnen.
+            leer: 'Kundennummer: daran erkenne ich jede Rechnung'
+            voll: Post mit Kundennummer {wert} kommt hierher
+            beschriftungen:
+              en: {text: 'Your customer number, if you know it', beispiel: e.g. 40217, hinweis: It is on every invoice and helps me most with filing., leer: 'Customer number: tells me which invoices are theirs', voll: 'Mail with customer number {wert} comes here'}
+  - schluessel: t_auftrag
+    teil: alle
+    titel: Kunden und Aufträge
+    kurz: Projekte und was gerade läuft
+    beschriftungen:
+      en: {titel: Customers and jobs, kurz: Projects and what is under way}
+    wenn:
+      frage: branche
+      eine_von: [handwerk, kreativ, anders]
+    kennt: kunden
+    seiten:
+      - schluessel: projekte
+        teil: alle
+        titel: Arbeitet ihr in Projekten?
+        wozu: Dann lege ich je Auftrag ein Projekt an, mit Angebot, Lieferschein, Rechnung und Abnahme.
+        beschriftungen:
+          en: {titel: 'Do you work in projects?', wozu: 'Then there is one project per job, with quote, delivery note, invoice and acceptance.'}
+        fragen:
+          - schluessel: projekte
+            art: auswahl
+            antworten:
+              - schluessel: jeder
+                text: Ja, jeder Auftrag ist eins
+                sagt: So machen wir das.
+                beschriftungen:
+                  en: {text: 'Yes, every job is one', sagt: That’s how we do it.}
+                folgt:
+                  - {paket: rechnung_bestellung}
+              - schluessel: grosse
+                text: Nur die großen
+                sagt: Die kleinen sammle ich.
+                beschriftungen:
+                  en: {text: Only the big ones, sagt: I collect the small ones.}
+                folgt:
+                  - {paket: rechnung_bestellung}
+              - schluessel: nein
+                text: Nein
+                sagt: Alles klar.
+                beschriftungen:
+                  en: {text: 'No', sagt: All right.}
+            kurz: Projekte
+            beschriftungen:
+              en: {kurz: Projects}
+          - schluessel: auftraege
+            art: liste
+            kurz: Gerade
+            text: Welche Aufträge laufen gerade?
+            beispiel: z. B. Küche Ahornweg
+            plus: Noch ein Auftrag
+            beschriftungen:
+              en: {kurz: Right now, text: 'Which jobs are under way?', beispiel: e.g. Ahornweg kitchen, plus: One more job}
+            wenn:
+              frage: projekte
+              keine_von: [nein]
+            folgt:
+              - mappe:
+                  typ: rechnung_bestellung:projekt
+                  gleich: [bezeichnung]
+                  name: '{wert}'
+                  werte: {bezeichnung: '{wert}', status: läuft}
+  - schluessel: t_pruefung
+    teil: alle
+    titel: Prüfungen und Fahrzeuge
+    kurz: Termine, Protokolle, Fahrzeuge
+    beschriftungen:
+      en: {titel: Inspections and vehicles, kurz: 'Dates, reports, vehicles'}
+    minuten: 2
+    seiten:
+      - schluessel: geprueft
+        teil: alle
+        titel: Was muss regelmäßig geprüft werden?
+        wozu: Dann denke ich an den Termin und frage nach dem Protokoll.
+        beschriftungen:
+          en: {titel: 'What has to be inspected regularly?', wozu: Then I think of the date and ask for the report.}
+        fragen:
+          - schluessel: geprueft
+            art: auswahl
+            mehrere: true
+            antworten:
+              - schluessel: maschinen
+                text: Maschinen
+                beschriftungen:
+                  en: {text: Machines}
+                wenn:
+                  frage: branche
+                  eine_von: [handwerk, anders]
+              - schluessel: kasse
+                text: Kasse
+                beschriftungen:
+                  en: {text: Till}
+                wenn:
+                  frage: branche
+                  eine_von: [handel, gastronomie]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_kasse
+                      name: Prüfung Kasse
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Kasse
+                            werte: {gegenstand: Kasse}
+                        notiz: Prüfung Kasse
+                  - fehlt: Letztes Prüfprotokoll Kasse
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: till'}
+              - schluessel: kuehlung
+                text: Kühlgeräte
+                beschriftungen:
+                  en: {text: Refrigeration}
+                wenn:
+                  frage: branche
+                  eine_von: [gastronomie]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_kuehlung
+                      name: Prüfung Kühlgeräte
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Kühlgeräte
+                            werte: {gegenstand: Kühlgeräte}
+                        notiz: Prüfung Kühlgeräte
+                  - fehlt: Letztes Prüfprotokoll Kühlgeräte
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: refrigeration'}
+              - schluessel: kaffee
+                text: Kaffeemaschine
+                beschriftungen:
+                  en: {text: Coffee machine}
+                wenn:
+                  frage: branche
+                  eine_von: [gastronomie]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_kaffee
+                      name: Prüfung Kaffeemaschine
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Kaffeemaschine
+                            werte: {gegenstand: Kaffeemaschine}
+                        notiz: Prüfung Kaffeemaschine
+                  - fehlt: Letztes Prüfprotokoll Kaffeemaschine
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: coffee machine'}
+              - schluessel: medizin
+                text: Medizingeräte
+                beschriftungen:
+                  en: {text: Medical devices}
+                wenn:
+                  frage: branche
+                  eine_von: [gesundheit]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_medizin
+                      name: Prüfung Medizingeräte
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Medizingeräte
+                            werte: {gegenstand: Medizingeräte}
+                        notiz: Prüfung Medizingeräte
+                  - fehlt: Letztes Prüfprotokoll Medizingeräte
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: medical devices'}
+              - schluessel: melder
+                text: Rauchmelder
+                beschriftungen:
+                  en: {text: Smoke alarms}
+                wenn:
+                  frage: branche
+                  eine_von: [vermietung]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_melder
+                      name: Prüfung Rauchmelder
+                      werte: {gegenstand: Rauchmelder, notiz: Prüfung Rauchmelder}
+                  - fehlt: Letztes Prüfprotokoll Rauchmelder
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: smoke alarms'}
+              - schluessel: aufzug
+                text: Aufzug
+                beschriftungen:
+                  en: {text: Lift}
+                wenn:
+                  frage: branche
+                  eine_von: [vermietung]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_aufzug
+                      name: Prüfung Aufzug
+                      werte: {gegenstand: Aufzug, notiz: Prüfung Aufzug}
+                  - fehlt: Letztes Prüfprotokoll Aufzug
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: lift'}
+              - schluessel: heizung
+                text: Heizung
+                beschriftungen:
+                  en: {text: Heating}
+                wenn:
+                  frage: branche
+                  eine_von: [vermietung]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_heizung
+                      name: Prüfung Heizung
+                      werte: {gegenstand: Heizung, notiz: Prüfung Heizung}
+                  - fehlt: Letztes Prüfprotokoll Heizung
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: heating'}
+              - schluessel: sport
+                text: Sportgeräte
+                beschriftungen:
+                  en: {text: Sports equipment}
+                wenn:
+                  frage: branche
+                  eine_von: [verein]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_sport
+                      name: Prüfung Sportgeräte
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Sportgeräte
+                            werte: {gegenstand: Sportgeräte}
+                        notiz: Prüfung Sportgeräte
+                  - fehlt: Letztes Prüfprotokoll Sportgeräte
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: sports equipment'}
+              - schluessel: elektro
+                text: Elektrogeräte
+                beschriftungen:
+                  en: {text: Electrical equipment}
+                wenn:
+                  frage: branche
+                  keine_von: [vermietung]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_elektro
+                      name: Prüfung Elektrogeräte
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Elektrogeräte
+                            werte: {gegenstand: Elektrogeräte}
+                        notiz: Prüfung Elektrogeräte
+                  - fehlt: Letztes Prüfprotokoll Elektrogeräte
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: electrical equipment'}
+              - schluessel: leitern
+                text: Leitern
+                beschriftungen:
+                  en: {text: Ladders}
+                wenn:
+                  frage: branche
+                  eine_von: [handwerk, handel, anders]
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_leitern
+                      name: Prüfung Leitern
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Leitern
+                            werte: {gegenstand: Leitern}
+                        notiz: Prüfung Leitern
+                  - fehlt: Letztes Prüfprotokoll Leitern
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: ladders'}
+              - schluessel: loescher
+                text: Feuerlöscher
+                beschriftungen:
+                  en: {text: Fire extinguishers}
+                folgt:
+                  - mappe:
+                      typ: haus:wartung
+                      kennung: p_loescher
+                      name: Prüfung Feuerlöscher
+                      werte:
+                        gegenstand: Sonstiges
+                        geraet:
+                          mappe:
+                            typ: haushalt:anschaffung
+                            gleich: [gegenstand]
+                            name: Feuerlöscher
+                            werte: {gegenstand: Feuerlöscher}
+                        notiz: Prüfung Feuerlöscher
+                  - fehlt: Letztes Prüfprotokoll Feuerlöscher
+                    beschriftungen:
+                      en: {fehlt: 'Latest inspection report: fire extinguishers'}
+              - schluessel: transporter
+                text: Transporter
+                beschriftungen:
+                  en: {text: Van}
+                wenn:
+                  frage: branche
+                  eine_von: [handwerk]
+              - schluessel: lieferwagen
+                text: Lieferwagen
+                beschriftungen:
+                  en: {text: Delivery van}
+                wenn:
+                  frage: branche
+                  eine_von: [handel, gastronomie]
+              - schluessel: firmenwagen
+                text: Firmenwagen
+                beschriftungen:
+                  en: {text: Company car}
+                wenn:
+                  frage: branche
+                  keine_von: [handwerk, handel, gastronomie, verein]
+              - schluessel: vereinsbus
+                text: Vereinsbus
+                beschriftungen:
+                  en: {text: Club bus}
+                wenn:
+                  frage: branche
+                  eine_von: [verein]
+          - schluessel: maschinen
+            art: liste
+            kurz: Maschinen
+            text: Welche Maschinen?
+            beispiel: z. B. Formatkreissäge
+            plus: Noch eine Maschine
+            beschriftungen:
+              en: {kurz: Machines, text: 'Which machines?', beispiel: e.g. panel saw, plus: One more machine}
+            wenn:
+              frage: geprueft
+              eine_von: [maschinen]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  name: Prüfung {wert}
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: '{wert}'
+                        werte: {gegenstand: '{wert}'}
+                    notiz: Prüfung {wert}
+              - fehlt: Letztes Prüfprotokoll {wert}
+                beschriftungen:
+                  en: {fehlt: 'Latest inspection report: {wert}'}
+      - schluessel: pruefung_wann
+        teil: alle
+        titel: Wann ist die nächste Prüfung?
+        wozu: Der Monat genügt. Was ihr nicht wisst, lese ich später aus dem Protokoll.
+        beschriftungen:
+          en: {titel: 'When is the next inspection?', wozu: 'The month is enough. What you don’t know, I read from the report later.'}
+        wenn:
+          frage: geprueft
+          eine_von: [kasse, kuehlung, kaffee, medizin, melder, aufzug, heizung, sport, elektro, leitern, loescher]
+        fragen:
+          - schluessel: wann_kasse
+            art: datum
+            genau: monat
+            text: Kasse
+            beschriftungen:
+              en: {text: Till}
+            wenn:
+              frage: geprueft
+              eine_von: [kasse]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_kasse
+                  name: Prüfung Kasse
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Kasse
+                        werte: {gegenstand: Kasse}
+                    naechste_faellig: '{wann_kasse}'
+                    notiz: Prüfung Kasse
+          - schluessel: wann_kuehlung
+            art: datum
+            genau: monat
+            text: Kühlgeräte
+            beschriftungen:
+              en: {text: Refrigeration}
+            wenn:
+              frage: geprueft
+              eine_von: [kuehlung]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_kuehlung
+                  name: Prüfung Kühlgeräte
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Kühlgeräte
+                        werte: {gegenstand: Kühlgeräte}
+                    naechste_faellig: '{wann_kuehlung}'
+                    notiz: Prüfung Kühlgeräte
+          - schluessel: wann_kaffee
+            art: datum
+            genau: monat
+            text: Kaffeemaschine
+            beschriftungen:
+              en: {text: Coffee machine}
+            wenn:
+              frage: geprueft
+              eine_von: [kaffee]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_kaffee
+                  name: Prüfung Kaffeemaschine
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Kaffeemaschine
+                        werte: {gegenstand: Kaffeemaschine}
+                    naechste_faellig: '{wann_kaffee}'
+                    notiz: Prüfung Kaffeemaschine
+          - schluessel: wann_medizin
+            art: datum
+            genau: monat
+            text: Medizingeräte
+            beschriftungen:
+              en: {text: Medical devices}
+            wenn:
+              frage: geprueft
+              eine_von: [medizin]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_medizin
+                  name: Prüfung Medizingeräte
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Medizingeräte
+                        werte: {gegenstand: Medizingeräte}
+                    naechste_faellig: '{wann_medizin}'
+                    notiz: Prüfung Medizingeräte
+          - schluessel: wann_melder
+            art: datum
+            genau: monat
+            text: Rauchmelder
+            beschriftungen:
+              en: {text: Smoke alarms}
+            wenn:
+              frage: geprueft
+              eine_von: [melder]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_melder
+                  name: Prüfung Rauchmelder
+                  werte: {gegenstand: Rauchmelder, naechste_faellig: '{wann_melder}', notiz: Prüfung Rauchmelder}
+          - schluessel: wann_aufzug
+            art: datum
+            genau: monat
+            text: Aufzug
+            beschriftungen:
+              en: {text: Lift}
+            wenn:
+              frage: geprueft
+              eine_von: [aufzug]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_aufzug
+                  name: Prüfung Aufzug
+                  werte: {gegenstand: Aufzug, naechste_faellig: '{wann_aufzug}', notiz: Prüfung Aufzug}
+          - schluessel: wann_heizung
+            art: datum
+            genau: monat
+            text: Heizung
+            beschriftungen:
+              en: {text: Heating}
+            wenn:
+              frage: geprueft
+              eine_von: [heizung]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_heizung
+                  name: Prüfung Heizung
+                  werte: {gegenstand: Heizung, naechste_faellig: '{wann_heizung}', notiz: Prüfung Heizung}
+          - schluessel: wann_sport
+            art: datum
+            genau: monat
+            text: Sportgeräte
+            beschriftungen:
+              en: {text: Sports equipment}
+            wenn:
+              frage: geprueft
+              eine_von: [sport]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_sport
+                  name: Prüfung Sportgeräte
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Sportgeräte
+                        werte: {gegenstand: Sportgeräte}
+                    naechste_faellig: '{wann_sport}'
+                    notiz: Prüfung Sportgeräte
+          - schluessel: wann_elektro
+            art: datum
+            genau: monat
+            text: Elektrogeräte
+            beschriftungen:
+              en: {text: Electrical equipment}
+            wenn:
+              frage: geprueft
+              eine_von: [elektro]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_elektro
+                  name: Prüfung Elektrogeräte
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Elektrogeräte
+                        werte: {gegenstand: Elektrogeräte}
+                    naechste_faellig: '{wann_elektro}'
+                    notiz: Prüfung Elektrogeräte
+          - schluessel: wann_leitern
+            art: datum
+            genau: monat
+            text: Leitern
+            beschriftungen:
+              en: {text: Ladders}
+            wenn:
+              frage: geprueft
+              eine_von: [leitern]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_leitern
+                  name: Prüfung Leitern
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Leitern
+                        werte: {gegenstand: Leitern}
+                    naechste_faellig: '{wann_leitern}'
+                    notiz: Prüfung Leitern
+          - schluessel: wann_loescher
+            art: datum
+            genau: monat
+            text: Feuerlöscher
+            beschriftungen:
+              en: {text: Fire extinguishers}
+            wenn:
+              frage: geprueft
+              eine_von: [loescher]
+            folgt:
+              - mappe:
+                  typ: haus:wartung
+                  kennung: p_loescher
+                  name: Prüfung Feuerlöscher
+                  werte:
+                    gegenstand: Sonstiges
+                    geraet:
+                      mappe:
+                        typ: haushalt:anschaffung
+                        gleich: [gegenstand]
+                        name: Feuerlöscher
+                        werte: {gegenstand: Feuerlöscher}
+                    naechste_faellig: '{wann_loescher}'
+                    notiz: Prüfung Feuerlöscher
+      - schluessel: bus
+        teil: alle
+        titel: Erzählt ihr mir etwas über euer Fahrzeug?
+        wozu: Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen.
+        beschriftungen:
+          en: {titel: 'Will you tell me about your vehicle?', wozu: A name is enough for me to create the folder. Everything else helps me file things.}
+        wenn:
+          frage: geprueft
+          eine_von: [transporter, lieferwagen, firmenwagen, vereinsbus]
+        mehr:
+          text: Es gibt noch ein weiteres Fahrzeug
+          titel: Und das {nr}. Fahrzeug?
+          beschriftungen:
+            en: {text: There is another vehicle, titel: 'And vehicle no. {nr}?'}
+        mappe:
+          typ: fahrzeuge:fahrzeug
+          kennung: bus
+          reiter: Fahrzeug
+          leer: Firmenfahrzeug
+          name: '{bus_name}'
+          werte: {bezeichnung: '{bus_name}', art: Pkw, kennzeichen: '{bus_kennzeichen}', hu_faellig: '{bus_hu}'}
+          beschriftungen:
+            en: {reiter: Vehicle, leer: Company vehicle}
+        fragen:
+          - schluessel: bus_name
+            art: eingabe
+            text: Wie nennt ihr es?
+            beispiel: z. B. Montagebus
+            leer: 'Name: mehr brauche ich nicht zum Anlegen'
+            voll: 'Name: {wert}'
+            beschriftungen:
+              en: {text: 'What do you call it?', beispiel: e.g. site van, leer: 'Name: that is all I need to create it', voll: 'Name: {wert}'}
+          - schluessel: bus_art
+            art: auswahl
+            dicht: true
+            still: true
+            antworten:
+              - schluessel: pkw
+                text: Pkw
+                beschriftungen:
+                  en: {text: Car}
+                folgt:
+                  - mappe:
+                      typ: fahrzeuge:fahrzeug
+                      kennung: bus
+                      name: '{bus_name}'
+                      werte: {bezeichnung: '{bus_name}', art: Pkw}
+              - schluessel: lkw
+                text: Lkw
+                beschriftungen:
+                  en: {text: Lorry}
+                folgt:
+                  - mappe:
+                      typ: fahrzeuge:fahrzeug
+                      kennung: bus
+                      name: '{bus_name}'
+                      werte: {bezeichnung: '{bus_name}', art: Lkw}
+              - schluessel: anhaenger
+                text: Anhänger
+                beschriftungen:
+                  en: {text: Trailer}
+                folgt:
+                  - mappe:
+                      typ: fahrzeuge:fahrzeug
+                      kennung: bus
+                      name: '{bus_name}'
+                      werte: {bezeichnung: '{bus_name}', art: Anhänger}
+            text: Was steht im Fahrzeugschein?
+            beschriftungen:
+              en: {text: 'What does the registration document say?'}
+          - schluessel: bus_kennzeichen
+            art: eingabe
+            text: Kennzeichen
+            beispiel: z. B. MU-TB 77
+            leer: 'Kennzeichen: daran erkenne ich Steuer, Werkstatt und Bußgeld'
+            voll: Post mit {wert} kommt hierher
+            beschriftungen:
+              en: {text: Registration number, beispiel: e.g. MU-TB 77, leer: 'Registration number: tells me tax, garage and fines', voll: 'Mail with {wert} comes here'}
+          - schluessel: bus_hu
+            art: datum
+            genau: monat
+            text: Nächste HU laut Plakette
+            leer: 'HU: dann erinnere ich einen Monat vorher'
+            voll: 'HU {wert}: Erinnerung einen Monat vorher'
+            beschriftungen:
+              en: {text: Next inspection according to the sticker, leer: 'Inspection: then I remind you a month before', voll: 'Inspection {wert}: reminder a month before'}
+  - schluessel: t_rechnung
+    teil: alle
+    titel: Rechnungen
+    kurz: Eingang und Freigabe
+    beschriftungen:
+      en: {titel: Invoices, kurz: Receipt and approval}
+    seiten:
+      - schluessel: rechnungen
+        teil: alle
+        titel: Wie laufen Rechnungen bei euch?
+        wozu: Dann hole ich sie dort ab, wo sie ankommen, und lege sie der richtigen Person vor.
+        beschriftungen:
+          en: {titel: 'How do invoices work at your place?', wozu: Then I pick them up where they arrive and show them to the right person.}
+        fragen:
+          - schluessel: frei
+            art: auswahl
+            antworten:
+              - schluessel: leitung
+                text: Die Leitung
+                beschriftungen:
+                  en: {text: Management}
+                folgt:
+                  - naechstes: Freigabe von Rechnungen durch die Leitung einrichten
+                    beschriftungen:
+                      en: {naechstes: Set up invoice approval by management}
+              - schluessel: buero
+                text: Das Büro
+                beschriftungen:
+                  en: {text: The office}
+                folgt:
+                  - naechstes: Freigabe von Rechnungen durch das Büro einrichten
+                    beschriftungen:
+                      en: {naechstes: Set up invoice approval by the office}
+              - schluessel: betrag
+                text: Je nach Betrag
+                sagt: Die Grenze legen wir später fest.
+                beschriftungen:
+                  en: {text: Depends on the amount, sagt: We set the limit later.}
+                folgt:
+                  - naechstes: Festlegen, ab welchem Betrag die Leitung Rechnungen freigibt
+                    beschriftungen:
+                      en: {naechstes: Decide from which amount management approves invoices}
+            kurz: Freigabe
+            text: Wer gibt Rechnungen frei?
+            beschriftungen:
+              en: {kurz: Approval, text: 'Who approves invoices?'}
+            wenn: {frage: anzahl, ab: 2}
+          - schluessel: radresse
+            art: auswahl
+            antworten:
+              - schluessel: ja
+                text: Ja
+                sagt: Die kann ich leeren.
+                beschriftungen:
+                  en: {text: 'Yes', sagt: I can empty that one.}
+                folgt:
+                  - naechstes: Postfach für Rechnungen verbinden
+                    beschriftungen:
+                      en: {naechstes: Connect the mailbox for invoices}
+              - schluessel: nein
+                text: Nein
+                sagt: Das wäre eine Idee.
+                beschriftungen:
+                  en: {text: 'No', sagt: That might be an idea.}
+            kurz: Eigene Adresse
+            text: Gibt es eine E-Mail-Adresse nur für Rechnungen?
+            beschriftungen:
+              en: {kurz: Own address, text: 'Is there an email address just for invoices?'}
+  - schluessel: t_raum
+    teil: alle
+    titel: Räume
+    kurz: Miete, Strom, Internet
+    beschriftungen:
+      en: {titel: Premises, kurz: 'Rent, electricity, internet'}
+    seiten:
+      - schluessel: raum
+        teil: alle
+        titel: Gehören euch eure Räume?
+        wozu: Dann weiß ich, ob ein Mietvertrag oder ein Grundsteuerbescheid fehlt.
+        beschriftungen:
+          en: {titel: 'Do you own your premises?', wozu: Then I know whether a lease or a property tax notice is missing.}
+        fragen:
+          - schluessel: raum
+            art: auswahl
+            antworten:
+              - schluessel: miete
+                text: Gemietet
+                sagt: Notiert.
+                beschriftungen:
+                  en: {text: Rented, sagt: Noted.}
+                folgt:
+                  - mappe:
+                      typ: haus:immobilie
+                      kennung: raum
+                      name: Gemietete Räume
+                      werte: {bezeichnung: Gemietete Räume, art: Gewerbe, besitz: Miete}
+                  - fehlt: Mietvertrag der Räume
+                    beschriftungen:
+                      en: {fehlt: Lease for the premises}
+              - schluessel: eigentum
+                text: Eigentum
+                sagt: Notiert.
+                beschriftungen:
+                  en: {text: Owned, sagt: Noted.}
+                folgt:
+                  - mappe:
+                      typ: haus:immobilie
+                      kennung: raum
+                      name: Eigene Räume
+                      werte: {bezeichnung: Eigene Räume, art: Gewerbe, besitz: Eigentum}
+                  - fehlt: Grundsteuerbescheid
+                    beschriftungen:
+                      en: {fehlt: Property tax notice}
+                  - fehlt: Gebäudeversicherung
+                    beschriftungen:
+                      en: {fehlt: Buildings insurance}
+              - schluessel: keine
+                text: Wir haben keine eigenen
+                sagt: Auch gut.
+                beschriftungen:
+                  en: {text: We have none, sagt: 'That’s fine, too.'}
+            kurz: Räume
+            beschriftungen:
+              en: {kurz: Premises}
+          - schluessel: anschluesse
+            art: auswahl
+            mehrere: true
+            dicht: true
+            still: true
+            antworten:
+              - schluessel: strom
+                text: Strom
+                beschriftungen:
+                  en: {text: Electricity}
+              - schluessel: gas
+                text: Gas
+                beschriftungen:
+                  en: {text: Gas}
+              - schluessel: wasser
+                text: Wasser
+                beschriftungen:
+                  en: {text: Water}
+              - schluessel: internet
+                text: Internet und Telefon
+                beschriftungen:
+                  en: {text: Internet and phone}
+            kurz: Laufende Verträge
+            text: Was davon gibt es bei euch?
+            beschriftungen:
+              en: {kurz: Ongoing contracts, text: 'Which of these do you have?'}
+      - schluessel: raum_wer
+        teil: alle
+        titel: Wer kümmert sich bei euch worum?
+        wozu: Dann frage ich gleich an der richtigen Stelle nach den Unterlagen.
+        beschriftungen:
+          en: {titel: 'Who looks after what?', wozu: Then I ask for the documents in the right place.}
+        wenn: {frage: anschluesse, gefuellt: true}
+        fragen:
+          - schluessel: raum_wer
+            art: zeilen
+            aus: [anschluesse]
+            extra: Läuft über die Miete
+            beschriftungen:
+              en: {extra: Included in the rent}
+            folgt:
+              - wenn:
+                  - frage: zeile
+                    eine_von: [strom, gas, wasser, internet]
+                  - frage: wer
+                    keine_von: [extra, jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: anschluss
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    von:
+                      mappe:
+                        typ: basis:organisation
+                        gleich: [name]
+                        name: '{anbieter}'
+                        werte: {name: '{anbieter}', art: Versorger}
+                    vertragsnummer: '{nummer}'
+              - wenn:
+                  - frage: zeile
+                    eine_von: [strom]
+                  - frage: wer
+                    keine_von: [extra, jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: anschluss
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:strom'}
+              - wenn:
+                  - frage: zeile
+                    eine_von: [gas]
+                  - frage: wer
+                    keine_von: [extra, jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: anschluss
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:gas'}
+              - wenn:
+                  - frage: zeile
+                    eine_von: [wasser]
+                  - frage: wer
+                    keine_von: [extra, jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: anschluss
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:wasser'}
+              - wenn:
+                  - frage: zeile
+                    eine_von: [internet]
+                  - frage: wer
+                    keine_von: [extra, jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: anschluss
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:internet'}
+              - notiz: '{zeile} läuft über die Miete'
+                beschriftungen:
+                  en: {notiz: '{zeile} is included in the rent'}
+                wenn:
+                  frage: wer
+                  eine_von: [extra]
+  - schluessel: t_schutz
+    teil: alle
+    titel: Absicherung
+    kurz: was es gibt, ohne Verkaufsrat
+    beschriftungen:
+      en: {titel: Insurance, kurz: 'what you have, without sales advice'}
+    seiten:
+      - schluessel: schutz
+        teil: alle
+        titel: Welche Versicherungen hat der Betrieb?
+        wozu: Ich sage nur, wo ein Schein fehlt. Zu einer Versicherung rate ich nie.
+        beschriftungen:
+          en: {titel: 'Which insurance does the business have?', wozu: I only say where a policy is missing. I never recommend insurance.}
+        fragen:
+          - schluessel: schutz
+            art: auswahl
+            mehrere: true
+            antworten:
+              - schluessel: haftpflicht
+                text: Betriebshaftpflicht
+                beschriftungen:
+                  en: {text: Business liability}
+                folgt:
+                  - fehlt: Betriebshaftpflicht
+                    beschriftungen:
+                      en: {fehlt: Business liability insurance}
+              - schluessel: inhalt
+                text: Inhaltsversicherung
+                beschriftungen:
+                  en: {text: Contents insurance}
+                folgt:
+                  - fehlt: Versicherungsschein Inhaltsversicherung
+                    beschriftungen:
+                      en: {fehlt: 'Policy: contents insurance'}
+              - schluessel: recht
+                text: Rechtsschutz
+                beschriftungen:
+                  en: {text: Legal expenses}
+                folgt:
+                  - fehlt: Versicherungsschein Rechtsschutz
+                    beschriftungen:
+                      en: {fehlt: 'Policy: legal expenses'}
+              - schluessel: cyber
+                text: Cyberversicherung
+                beschriftungen:
+                  en: {text: Cyber insurance}
+                folgt:
+                  - fehlt: Versicherungsschein Cyberversicherung
+                    beschriftungen:
+                      en: {fehlt: 'Policy: cyber insurance'}
+              - schluessel: gebaeude
+                text: Gebäudeversicherung
+                beschriftungen:
+                  en: {text: Buildings insurance}
+                folgt:
+                  - fehlt: Gebäudeversicherung
+                    beschriftungen:
+                      en: {fehlt: Buildings insurance}
+      - schluessel: schutz_wer
+        teil: alle
+        titel: Und bei wem seid ihr versichert?
+        wozu: Der Versicherer genügt. Mit der Nummer ordne ich Briefe noch sicherer zu.
+        beschriftungen:
+          en: {titel: 'And who is your insurer?', wozu: The insurer is enough. With the number I file letters even more reliably.}
+        wenn: {frage: schutz, gefuellt: true}
+        fragen:
+          - schluessel: schutz_wer
+            art: zeilen
+            aus: [schutz]
+            nummer: Versicherungsnummer
+            beschriftungen:
+              en: {nummer: Policy number}
+            folgt:
+              - wenn:
+                  - frage: wer
+                    keine_von: [jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: police
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:versicherung'}
+                    von:
+                      mappe:
+                        typ: basis:organisation
+                        gleich: [name]
+                        name: '{anbieter}'
+                        werte: {name: '{anbieter}', art: Versicherung}
+                    vertragsnummer: '{nummer}'
+              - wenn:
+                  - frage: zeile
+                    eine_von: [haftpflicht]
+                  - frage: wer
+                    keine_von: [jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: police
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:versicherung'}
+                    versicherung_art: Betriebshaftpflicht
+              - wenn:
+                  - frage: zeile
+                    eine_von: [inhalt, cyber, gebaeude]
+                  - frage: wer
+                    keine_von: [jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: police
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:versicherung'}
+                    versicherung_art: Sonstige
+              - wenn:
+                  - frage: zeile
+                    eine_von: [recht]
+                  - frage: wer
+                    keine_von: [jemand]
+                mappe:
+                  typ: vertraege:vertrag
+                  kennung: police
+                  name: '{wert}'
+                  werte:
+                    bezeichnung: '{wert}'
+                    art: {vorgabe: 'vertraege:versicherung'}
+                    versicherung_art: Rechtsschutz
+  - schluessel: t_system
+    teil: alle
+    titel: Vorhandene Systeme
+    kurz: Archiv, Buchhaltung, Warenwirtschaft
+    beschriftungen:
+      en: {titel: Existing systems, kurz: 'Archive, bookkeeping, stock control'}
+    seiten:
+      - schluessel: system
+        teil: alle
+        titel: Womit arbeitet ihr schon?
+        wozu: Ich möchte nichts doppelt führen. Was sich verbinden lässt, sehen wir uns danach in Ruhe an.
+        beschriftungen:
+          en: {titel: 'What do you already work with?', wozu: 'I don’t want to keep anything twice. What can be connected, we look at afterwards.'}
+        fragen:
+          - schluessel: system
+            art: auswahl
+            mehrere: true
+            antworten:
+              - schluessel: buchhaltung
+                text: Buchhaltung
+                beschriftungen:
+                  en: {text: Bookkeeping}
+                folgt:
+                  - naechstes: Buchhaltung anbinden
+                    beschriftungen:
+                      en: {naechstes: Connect the bookkeeping}
+              - schluessel: archiv
+                text: Dokumentenarchiv
+                beschriftungen:
+                  en: {text: Document archive}
+                folgt:
+                  - naechstes: Dokumente aus dem alten Archiv übernehmen
+                    beschriftungen:
+                      en: {naechstes: Take over documents from the old archive}
+              - schluessel: waren
+                text: Warenwirtschaft
+                beschriftungen:
+                  en: {text: Stock control}
+                folgt:
+                  - naechstes: Warenwirtschaft anbinden
+                    beschriftungen:
+                      en: {naechstes: Connect the stock control}
+              - schluessel: ordner
+                text: Ordner auf dem Server
+                beschriftungen:
+                  en: {text: Folders on the server}
+                folgt:
+                  - naechstes: Ordner vom Server übernehmen
+                    beschriftungen:
+                      en: {naechstes: Take over folders from the server}
+              - schluessel: nichts
+                text: Nichts davon
+                sagt: Dann fangen wir frisch an.
+                allein: true
+                beschriftungen:
+                  en: {text: None of these, sagt: Then we make a fresh start.}
