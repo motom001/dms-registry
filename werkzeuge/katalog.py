@@ -33,6 +33,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import herausgeber  # noqa: E402
 from vorlagen import kategorien_von, lies_kategorien, symbol_von  # noqa: E402
 from jsonschema import Draft202012Validator
 
@@ -46,7 +47,7 @@ OHNE_BAU = False
 
 # Releases (#156): eine je Paketversion, die Datei heißt wie das Archiv.
 RELEASES = f'{REPO}/releases/download'
-# Herausgeber aller Pakete dieser Registry (#173, motom001/dms#1084): der offizielle Katalog des Projekts.
+# Herausgeber der Pakete, die keinen nennen (#173, motom001/dms#1084) – ältere Versionen des Ablago-Projekts.
 HERAUSGEBER = 'app.ablago'
 # Wie viele Versionen je Paket als Spiegel auf GitHub Pages bleiben – für die Sammeldatei im Browser (#133,
 # Entscheidung Thomas 10.11.2026 16:54: nur die aktuelle). werkzeuge/releases.py ausduennen entfernt die übrigen;
@@ -137,6 +138,8 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         # Angaben für die Einordnung (motom001/dms#2022): Ablago ordnet die Pakete im Einrichtungsassistenten damit ein,
         # ohne jedes Archiv zu laden; beim Installieren vergleicht es sie mit dem Manifest im Archiv.
         **({'darf': darf_angaben(m)} if isinstance(m.get('code'), dict) else {}),
+        # Wo das Paket hilft (motom001/dms#2403): Ablago bietet es dort an, wo es fehlt, ohne sein Archiv zu laden.
+        **({'bedarf': b} if (b := bedarf_von(m)) else {}),
         'archiv': release_url(pid, m['version']),
         'sha256': hashlib.sha256(daten).hexdigest(),
         'groesse': len(daten),
@@ -144,6 +147,8 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         'quelle': f'{REPO}/tree/main/pakete/{pid}',
         'readme': f'{REPO}/blob/main/pakete/{pid}/README.md',
         'changelog': f'{REPO}/blob/main/pakete/{pid}/CHANGELOG.md',
+        # Anbieter und Kosten des Dienstes hinter den festen Adressen (Registry #420).
+        **({'dienst': m['dienst']} if m.get('dienst') else {}),
         # Ergänzung eines anderen Pakets (motom001/dms#405), im Katalog immer als Objekt.
         **({'ergaenzt': ergaenzt_von(m)} if m.get('ergaenzt') else {}),
         # Sprachpaket (motom001/dms#731): Ablago und die Katalog-Webseite zeigen „Maschinell übersetzt …“ bzw. „Geprüft von …“.
@@ -193,6 +198,28 @@ def darf_angaben(m: dict) -> dict:
     }
 
 
+def bedarf_von(m: dict) -> dict:
+    """Wo ein Paket hilft (motom001/dms#2403), aus dem Manifest: Aktionen und Angebote an Mappentypen des ergänzten
+    Pakets (`felder`: was sie dafür brauchen und damit verwenden) und Dateitypen, die es liest (`volltext`) oder umwandelt."""
+    code = m.get('code') if isinstance(m.get('code'), dict) else {}
+    haupt = f"{ergaenzt_von(m)['paket']}:" if m.get('ergaenzt') else None
+    je_typ: dict[str, dict] = {}
+    for a in m.get('mappenaktionen') or []:
+        felder = [b['bedingung']['feld'] for b in (a.get('bedingung') or {}).get('bedingungen') or []
+                  if b.get('art') == 'feld' and (b.get('bedingung') or {}).get('feld')]
+        for typ in a.get('mappentypen') or []:
+            if haupt and typ.startswith(haupt):
+                je_typ.setdefault(typ, {'typ': typ, 'name': a['name'], 'felder': list(dict.fromkeys(felder))})
+    for a in code.get('angebote') or []:
+        for typ in a.get('mappentypen') or []:
+            if haupt and typ.startswith(haupt):
+                je_typ.setdefault(typ, {'typ': typ, 'name': a['knopf'], 'felder': []})
+    return {
+        **({'mappentypen': list(je_typ.values())} if je_typ else {}),
+        **{k: [str(x) for x in code[k]] for k in ('volltext', 'umwandeln') if code.get(k)},
+    }
+
+
 def sprache_von(m: dict) -> dict:
     """sprache aus dem Manifest für den Katalog: kennung, maschinell, ablago, geprueft_von (falls da)."""
     s = m['sprache']
@@ -218,18 +245,19 @@ def versionsschluessel(v: str):
 
 
 def herausgeber_und_umzug(pakete: dict, manifeste: dict) -> list[str]:
-    """Herausgeber und Umzug (Registry #173, motom001/dms#1084): Im offiziellen Katalog ist jedes Paket von app.ablago
-    (so sieht es Ablago auch bei älteren Versionen ohne das Feld). Eine Id unter `ersetzt` fällt aus dem Katalog:
+    """Herausgeber und Umzug (Registry #173, motom001/dms#1084): Er kommt aus dem Manifest der neuesten Version
+    (#421), sonst bleibt der bisherige; ohne Angabe ist es app.ablago (so sieht es Ablago auch). Eine Id unter `ersetzt` fällt aus dem Katalog:
     Ablago ab 0.229.0 findet das Update einer Installation unter der alten Id über `ersetzt` am neuen Paket."""
     fehler = []
     for pid, p in pakete.items():
-        p['herausgeber'] = HERAUSGEBER
-        # Für wen das Paket passt (#198): aus dem Manifest der neuesten Version, sonst wie bisher im Katalog.
-        z = manifeste[pid].get('passtZu') if pid in manifeste else p.get('passtZu')
-        if z:
-            p['passtZu'] = list(z)
-        else:
-            p.pop('passtZu', None)
+        p['herausgeber'] = manifeste.get(pid, {}).get('herausgeber') or p.get('herausgeber') or HERAUSGEBER
+        # Für wen (#198) und für welche Länder (#423) das Paket passt: aus dem Manifest der neuesten Version, sonst wie bisher im Katalog.
+        for feld in ('passtZu', 'laender'):
+            z = manifeste[pid].get(feld) if pid in manifeste else p.get(feld)
+            if z:
+                p[feld] = list(z)
+            else:
+                p.pop(feld, None)
         e = manifeste[pid].get('ersetzt') if pid in manifeste else p.get('ersetzt')
         e = [e] if isinstance(e, str) else list(e or [])
         if e:
@@ -301,10 +329,10 @@ def baue(ausgabe: Path, probe: bool) -> list[str]:
                 fehler.append(f'{pid}: Inhalt geändert, aber Version {version} ist schon veröffentlicht – Version erhöhen')
                 continue
         else:
-            # Herausgeber (Registry #173, motom001/dms#1084): Pflicht für jede neue Version (nicht beim ersten Bau aus dem
-            # Nichts, etwa in Tests – dann ist alles „neu“).
-            if alt.get('pakete') and m.get('herausgeber') != HERAUSGEBER:
-                fehler.append(f'{pid}: neue Version {version} ohne herausgeber: {HERAUSGEBER} (Registry #173)')
+            # Herausgeber (Registry #173, #421, motom001/dms#1084): Pflicht für jede neue Version und nur der eigene (nicht
+            # beim ersten Bau aus dem Nichts, etwa in Tests – dann ist alles „neu“).
+            if alt.get('pakete') and (grund := herausgeber.fehler(m)):
+                fehler.append(f'{pid}: neue Version {version}: {grund}')
                 continue
             if (ordner / 'code' / 'bauen.sh').exists() and 'code/modul.wasm' not in inhalt and not probe and not OHNE_BAU:
                 fehler.append(f'{pid}: code/modul.wasm fehlt – vorher bauen (python3 werkzeuge/bauen.py --unveroeffentlicht <ausgabe>)')

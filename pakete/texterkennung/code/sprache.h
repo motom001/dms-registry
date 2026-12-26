@@ -18,7 +18,7 @@ struct Liste { const char *kennung; const char *woerter; const char *zeichen; bo
 
 // Bewusst kurz und selbst zusammengestellt (dieselben Listen wie im DMS).
 static const Liste LISTEN[] = {
-  {"deu", "der die das und ist nicht ein eine einen einem dem den des mit von zu auf für im sie wir ich es bitte ihre ihr sehr sind wird werden auch oder bei nach aus über wie als vom zum zur noch nur haben hat wurde unter diese dieser sich", "äöüß", false},
+  {"deu", "der die das und ist nicht ein eine einen einem dem den des mit von zu auf für im sie wir ich es bitte ihre ihr sehr sind wird werden auch oder bei nach aus über wie als vom zum zur noch nur haben hat wurde unter diese dieser sich am um da an in bis so uns unser unsere kann können durch wenn dass alle", "äöüß", false},
   {"eng", "the and of to is for on with that this you your are be by from at we our it not have has will please or was were dear any which their there been would should these thank", "", false},
   {"fra", "le la les et des du un une est pour dans que qui sur pas avec vous nous au aux ce cette sont par ne plus votre vos il elle être merci madame monsieur nos leur été avez sera", "éèêàçœùî", false},
   {"spa", "el la los las y de del que en un una es por para con no se su sus al lo como más pero usted muy gracias este esta señor estimado nuestro hemos tiene están", "ñ¿¡áíóú", false},
@@ -58,12 +58,35 @@ inline void utf8(std::string &s, uint32_t c) {
   else { s += (char)(0xf0 | c >> 18); s += (char)(0x80 | (c >> 12 & 0x3f)); s += (char)(0x80 | (c >> 6 & 0x3f)); s += (char)(0x80 | (c & 0x3f)); }
 }
 
+// Ohne Zeilen, die nur aus Wörtern mit ein oder zwei Buchstaben bestehen (motom001/dms#2346): So liest die Texterkennung
+// Lochung, Falz und Rand („o“, „O a“, „i“). Als Wörter gezählt wären sie Portugiesisch oder Polnisch.
+inline std::string ohneRandreste(const std::string &text) {
+  std::string r;
+  for (size_t a = 0; a < text.size();) {
+    size_t b = text.find_first_of("\n\r\f", a);
+    if (b == std::string::npos) b = text.size();
+    int folge = 0;
+    bool wort = false;
+    for (size_t i = a; i < b && !wort;) {
+      const uint32_t u = zeichen(text, i);
+      folge = lateinisch(u) || kyrillisch(u) || arabisch(u) ? folge + 1 : 0;
+      wort = folge >= 3;
+    }
+    if (wort) { if (!r.empty()) r += '\n'; r.append(text, a, b - a); }
+    a = b + 1;
+  }
+  return r;
+}
+
+// So viele verschiedene Funktionswörter ab zwei Buchstaben braucht eine Sprache mindestens.
+static const size_t MIN_VERSCHIEDENE = 3;
+
 }  // namespace sprache_intern
 
 // Sprache eines Texts; leere Kennung, wenn er zu kurz oder zu uneindeutig ist.
 inline ErkannteSprache erkenneSprache(const std::string &roh) {
   using namespace sprache_intern;
-  const std::string text = roh.size() > 20000 ? roh.substr(0, 20000) : roh;
+  const std::string text = ohneRandreste(roh.size() > 20000 ? roh.substr(0, 20000) : roh);
   // Wörter in Kleinbuchstaben und die Schrift.
   std::vector<std::string> woerter;
   std::string wort, kleinText;
@@ -87,15 +110,23 @@ inline ErkannteSprache erkenneSprache(const std::string &roh) {
   std::vector<std::string> liste;
   for (size_t i = 0; i < woerter.size(); i++) if (!kyrText || kyr[i]) liste.push_back(woerter[i]);
   if (liste.size() < 8) return {};
-  struct Punkte { const char *s; double p; int woerter; };
+  struct Punkte { const char *s; double p; int woerter; size_t verschiedene; };
   std::vector<Punkte> punkte;
   for (const Liste &l : LISTEN) {
     if (l.kyrillisch != kyrText) continue;
     std::set<std::string> menge;
     const char *a = l.woerter;
     while (*a) { const char *b = strchr(a, ' '); if (!b) b = a + strlen(a); menge.insert(std::string(a, b)); a = *b ? b + 1 : b; }
-    int p = 0;
-    for (const std::string &w : liste) if (menge.count(w)) p++;
+    int treffer = 0, lang = 0;
+    std::set<std::string> verschiedene;
+    for (const std::string &w : liste) {
+      if (!menge.count(w)) continue;
+      treffer++;
+      // Bei Kyrillisch zählen auch einzelne Buchstaben als Wort („и“, „в“, „я“).
+      if (kyrText || w.size() > 1) { lang++; verschiedene.insert(w); }
+    }
+    // Einzelne lateinische Buchstaben belegen keine Sprache: Sie zählen höchstens so viel wie die Wörter.
+    const int p = std::min(treffer, lang * 2);
     int z = 0;
     for (size_t i = 0; l.zeichen[i];) {
       size_t j = i; zeichen(l.zeichen, j);
@@ -104,10 +135,10 @@ inline ErkannteSprache erkenneSprache(const std::string &roh) {
       i = j;
     }
     // Buchstaben zählen halb und höchstens so viel wie die Wörter – sie entscheiden nur knappe Fälle.
-    punkte.push_back({l.kennung, p + std::min(z * 0.5, (double)std::max(p, 2)), p});
+    punkte.push_back({l.kennung, p + std::min(z * 0.5, (double)std::max(p, 2)), p, verschiedene.size()});
   }
   std::sort(punkte.begin(), punkte.end(), [](const Punkte &x, const Punkte &y) { return x.p > y.p; });
-  if (punkte.empty() || punkte[0].woerter < 3) return {};
+  if (punkte.empty() || punkte[0].woerter < 3 || punkte[0].verschiedene < MIN_VERSCHIEDENE) return {};
   double zweite = punkte.size() > 1 ? punkte[1].p : 0;
   double abstand = (punkte[0].p - zweite) / punkte[0].p;
   double anteil = std::min(1.0, punkte[0].woerter / (double)liste.size() / 0.15);

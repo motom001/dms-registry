@@ -8,9 +8,9 @@
   name: Behandlungsfall
   mehrzahl: Behandlungsfälle
   beschreibung: Eine Erkrankung oder ein Anlass – vom Verdacht bis zum Abschluss, mit allem, was dazu gehört.
-  beschriftungen: { en: { erkennbarAn: "Referral or treatment plan: diagnosis, treatment, specialist", name: "Medical case", mehrzahl: "Medical cases", beschreibung: "An illness or reason for treatment – from first suspicion to closure, with everything that belongs to it." } }
+  beschriftungen: { en: { erkennbarAn: "Referral, treatment and cost plan, treatment plan or orthodontic treatment plan: diagnosis, treatment or specialist", name: "Medical case", mehrzahl: "Medical cases", beschreibung: "An illness or reason for treatment – from first suspicion to closure, with everything that belongs to it." } }
   titelVorlage: "{bezeichnung} – {person_verweis}"
-  erkennbarAn: "Überweisungsschein oder Behandlungsplan: Diagnose, Behandlung, Facharzt"
+  erkennbarAn: "Überweisungsschein, Heil- und Kostenplan, Behandlungsplan oder Kieferorthopädischer Behandlungsplan: Diagnose, Behandlung oder Facharzt"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. „Bandscheibenvorfall L5“ oder „Vorsorge Zahnarzt“", beschriftungen: { en: { label: "Name", hilfe: "e.g. “Slipped disc L5” or “Dental check-up”" } } }
@@ -145,9 +145,9 @@
   name: Arbeitsunfähigkeit
   mehrzahl: Arbeitsunfähigkeiten
   beschreibung: Die AU-Bescheinigung – seit der eAU die Ausfertigung für dich.
-  beschriftungen: { en: { erkennbarAn: "Sick note: unable to work since, expected until", name: "Sick note", mehrzahl: "Sick notes", beschreibung: "The certificate of incapacity for work – since the electronic version, the copy for you." } }
+  beschriftungen: { en: { erkennbarAn: "Certificate of incapacity for work, sick note or sickness notification: unfit for work since, expected until", name: "Sick note", mehrzahl: "Sick notes", beschreibung: "The certificate of incapacity for work – since the electronic version, the copy for you." } }
   titelVorlage: "AU {beginn} – {person_verweis}"
-  erkennbarAn: "Arbeitsunfähigkeitsbescheinigung: arbeitsunfähig seit, voraussichtlich bis"
+  erkennbarAn: "Arbeitsunfähigkeitsbescheinigung, Krankschreibung oder Krankmeldung: arbeitsunfähig seit, voraussichtlich bis"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: beginn, label: Von, typ: datum, erkennung: { art: datum, woerter: { vor: [arbeitsunfähig seit, AU seit, Beginn der Arbeitsunfähigkeit] } }, beschriftungen: { en: { label: "From" } } }
@@ -173,9 +173,9 @@
   name: Medikamentenplan
   mehrzahl: Medikamentenpläne
   beschreibung: Der Medikamentenplan einer Person. Ein neuer Plan zeigt unter „Ersetzt“ auf den vorigen – so ist klar, welcher gilt.
-  beschriftungen: { en: { erkennbarAn: "Medication plan with active ingredient, strength, morning and evening", name: "Medication plan", mehrzahl: "Medication plans", beschreibung: "A person’s medication plan. A new plan points to the previous one under “Replaces” – so it’s clear which one applies." } }
+  beschriftungen: { en: { erkennbarAn: "Medication plan or list of medicines: active ingredient, strength, in the morning or evening", name: "Medication plan", mehrzahl: "Medication plans", beschreibung: "A person’s medication plan. A new plan points to the previous one under “Replaces” – so it’s clear which one applies." } }
   titelVorlage: "Medikamentenplan {person_verweis} – {stand_vom}"
-  erkennbarAn: "Medikationsplan mit Wirkstoff, Stärke, morgens und abends"
+  erkennbarAn: "Medikationsplan, Bundeseinheitlicher Medikationsplan oder Medikamentenplan: Wirkstoff, Stärke, morgens oder abends"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - { key: stand_vom, label: Stand vom, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "As of" } } }
@@ -192,9 +192,9 @@
   name: Gesundheitspass
   mehrzahl: Gesundheitspässe
   beschreibung: Impfpass, U-Heft, Mutterpass, Allergie-, Röntgen-, Implantat- oder Brillenpass, Blutspende-, Organspende- und Notfallausweis, Zahn-Bonusheft.
-  beschriftungen: { en: { erkennbarAn: "Vaccination record, maternity record, check-up booklet, bonus booklet, glasses pass or donor card: entry, stamp", name: "Health card", mehrzahl: "Health cards", beschreibung: "Vaccination card, child check-up booklet, maternity record, allergy, X-ray, implant or glasses pass, blood or organ donor card, emergency card, dental bonus booklet." } }
+  beschriftungen: { en: { erkennbarAn: "Vaccination record, international certificates of vaccination, maternity record, child check-up booklet, dental bonus booklet, glasses record, organ donor card or blood donor card", name: "Health card", mehrzahl: "Health cards", beschreibung: "Vaccination card, child check-up booklet, maternity record, allergy, X-ray, implant or glasses pass, blood or organ donor card, emergency card, dental bonus booklet." } }
   titelVorlage: "{art} – {person_verweis}"
-  erkennbarAn: "Impfpass, Impfausweis, Impfbuch, Internationale Bescheinigungen über Impfungen, Mutterpass, Untersuchungsheft, Bonusheft, Brillenpass, Organspendeausweis oder Blutspendeausweis: Eintrag, Stempel"
+  erkennbarAn: "Impfpass, Impfausweis, Impfbuch, Internationale Bescheinigungen über Impfungen, Mutterpass, Kinder-Untersuchungsheft, Bonusheft, Brillenpass, Organspendeausweis oder Blutspendeausweis"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - key: art
@@ -224,9 +224,9 @@
   name: Impfung
   mehrzahl: Impfungen
   beschreibung: Eine einzelne Impfung – mit Impfstoff und nächster Auffrischung.
-  beschriftungen: { en: { erkennbarAn: "Vaccination or vaccination certificate with vaccine, batch number, booster", name: "Vaccination", mehrzahl: "Vaccinations", beschreibung: "A single vaccination – with vaccine and next booster." } }
+  beschriftungen: { en: { erkennbarAn: "Vaccination, vaccination certificate, proof of vaccination, flu jab or confirmation of a vaccination: vaccine, batch number or booster", name: "Vaccination", mehrzahl: "Vaccinations", beschreibung: "A single vaccination – with vaccine and next booster." } }
   titelVorlage: "{gegen} – {person_verweis} – {datum}"
-  erkennbarAn: "Impfung, Impfbescheinigung, Impfnachweis oder Bestätigung über eine Schutzimpfung mit Impfstoff, Chargennummer, Auffrischung"
+  erkennbarAn: "Impfung, Impfbescheinigung, Impfnachweis, Schutzimpfung, Grippeschutzimpfung oder Bestätigung über eine Schutzimpfung: Impfstoff, Chargennummer oder Auffrischung"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", pflicht: true, verweisart: bezug, beschriftungen: { en: { label: "Person" } } }
     - key: gegen

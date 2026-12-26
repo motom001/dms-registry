@@ -167,6 +167,8 @@ REGION_DATEI_MAX = 64 * 1024
 DMS_REGION_WERBUNG_AB = (0, 355, 0)
 # Notfall-Übersicht (inhalt.notfall: Seite „Im Notfall“ an einer Person, Ablago #2279, Registry #372), ab DMS 0.355.0
 DMS_NOTFALL_AB = (0, 355, 0)
+# Steckbriefe für Standardbriefe (inhalt.steckbriefe, Ablago #2331) kennt Ablago ab 0.357.0; ältere übergehen sie still.
+STECKBRIEF_ANGABEN = {'schluessel', 'name', 'typ', 'titel', 'aussteller', 'merkmale', 'mindestens', 'ohne', 'werte', 'woerter', 'offen'}
 # Ansichten über alle Mappentypen (typen: ["*"], DMS #725).
 DMS_ALLE_TYPEN_AB = (0, 182, 0)
 # Beispiel-Dokumente (motom001/dms#878): ältere Ablago übergehen dokumente an Beispielen.
@@ -1137,6 +1139,91 @@ def pruefe_notfall(daten, dms_bereich: str, mappentypen: list) -> list[str]:
             fehler.append(f'{wo}: der Mappentyp „{a.get("typ")}“ steht schon weiter oben')
         gesehen.add(a.get('typ'))
         _notfall_angabe(a, wo, typen, fehler)
+    return fehler
+
+
+def _steckbrief_text(s: str) -> str:
+    """Für den Vergleich: klein, nur Buchstaben und Ziffern (Ablago shared/src/steckbriefe.ts, woertlich)."""
+    return re.sub(r'[\W_]+', ' ', s.lower()).strip()
+
+
+def _steckbrief_liste(v, wo: str, fehler: list[str]) -> list[str]:
+    if not isinstance(v, list) or not 1 <= len(v) <= 30 or not all(isinstance(x, str) and len(x.strip()) >= 3 and len(x) <= 100 for x in v):
+        fehler.append(f'{wo}: erwartet eine Liste mit 1 bis 30 Texten von 3 bis 100 Zeichen')
+        return []
+    worte = [_steckbrief_text(x) for x in v]
+    if len(set(worte)) != len(worte) or not all(worte):
+        fehler.append(f'{wo}: ein Text steht doppelt (Groß- und Kleinschreibung und Satzzeichen zählen nicht)')
+    return v
+
+
+def _steckbrief_felder(b: dict, felder: dict, wo: str, fehler: list[str]) -> None:
+    """werte (feste Werte für Auswahlfelder) und woerter (Wörter vor dem Wert eines Felds)."""
+    for name in ('werte', 'woerter'):
+        if name not in b:
+            continue
+        if not isinstance(b[name], dict) or len(b[name]) > 20:
+            fehler.append(f'{wo}: {name} erwartet höchstens 20 Angaben je Feld')
+            continue
+        for k, v in b[name].items():
+            f = felder.get(k)
+            if name == 'werte' and (not f or f.get('typ') != 'auswahl'):
+                fehler.append(f'{wo}: werte: „{k}“ ist kein Auswahlfeld des Mappentyps')
+            elif name == 'werte' and v not in (f.get('optionen') or []):
+                fehler.append(f'{wo}: werte: „{v}“ steht nicht unter den Optionen von „{k}“')
+            elif name == 'woerter' and (not f or f.get('typ') in ('referenz', 'passwort', 'tabelle')):
+                fehler.append(f'{wo}: woerter: Feld „{k}“ gibt es nicht, oder es lässt sich nicht aus dem Text lesen')
+            elif name == 'woerter':
+                _steckbrief_liste(v, f'{wo}: woerter.{k}', fehler)
+
+
+def _steckbrief_offen(b: dict, felder: dict, wo: str, fehler: list[str]) -> None:
+    """offen: Felder, die leer bleiben, weil im Brief mehrere Werte stehen."""
+    v = b.get('offen', [])
+    if not isinstance(v, list) or len(v) > 20:
+        fehler.append(f'{wo}: offen erwartet eine Liste mit höchstens 20 Feldern')
+        return
+    belegt = {k for n in ('werte', 'woerter') if isinstance(b.get(n), dict) for k in b[n]}
+    for k in v:
+        if not isinstance(k, str) or k not in felder or k in belegt:
+            fehler.append(f'{wo}: offen: „{k}“ ist kein Feld des Mappentyps oder steht schon unter werte oder woerter')
+
+
+def pruefe_steckbriefe(daten, mappentypen: list) -> list[str]:
+    """inhalt.steckbriefe (Standardbriefe, Ablago #2331) – lehnt ab, was Ablago beim Installieren ablehnt."""
+    fehler: list[str] = []
+    if not isinstance(daten, list) or not all(isinstance(b, dict) for b in daten):
+        return ['inhalt.steckbriefe: erwartet eine Liste mit einer Angabe je Standardbrief']
+    if len(daten) > 60:
+        fehler.append('inhalt.steckbriefe: höchstens 60 Steckbriefe')
+    typen = {t.get('schluessel'): t for t in mappentypen if isinstance(t, dict)}
+    gesehen: set = set()
+    for i, b in enumerate(daten[:60], 1):
+        wo = f'inhalt.steckbriefe: [{i}]'
+        if (fremd := set(b) - STECKBRIEF_ANGABEN):
+            fehler.append(f'{wo}: unbekannte Angabe {", ".join(sorted(map(str, fremd)))}')
+        s = b.get('schluessel')
+        if not isinstance(s, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,59}', s):
+            fehler.append(f'{wo}: schluessel aus Kleinbuchstaben, Ziffern und _, höchstens 60 Zeichen')
+        elif s in gesehen:
+            fehler.append(f'{wo}: schluessel „{s}“ steht doppelt')
+        else:
+            gesehen.add(s)
+        if not isinstance(b.get('name'), str) or not 1 <= len(b['name'].strip()) <= 80:
+            fehler.append(f'{wo}: name mit höchstens 80 Zeichen')
+        typ = typen.get(b.get('typ'))
+        if typ is None:
+            fehler.append(f'{wo}: typ „{b.get("typ")}“ ist kein eigener Mappentyp des Pakets')
+        for k in ('titel', 'merkmale', 'aussteller', 'ohne'):
+            if k in b or k in ('titel', 'merkmale'):
+                _steckbrief_liste(b.get(k), f'{wo}: {k}', fehler)
+        unten = 2 if 'aussteller' in b else 3
+        n, oben = b.get('mindestens', unten), len(b['merkmale']) if isinstance(b.get('merkmale'), list) else 0
+        if not isinstance(n, int) or isinstance(n, bool) or not unten <= n <= oben:
+            fehler.append(f'{wo}: mindestens als Zahl von {unten} bis {oben} (Zahl der Merkmale)')
+        felder = {f.get('key'): f for f in (typ or {}).get('felder') or [] if isinstance(f, dict)}
+        _steckbrief_felder(b, felder, wo, fehler)
+        _steckbrief_offen(b, felder, wo, fehler)
     return fehler
 
 
@@ -2227,7 +2314,7 @@ SPRACHTEXT_MAX = 4000
 SPRACHTEXTE_MAX = 4 * 1024 * 1024
 SPRACHPAKET_DATEI = re.compile(r'^(manifest\.yaml|README(\.[a-z]{2})?\.md|LICENSE(\.[A-Za-z]{1,10})?|NOTICE|CHANGELOG\.md|'
                                r'tests/[A-Za-z0-9._-]{1,80}\.(ya?ml|json|md)|texte/[a-z][a-z0-9-]{0,40}\.json|beschriftungen/[a-z][a-z0-9_]{1,39}(\.[a-z][a-z0-9_]{0,19})?\.yaml)$')
-STEUERZEICHEN = re.compile('[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
+STEUERZEICHEN = re.compile(r'[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
 # HTML erkennen ohne die Texte von Ablago: Tags bekannter Elemente, Ereignis-Attribute, javascript:. Den genauen Abgleich
 # („spitze Klammern nur, wo das Deutsche sie hat“) macht Ablago beim Installieren und werkzeuge/sprachen.py.
 HTML = re.compile(r'</?(a|abbr|b|body|br|button|code|div|em|embed|form|h[1-6]|head|hr|html|i|iframe|img|input|li|link|meta|object|ol|p|'
@@ -3048,6 +3135,39 @@ def pruefe_etappe16(m: dict, typen: list) -> list[str]:
         fehler.append('archiv am Mappentyp kennt Ablago erst ab 0.237.0 – bitte dms: ">=0.237.0" angeben')
     return fehler
 
+# Systemwerte in Bedingungen von Ansichten – wie SYSTEMFELDER in shared/src/sichten/felder.ts.
+SYSTEMFELDER_ART = {'_erstellt': 'zeit', '_geaendert': 'zeit', '_erstelltVon': 'person', '_geaendertVon': 'person'}
+
+
+def pruefe_sicht_bedingungen(s: dict, typen: dict) -> list[str]:
+    """Bedingungen einer Ansicht (#407): Das Feld gibt es in jedem Mappentyp, und der Vergleich passt zur Feldart – sonst
+    lässt Ablago die Bedingung weg, und die Ansicht zeigt alles. `typen`: Schlüssel → Mappentyp dieses Pakets; Typen
+    anderer Pakete prüft Ablago."""
+    fehler: list[str] = []
+    for b in s.get('bedingungen') or []:
+        if not isinstance(b, dict):
+            continue
+        feld, op = b.get('feld'), b.get('operator')
+        wo = f'sichten/{s.get("schluessel")}: Bedingung „{feld}“'
+        if feld in SYSTEMFELDER_ART:
+            arten = {SYSTEMFELDER_ART[feld]}
+        else:
+            arten = set()
+            for k in s.get('typen') or []:
+                if k not in typen:
+                    continue
+                f = next((x for x in typen[k].get('felder') or [] if isinstance(x, dict) and x.get('key') == feld), None)
+                if f is None:
+                    fehler.append(f'{wo} – das Feld gibt es im Mappentyp „{k}“ nicht')
+                else:
+                    arten.add(f.get('typ'))
+        for art in sorted(str(a) for a in arten):
+            moeglich = OPERATOREN_JE_ART.get(art, set())
+            if op not in moeglich:
+                fehler.append(f'{wo} – „{op}“ passt nicht zur Feldart „{art}“ (möglich: {", ".join(sorted(moeglich)) or "keiner"})')
+    return fehler
+
+
 def pruefe_sicht_eltern(s: dict, sichten: set, abh: set, ordner: Path, dms: str) -> list[str]:
     """Elternsicht und Ordner (DMS #1517, #1518): `eltern` ist eine Ansicht dieses Pakets oder `paket:kennung` einer
     Ansicht aus einer Abhängigkeit; eine Ansicht ohne `typen` ist ein Ordner. Beides ab Ablago 0.341.0."""
@@ -3122,6 +3242,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     if erg_paket and erg_paket == m.get('id'):
         fehler.append('manifest.yaml: ein Paket ergänzt nicht sich selbst')
     fehler += kennungen_pruefung(ordner, m, erg_paket, basis, vorlage)
+    fehler += dienst_ohne_netz(m)
 
     # Lizenztext passt grob zur Kennung.
     lizenz = (ordner / 'LICENSE').read_text(encoding='utf-8', errors='replace') if (ordner / 'LICENSE').exists() else ''
@@ -3168,6 +3289,24 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             fehler.append(f'inhalt.notfall: Datei {inhalte["notfall"]} fehlt')
         else:
             fehler += pruefe_notfall(lies_yaml(pfad, fehler), str(m.get('dms', '')), geladen.get('mappentypen', []))
+
+    if 'kennenlernen' in inhalte:
+        pfad = ordner / str(inhalte['kennenlernen'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.kennenlernen: Datei {inhalte["kennenlernen"]} fehlt')
+        else:
+            daten = lies_yaml(pfad, fehler)
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import kennenlernen
+            aufbau = schema_fehler(inhalt_validator('kennenlernen'), daten, str(inhalte['kennenlernen']))
+            fehler += aufbau or kennenlernen.pruefe(daten, dms_untergrenze(m.get('dms', '')), pfad.stat().st_size)
+
+    if 'steckbriefe' in inhalte:
+        pfad = ordner / str(inhalte['steckbriefe'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.steckbriefe: Datei {inhalte["steckbriefe"]} fehlt')
+        else:
+            fehler += pruefe_steckbriefe(lies_yaml(pfad, fehler), geladen.get('mappentypen', []))
 
     typen = {t.get('schluessel') for t in geladen.get('mappentypen', []) if isinstance(t, dict)}
     abh = set((m.get('abhaengigkeiten') or {}).keys())
@@ -3230,9 +3369,11 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
     fehler += pruefe_formate(geladen.get('mappentypen', []) or [], geladen.get('beispiele', []) or [], str(m.get('dms', '')))
 
     sichten = {s.get('schluessel') for s in geladen.get('sichten', []) if isinstance(s, dict)}
+    typen_nach = {x.get('schluessel'): x for x in geladen.get('mappentypen', []) or [] if isinstance(x, dict)}
     for s in geladen.get('sichten', []):
         if not isinstance(s, dict):
             continue
+        fehler += pruefe_sicht_bedingungen(s, typen_nach)
         fehler += pruefe_sicht_eltern(s, sichten, abh, ordner, str(m.get('dms', '')))
         for t in s.get('typen', []) or []:
             if t == ALLE_TYPEN:
@@ -3457,7 +3598,7 @@ def lange_schluessel(ordner: Path, m: dict) -> list[str]:
 
 def kennungen_pruefung(ordner: Path, m: dict, erg_paket: str | None, basis: str | None, vorlage: bool) -> list[str]:
     """Registry #173 nach motom001/dms#1084: Id mit Punkt nur als Ergänzung des Pakets vor dem Punkt, ersetzt, längere
-    Ids und Schlüssel erst ab Ablago 0.229.0, Herausgeber app.ablago für jede neue Version."""
+    Ids und Schlüssel erst ab Ablago 0.229.0; für jede neue Version Herausgeber (#421) und Anbieter des Dienstes (#420)."""
     fehler: list[str] = []
     pid = str(m.get('id', ''))
     neu = kennungen_neu(m)
@@ -3477,11 +3618,52 @@ def kennungen_pruefung(ordner: Path, m: dict, erg_paket: str | None, basis: str 
             fehler.append('manifest.yaml: ersetzt (Umzug auf eine neue Id) kennt Ablago erst ab 0.229.0 – bitte dms: ">=0.229.0" angeben')
     if not neu:
         fehler += [f'{x} ist länger als 40 Zeichen – erst ab Ablago 0.229.0 erlaubt (dms: ">=0.229.0")' for x in lange_schluessel(ordner, m)]
-    # Herausgeber (Sicherheit, #1084): Pflicht für jede neue Version; ältere Versionen gelten im offiziellen Katalog
-    # ohnehin als app.ablago. Die Form (genau app.ablago) prüft das Schema.
-    if not vorlage and 'herausgeber' not in m and basis and neue_version(ordner, m, basis):
-        fehler.append(f'manifest.yaml: herausgeber: {HERAUSGEBER} fehlt – Pflicht für jede neue Version (Registry #173)')
+    if not vorlage and basis and neue_version(ordner, m, basis):
+        # Herausgeber (Sicherheit, #1084, #421): Pflicht für jede neue Version; ältere ohne ihn gelten im offiziellen
+        # Katalog als app.ablago. Die Form prüft das Schema, wer ihn nutzen darf herausgeber.py.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import herausgeber  # erst hier: pruefen.py läuft auch allein
+        if grund := herausgeber.fehler(m):
+            fehler.append(f'manifest.yaml: {grund}')
+        fehler += dienst_fehlt(m)
     return fehler
+
+
+def hat_festes_netz(m: dict) -> bool:
+    code = m.get('code')
+    return isinstance(code, dict) and bool(code.get('netz'))
+
+
+DIENST_PFLICHT = ('impressum', 'serverstandort', 'daten', 'auftragsverarbeitung')
+
+
+def dienst_fehlt(m: dict) -> list[str]:
+    """Feste Adresse im Internet nur mit Anbieter und Kosten (Registry #420). Trägt der Administrator die Adresse selbst
+    ein, steht der Anbieter nicht vorher fest – dann ist die Angabe freiwillig. Die Form prüft das Schema. Impressum,
+    Serverstandort, gesendete Daten und Auftragsverarbeitung (#432) sind im Schema freiwillig, weil ältere Versionen sie
+    nicht nennen; für neue Versionen verlangt sie diese Prüfung."""
+    if not hat_festes_netz(m):
+        return []
+    if d := m.get('dienst'):
+        offen = [k for k in DIENST_PFLICHT if not (isinstance(d, dict) and d.get(k))]
+        return [f'manifest.yaml: dienst nennt {", ".join(offen)} nicht – für neue Versionen Pflicht (REGELN.md, „Dienste im '
+                'Internet“, Registry #432)'] if offen else []
+    return ['manifest.yaml: dienst fehlt – wer eine feste Adresse im Internet nutzt (code.netz), nennt Anbieter, Kosten und '
+            'Datenschutzerklärung des Dienstes (REGELN.md, „Dienste im Internet“, Registry #420)']
+
+
+def dienst_ohne_netz(m: dict) -> list[str]:
+    """dienst beschreibt einen Dienst im Internet – ohne Netzzugriff wäre die Angabe falsch."""
+    if 'dienst' not in m:
+        return []
+    code = m.get('code') if isinstance(m.get('code'), dict) else {}
+    je_benutzer = code.get('benutzereinstellungen') if isinstance(code.get('benutzereinstellungen'), dict) else {}
+    adresse = any(isinstance(f, dict) and f.get('typ') == 'adresse'
+                  for b in [*(code.get('einstellungen') or []), *(je_benutzer.get('einstellungen') or [])] if isinstance(b, dict)
+                  for f in b.get('felder') or [])
+    if hat_festes_netz(m) or adresse:
+        return []
+    return ['manifest.yaml: dienst nur bei Paketen, die auf Netzwerk oder Internet zugreifen (code.netz oder eine Dienst-Adresse)']
 
 
 def neue_version(ordner: Path, m: dict, basis: str) -> bool:
@@ -3576,7 +3758,7 @@ def id_pruefung(ordner: list[Path], basis: str | None, ids_text: str | None = No
         elif pid in alt and not gab_es(pid):
             fehler.append(f'{pid}: diese Id war schon vergeben (werkzeuge/ids.txt) – ein neues Paket braucht eine eigene, auch wenn das alte zurückgezogen ist')
         # Umzug (#1084): Die alte Id gab es (ids.txt) und hat keinen Paketordner mehr; das Hauptpaket einer Id mit Punkt
-        # gibt es in der Registry (gleicher Herausgeber: hier immer app.ablago).
+        # gibt es in der Registry und hat denselben Herausgeber (#421) – sonst lehnt Ablago die Ergänzung ab.
         try:
             m = yaml.safe_load((o / 'manifest.yaml').read_text(encoding='utf-8')) or {}
         except Exception:  # noqa: BLE001
@@ -3588,6 +3770,12 @@ def id_pruefung(ordner: list[Path], basis: str | None, ids_text: str | None = No
                 fehler.append(f'{pid}: ersetzt „{x}“, den Ordner pakete/{x} gibt es aber noch – beim Umzug zieht der Ordner mit')
         if '.' in pid and not (o.parent / pid.split('.', 1)[0] / 'manifest.yaml').exists():
             fehler.append(f'{pid}: das Hauptpaket „{pid.split(".", 1)[0]}“ gibt es in der Registry nicht')
+        elif '.' in pid:
+            haupt = yaml.safe_load((o.parent / pid.split('.', 1)[0] / 'manifest.yaml').read_text(encoding='utf-8')) or {}
+            von, soll = (x.get('herausgeber') or HERAUSGEBER for x in (m, haupt))
+            if von != soll:
+                fehler.append(f'{pid}: Ergänzungen mit Punkt in der Id kommen vom Herausgeber des Hauptpakets ({soll}), nicht von {von} – '
+                              'nimm eine eigene Id ohne Punkt und ergaenzt (Registry #421)')
     return fehler
 
 

@@ -1,0 +1,117 @@
+# Steckbriefe (Ablago #2331): verbreitete Standardbriefe, die Ablago ab 0.357.0 sicher erkennt. Ältere übergehen die Datei.
+# Im Zweifel lieber nicht passen: Titel als Überschrift, Absender genannt, genug typische Angaben, kein Ausschluss.
+
+- schluessel: rentenbescheid
+  name: Rentenbescheid
+  typ: bescheid
+  titel: [Rentenbescheid, Bescheid über Altersrente, Bescheid über Rente wegen Alters, Bescheid über Rente wegen Erwerbsminderung, Bescheid über Witwenrente, Bescheid über Witwerrente]
+  aussteller: [Deutsche Rentenversicherung, Deutschen Rentenversicherung, gesetzlichen Rentenversicherung, Rentenversicherungsträger]
+  merkmale: [Versicherungsnummer, Rentenbeginn, Die Rente beginnt am, Zahlbetrag, laufende Zahlung, laufende monatliche Zahlung, Entgeltpunkte, Entgeltpunkten, persönliche Entgeltpunkte, aktueller Rentenwert, aktuellen Rentenwert, Berechnung der Rente, Versicherungsverlauf, Regelaltersrente, Altersrente für langjährig Versicherte, Altersrente für besonders langjährig Versicherte, Altersrente für schwerbehinderte Menschen, Rente wegen voller Erwerbsminderung, Rente wegen teilweiser Erwerbsminderung, Große Witwenrente, Hinzuverdienst]
+  mindestens: 4
+  ohne: [Ich lege Widerspruch ein, lege ich Widerspruch ein, Ihr Widerspruch, Renteninformation, unverbindliche Auskunft, Kontoauszug]
+  werte: { art: Rente }
+  woerter:
+    aktenzeichen: [Versicherungsnummer]
+    gilt_ab: [Rentenbeginn, Die Rente beginnt am, beginnt am]
+    betrag: [Monatlicher Zahlbetrag, monatliche Zahlung, laufende monatliche Zahlung, Zahlbetrag]
+
+- schluessel: rentenanpassung
+  name: Rentenanpassung
+  typ: bescheid
+  titel: [Rentenanpassung zum, Rentenanpassungsmitteilung, Anpassungsmitteilung, Mitteilung zur Rentenanpassung, Mitteilung über die Rentenanpassung, Mitteilung zur Leistung aus der gesetzlichen Rentenversicherung, Anpassung Ihrer Rente]
+  aussteller: [Deutsche Rentenversicherung, Deutschen Rentenversicherung, gesetzlichen Rentenversicherung, Renten Service, Rentenversicherungsträger]
+  merkmale: [Versicherungsnummer, Postrentennummer, Rentenversicherungsnummer, aktueller Rentenwert, aktuellen Rentenwerts, Beitragsanteil zur Krankenversicherung, Beitragsanteil zur Pflegeversicherung, Beitrag zur Krankenversicherung, Beitrag zur Pflegeversicherung, Zahlbetrag, auszuzahlender Betrag, neuer Zahlbetrag, bisheriger Zahlbetrag, Rentenbetrag, Rente steigt, werden angepasst, wird angepasst, wird Ihre Rente angepasst]
+  mindestens: 3
+  ohne: [Ich lege Widerspruch ein, lege ich Widerspruch ein, Ihr Widerspruch, Renteninformation, Betriebsrente, Zusatzversorgung, Kontoauszug]
+  werte: { art: Rente }
+  woerter:
+    aktenzeichen: [Versicherungsnummer, Postrentennummer]
+    gilt_ab: [Rentenanpassung zum, ab dem]
+  offen: [betrag]  # Der Brief nennt den bisherigen und den neuen Betrag.
+
+- schluessel: einkommensteuerbescheid
+  name: Einkommensteuerbescheid
+  typ: bescheid
+  titel: [Bescheid für, Einkommensteuerbescheid, Bescheid über Einkommensteuer, Bescheid über Einkommensteuer und Solidaritätszuschlag]
+  aussteller: [Finanzamt, Finanzkasse]
+  merkmale: [über Einkommensteuer, Steuernummer, Einkommensteuer, Solidaritätszuschlag, Kirchensteuer, zu versteuerndes Einkommen, zu versteuernden Einkommens, Gesamtbetrag der Einkünfte, Summe der Einkünfte, Einkünfte aus nichtselbständiger Arbeit, Einkünfte aus selbständiger Arbeit, Einkünfte aus Gewerbebetrieb, Besteuerungsgrundlagen, festgesetzte Einkommensteuer, Berechnung der Einkommensteuer, Festgesetzt werden, Festsetzung und Abrechnung, Steuerabzug vom Lohn, Festgesetzte Steuer, Veranlagungszeitraum]
+  mindestens: 5
+  ohne: [Ich lege Einspruch ein, lege ich Einspruch ein, Ihr Einspruch vom, Einspruchsentscheidung, Umsatzsteuerbescheid, Körperschaftsteuer, Gewerbesteuermessbetrag]
+  werte: { art: Steuer }
+  woerter:
+    aktenzeichen: [Steuernummer]
+
+- schluessel: grundsteuerbescheid
+  name: Grundsteuerbescheid
+  typ: bescheid
+  titel: [Grundsteuerbescheid, Grundsteuer Bescheid, Bescheid über Grundsteuer, Bescheid über die Grundsteuer, Bescheid über Grundbesitzabgaben, Bescheid über die Grundbesitzabgaben, Grundbesitzabgabenbescheid, Grundabgabenbescheid, Bescheid über Grundabgaben]
+  merkmale: [Grundsteuer, Grundsteuer A, Grundsteuer B, Hebesatz, Messbetrag, Steuermessbetrag, Grundsteuermessbetrag, Kassenzeichen, Buchungszeichen, Jahresbetrag, Jahressteuer, Jahressteuerbetrag, Fälligkeit, Fälligkeiten, Gemarkung, Lage des Grundstücks, Aktenzeichen Finanzamt, Steuerpflichtiger]
+  mindestens: 5
+  ohne: [Grundsteuerbescheide, Grundbesitzabgabenbescheide, Neue Hebesätze, An alle Haushalte, lege ich Widerspruch ein, Ich lege Widerspruch ein, Ihr Widerspruch, Festsetzung des Grundsteuermessbetrags, Feststellung des Grundsteuerwerts, Erlass der Grundsteuer, Betriebskostenabrechnung, Nebenkostenabrechnung]
+  werte: { art: Grundsteuer }
+  woerter:
+    kassenzeichen: [Kassenzeichen, Buchungszeichen]
+    betrag: [Jahresbetrag, Jahressteuer, Jahressteuerbetrag]
+
+- schluessel: kfz_steuerbescheid
+  name: Kfz-Steuerbescheid
+  typ: bescheid
+  titel: [Bescheid über Kraftfahrzeugsteuer, Bescheid über die Kraftfahrzeugsteuer, Kraftfahrzeugsteuerbescheid, Kfz-Steuerbescheid, Bescheid zur Kraftfahrzeugsteuer]
+  aussteller: [Hauptzollamt, Bundeskasse, Zollverwaltung]
+  merkmale: [Kraftfahrzeugsteuer, amtliches Kennzeichen, amtlichen Kennzeichen, Kraftfahrzeugsteuernummer, Kassenzeichen, Hubraum, Emissionsklasse, Schadstoffklasse, Kohlendioxid, CO2, Entrichtungszeitraum, Jahressteuer, jährlich zu entrichten, Fahrzeug-Identifizierungsnummer, Halter, Personenkraftwagen, Festsetzung]
+  mindestens: 4
+  ohne: [lege ich Einspruch ein, Ich lege Einspruch ein, Ihr Einspruch vom, SEPA-Lastschriftmandat erteilen]
+  werte: { art: Kfz-Steuer }
+  woerter:
+    aktenzeichen: [Kraftfahrzeugsteuernummer]
+    kassenzeichen: [Kassenzeichen]
+    betrag: [Jahressteuer, Zu zahlen]
+
+- schluessel: kindergeldbescheid
+  name: Kindergeldbescheid
+  typ: bescheid
+  titel: [Bescheid, Bescheid über Kindergeld, Kindergeldbescheid, Bescheid über Kindergeldfestsetzung, Bescheid über die Festsetzung von Kindergeld, Festsetzung von Kindergeld, Kindergeldfestsetzung]
+  aussteller: [Familienkasse]
+  merkmale: [Kindergeld-Nr, Kindergeldnummer, Kindergeld, Festsetzung, festgesetzt, Einkommensteuergesetz, EStG, monatlich, monatliches Kindergeld, Bekanntgabe, Einspruch]
+  mindestens: 5
+  ohne: [lege ich Einspruch ein, Ich lege Einspruch ein, Ihr Einspruch vom, Einspruchsentscheidung, Kinderzuschlag, Rückforderung, aufgehoben, abgelehnt]
+  werte: { art: Familienleistung }
+  woerter:
+    aktenzeichen: [Kindergeld-Nr., Kindergeldnummer]
+
+- schluessel: pflegegradbescheid
+  name: Pflegegradbescheid
+  typ: bescheid
+  titel: [Bescheid über Pflegegrad, Bescheid über Ihren Pflegegrad, Bescheid über Ihre Pflegebedürftigkeit, Bescheid über die Pflegebedürftigkeit, Bescheid über Leistungen der Pflegeversicherung, Bescheid zur Pflegeversicherung, Ihr Pflegegrad, Feststellung der Pflegebedürftigkeit, Feststellung Ihres Pflegegrades, Ihr Antrag auf Leistungen der Pflegeversicherung]
+  aussteller: [Pflegekasse, Pflegeversicherung]
+  merkmale: [Pflegegrad, Pflegegrades, Medizinischen Dienstes, Medizinische Dienst, Medicproof, Gutachten, Begutachtung, Pflegegeld, Pflegesachleistungen, Entlastungsbetrag, pflegebedürftig, Pflegebedürftigkeit, Gesamtpunkte, gewichtete Punkte, Beratungseinsatz, Versichertennummer]
+  mindestens: 5
+  ohne: [lege ich Widerspruch ein, Ich lege Widerspruch ein, Antragsformular, füllen Sie den Antrag aus, Terminankündigung, wir besuchen Sie]
+  werte: { art: Pflege }
+  woerter:
+    aktenzeichen: [Versichertennummer, Aktenzeichen]
+    gilt_ab: [Pflegegrad ab]
+
+- schluessel: rundfunkbeitrag
+  name: Rundfunkbeitrag
+  typ: bescheid
+  titel: [Festsetzungsbescheid, Zahlung der Rundfunkbeiträge, Rundfunkbeitrag, Rundfunkbeiträge, Ihr Rundfunkbeitrag, Zahlungsaufforderung, Zahlungserinnerung, Bestätigung der Anmeldung, Bestätigung Ihrer Anmeldung]
+  aussteller: [ARD ZDF Deutschlandradio, Beitragsservice]
+  merkmale: [Beitragsnummer, Rundfunkbeitrag, Rundfunkbeiträge, Rundfunkbeitragsstaatsvertrag, Beitragskonto, Zeitraum, Säumniszuschlag, Wohnung]
+  mindestens: 3
+  ohne: [Antrag auf Befreiung, lege ich Widerspruch ein, Ich lege Widerspruch ein, Kontoauszug, Mietvertrag]
+  werte: { art: Gebühren }
+  woerter:
+    aktenzeichen: [Beitragsnummer]
+    betrag: [Gesamtbetrag, Zu zahlender Betrag, offener Betrag]
+    faellig_am: [bis spätestens, bis zum, fällig am]
+
+- schluessel: meldebescheinigung_sozialversicherung
+  name: Meldebescheinigung zur Sozialversicherung
+  typ: bescheinigung
+  titel: [Meldebescheinigung zur Sozialversicherung, Meldung zur Sozialversicherung, Bescheinigung über die Meldung zur Sozialversicherung]
+  merkmale: [DEÜV, Versicherungsnummer, Rentenversicherungsnummer, Sozialversicherungsnummer, Grund der Abgabe, Abgabegrund, Beschäftigungszeit, Personengruppe, Personengruppenschlüssel, Beitragsgruppe, Beitragsgruppen, Tätigkeitsschlüssel, Betriebsnummer, Beitragspflichtiges Bruttoarbeitsentgelt, beitragspflichtiges Bruttoentgelt, Einzugsstelle, Krankenkasse]
+  mindestens: 4
+  werte: { art: Sonstige }
+  woerter:
+    nummer: [Versicherungsnummer, Sozialversicherungsnummer, Rentenversicherungsnummer]

@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.6.4
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Krankschreibung, Medikationsplan, Behandlungsplan und Impfbescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 1.6.3
+
+- **„Wichtige Befunde“ zeigt nur die wichtigen** (dms-registry #407): Die Bedingung der Ansicht passte nicht zum Feld „Wichtig“, deshalb standen dort alle Befunde. Ein Update berichtigt die Ansicht, solange du sie nicht selbst geändert hast.
+
+## 1.6.2
+
+- **Heil- und Kostenplan erkannt** (dms-registry #391): zählt jetzt als Beleg für einen Behandlungsfall.
+
 ## 1.6.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

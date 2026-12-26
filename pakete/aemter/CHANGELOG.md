@@ -1,5 +1,25 @@
 # Änderungen
 
+## 1.7.3
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
+## 1.7.2
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Meldebescheinigung, Meisterbrief, Bauantrag, Feuerstättenbescheid und weitere Ämterpost, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 1.7.1
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.
+
+## 1.7.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt Rentenbescheid, Rentenanpassung, Einkommensteuer-, Grundsteuer- und Kfz-Steuerbescheid, Kindergeld, Pflegegrad, Rundfunkbeitrag und die Meldebescheinigung zur Sozialversicherung als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
+## 1.6.3
+
+- **Verwarnung und Bußgeldbescheid erkannt** (dms-registry #391): zählen jetzt als Beleg für einen Bescheid.
+
 ## 1.6.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

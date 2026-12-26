@@ -1,5 +1,19 @@
 # Änderungen
 
+## 1.14.0
+
+- **Projekte** (dms-registry #414): Ein neuer Mappentyp hält ein Vorhaben zusammen – die neue Heizung mit drei Angeboten oder im Betrieb den Auftrag eines Kunden. Angebote, Bestellungen und Rechnungen stehen in eigenen Registern, Aufmaß, Pläne und Abnahme hängen als Dokumente daran. An das Ende der Gewährleistung erinnert das Paket 2 Monate vorher.
+- **Angebote sind Bestellungen im Stand „angeboten“:** Nimmst du eins an, bleibt es dieselbe Mappe und wird „bestellt“, die übrigen bleiben als „abgelehnt“ zum Vergleich. Neu sind „Angebot gültig bis“ (erinnert 7 Tage vorher), „Gehört zu Projekt“, im Betrieb der Kunde, und die Ansicht **Angebote**. Der „Lieferstand“ heißt jetzt „Stand“.
+- **Rechnungen gehören zu einem Projekt:** über „Gehört zu Projekt“. Im Betrieb musst du für einen Kundenauftrag keinen eigenen Kostenträger anlegen.
+
+## 1.12.2
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt. Der Abschnitt **Vermietung** (Umlagefähig, Kostenart) steht eingeklappt bei Rechnungen zu einer Immobilie oder Wohnung.
+
+## 1.12.1
+
+- **Kilometerstand aus der Werkstattrechnung** (dms-registry #405): „Aus Dokument ausfüllen“ übernimmt ihn, wenn „Kilometerstand“, „km-Stand“ oder „Tachostand“ davorsteht.
+
 ## 1.12.0
 
 - **Standardkonto für Überweisungen** (dms#1903): Steht „Bezahlt per: Überweisung“, schlägt „Aus Dokument ausfüllen“ das Konto mit „Standard für Überweisungen“ vor (Paket Finanzen ab 3.6.0) – das des Empfängers, sonst das des Haushalts. Ein schon gewähltes Konto bleibt.

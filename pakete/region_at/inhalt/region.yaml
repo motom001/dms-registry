@@ -1,0 +1,139 @@
+# Regionen und Feiertage für Österreich (Paket „Region Österreich“, Registry #425).
+# Quelle: Arbeitsruhegesetz § 7 Abs. 2, https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40213419/NOR40213419.pdf – geprüft am 24.12.2026.
+# Alle 13 Tage gelten im ganzen Land. Bewusst nicht dabei: Karfreitag (seit 2019 kein Feiertag mehr) und die Tage der
+# Landespatrone wie Leopoldi – das sind keine gesetzlichen Feiertage, Ämter und Fristen richten sich nicht überall danach.
+# Kennungen der Bundesländer nach ISO 3166-2 (AT-1 … AT-9).
+land: AT
+regionen:
+  - { id: '1', name: { de: Burgenland, en: Burgenland } }
+  - { id: '2', name: { de: Kärnten, en: Carinthia } }
+  - { id: '3', name: { de: Niederösterreich, en: Lower Austria } }
+  - { id: '4', name: { de: Oberösterreich, en: Upper Austria } }
+  - { id: '5', name: { de: Salzburg, en: Salzburg } }
+  - { id: '6', name: { de: Steiermark, en: Styria } }
+  - { id: '7', name: { de: Tirol, en: Tyrol } }
+  - { id: '8', name: { de: Vorarlberg, en: Vorarlberg } }
+  - { id: '9', name: { de: Wien, en: Vienna } }
+feiertage:
+  - { name: { de: Neujahr, en: New Year’s Day }, datum: '01-01' }
+  - { name: { de: Heilige Drei Könige, en: Epiphany }, datum: '01-06' }
+  - { name: { de: Ostermontag, en: Easter Monday }, ostern: 1 }
+  - { name: { de: Staatsfeiertag, en: National Holiday (1 May) }, datum: '05-01' }
+  - { name: { de: Christi Himmelfahrt, en: Ascension Day }, ostern: 39 }
+  - { name: { de: Pfingstmontag, en: Whit Monday }, ostern: 50 }
+  - { name: { de: Fronleichnam, en: Corpus Christi }, ostern: 60 }
+  - { name: { de: Mariä Himmelfahrt, en: Assumption Day }, datum: '08-15' }
+  - { name: { de: Nationalfeiertag, en: Austrian National Day }, datum: '10-26' }
+  - { name: { de: Allerheiligen, en: All Saints’ Day }, datum: '11-01' }
+  - { name: { de: Mariä Empfängnis, en: Immaculate Conception }, datum: '12-08' }
+  - { name: { de: Christtag, en: Christmas Day }, datum: '12-25' }
+  - { name: { de: Stefanitag, en: St Stephen’s Day }, datum: '12-26' }
+# Hinweise auf Werbung (Ablago #1694): Wendungen, die in Rechnungen, Verträgen und Bescheiden kaum vorkommen. Erst ab zwei
+# verschiedenen spricht das gegen jeden Mappentyp; Groß-/Kleinschreibung und Satzzeichen sind egal, ganze Wörter zählen.
+werbung:
+  # Newsletter
+  - 'Newsletter abbestellen'
+  - 'Newsletter abmelden'
+  - 'Abmelden vom Newsletter'
+  - 'vom Newsletter abmelden'
+  - 'Kunden-Newsletter'
+  - 'Newsletter Ausgabe'
+  - 'im Browser ansehen'
+  - 'im Browser anzeigen'
+  - 'Online-Version ansehen'
+  # Gutscheine und Coupons
+  - 'Gutscheincode'
+  - 'Gutschein-Code'
+  - 'Rabattcode'
+  - 'Rabatt-Code'
+  - 'Aktionscode'
+  - 'Coupon'
+  - 'Coupons'
+  - 'Gutschein einlösen'
+  - 'Code einlösen'
+  - 'Rabatt auf alles'
+  - 'ausgenommen Gutscheine'
+  - 'nicht kombinierbar mit anderen Aktionen'
+  # Preise und Aktionen
+  - 'Aktionspreis'
+  - 'Aktionspreise'
+  - 'Angebot gültig bis'
+  - 'Angebote gültig bis'
+  - 'Angebot der Woche'
+  - 'Angebote der Woche'
+  - 'Aktion gültig bis'
+  - 'Aktionen gültig bis'
+  - 'Statt-Preis'
+  - 'Sonderangebot'
+  - 'Sonderangebote'
+  - 'Knallerpreis'
+  - 'Knallerpreise'
+  - 'Tiefpreis'
+  - 'Tiefpreise'
+  - 'Vorteilspreis'
+  - 'Neukundenrabatt'
+  - 'Neukundenbonus'
+  - 'solange der Vorrat reicht'
+  - 'nur solange Vorrat reicht'
+  - 'nur für kurze Zeit'
+  - 'nur noch heute'
+  - 'nur bis Sonntag'
+  - 'nur bis Montag'
+  - 'Schlussverkauf'
+  - 'Black Friday'
+  - 'Cyber Monday'
+  - 'Versandkostenfrei ab'
+  # Aufforderungen
+  - 'Jetzt wechseln'
+  - 'wechseln Sie jetzt'
+  - 'jetzt bestellen'
+  - 'jetzt sichern'
+  - 'jetzt zugreifen'
+  - 'jetzt entdecken'
+  - 'jetzt shoppen'
+  - 'jetzt testen'
+  - 'gratis testen'
+  - 'kostenlos testen'
+  - 'jetzt sparen'
+  - 'sparen Sie jetzt'
+  - 'sparen Sie bis zu'
+  - 'sparen Sie im ersten Jahr'
+  - 'jetzt mit bis zu'
+  - 'jetzt bis zu'
+  - 'jetzt Angebot anfordern'
+  - 'kostenloses Angebot'
+  - 'kostenlose Beratung vor Ort'
+  - 'kostenloses Aufmaß'
+  # Gewinnspiele
+  - 'Gewinnspiel'
+  - 'Gewinnen Sie'
+  - 'Gewinn-Nummer'
+  - 'Sie haben gewonnen'
+  - 'Sie wurden ausgewählt'
+  - 'Bargeldpreis'
+  - 'Hauptgewinn'
+  - 'Teilnahmeschluss'
+  - 'Antwortkarte'
+  - 'Freiumschlag anbei'
+  # Wurfsendungen, Zeitschriften, Spendenaufrufe
+  - 'Postwurfsendung'
+  - 'Hauswurfsendung'
+  - 'Info.Mail Entgelt bezahlt'
+  - 'Info.Post Entgelt bezahlt'
+  - 'an einen Haushalt'
+  - 'Flugblatt gültig'
+  - 'Werbeangebot'
+  - 'Werbeprospekt'
+  - 'an alle Haushalte'
+  - 'an die Bewohner des Hauses'
+  - 'Liebe Nachbarin lieber Nachbar'
+  - 'Kundenzeitschrift'
+  - 'Kundenzeitung'
+  - 'Kundenmagazin'
+  - 'Das Magazin Ihrer'
+  - 'Probelesen'
+  - 'Probeabo'
+  - 'nur für Neukunden'
+  - 'nur für Neuleser'
+  - 'Jede Spende hilft'
+  - 'Mit Ihrer Spende helfen Sie'

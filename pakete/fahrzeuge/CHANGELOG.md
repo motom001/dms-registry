@@ -1,5 +1,24 @@
 # Änderungen
 
+## 3.0.2
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
+## 3.0.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Zulassungsbescheinigung, Teilegutachten, Betriebserlaubnis und Hauptuntersuchung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 3.0.0
+
+**Wichtig: Dieses Update baut um.** Ablago zeigt vorher, was wohin geht.
+
+- **Alle Fahrzeugpapiere in einem Mappentyp** (dms-registry #412): Fahrzeugschein, Fahrzeugbrief, Übereinstimmungsbescheinigung (CoC) und Abmeldebescheinigung sind jetzt **Fahrzeugpapiere**, die **Art** sagt, was es ist. Zulassungsbescheinigungen ziehen mit allen Werten und Dokumenten um. Die technischen Daten erscheinen nur, wo es sie gibt.
+- Die Ansicht **Fahrzeugscheine und -briefe** steht in neuen Ablagen unter Fahrzeugpapiere.
+
+## 2.17.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt den Fahrzeugschein (Zulassungsbescheinigung Teil I), wenn der Text gut lesbar ist als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
 ## 2.16.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

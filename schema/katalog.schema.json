@@ -69,6 +69,61 @@
           "type": "object", "additionalProperties": false, "required": ["paket"],
           "properties": { "paket": { "$ref": "#/$defs/id" }, "gruppe": { "type": "string", "minLength": 1, "maxLength": 40 } }
         },
+        "bedarf": {
+          "description": "Optional (motom001/dms#2403): wo das Paket hilft, aus dem Manifest abgeleitet. Ablago bietet es dort an, wo es fehlt, ohne das Archiv zu laden. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "mappentypen": {
+              "description": "Aktionen und Angebote an Mappentypen des ergänzten Pakets; felder: was die Aktion braucht und verwendet",
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["typ", "name", "felder"],
+                "properties": {
+                  "typ": { "type": "string", "pattern": "^[a-z0-9_.]+:[a-z0-9_]+$" },
+                  "name": { "type": "string", "minLength": 1 },
+                  "felder": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            },
+            "volltext": { "description": "Dateitypen, die das Paket durchsuchbar macht", "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "umwandeln": { "description": "Dateitypen, die das Paket sichtbar macht", "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
+        "dienst": {
+          "description": "Optional (#420): Anbieter und Kosten des Dienstes hinter den festen Adressen, unverändert aus dem Manifest dieser Version. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["anbieter", "ort", "kosten", "datenschutz"],
+          "properties": {
+            "anbieter": { "description": "Firma, Behörde oder Person, die den Dienst betreibt", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+            "ort": { "description": "Land, in dem der Anbieter seinen Sitz hat", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+            "kosten": {
+              "description": "kostenlos (steht allein) · freikontingent (bis zu einer Grenze frei) · einmalig · abo · nutzung (je Abruf oder Menge)",
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": { "enum": ["kostenlos", "freikontingent", "einmalig", "abo", "nutzung"] },
+              "if": { "contains": { "const": "kostenlos" } }, "then": { "maxItems": 1 }
+            },
+            "kostenText": {
+              "description": "Kosten in einem Satz je Sprache, de und en",
+              "type": "object", "required": ["de", "en"], "maxProperties": 30,
+              "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+              "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 200, "pattern": "^[^<>]*\\S[^<>]*$" }
+            },
+            "preise": { "description": "Seite des Anbieters mit den Preisen", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+            "datenschutz": { "description": "Datenschutzerklärung des Anbieters", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+            "impressum": { "description": "#432: Impressum des Anbieters mit Name und Anschrift", "type": "string", "format": "uri", "maxLength": 300, "pattern": "^https://[^/@\\s<>]+(/[^\\s<>]*)?$" },
+            "serverstandort": { "description": "#432: Land, in dem die Server stehen; nicht_genannt, wenn der Anbieter es nicht sagt", "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[^<>]*\\S[^<>]*$" },
+            "daten": {
+              "description": "#432: In einem Satz je Sprache, welche Daten an den Dienst gehen, de und en",
+              "type": "object", "required": ["de", "en"], "maxProperties": 30,
+              "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+              "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 300, "pattern": "^[^<>]*\\S[^<>]*$" }
+            },
+            "auftragsverarbeitung": { "description": "#432: Seite mit dem Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) oder nicht_noetig (Grund im README)", "type": "string", "maxLength": 300, "pattern": "^(nicht_noetig|https://[^/@\\s<>]+(/[^\\s<>]*)?)$" }
+          },
+          "if": { "properties": { "kosten": { "not": { "contains": { "const": "kostenlos" } } } } },
+          "then": { "required": ["preise", "kostenText"] }
+        },
         "sprache": {
           "description": "Optional (motom001/dms#731, Registry #116): Sprachpaket – Sprache, maschinell übersetzt oder geprüft, Ablago-Version der Texte. Ablago und die Katalog-Webseite zeigen daraus den Hinweis „Maschinell übersetzt – Verbesserungen willkommen“ bzw. „Geprüft von …“.",
           "type": "object", "additionalProperties": false, "required": ["kennung", "maschinell", "ablago"],
@@ -93,8 +148,9 @@
           "properties": { "name": { "type": "string" }, "github": { "type": "string" } }
         },
         "lizenz": { "type": "string" },
-        "herausgeber": { "type": "string", "const": "app.ablago", "description": "#173, motom001/dms#1084 (ab Ablago 0.229.0): Herausgeber – im offiziellen Katalog immer app.ablago. Ältere Ablago-Versionen lesen das Feld nicht." },
+        "herausgeber": { "type": "string", "maxLength": 64, "pattern": "^(?!.*(^|\\.)xn--)[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?){1,9}$", "description": "#173, #421, motom001/dms#1084 (ab Ablago 0.229.0): Herausgeber – app.ablago für Pakete des Ablago-Projekts, sonst der eigene des Anbieters. Ältere Ablago-Versionen lesen das Feld nicht." },
         "passtZu": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["privat", "beruflich"] }, "description": "#198: Für wen das Paket passt (aus dem Manifest der neuesten Version). Fehlt es, passt das Paket für alle. Ablago empfiehlt ein Paket mit [beruflich] nur, wenn das Merkmal „beruflich genutzt“ gesetzt ist; ältere Versionen übergehen das Feld." },
+        "laender": { "type": "array", "minItems": 1, "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]{2}$" }, "description": "#423, motom001/dms#2435: Länder, für die das Paket gemacht ist (ISO 3166-1, aus dem Manifest der neuesten Version). Fehlt es, passt das Paket überall; ältere Ablago-Versionen übergehen das Feld." },
         "ersetzt": { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "#173, motom001/dms#1084: frühere Ids dieses Pakets (Umzug, z. B. texterkennung_fra → texterkennung.fra). Ablago ab 0.229.0 findet darüber das Update einer Installation unter der alten Id; die alte Id steht nicht mehr im Katalog." },
         "downloads": { "type": "integer", "minimum": 0, "description": "Optional (#156): Downloads aller Versionen zusammen laut GitHub (Release-Dateien) – Downloads, nicht Installationen; Updates und Tests zählen mit. Ändert sich täglich." },
         "plaketten": {

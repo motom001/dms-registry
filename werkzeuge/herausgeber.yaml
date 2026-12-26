@@ -1,0 +1,7 @@
+# Freigegebene Herausgeber von Paketen, die nicht das Ablago-Projekt herausgibt (Registry #421).
+# Nur der Maintainer ändert diese Datei. Vor dem Eintrag prüft er, dass die Domain dem Beitragenden gehört
+# (REGELN.md, „Herausgeber“). io.github.<github-name> braucht keinen Eintrag: Den Namen belegt das GitHub-Konto.
+#
+# <umgedrehte Domain>: [GitHub-Konten, die für diesen Herausgeber Pakete einreichen]
+# org.example: [beispiel-konto]
+{}

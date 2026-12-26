@@ -1,5 +1,21 @@
 # Änderungen
 
+## 3.0.2
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
+## 3.0.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Betriebskostenabrechnung, Heizkostenabrechnung und Ablesebeleg, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 3.0.0
+
+**Wichtig: Dieses Update baut um.** Ablago zeigt vorher, was wohin geht.
+
+- **Aus Mietobjekten werden Immobilien** (dms-registry #412): Ein vermietetes Haus war bisher ein Mietobjekt und, wer Wartungen führte, zusätzlich eine Immobilie. Jetzt gibt es dafür einen Mappentyp: **Immobilie** aus dem Paket Haus, darin die Wohnungen, darin die Mietverträge. Deine Mietobjekte ziehen mit allen Werten und Dokumenten um; Wohnungen, Abrechnungen, Verträge und Rechnungen zeigen danach auf die Immobilie.
+- In einer Notiz an der Mappe stehen danach der frühere Verweis „Immobilie (Paket Haus)“ und die Art „Eigentumswohnung“ (jetzt Art „Wohnung“ mit Besitz „Eigentum“). Hattest du für dasselbe Haus beide Mappen, hast du nun zwei Immobilien und kannst eine in die andere auflösen.
+- Braucht Haus 1.12.0.
+
 ## 2.6.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

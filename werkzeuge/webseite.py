@@ -12,6 +12,7 @@ Im Ausgabeordner entstehen:
     zusammenhaenge/index.html    „Wie alles zusammenhängt“: alle Mappentypen aller Pakete als Zeichnung (#115)
     leistungen/<name>/           „Wer macht das?“ je Tätigkeit, Ziel der Links aus Ablago (#381); auch unter en/
     ablago/index.html            Eintrag „Ablago“: was ohne Pakete schon geht (#381); auch unter en/
+    404.html                     „Seite nicht gefunden“ mit Weg zurück zur Übersicht
     sammeldatei.html             mehrere Pakete als eine Sammeldatei für Ablago ohne Internet (motom001/dms#461)
     rahmen.css                   gemeinsamer Kopf und Fuß aller Ablago-Seiten (werkzeuge/rahmen/)
     stil.css, dms.js             Aussehen wie die Handbücher; „In meinem Ablago installieren“
@@ -36,9 +37,11 @@ from pathlib import Path
 
 import markdown
 import yaml
+from markdown.extensions.toc import TocExtension
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from herausgeber import vom_projekt  # noqa: E402
 from vorlagen import lies_kategorien, option as vorlagen_option, symbol_svg  # noqa: E402
 import taetigkeiten  # noqa: E402
 import zusammenhang  # noqa: E402
@@ -55,12 +58,42 @@ FELDTYPEN = {'text': 'Text', 'langtext': 'Langtext', 'formatiert': 'Formatierter
 e = html.escape
 
 
-def md(text: str) -> str:
-    """Markdown ohne die eigene Hauptüberschrift; Überschriften eine Ebene tiefer (die Seite hat schon h1/h2)."""
-    import re
+def anker(titel: str, trenner: str = '-') -> str:
+    """Sprungziel einer Überschrift wie bei GitHub, damit dieselben Verweise dort und auf der Paketseite gehen."""
+    return re.sub(r'[^\w\- ]', '', titel.strip().lower()).replace(' ', trenner)
+
+
+def verweis_ziel(ziel: str, ordner: Path) -> str:
+    """Ein Verweis aus der README eines Pakets, von dessen Seite aus gesehen (#409): Eine andere README führt zur Seite
+    des Pakets, alles andere aus dem Repository zu GitHub – im Katalog liegen diese Dateien nicht."""
+    if re.match(r'^([a-z][a-z0-9+.-]*:|#|//)', ziel, re.I):
+        return ziel
+    weg, _, sprung = ziel.partition('#')
+    sprung = f'#{sprung}' if sprung else ''
+    pfad = (ordner / weg).resolve()
+    if not pfad.exists() and pfad.parent == WURZEL / 'pakete':
+        # Zusatzpakete hießen früher mit Unterstrich (texterkennung_fra, heute texterkennung.fra). Alte Einträge in
+        # Changelogs bleiben, wie sie sind: Eine Änderung am Paket bräuchte eine neue Version.
+        pfad = pfad.with_name(pfad.name.replace('_', '.', 1))
+    if not pfad.is_relative_to(WURZEL) or not pfad.exists():
+        raise SystemExit(f'pakete/{ordner.name}: Der Verweis „{ziel}“ führt ins Leere.')
+    paket = pfad.parent if pfad.name == 'README.md' else pfad
+    if paket.parent == WURZEL / 'pakete' and paket.is_dir():
+        return (sprung or './') if paket == ordner else f'../{paket.name}/{sprung}'
+    art = 'tree' if pfad.is_dir() else 'blob'
+    return f'{REGISTRY}/{art}/main/{quote(pfad.relative_to(WURZEL).as_posix())}{sprung}'
+
+
+def md(text: str, ordner: Path | None = None, spruenge: bool = False) -> str:
+    """Markdown ohne die eigene Hauptüberschrift; Überschriften eine Ebene tiefer (die Seite hat schon h1/h2).
+    Mit `ordner` werden Verweise relativ zu diesem Paketordner umgeschrieben, `spruenge` gibt Überschriften ein Ziel."""
     text = re.sub(r'\A\s*# [^\n]*\n', '', text)
     text = re.sub(r'^(#{1,5}) ', r'#\1 ', text, flags=re.M)
-    return markdown.markdown(text, extensions=['tables', 'fenced_code'], output_format='html')
+    erweiterungen = ['tables', 'fenced_code'] + ([TocExtension(slugify=anker)] if spruenge else [])
+    fertig = markdown.markdown(text, extensions=erweiterungen, output_format='html')
+    if ordner is None:
+        return fertig
+    return re.sub(r'(<a [^>]*?href=")([^"]*)(")', lambda m: m.group(1) + e(verweis_ziel(html.unescape(m.group(2)), ordner)) + m.group(3), fertig)
 
 
 # Feste Texte der Übersicht und des Seitenrahmens, je Sprache an einer Stelle (#54). Werte mit HTML sind als
@@ -91,7 +124,7 @@ TEXTE = {
     'de': {
         'name': 'Deutsch',
         'marke': 'Ablago – Paketkatalog',
-        'beschreibung': 'Pakete für Ablago: fertige Mappentypen und Sichten',
+        'beschreibung': 'Pakete für Ablago: fertige Mappentypen und Ansichten',
         'ohne_internet': 'Pakete herunterladen',
         'registry': 'Registry',
         'registry_url': REGISTRY,
@@ -106,9 +139,10 @@ TEXTE = {
         'symbole': 'Symbole: Lucide (ISC-Lizenz)',
         'zusammenhaenge': 'Wie alles zusammenhängt',
         'titel': 'Pakete für Ablago',
-        'einleitung_html': 'Fertige Mappentypen und Sichten für dein <a href="https://github.com/motom001/dms">Ablago</a> – Open Source und vom Ablago-Projekt freigegeben. Installieren unter <strong>Werkbank → Pakete</strong> oder direkt von hier.',
+        'einleitung_html': 'Auto, Wohnung, Verträge oder Rechnungen: Such dir aus, was zu dir passt. Jedes Paket bringt deinem <a href="https://ablago.app/">Ablago</a> bei, was es über diese Unterlagen wissen muss. Alle sind kostenlos, und du kannst sie jederzeit wieder entfernen.',
         'hinweis_html': '',
         'suche': 'Paket suchen …',
+        'mehr_filter': 'Mehr Filter',
         'suche_label': 'Pakete durchsuchen',
         'art': 'Paketart',
         'alle': 'Alle Paketarten',
@@ -125,6 +159,7 @@ TEXTE = {
         'mit_rundgang': 'mit Rundgang',
         'kachel_maschinell': 'maschinell übersetzt',
         'kachel_verwaist': 'verwaist',
+        'kachel_fremd': 'von {wer}',
         'kachel_tests_rot': 'Tests rot',
         'keine': 'Kein Paket gefunden.',
         'kategorie': 'Kategorie',
@@ -143,7 +178,7 @@ TEXTE = {
     'en': {
         'name': 'English',
         'marke': 'Ablago – package catalogue',
-        'beschreibung': 'Packages for Ablago: ready-made Mappe types and views',
+        'beschreibung': 'Packages for Ablago: ready-made folder types and views',
         'ohne_internet': 'Download packages',
         'registry': 'Registry',
         'registry_url': f'{REGISTRY}/blob/main/README.en.md',
@@ -158,9 +193,10 @@ TEXTE = {
         'symbole': 'Icons: Lucide (ISC licence)',
         'zusammenhaenge': 'How it all fits together (German)',
         'titel': 'Packages for Ablago',
-        'einleitung_html': 'Ready-made Mappe types and views for your <a href="https://github.com/motom001/dms">Ablago</a> – open source and approved by the Ablago project. Install them in Ablago under <strong>Werkbank → Pakete</strong> (Workbench → Packages) or right from here.',
+        'einleitung_html': 'Car, home, contracts or invoices: pick what fits you. Each package teaches your <a href="https://ablago.app/en/">Ablago</a> what it needs to know about these documents. All of them are free, and you can remove them at any time.',
         'hinweis_html': '<strong>Note:</strong> Package names and descriptions come from the packages themselves and are in German for now, as are the package pages (multilingual package content will follow). Where the German and English wording differ, the German one applies.',
         'suche': 'Search packages …',
+        'mehr_filter': 'More filters',
         'suche_label': 'Search packages',
         'art': 'Package type',
         'alle': 'All package types',
@@ -177,6 +213,7 @@ TEXTE = {
         'mit_rundgang': 'with a tour',
         'kachel_maschinell': 'machine-translated',
         'kachel_verwaist': 'orphaned',
+        'kachel_fremd': 'by {wer}',
         'kachel_tests_rot': 'tests failing',
         'keine': 'No package found.',
         'kategorie': 'Category',
@@ -241,11 +278,11 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
 </head>
 <body>
 {kopf_fuss('kopf', sprache, vor, pfad=pfad)}
-  <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
-    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <main>
 {inhalt}
   </main>
+  <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
+    <button type="button" class="textknopf" data-dms-adresse>{e(t['dms_adresse'])}</button></nav>
   <dialog id="dms-dialog">
     <form method="dialog" class="stapel">
       <h2>{e(t['dialog_titel'])}</h2>
@@ -280,7 +317,7 @@ def symbol(p: dict, klasse: str = '') -> str:
 # Paketarten (REGELN.md, „Paketarten“, Registry #157): nicht im Manifest, aus dem Inhalt abgeleitet. Reihenfolge = Filter.
 ARTEN = {
     'grundlagen': {'de': 'Grundlagen', 'en': 'Basics'},
-    'vorlagen': {'de': 'Vorlagen für die Ablage', 'en': 'Templates for filing'},
+    'vorlagen': {'de': 'Mappentypen und Ansichten', 'en': 'Folder types and views'},
     'funktionen': {'de': 'Funktionen', 'en': 'Functions'},
     'automatisierungen': {'de': 'Automatisierungen', 'en': 'Automations'},
     'ergaenzungen': {'de': 'Ergänzungen', 'en': 'Add-ons'},
@@ -317,7 +354,8 @@ def empfohlen(pakete: list) -> list:
 
 def ein_satz(text: str) -> str:
     """Der erste Satz der Beschreibung (#165) – kleine Kacheln zeigen nur ihn."""
-    m = re.match(r'(.+?[.!?])(\s|$)', text.strip())
+    # Nach einer Abkürzung („Art. 15“, „z. B. Strom“) und vor einem kleinen Buchstaben geht der Satz weiter (#409).
+    m = re.match(r'(.+?(?<!\bArt)(?<!\bAbs)(?<!\bNr)(?<!\b\w)[.!?])(\s+(?=[^a-zäöüß])|$)', text.strip(), re.S)
     return m.group(1) if m else text.strip()
 
 
@@ -348,6 +386,9 @@ def kachel(p: dict, sprache: str = 'de', vor: str | None = None) -> str:
         marken.append(TEXTE[sprache]['kachel_verwaist'])
     if pl.get('tests') == 'rot':
         marken.append(TEXTE[sprache]['kachel_tests_rot'])
+    # Nicht vom Ablago-Projekt (#421): schon in der Übersicht erkennbar.
+    if p.get('herausgeber') and not vom_projekt(p['herausgeber']):
+        marken.append(TEXTE[sprache]['kachel_fremd'].format(wer=p['herausgeber']))
     unter = f'\n        <span class="unter">{" · ".join(e(x) for x in marken)}</span>' if marken else ''
     netz = netz_art(p['id'])
     kats = p.get('kategorien') or []
@@ -387,17 +428,22 @@ def uebersicht(katalog: dict, pakete: list, sprache: str) -> str:
     <div class="werkzeuge">
       <input type="search" id="suche" placeholder="{e(t['suche'])}" aria-label="{e(t['suche_label'])}">
       <select id="kategorie" aria-label="{e(t['kategorie'])}"><option value="">{e(t['alle_kategorien'])}</option>{kat_opt}</select>
-      <select id="autor" aria-label="{e(t['autor'])}"><option value="">{e(t['alle_autoren'])}</option>{autor_opt}</select>
-      <select id="art" aria-label="{e(t['art'])}"><option value="">{e(t['alle'])}</option>{art_opt}</select>
       <span class="ansicht" role="group" aria-label="{e(t['ansicht'])}"><button type="button" class="umschalter" data-ansicht="kacheln" aria-pressed="true">{e(t['kacheln'])}</button><button type="button" class="umschalter" data-ansicht="liste" aria-pressed="false">{e(t['liste'])}</button></span>
     </div>
-    <div class="dmsversion">
-      <label for="dms-version">{e(t['dms_version'])}</label>
-      <input id="dms-version" inputmode="decimal" autocomplete="off" placeholder="{e(t['dms_version_platzhalter'])}" aria-describedby="dms-version-hilfe">
-      <label class="haken"><input type="checkbox" id="nur-passend" disabled> {e(t['nur_passend'])}</label>
+    <details class="mehr-filter" id="mehr-filter">
+      <summary>{e(t['mehr_filter'])}</summary>
+      <div class="werkzeuge">
+        <select id="autor" aria-label="{e(t['autor'])}"><option value="">{e(t['alle_autoren'])}</option>{autor_opt}</select>
+        <select id="art" aria-label="{e(t['art'])}"><option value="">{e(t['alle'])}</option>{art_opt}</select>
+      </div>
       <label class="haken"><input type="checkbox" id="nur-lokal"> {e(t['nur_lokal'])}</label>
-      <span id="dms-version-hilfe" class="leise klein">{e(t['dms_version_hilfe'])}</span>
-    </div>
+      <div class="dmsversion">
+        <label for="dms-version">{e(t['dms_version'])}</label>
+        <input id="dms-version" inputmode="decimal" autocomplete="off" placeholder="{e(t['dms_version_platzhalter'])}" aria-describedby="dms-version-hilfe">
+        <label class="haken"><input type="checkbox" id="nur-passend" disabled> {e(t['nur_passend'])}</label>
+        <span id="dms-version-hilfe" class="leise klein">{e(t['dms_version_hilfe'])}</span>
+      </div>
+    </details>
     <section id="anfang" class="gruppe"{' hidden' if not anfang else ''}>
       <h2>{e(t['anfang'])}</h2>
       <p class="leise klein">{e(t['anfang_text'])}</p>
@@ -524,7 +570,40 @@ RECHTE_BESTAETIGEN = ('<p class="leise klein">Diese Rechte zeigt Ablago vor der 
                       'Bei einem Update fragt Ablago nur, wenn sich die Rechte ändern.</p>')
 
 
-def rechte_text(code: dict, typen: dict | None = None) -> str:
+KOSTEN = {'kostenlos': 'kostenlos', 'freikontingent': 'bis zu einer Grenze kostenlos', 'einmalig': 'einmalige Kosten',
+          'abo': 'laufende Kosten (Abo)', 'nutzung': 'Kosten je Nutzung'}
+
+
+LAENDERNAMEN = {'AT': 'Österreich', 'CH': 'Schweiz', 'DE': 'Deutschland', 'LI': 'Liechtenstein', 'LU': 'Luxemburg'}
+
+
+def laender_text(p: dict) -> str:
+    """Für welche Länder das Paket gemacht ist (#423); ein Land ohne Namen hier steht mit seiner Kennung."""
+    return ', '.join(LAENDERNAMEN.get(x, x) for x in p.get('laender') or [])
+
+
+def dienst_text(d: dict) -> str:
+    """Anbieter und Kosten des Dienstes hinter der festen Adresse (#420) – dieselben Angaben wie in der Vorschau in Ablago."""
+    text = (d.get('kostenText') or {}).get('de')
+    daten, server, avv = (d.get('daten') or {}).get('de'), d.get('serverstandort'), d.get('auftragsverarbeitung')
+    links = {**d, 'avv': avv if str(avv).startswith('https://') else None}
+    zeilen = [f'Anbieter: {e(d["anbieter"])}, Sitz: {e(d["ort"])}',
+              *([f'Serverstandort: {"vom Anbieter nicht genannt" if server == "nicht_genannt" else e(server)}'] if server else []),
+              *([f'Gesendet wird: {e(daten)}'] if daten else []),
+              f'Kosten: {e(", ".join(KOSTEN[k] for k in d["kosten"]))}' + (f' – {e(text)}' if text else ''),
+              ' · '.join(f'<a href="{e(links[k])}" rel="noopener noreferrer">{name}</a>' for k, name in
+                         (('preise', 'Preise des Anbieters'), ('datenschutz', 'Datenschutzerklärung des Anbieters'),
+                          ('impressum', 'Impressum des Anbieters'), ('avv', 'Vertrag zur Auftragsverarbeitung')) if links.get(k))]
+    return 'Dienst im Internet (Angaben des Paketautors):<ul>' + ''.join(f'<li>{z}</li>' for z in zeilen) + '</ul>'
+
+
+def herausgeber_text(wer: str) -> str:
+    """Herausgeber auf der Paketseite: Ablago-Projekt oder jemand anderes (#421)."""
+    return ('das Ablago-Projekt, geprüft über den signierten Katalog' if vom_projekt(wer) else
+            'nicht das Ablago-Projekt; wir haben das Paket vor der Aufnahme nach den Regeln des Katalogs geprüft')
+
+
+def rechte_text(code: dict, typen: dict | None = None, dienst: dict | None = None) -> str:
     """Rechte und Netzwerkzugriff eines Pakets mit Code – so formuliert wie die Vorschau in Ablago (#449)."""
     typen = typen or {}
 
@@ -557,6 +636,8 @@ def rechte_text(code: dict, typen: dict | None = None) -> str:
     a = adressen(code)
     zeilen.append(netz_text(code.get('netz') or [], a)
                   + (hilfe('dienst-adresse', 'Dienst-Adresse') if a else hilfe('recht-netzwerk-und-internet', 'Zugriff auf Netzwerk und Internet')))
+    if dienst:
+        zeilen.append(dienst_text(dienst))
     ereignisse = code.get('ereignisse') or []
     if ereignisse:
         unter = ''.join(
@@ -921,11 +1002,16 @@ def umbau_block(umbau: list, index: dict, typen: dict) -> str:
         paket, _, schluessel = str(u['von']).rpartition(':')
         # Den alten Typ gibt es nach dem Umzug meist nicht mehr: dann der Schlüssel als Name, dazu das Paket.
         paketname = alt['paketname'] if alt else next((x['paketname'] for x in index.values() if x['paket'] == paket), paket)
-        alt_name = f'{alt["name"] if alt else schluessel.replace("_", " ").capitalize()} (aus {paketname})'
-        neu = typen.get(str(u.get('nach', '')).split(':')[-1], str(u.get('nach', '')))
+        alt_name = (alt['name'] if alt else schluessel.replace('_', ' ').capitalize()) + (f' (aus {paketname})' if paket else '')
+        nach = str(u.get('nach', ''))
+        neu = typen.get(nach.split(':')[-1]) or (index[nach]['name'] if nach in index else nach)
+        if nach in index and ':' in nach:
+            neu += f' (Paket {index[nach]["paketname"]})'
         zeilen.append(f'<li>{e(alt_name)} <span aria-hidden="true">→</span><span class="unsichtbar"> wird zu </span> {e(neu)}</li>')
-    return ('<h3>Übernimmt Mappen aus anderen Paketen</h3><p class="leise klein">Hast du diese Mappen schon, zieht Ablago sie beim Installieren '
-            'in dieses Paket um – mit Dokumenten, Historie und Verweisen. Die Update-Vorschau zeigt vorher genau, was passiert.</p><ul>'
+    # Ohne Präfix ein früherer Typ dieses Pakets (z. B. Zulassungsbescheinigung → Fahrzeugpapiere).
+    fremd = any(':' in str(u.get('von', '')) for u in umbau if isinstance(u, dict))
+    return (f'<h3>{"Übernimmt Mappen aus anderen Paketen" if fremd else "Zieht frühere Mappen um"}</h3><p class="leise klein">Hast du diese Mappen schon, zieht Ablago sie beim '
+            f'Installieren {"in dieses Paket " if fremd else ""}um – mit Dokumenten, Historie und Verweisen. Die Update-Vorschau zeigt vorher genau, was passiert.</p><ul>'
             + ''.join(zeilen) + '</ul>')
 
 
@@ -1205,8 +1291,8 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
     ordner = WURZEL / 'pakete' / p['id']
     vorhanden = (ordner / 'manifest.yaml').exists()
     m = manifest(p['id'])
-    readme = md((ordner / 'README.md').read_text(encoding='utf-8')) if (ordner / 'README.md').exists() else f'<p>{e(p["beschreibung"])}</p>'
-    changelog = md((ordner / 'CHANGELOG.md').read_text(encoding='utf-8')) if (ordner / 'CHANGELOG.md').exists() else ''
+    readme = md((ordner / 'README.md').read_text(encoding='utf-8'), ordner, spruenge=True) if (ordner / 'README.md').exists() else f'<p>{e(p["beschreibung"])}</p>'
+    changelog = md((ordner / 'CHANGELOG.md').read_text(encoding='utf-8'), ordner) if (ordner / 'CHANGELOG.md').exists() else ''
     typen = lies_yaml(ordner, (m.get('inhalt') or {}).get('mappentypen')) if vorhanden else []
     sichten = lies_yaml(ordner, (m.get('inhalt') or {}).get('sichten')) if vorhanden else []
     index = alle_typen(pakete)
@@ -1311,7 +1397,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         mitkommt = ('<p>Dieses Paket legt <strong>nichts</strong> in deiner Ablage an – keine Mappentypen, keine Ansichten, '
                     'keine Beispielmappen. Es bringt nur eine Funktion mit (siehe „Was das Paket darf“).</p>')
         kurz_mit = 'legt nichts in der Ablage an'
-    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}) + RECHTE_BESTAETIGEN \
+    rechte = rechte_text(m['code'], {t['schluessel']: t['name'] for t in typen if 'schluessel' in t}, m.get('dienst')) + RECHTE_BESTAETIGEN \
         if vorhanden and m.get('code') \
         else '<p>Kein Code: Das Paket bringt nur Texte – kein HTML, keine Programme.</p>' if sp \
         else '<p>Kein Code: Das Paket bringt nur Vorlagen für Ablago mit (siehe „Was mitkommt“).</p>'
@@ -1319,6 +1405,8 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         kurz_recht = 'nur Texte, kein Code'
     elif m.get('code'):
         kurz_recht = 'mit Zugriff auf Netzwerk/Internet' if ((m['code'].get('netz') or []) or adressen(m['code'])) else 'kein Zugriff auf Netzwerk und Internet'
+        if m.get('dienst'):
+            kurz_recht += ' · Dienst kostenlos' if m['dienst']['kosten'] == ['kostenlos'] else ' · Dienst kann etwas kosten'
     else:
         kurz_recht = 'nur Konfiguration, kein Code'
     abh = ', '.join(f'<a href="../{e(k)}/">{e(k)}</a> {e(b)}' for k, b in v['abhaengigkeiten'].items()) or 'keine'
@@ -1327,7 +1415,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
         f'<td><a href="{e(x["archiv"] if "://" in x["archiv"] else "../../" + x["archiv"])}">Archiv</a></td><td><button type="button" class="textknopf" data-installieren="{e(p["id"])}@{e(x["version"])}">installieren</button></td></tr>'
         for x in p['versionen'])
     technik = (f'<dl class="eckdaten"><dt>Version</dt><dd>{e(v["version"])} vom {datum(v["veroeffentlicht"])}</dd>'
-               + (f'<dt>Herausgeber</dt><dd>{e(p["herausgeber"])} <span class="leise">– das Ablago-Projekt, geprüft über den signierten Katalog</span></dd>' if p.get('herausgeber') else '')
+               + (f'<dt>Herausgeber</dt><dd>{e(p["herausgeber"])} <span class="leise">– {herausgeber_text(p["herausgeber"])}</span></dd>' if p.get('herausgeber') else '')
                + f'<dt>Lizenz</dt><dd>{e(p["lizenz"])}</dd><dt>Nötige Ablago-Version</dt><dd>{e(v["dms"])}</dd>'
                + (f'<dt>Prüfung</dt><dd>{pruefung_text(p)}</dd>' if pruefung_text(p) else '')
                + (f'<dt>Downloads</dt><dd>{downloads_text(p.get("downloads"))} <span class="leise">– Downloads aller Versionen laut GitHub, nicht Installationen; Updates und Tests zählen mit</span></dd>' if downloads_text(p.get('downloads')) else '')
@@ -1338,6 +1426,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
                     + '<div class="minis">' + ''.join(mini(x, '../../') for x in liste) + '</div>' for t, liste, link in beziehungen(p, pakete))
     melden = (f'{REGISTRY}/issues/new?template=paket-meldung.yml&title={quote("[" + p["name"] + "] ")}'
               f'&paket={quote(vorlagen_option(p))}')
+    technik = '<div id="dms-frage" class="dms-passt"></div>' + technik
     technik += (f'<p><a href="{e(melden)}">Fehler oder Wunsch zu diesem Paket melden</a> '
                 f'<span class="leise">(auf GitHub; übertragen wird nur der Paketname)</span></p>')
     kats = ''.join(f'<a class="chip" href="../../?kategorie={quote(k)}">{e(KATEGORIEN[k]["de"])}</a>' for k in (p.get('kategorien') or []) if k in KATEGORIEN)
@@ -1358,6 +1447,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               f'        <button type="button" class="knopf primaer installieren" data-installieren="{e(p["id"])}@{e(v["version"])}">In meinem Ablago installieren</button>\n'
               f'        <p class="kurztext">{e(p["beschreibung"])}</p>\n'
               f'        <p class="leise klein">Version {e(v["version"])} · von {autor_link(p, "../../")}'
+              + (f' · gemacht für {e(laender_text(p))}' if p.get('laender') else '')
               + (f' · <span title="Downloads laut GitHub, nicht Installationen – Updates und Tests zählen mit">{downloads_text(p.get("downloads"))} Downloads</span>' if downloads_text(p.get('downloads')) else '')
               + '</p>\n'
               + (f'        <p class="chips plaketten" aria-label="Plaketten">{plaketten_html(p)}</p>\n' if plaketten_html(p) else '')
@@ -1423,15 +1513,17 @@ def autorseite(name: str, github: str, liste: list) -> str:
 
 
 STIL = '''
-:root { --grund: #F5F7FA; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
-@media (prefers-color-scheme: dark) { :root { --grund: #0F151D; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
+@font-face { font-family: 'Source Sans 3'; src: url(source-sans-3.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+:root { --titel: #163A5B; --grund: #F5F7FA; --flaeche: #fff; --tinte: #1c2328; --leise: #5b6670; --linie: #dde2e6; --a: #1F4E79; --auf-a: #fff; --warn: #b26a00; --pflicht: #9a4a00; }
+@media (prefers-color-scheme: dark) { :root { --titel: #B9D3EC; --grund: #0F151D; --flaeche: #1d2226; --tinte: #e8ecef; --leise: #9aa5ae; --linie: #2e353a; --a: #8DB8E0; --auf-a: #141A22; --warn: #ffb74d; --pflicht: #ffb74d; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--grund); color: var(--tinte); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font: 17px/1.55 'Source Sans 3', "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3 { color: var(--titel); text-wrap: balance; }
 a { color: var(--a); }
-.werkzeugzeile { display: flex; justify-content: flex-end; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 980px; margin: 0 auto; padding: 10px 16px 0; font-size: .95rem; }
+.werkzeugzeile { display: flex; justify-content: flex-start; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
-main { max-width: 980px; margin: 0 auto; padding: 16px 16px 40px; }
-h1 { font-size: 1.9rem; margin: 0 0 4px; }
+main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 40px; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 4px; }
 .leise { color: var(--leise); }
 a.hilfe { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-left: .3em; border: 1px solid var(--linie); border-radius: 50%; font-size: .8em; font-weight: 700; line-height: 1; color: var(--leise); text-decoration: none; vertical-align: .1em; }
 a.hilfe:hover, a.hilfe:focus-visible { color: var(--a); border-color: var(--a); }
@@ -1597,7 +1689,11 @@ a.chip:hover, a.chip:focus-visible { border-color: var(--a); color: var(--a); }
 .passt-marke.aelter { color: #b26a00; }
 .passt-marke.nein { color: #c62828; }
 @media (prefers-color-scheme: dark) { .passt-marke.ja { color: #81c784; } .passt-marke.aelter { color: #ffb74d; } .passt-marke.nein { color: #ef9a9a; } }
-.dmsversion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -8px 0 18px; }
+.mehr-filter { margin: -8px 0 22px; }
+.mehr-filter > summary { cursor: pointer; color: var(--a); width: max-content; padding: 4px 0; }
+.mehr-filter .werkzeuge { margin: 10px 0; }
+.mehr-filter .haken { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+.dmsversion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .dmsversion input#dms-version { font: inherit; padding: 6px 10px; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); color: var(--tinte); width: 9em; }
 .dmsversion .haken { display: inline-flex; gap: 6px; align-items: center; }
 .dms-passt:empty { display: none; }
@@ -1768,6 +1864,8 @@ SKRIPT = '''
       ansicht(b.dataset.ansicht); try { localStorage.setItem(ANSICHT, b.dataset.ansicht); } catch (e) { /* nur jetzt */ }
     }); });
     if (vfeld) vfeld.value = liesVersion();
+    // Ist einer der seltenen Filter gesetzt (Link mit ?autor= oder ?art=), steht er offen da.
+    var mehr = document.getElementById('mehr-filter'); if (mehr && ((autor && autor.value) || (art && art.value))) mehr.open = true;
     [suche, art, kat, autor, vfeld, nur, lokal].forEach(function (x) { if (x) x.addEventListener(x.tagName === 'INPUT' && x.type !== 'checkbox' ? 'input' : 'change', function () {
       if (x === vfeld) { var w = vfeld.value.trim(); if (!w || VERSION.test(w)) merkeVersion(w); }
       filtern();
@@ -1775,13 +1873,17 @@ SKRIPT = '''
     filtern();
   }
   // Paketseite: Hinweis „passt / ältere Version / braucht neueres DMS“ unter dem Kopf.
-  var kopf = document.querySelector('.paketkopf[data-versionen]'), feld = document.getElementById('dms-passt');
+  var kopf = document.querySelector('.paketkopf[data-versionen]'), feld = document.getElementById('dms-passt'),
+      frage = document.getElementById('dms-frage');
   function zeigePaket() {
     var versionen = JSON.parse(kopf.dataset.versionen), dms = liesVersion(), r = pruefe(versionen, dms), id = kopf.dataset.paket;
     var knopf = kopf.querySelector('.installieren');
     feld.className = 'dms-passt'; feld.textContent = ''; if (knopf) knopf.hidden = false;
+    if (frage) { frage.textContent = ''; frage.hidden = !!r; }
     if (!r) {
-      feld.innerHTML = '<p class="leise">Passt das Paket zu deinem Ablago? Deine Ablago-Version: <input id="dms-version-paket" inputmode="decimal" placeholder="z. B. 0.144.2" aria-label="Deine Ablago-Version"> <span class="klein">(steht in Ablago unter „Über Ablago“, bleibt nur in diesem Browser)</span></p>';
+      if (!frage) return;
+      // Kommt jemand nicht aus Ablago, fragt erst der Teil für Fortgeschrittene nach der Version.
+      frage.innerHTML = '<p class="leise">Passt das Paket zu deinem Ablago? Deine Ablago-Version: <input id="dms-version-paket" inputmode="decimal" placeholder="z. B. 0.144.2" aria-label="Deine Ablago-Version"> <span class="klein">(steht in Ablago unter „Über Ablago“, bleibt nur in diesem Browser)</span></p>';
       var i = document.getElementById('dms-version-paket');
       i.addEventListener('change', function () { var w = i.value.trim(); if (VERSION.test(w)) { merkeVersion(w); zeigePaket(); } });
       return;
@@ -2056,6 +2158,14 @@ SAMMEL_SKRIPT = r'''
 STAND = hashlib.sha256((RAHMEN['rahmen.css'] + STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT).encode()).hexdigest()[:10]
 
 
+def nicht_gefunden() -> str:
+    """404.html (#409): GitHub Pages zeigt sie unter jeder falschen Adresse, deshalb gelten alle Verweise ab der Wurzel."""
+    inhalt = '''    <h1>Diese Seite gibt es hier nicht</h1>
+    <p>Vielleicht wurde das Paket umbenannt, oder in der Adresse steckt ein Tippfehler. <a href="index.html">Alle Pakete ansehen</a></p>
+    <p lang="en"><strong>This page does not exist.</strong> The package may have a new name, or there is a typo in the address. <a href="en/index.html">See all packages</a></p>'''
+    return seite('Seite nicht gefunden – Ablago-Pakete', inhalt, 0).replace('<head>', '<head>\n  <base href="/">', 1)
+
+
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
@@ -2086,6 +2196,9 @@ def main():
     # Logo und Favicon von Ablago (Quelle: motom001/dms-website, Ordner marke/; Name und Logo nicht unter Apache-2.0)
     for d in (Path(__file__).parent / 'marke').iterdir():
         (ausgabe / d.name).write_bytes(d.read_bytes())
+    # Source Sans 3 vom eigenen Server, wie auf ablago.app und help.ablago.app
+    for d in (Path(__file__).parent / 'schriften').iterdir():
+        (ausgabe / d.name).write_bytes(d.read_bytes())
     (ausgabe / 'zusammenhaenge').mkdir(exist_ok=True)
     (ausgabe / 'zusammenhaenge' / 'index.html').write_text(zusammenhangseite(pakete), encoding='utf-8')
     # Tätigkeiten, die es in Ablago nicht mehr gibt, fallen mit ihrem Ordner weg.
@@ -2097,6 +2210,7 @@ def main():
     (ausgabe / 'rahmen.css').write_text(RAHMEN['rahmen.css'], encoding='utf-8')
     (ausgabe / 'stil.css').write_text((STIL + SAMMEL_STIL).lstrip(), encoding='utf-8')
     (ausgabe / 'dms.js').write_text(SKRIPT.lstrip(), encoding='utf-8')
+    (ausgabe / '404.html').write_text(nicht_gefunden(), encoding='utf-8')
     (ausgabe / 'sammeldatei.html').write_text(sammelseite(), encoding='utf-8')
     (ausgabe / 'sammeldatei.js').write_text(SAMMEL_SKRIPT.lstrip(), encoding='utf-8')
     print(f'Webseite: {len(pakete)} Pakete')

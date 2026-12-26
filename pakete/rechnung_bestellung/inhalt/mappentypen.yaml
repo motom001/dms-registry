@@ -64,7 +64,7 @@
       label: Betrifft
       beschriftungen: { en: { label: "Concerns", hilfe: "What the money is for – a vehicle, property, flat or purchase" } }
       typ: referenz
-      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"]
+      zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"]
       mehrfach: true
       gleicherTyp: true
       verweisart: bezug
@@ -82,11 +82,14 @@
       # lehnen das Paar ab, weil Bestellung das Feld nicht hat.
       hilfe: Aufgrund wessen die Rechnung gestellt wurde – Vertrag, Bestellung, Behandlung, Therapie, Wartung, Hauptuntersuchung oder Kurs
       beschriftungen: { en: { label: "Belongs to", hilfe: "What the invoice was issued for – contract, order, treatment, therapy, maintenance, inspection or course" } }
+    # Ab 1.14.0 (#414): eigenes Feld wie an der Bestellung; im Betrieb steht damit auch ohne Kostenträger fest, zu welchem
+    # Auftrag die Rechnung zählt.
+    - { key: projekt, label: Gehört zu Projekt, typ: referenz, ziel: projekt, verweisart: zugehoerigkeit, hilfe: "Das Vorhaben oder der Kundenauftrag, zu dem die Rechnung zählt", beschriftungen: { en: { label: "Belongs to project", hilfe: "The plan or customer job the invoice counts towards" } } }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: datum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Kosten absetzen willst. Vorschlag aus dem Rechnungsdatum – bei Zahlung erst im neuen Jahr zählt steuerlich meist das Jahr der Zahlung, dann bitte anpassen", beschriftungen: { en: { label: "Tax year", hilfe: "If you want to deduct the costs. Suggested from the invoice date – if paid only in the new year, the year of payment usually counts for tax, then please adjust" } } }
     # Fahrzeug – wenn „betrifft“ ein Fahrzeug ist
-    - { key: kilometerstand, label: Kilometerstand, typ: zahl, beschriftungen: { en: { label: "Mileage" } } }
+    - { key: kilometerstand, label: Kilometerstand, typ: zahl, min: 0, erkennung: { woerter: { vor: [km-St., km-Stand, Tachostand] } }, beschriftungen: { en: { label: "Mileage" } } }
     - { key: arbeiten, label: Arbeiten, typ: langtext, hilfe: "z. B. Inspektion, Bremsen vorne", beschriftungen: { en: { label: "Work done", hilfe: "e.g. service, front brakes" } } }
-    # Vermietung – wenn „betrifft“ ein Mietobjekt oder eine Wohnung ist
+    # Vermietung – wenn „betrifft“ eine Immobilie oder Wohnung ist
     - { key: umlagefaehig, label: Umlagefähig, typ: janein, hilfe: Gehört in die Nebenkostenabrechnung, beschriftungen: { en: { label: "Recoverable", hilfe: "Belongs in the service charge statement" } } }
     - key: kostenart
       label: Kostenart
@@ -128,7 +131,7 @@
       beschriftungen: { en: { name: "Invoice" } }
       art: felder
       felder: [von, an, status, betrag, rechnungsnummer, datum, faellig_am, bezahlt_am, zahlweise, konto, mahnstufe,
-               betrifft, gehoert_zu, steuerjahr,
+               betrifft, gehoert_zu, projekt, steuerjahr,
                kilometerstand, arbeiten,
                umlagefaehig, kostenart,
                steuerzeilen, netto_gesamt, ust_gesamt, skonto, skonto_bis,
@@ -139,7 +142,7 @@
       abschnitte:
         - { vor: betrifft, titel: Einzelheiten, beschriftungen: { en: { titel: "Details" } } }
         - { vor: kilometerstand, titel: Fahrzeug, beschriftungen: { en: { titel: "Vehicle" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["fahrzeuge:fahrzeug"] } } }] } }
-        - { vor: umlagefaehig, titel: Vermietung, beschriftungen: { en: { titel: "Letting" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["vermietung:mietobjekt", "vermietung:wohnung"] } } }] } }
+        - { vor: umlagefaehig, titel: Vermietung, eingeklappt: true, beschriftungen: { en: { titel: "Letting" } }, anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["haus:immobilie", "vermietung:wohnung"] } } }] } }
         - { vor: steuerzeilen, titel: Beträge im Einzelnen, eingeklappt: true, beschriftungen: { en: { titel: "Amounts in detail" } }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] } }
         - { vor: zahlungseingang_am, titel: Ausgangsrechnung, beschriftungen: { en: { titel: "Outgoing invoice" } }, anzeigen: { bedingungen: [{ art: eigeneOrganisation, feld: von }] } }
         - { vor: kostenstelle, titel: Kontierung, eingeklappt: true, beschriftungen: { en: { titel: "Account assignment" } }, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] } }
@@ -177,25 +180,80 @@
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [satz, netto, steuer, herkunft]
 
+- schluessel: projekt
+  name: Projekt
+  mehrzahl: Projekte
+  beschreibung: Ein Vorhaben mit Angeboten, Bestellungen, Verträgen und Rechnungen – die neue Heizung, der Umbau oder im Betrieb der Auftrag eines Kunden. Aufmaß, Pläne, Fotos und Abnahme hängen als Dokumente daran.
+  beschriftungen: { en: { name: "Project", mehrzahl: "Projects", beschreibung: "A plan with offers, orders, contracts and invoices – the new heating, a renovation or, in a business, a customer’s job. Measurements, drawings, photos and the acceptance report are attached as documents." } }
+  # Ab 1.14.0 (#414): die Klammer. Angebote sind Bestellungen im Stand „angeboten“; Aufmaß und Abnahme haben keine eigenen
+  # Fristen außer der Gewährleistung und sind deshalb Dokumente, keine Mappentypen.
+  titelVorlage: "{nummer} {bezeichnung}"
+  ausPost: false
+  felder:
+    - { key: bezeichnung, label: Bezeichnung, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. Neue Heizung oder Küche Seidel", beschriftungen: { en: { label: "Name", hilfe: "e.g. New heating or Seidel kitchen" } } }
+    - key: status
+      label: Status
+      typ: auswahl
+      optionen: [geplant, läuft, abgeschlossen, abgesagt]
+      standard: geplant
+      beschriftungen: { en: { label: "Status", optionen: { "geplant": "planned", "läuft": "in progress", "abgeschlossen": "completed", "abgesagt": "cancelled" } } }
+    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung", "fahrzeuge:fahrzeug"], mehrfach: true, gleicherTyp: true, verweisart: bezug, hilfe: "Worum es geht, z. B. das Haus", beschriftungen: { en: { label: "Concerns", hilfe: "What it is about, e.g. the house" } } }
+    - { key: an, label: Kunde, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, hilfe: Für wen ihr arbeitet. Leer heißt wir, beschriftungen: { en: { label: "Customer", hilfe: "Who you work for. Empty means us" } } }
+    - { key: nummer, label: Projektnummer, typ: text, maxLen: 40, wiederfinden: true, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, beschriftungen: { en: { label: "Project number" } } }
+    - { key: zustaendig, label: Zuständig, typ: referenz, ziel: "dms:benutzer", hilfe: Wer sich kümmert, beschriftungen: { en: { label: "Responsible", hilfe: "Who takes care of it" } } }
+    - { key: beginn, label: Beginn, typ: datum, beschriftungen: { en: { label: "Start" } } }
+    - { key: ende, label: Ende, typ: datum, hilfe: Geplant oder tatsächlich, beschriftungen: { en: { label: "End", hilfe: "Planned or actual" } } }
+    - { key: budget, label: Budget, typ: betrag, hilfe: Was es höchstens kosten soll, beschriftungen: { en: { label: "Budget", hilfe: "What it should cost at most" } } }
+    - { key: abnahme_am, label: Abgenommen am, typ: datum, erkennung: { art: datum, woerter: { vor: [Abnahme am, abgenommen am, Datum der Abnahme] } }, beschriftungen: { en: { label: "Accepted on" } } }
+    - key: gewaehrleistung_bis
+      label: Gewährleistung bis
+      typ: datum
+      erkennung: { art: datum, woerter: { vor: [Gewährleistung bis, Gewährleistung endet am, Gewährleistungsfrist bis] } }
+      hilfe: "Steht im Vertrag oder im Abnahmeprotokoll. Die mitgelieferte Automatisierung erinnert 2 Monate vorher, damit du Mängel noch meldest."
+      frist: { vorlauf: 2, einheit: monate }
+      beschriftungen: { en: { label: "Warranty until", hilfe: "See the contract or the acceptance report. The included automation reminds you 2 months before, so you can still report defects." } }
+    - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
+  register:
+    - { key: projekt, name: Projekt, art: felder, felder: [bezeichnung, status, betrifft, an, nummer, zustaendig, beginn, ende, budget, abnahme_am, gewaehrleistung_bis, notiz], beschriftungen: { en: { name: "Project" } } }
+    - { key: angebote, name: Angebote und Bestellungen, art: verknuepfungen, quellen: [{ typ: bestellung, feld: projekt }], beschriftungen: { en: { name: "Offers and orders" } } }
+    - { key: rechnungen, name: Rechnungen, art: verknuepfungen, quellen: [{ typ: rechnung, feld: projekt }], beschriftungen: { en: { name: "Invoices" } } }
+    - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
+    - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
+  trefferliste: [_titel, status, betrifft, beginn, ende]
+
 - schluessel: bestellung
   name: Bestellung
   mehrzahl: Bestellungen
-  beschreibung: Ein Einkauf von der Bestellung bis zur Lieferung – online oder im Betrieb. Bestätigungen hängen als Dokumente daran, Rechnung und Lieferschein zeigen darauf.
-  beschriftungen: { en: { erkennbarAn: "Order or order confirmation: order number, item, delivery", name: "Order", mehrzahl: "Orders", beschreibung: "A purchase from order to delivery – online or for the business. Confirmations are attached as documents; invoice and delivery note point to it." } }
+  beschreibung: Ein Angebot oder ein Einkauf, vom Angebot über die Bestellung bis zur Lieferung – online, beim Handwerker oder im Betrieb. Rechnung und Lieferschein zeigen darauf.
+  beschriftungen: { en: { erkennbarAn: "Order, order confirmation, offer, quote or cost estimate: number, item, delivery", name: "Order", mehrzahl: "Orders", beschreibung: "An offer or a purchase, from offer and order to delivery – online, from a tradesperson or for the business. Invoice and delivery note point to it." } }
   # dms-registry #211: kein Vertrag (der ist für laufende Verträge mit Laufzeit und Kündigung), sondern ein einmaliger Vorgang.
+  # Ab 1.14.0 (#414) beginnt er beim Angebot: Wird es angenommen, bleibt es dieselbe Mappe und bekommt nur einen anderen Stand.
   titelVorlage: "{von|kurz:25|sonst:Bestellung} {bestellnummer}: {datum} – {betrag}"
-  erkennbarAn: "Bestellung oder Auftragsbestätigung: Bestellnummer, Artikel, Lieferung"
+  erkennbarAn: "Bestellung, Auftragsbestätigung, Angebot oder Kostenvoranschlag: Nummer, Artikel, Lieferung"
   felder:
-    - { key: von, label: Händler oder Lieferant, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, beschriftungen: { en: { label: "Shop or supplier" } } }
-    - { key: bestellnummer, label: Bestellnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Bestellnummer, Bestell-Nr., Auftragsnummer, Auftrags-Nr., Auftragsbestätigung Nr., Auftragsbestätigung, deine Bestellung, Ihre Bestellung, Order number, PO number] } }, hilfe: "Steht meist auf Bestätigung, Lieferschein und Rechnung", beschriftungen: { en: { label: "Order number", hilfe: "Usually on the confirmation, delivery note and invoice" } } }
-    - { key: datum, label: Bestelldatum, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Order date" } } }
-    - { key: betrag, label: Betrag, typ: betrag, hilfe: "Brutto, wie bestellt", erkennung: { art: betrag }, beschriftungen: { en: { label: "Amount", hilfe: "Gross, as ordered" } } }
+    - { key: von, label: Anbieter oder Händler, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, erkennung: { art: verweis }, beschriftungen: { en: { label: "Provider or shop" } } }
+    - { key: an, label: Kunde, typ: referenz, ziel: ["basis:organisation", "basis:person"], verweisart: bezug, anzeigen: { bedingungen: [{ art: merkmal, merkmal: beruflich }] }, hilfe: "Bei eigenen Angeboten: für wen. Leer heißt wir", beschriftungen: { en: { label: "Customer", hilfe: "For your own offers: who it is for. Empty means us" } } }
+    - { key: bestellnummer, label: Angebots- oder Bestellnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Angebotsnummer, Angebots-Nr., Angebot Nr., Bestellnummer, Bestell-Nr., Auftragsnummer, Auftrags-Nr., Auftragsbestätigung Nr., Auftragsbestätigung, deine Bestellung, Ihre Bestellung, Order number, PO number] } }, hilfe: "Die Bestellnummer steht meist auch auf Lieferschein und Rechnung", beschriftungen: { en: { label: "Offer or order number", hilfe: "The order number is usually on the delivery note and invoice too" } } }
+    - { key: datum, label: Datum, typ: datum, erkennung: { art: datum }, beschriftungen: { en: { label: "Date" } } }
+    - { key: betrag, label: Betrag, typ: betrag, hilfe: "Brutto, wie angeboten oder bestellt", erkennung: { art: betrag }, beschriftungen: { en: { label: "Amount", hilfe: "Gross, as offered or ordered" } } }
     - key: lieferstand
-      label: Lieferstand
+      label: Stand
       typ: auswahl
-      optionen: [bestellt, versandt, angekommen, teilweise, zurückgeschickt]
+      # Ab 1.14.0 (#414): „Angebot“ oder „Kostenvoranschlag“ als Überschrift heißt angeboten, eine Bestätigung bestellt.
+      erkennung: { art: auswahl, ueberschrift: true, woerter: { jeOption: { angeboten: [Angebot, Kostenvoranschlag, Offerte], bestellt: [Auftragsbestätigung, Bestellbestätigung, Bestellung] } } }
+      hilfe: Nimmst du ein Angebot an, stell den Stand auf „bestellt“. Die übrigen bleiben als „abgelehnt“ zum Vergleich.
+      optionen: [angeboten, abgelehnt, bestellt, versandt, angekommen, teilweise, zurückgeschickt]
       standard: bestellt
-      beschriftungen: { en: { label: "Delivery status", optionen: { "bestellt": "ordered", "versandt": "shipped", "angekommen": "arrived", "teilweise": "partly arrived", "zurückgeschickt": "returned" } } }
+      beschriftungen: { en: { label: "State", hilfe: "If you accept an offer, set the state to “ordered”. The others stay as “declined” for comparison.", optionen: { "angeboten": "offered", "abgelehnt": "declined", "bestellt": "ordered", "versandt": "shipped", "angekommen": "arrived", "teilweise": "partly arrived", "zurückgeschickt": "returned" } } }
+    - key: gueltig_bis
+      label: Angebot gültig bis
+      typ: datum
+      erkennung: { art: datum, woerter: { vor: [gültig bis, Gültig bis, Angebot gültig bis, gebunden bis, Bindefrist bis, valid until] } }
+      hilfe: Die mitgelieferte Automatisierung erinnert 7 Tage vorher, solange der Stand „angeboten“ ist.
+      frist: { vorlauf: 7, einheit: tage }
+      anzeigen: { bedingungen: [{ art: feld, bedingung: { feld: lieferstand, op: einerVon, wert: { art: fest, wert: [angeboten, abgelehnt] } } }] }
+      beschriftungen: { en: { label: "Offer valid until", hilfe: "The included automation reminds you 7 days before, as long as the state is “offered”." } }
     - key: ruecksendefrist
       label: Rücksendefrist bis
       typ: datum
@@ -203,12 +261,13 @@
       hilfe: Bis wann du zurückschicken kannst. Die mitgelieferte Automatisierung erinnert 3 Tage vorher.
       frist: { vorlauf: 3, einheit: tage }
       beschriftungen: { en: { label: "Return by", hilfe: "Last day you can send it back. The included automation reminds you 3 days before." } }
-    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, hilfe: Wofür die Bestellung ist – z. B. eine Anschaffung, beschriftungen: { en: { label: "Concerns", hilfe: "What the order is for – e.g. a purchase" } } }
+    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, hilfe: Wofür die Bestellung ist – z. B. eine Anschaffung, beschriftungen: { en: { label: "Concerns", hilfe: "What the order is for – e.g. a purchase" } } }
+    - { key: projekt, label: Gehört zu Projekt, typ: referenz, ziel: projekt, verweisart: zugehoerigkeit, hilfe: "Mehrere Angebote für dasselbe Vorhaben? Lege ein Projekt an, dort stehen sie nebeneinander", beschriftungen: { en: { label: "Belongs to project", hilfe: "Several offers for the same plan? Create a project and see them side by side" } } }
     - { key: vertrag, label: Gehört zu Vertrag, typ: referenz, ziel: "vertraege:vertrag", verweisart: zugehoerigkeit, hilfe: z. B. wenn die Bestellung einen Vertrag erweitert, beschriftungen: { en: { label: "Belongs to contract", hilfe: "e.g. if the order extends a contract" } } }
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
-    - { key: bestellung, name: Bestellung, art: felder, felder: [von, bestellnummer, datum, betrag, lieferstand, ruecksendefrist, betrifft, vertrag, notiz], beschriftungen: { en: { name: "Order" } } }
-    # Anfrage, Angebot, Eingangs-, Bestell- und Zahlungsbestätigung – ohne eigene Mappentypen (#211).
+    - { key: bestellung, name: Bestellung, art: felder, felder: [von, an, bestellnummer, datum, betrag, lieferstand, gueltig_bis, ruecksendefrist, betrifft, projekt, vertrag, notiz], beschriftungen: { en: { name: "Order" } } }
+    # Anfrage, Angebot, Eingangs-, Bestell- und Zahlungsbestätigung, Aufmaß – ohne eigene Mappentypen (#211).
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     # Rechnungen und Lieferscheine, die über „Gehört zu Bestellung“ hierher zeigen, und alle anderen Bezüge.
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
@@ -229,7 +288,7 @@
     - { key: lieferscheinnummer, label: Lieferscheinnummer, typ: text, maxLen: 60, wiederfinden: true, erkennung: { art: nummer }, beschriftungen: { en: { label: "Delivery note number" } } }
     - { key: bestellnummer, label: Bestellnummer, typ: text, maxLen: 60, erkennung: { art: nummer }, beschriftungen: { en: { label: "Order number" } } }
     - { key: bestellung, label: Gehört zu Bestellung, typ: referenz, ziel: bestellung, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Belongs to order" } } }
-    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:mietobjekt", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, beschriftungen: { en: { label: "Concerns" } } }
+    - { key: betrifft, label: Betrifft, typ: referenz, zielOptional: ["fahrzeuge:fahrzeug", "haus:immobilie", "vermietung:wohnung", "haushalt:anschaffung"], mehrfach: true, gleicherTyp: true, verweisart: bezug, beschriftungen: { en: { label: "Concerns" } } }
     - key: vollstaendig
       label: Vollständig erhalten
       beschriftungen: { en: { label: "Received in full", optionen: { "ja": "yes", "nein": "no", "teilweise": "partly" } } }

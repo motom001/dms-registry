@@ -9,7 +9,8 @@ Es ist der Nachfolger des Pakets **Rechnungen**. Einen Umzug aus dem alten Paket
 | Mappentyp | wofür | wichtige Felder |
 | --- | --- | --- |
 | Rechnung | jede Rechnung, Quittung, Gutschrift | Rechnungssteller, Rechnungsempfänger, *Status*, Betrag (Minus = Gutschrift), Rechnungsnummer, Rechnungsdatum, Fällig am, Bezahlt am, Bezahlt per |
-| Bestellung | ein Einkauf von der Bestellung bis zur Lieferung, online oder im Betrieb | Händler oder Lieferant, Bestellnummer, Bestelldatum, Betrag, Lieferstand (bestellt, versandt, angekommen, teilweise, zurückgeschickt), **Rücksendefrist bis** (erinnert 3 Tage vorher), Betrifft, Gehört zu Vertrag |
+| Projekt | ein Vorhaben, das alles zusammenhält – die neue Heizung oder im Betrieb der Auftrag eines Kunden | Bezeichnung, Status (geplant, läuft, abgeschlossen, abgesagt), Betrifft, Kunde und Projektnummer (nur beruflich), Zuständig, Beginn, Ende, Budget, Abgenommen am, **Gewährleistung bis** (erinnert 2 Monate vorher) |
+| Bestellung | ein Einkauf vom Angebot bis zur Lieferung, online, beim Handwerker oder im Betrieb | Anbieter oder Händler, Kunde (nur beruflich), Angebots- oder Bestellnummer, Datum, Betrag, Stand (angeboten, abgelehnt, bestellt, versandt, angekommen, teilweise, zurückgeschickt), **Angebot gültig bis** (erinnert 7 Tage vorher), **Rücksendefrist bis** (erinnert 3 Tage vorher), Betrifft, Gehört zu Projekt, Gehört zu Vertrag |
 | Lieferschein | was geliefert wurde | Lieferant, Lieferdatum, Lieferschein- und Bestellnummer, Gehört zu Bestellung, vollständig erhalten, Gehört zu Rechnung |
 | Rechnungsposition | eine Zeile einer Rechnung – erscheint nur an ihrer Rechnung | Nr., Beschreibung, Menge, Einheit, Einzelpreis, Gesamtpreis, Umsatzsteuersatz, *Umsatzsteuer*, Steuerschlüssel (nur beruflich), Artikelnummer |
 | Steuerzeile | Umsatzsteuer zu einem Satz – erscheint nur an ihrer Rechnung | Satz, Netto, Steuerbetrag, Steuerschlüssel (nur beruflich), Herkunft (von Hand, aus Positionen, aus E-Rechnung) |
@@ -19,24 +20,32 @@ Es ist der Nachfolger des Pakets **Rechnungen**. Einen Umzug aus dem alten Paket
 | Teil | Felder | zu sehen |
 | --- | --- | --- |
 | oben | Rechnungssteller · Rechnungsempfänger (leer = wir) · *Status*; Betrag · Rechnungsnummer · Rechnungsdatum; Fällig am · Bezahlt am · Bezahlt per; Konto · **Mahnstufe** | immer |
-| Einzelheiten | **Betrifft** – der Gegenstand, für den das Geld ist (Fahrzeug, Immobilie, Mietobjekt, Wohnung, Anschaffung – je nachdem, welche Pakete installiert sind), **Gehört zu** – der Vorgang, aufgrund dessen die Rechnung kam (Vertrag, Bestellung, Behandlungsfall, Therapie, Wartung, Hauptuntersuchung, Gutachten, Bildung; mehrfach, auch gemischt), Steuerjahr | immer |
+| Einzelheiten | **Betrifft** – der Gegenstand, für den das Geld ist (Fahrzeug, Immobilie, Wohnung, Anschaffung – je nachdem, welche Pakete installiert sind), **Gehört zu** – der Vorgang, aufgrund dessen die Rechnung kam (Vertrag, Bestellung, Behandlungsfall, Therapie, Wartung, Hauptuntersuchung, Gutachten, Bildung; mehrfach, auch gemischt), **Gehört zu Projekt**, Steuerjahr | immer |
 | Fahrzeug | Kilometerstand, Arbeiten | wenn die Rechnung ein Fahrzeug betrifft |
-| Vermietung | Umlagefähig, Kostenart | bei Mietobjekt oder Wohnung |
+| Vermietung | Umlagefähig, Kostenart | bei Immobilie oder Wohnung, eingeklappt |
 | Beträge im Einzelnen | **Umsatzsteuer aufteilen** (Steuerzeilen mit „+ Satz“), *Netto gesamt*, *Umsatzsteuer gesamt*, Skonto, Skonto bis | nur, wenn Ablago beruflich genutzt wird; eingeklappt |
 | Ausgangsrechnung | Zahlungseingang am, interne Nummer | wenn der Rechnungssteller eine eigene Organisation ist |
-| Kontierung | Kostenstelle, Kostenträger, Sachkonto – Auswahl aus dem Paket [Kontierung](../kontierung/), ohne es bleiben die Felder leer | nur beruflich; eingeklappt |
+| Kontierung | Kostenstelle, Kostenträger, Sachkonto – Auswahl aus dem Paket [Kontierung](../kontierung/), ohne es bleiben die Felder leer. Für Kundenaufträge reicht „Gehört zu Projekt“ | nur beruflich; eingeklappt |
 | Positionen | Tabelle der Rechnungspositionen mit „+ Position“ | immer |
 | Archiv | Verbleib Original, **Gefundene Kundennummer**, **Gefundene Vertragskontonummer** – so, wie sie auf dem Beleg standen | eingeklappt |
 
 Register: *Rechnung*, *Dokumente*, *Verknüpfungen* (dort auch Lieferscheine), *Historie*.
 
+### Projekt und Angebote
+
+Ein Projekt ist die Klammer um ein Vorhaben. Eigene Mappentypen für Angebot, Aufmaß oder Abnahme gibt es nicht: Ein **Angebot** ist eine Bestellung im Stand „angeboten“ und wird mit der Zusage „bestellt“; **Aufmaß, Pläne, Fotos und Abnahmeprotokoll** hängen als Dokumente am Projekt.
+
+**Beispiel zu Hause:** Markus will eine neue Heizung und holt drei Angebote ein. Er legt das Projekt „Neue Heizung“ an und wählt es an jedem Angebot unter „Gehört zu Projekt“. Im Register *Angebote und Bestellungen* sieht er Preise und Fristen nebeneinander. Eins nimmt er an („bestellt“), die anderen lehnt er ab. Auch die Rechnungen wählen das Projekt.
+
+**Beispiel im Betrieb:** Die Tischlerei Brandt baut eine Küche für Frau Seidel. Am Projekt „Küche Seidel“ stehen Kundin, Aufmaß und Abnahme; das eigene Angebot, die Materialbestellungen und alle Rechnungen zeigen darauf.
+
 ### Bestellung
 
-Eine Bestellung ist in Ablago **kein Vertrag**: Verträge laufen (Laufzeit, Verlängerung, Kündigung), eine Bestellung ist ein einmaliger Vorgang. Anfrage, Angebot, Eingangs-, Bestell- und Zahlungsbestätigung hängen als **Dokumente** an der Bestellung. Rechnung und Lieferschein zeigen über **Gehört zu** auf sie und stehen dann unter *Verknüpfungen* der Bestellung. Die mitgelieferte Automatisierung **Rücksendefrist endet bald** erinnert 3 Tage vor dem Ende der Rücksendefrist (eingeschaltet; unter *Automatisierungen* abschaltbar).
+Eine Bestellung ist in Ablago **kein Vertrag**: Verträge laufen (Laufzeit, Verlängerung, Kündigung), eine Bestellung ist ein einmaliger Vorgang. Anfrage, Eingangs-, Bestell- und Zahlungsbestätigung hängen als **Dokumente** an der Bestellung. Rechnung und Lieferschein zeigen über **Gehört zu** auf sie und stehen dann unter *Verknüpfungen* der Bestellung. Die mitgelieferte Automatisierung **Rücksendefrist endet bald** erinnert 3 Tage vor dem Ende der Rücksendefrist (eingeschaltet; unter *Automatisierungen* abschaltbar).
 
 **Beispiel:** Lena bestellt online einen Wasserkocher. Sie legt eine Bestellung an (Händler, Bestellnummer, Rücksendefrist bis) und hängt die Bestellbestätigung aus der E-Mail an. Kommt die Rechnung, wählt sie dort unter *Einzelheiten* bei „Gehört zu Vertrag / Bestellung“ die Bestellung – die Rechnung erscheint an der Bestellung, Bestätigung und Rechnung liegen zusammen.
 
-Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *Bestellungen* (mit *Unterwegs*: bestellt, versandt oder teilweise angekommen) und *Lieferscheine*.
+Ansichten: *Rechnungen und Bestellungen*, darunter *Rechnungen* (mit *Offen*), *Bestellungen* (mit *Angebote* und *Unterwegs*: bestellt, versandt oder teilweise angekommen), *Lieferscheine* und *Projekte*.
 
 ## So rechnet das Paket
 

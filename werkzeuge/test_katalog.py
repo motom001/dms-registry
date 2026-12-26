@@ -33,6 +33,11 @@ class PasstZu(unittest.TestCase):
         katalog.herausgeber_und_umzug(pakete, {})
         self.assertEqual(pakete['alt']['passtZu'], ['beruflich'])
 
+    def test_laender(self):
+        pakete = {'aemter': {'id': 'aemter'}, 'basis': {'id': 'basis', 'laender': ['DE']}, 'alt': {'id': 'alt', 'laender': ['AT']}}
+        katalog.herausgeber_und_umzug(pakete, {'aemter': {'laender': ['DE']}, 'basis': {}})
+        self.assertEqual([p.get('laender') for p in pakete.values()], [['DE'], None, ['AT']])
+
 
 
 class Stufe(unittest.TestCase):
@@ -136,3 +141,37 @@ class Darf(unittest.TestCase):
             m = yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
             if isinstance(m.get('code'), dict):
                 self.assertEqual(list(darf.iter_errors(katalog.darf_angaben(m))), [], d.name)
+
+
+class Bedarf(unittest.TestCase):
+    """Wo ein Paket hilft (motom001/dms#2403): Ablago bietet es dort an, wo es fehlt."""
+
+    @staticmethod
+    def manifest(pid: str) -> dict:
+        return yaml.safe_load((katalog.WURZEL / 'pakete' / pid / 'manifest.yaml').read_text(encoding='utf-8'))
+
+    def test_aktionen_mit_ihren_feldern(self):
+        self.assertEqual(katalog.bedarf_von(self.manifest('fahrzeuge.kba')), {'mappentypen': [
+            {'typ': 'fahrzeuge:hauptuntersuchung', 'name': 'Daten beim KBA abrufen', 'felder': ['digitaler_bericht']},
+            {'typ': 'fahrzeuge:fahrzeug', 'name': 'Technische Daten beim KBA abrufen', 'felder': ['fin']},
+        ]})
+
+    def test_nur_angebot(self):
+        m = {'ergaenzt': 'fahrzeuge', 'code': {'angebote': [{'mappentypen': ['fahrzeuge:hu', 'haus:haus'], 'knopf': 'Abrufen'}]}}
+        self.assertEqual(katalog.bedarf_von(m), {'mappentypen': [{'typ': 'fahrzeuge:hu', 'name': 'Abrufen', 'felder': []}]})
+
+    def test_dateitypen(self):
+        self.assertIn('image/tiff', katalog.bedarf_von(self.manifest('bildformate'))['umwandeln'])
+        self.assertIn('message/rfc822', katalog.bedarf_von(self.manifest('office_email'))['volltext'])
+
+    def test_eigene_typen_zaehlen_nicht(self):
+        self.assertEqual(katalog.bedarf_von({'mappenaktionen': [{'name': 'A', 'mappentypen': ['rechnung']}], 'code': {}}), {})
+
+    def test_alle_offiziellen_pakete_passen_zum_schema(self):
+        import json
+        from jsonschema import Draft202012Validator
+        schema = json.loads((katalog.WURZEL / 'schema/katalog.schema.json').read_text(encoding='utf-8'))
+        pruefer = Draft202012Validator(schema['$defs']['paketversion']['properties']['bedarf'])
+        for d in (katalog.WURZEL / 'pakete').iterdir():
+            if (d / 'manifest.yaml').exists() and (b := katalog.bedarf_von(self.manifest(d.name))):
+                self.assertEqual(list(pruefer.iter_errors(b)), [], d.name)

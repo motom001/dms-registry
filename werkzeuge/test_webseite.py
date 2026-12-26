@@ -41,6 +41,40 @@ class VersionNurImFragment(unittest.TestCase):
         self.assertIn(f'sammeldatei.js?v={w.STAND}', w.sammelseite())
 
 
+class VerweiseUndSaetze(unittest.TestCase):
+    """Verweise aus den READMEs und der erste Satz auf der Kachel (#409)."""
+
+    def test_verweise_aus_dem_repository(self):
+        ordner = w.WURZEL / 'pakete' / 'pdfa'
+        self.assertEqual(w.verweis_ziel('../texterkennung/README.md#sprachen', ordner), '../texterkennung/#sprachen')
+        self.assertEqual(w.verweis_ziel('../texterkennung/', ordner), '../texterkennung/')
+        self.assertEqual(w.verweis_ziel('README.md#e-mails', ordner), '#e-mails')
+        self.assertEqual(w.verweis_ziel('../texterkennung_fra/', ordner), '../texterkennung.fra/')
+        self.assertEqual(w.verweis_ziel('../../REGELN.md', ordner), f'{w.REGISTRY}/blob/main/REGELN.md')
+        self.assertEqual(w.verweis_ziel('tests/', ordner), f'{w.REGISTRY}/tree/main/pakete/pdfa/tests')
+        for fertig in ('https://example.org/x', '#ziel', 'mailto:a@example.org'):
+            self.assertEqual(w.verweis_ziel(fertig, ordner), fertig)
+        with self.assertRaises(SystemExit):
+            w.verweis_ziel('gibtsnicht.md', ordner)
+
+    def test_alle_paketseiten_haben_nur_erreichbare_verweise(self):
+        for ordner in sorted((w.WURZEL / 'pakete').iterdir()):
+            for datei in ('README.md', 'CHANGELOG.md'):
+                if (ordner / datei).exists():
+                    w.md((ordner / datei).read_text(encoding='utf-8'), ordner)
+
+    def test_ueberschriften_haben_sprungziele_wie_auf_github(self):
+        self.assertIn('id="schutz-gegen-erpressersoftware"', w.md('## Schutz gegen Erpressersoftware', w.WURZEL / 'pakete' / 'pdfa', spruenge=True))
+        self.assertEqual(w.anker('Größe & „Maße“ (Überblick)'), 'größe--maße-überblick')
+
+    def test_erster_satz_endet_nicht_an_einer_abkuerzung(self):
+        self.assertEqual(w.ein_satz('Anfragen nach Art. 15 DSGVO erfassen. Dann mehr.'), 'Anfragen nach Art. 15 DSGVO erfassen.')
+        self.assertEqual(w.ein_satz('Verträge, z. B. Strom. Dann mehr.'), 'Verträge, z. B. Strom.')
+        self.assertEqual(w.ein_satz('Kurz. Lang.'), 'Kurz.')
+
+    def test_nicht_gefunden_verweist_ab_der_wurzel(self):
+        self.assertIn('<base href="/">', w.nicht_gefunden())
+
 
 class BeispielDokumente(unittest.TestCase):
     """Katalogseite zeigt die Zahl der Beispiel-Dokumente neben der Zahl der Beispiele (Registry #137)."""
@@ -151,15 +185,15 @@ class WasMitkommt(unittest.TestCase):
         organisation = h[h.index('id="typ-organisation"'):]
         organisation = organisation[:organisation.index('</details>')]
         self.assertIn('Wird verwendet von:', organisation)
-        self.assertIn('href="../vermietung/#typ-mietobjekt"', organisation)
-        h = self.seite('vermietung')
+        self.assertIn('href="../haus/#typ-immobilie"', organisation)
+        h = self.seite('haus')
         self.assertIn('Verweist auf:', h)
-        self.assertIn('href="#typ-mietobjekt"', h)  # eigener Typ als Sprungmarke
+        self.assertIn('href="#typ-immobilie"', h)  # eigener Typ als Sprungmarke
 
     def test_mappentyp_erst_mit_beschreibung(self):
         h = self.seite('vermietung')
-        self.assertRegex(h, r'<details class="typ" id="typ-mietobjekt"><summary><strong>Mietobjekt</strong> <span class="leise klein">\d+ Felder</span>'
-                            r'<span class="typtext leise">Ein vermietetes Haus')
+        self.assertRegex(h, r'<details class="typ" id="typ-wohnung"><summary><strong>Wohnung</strong> <span class="leise klein">\d+ Felder</span>'
+                            r'<span class="typtext leise">Eine vermietbare Einheit')
 
     def test_automatisierung_in_klartext(self):
         index = w.alle_typen(self.pakete)
@@ -313,7 +347,7 @@ class Zusammenhaenge(unittest.TestCase):
         self.assertIn('<h1>Wie alles zusammenhängt</h1>', h)
         self.assertIn('<svg class="zusammenhang"', h)
         self.assertIn('Nicht gezeichnet, damit das Bild lesbar bleibt: ', h)  # Ablageort, Organisation, Person als Zahl
-        self.assertIn('href="../paket/vermietung/#typ-mietobjekt"', h)  # Textfassung
+        self.assertIn('href="../paket/vermietung/#typ-wohnung"', h)  # Textfassung
         self.assertIn('Zusammenhänge als Bild', w.detail(WasMitkommt.nach_id['vermietung'], WasMitkommt.pakete))
 
 
@@ -420,6 +454,35 @@ class WerMachtDas(unittest.TestCase):
         self.assertIn('nur Dateien, die schon PDF/A sind', self.seiten['leistungen/dokument.umwandeln.pdfa@1/index.html'])
         self.assertIn('Dafür gibt es noch kein Paket.', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'de', ''))
         self.assertIn('There is no package', w.taetigkeiten.seiteninhalt('text.uebersetzen@1', [], 'en', ''))
+
+    def test_anbieter_und_kosten(self):
+        d = {'anbieter': 'Beispiel <GmbH>', 'ort': 'Deutschland', 'kosten': ['freikontingent', 'abo'], 'kostenText': {'de': '5 € im Monat', 'en': 'x'},
+             'preise': 'https://example.org/preise', 'datenschutz': 'https://example.org/datenschutz'}
+        h = w.rechte_text({'netz': ['https://api.example.org']}, {}, d)
+        for x in ('Beispiel &lt;GmbH&gt;, Sitz: Deutschland', 'laufende Kosten (Abo) – 5 € im Monat', 'href="https://example.org/preise"', 'Datenschutzerklärung'):
+            self.assertIn(x, h)
+        self.assertNotIn('Anbieter:', w.rechte_text({'netz': []}))
+        self.assertNotIn('Serverstandort', h)
+        mehr = {**d, 'impressum': 'https://example.org/impressum', 'serverstandort': 'nicht_genannt',
+                'daten': {'de': 'Nur die <Kennung>.', 'en': 'x'}, 'auftragsverarbeitung': 'https://example.org/avv'}
+        h = w.dienst_text(mehr)
+        for x in ('Serverstandort: vom Anbieter nicht genannt', 'Gesendet wird: Nur die &lt;Kennung&gt;.', 'href="https://example.org/impressum"', 'href="https://example.org/avv"'):
+            self.assertIn(x, h)
+        h = w.dienst_text({**mehr, 'serverstandort': 'Irland', 'auftragsverarbeitung': 'nicht_noetig'})
+        self.assertIn('Serverstandort: Irland', h)
+        self.assertNotIn('Auftragsverarbeitung', h)
+
+    def test_laender(self):
+        self.assertEqual(w.laender_text({'laender': ['DE', 'FR']}), 'Deutschland, FR')
+        self.assertEqual(w.laender_text({}), '')
+
+    def test_fremder_herausgeber(self):
+        self.assertIn('nicht das Ablago-Projekt', w.herausgeber_text('org.example'))
+        self.assertNotIn('nicht', w.herausgeber_text('app.ablago'))
+        p = {**self.pakete[0], 'herausgeber': 'org.example'}
+        self.assertIn('von org.example', w.kachel(p))
+        self.assertIn('by org.example', w.kachel(p, 'en'))
+        self.assertNotIn('app.ablago', w.kachel(self.pakete[0]))
 
     def test_dienst_im_netz(self):
         p = {'id': 'x', 'name': 'X', 'beschreibung': 'Y'}

@@ -5,7 +5,8 @@ schema: 1
 # (über 20 erst ab Ablago 0.229.0). Eine Id nur einmal: werkzeuge/ids.txt (REGELN.md, „Eine Id nur einmal“).
 id: vorlage
 name: Vorlage
-# Herausgeber (#173): Alle Pakete dieser Registry gibt das Ablago-Projekt heraus – Pflicht für jede neue Version.
+# Herausgeber – Pflicht. app.ablago ist dem Ablago-Projekt vorbehalten; für dein Paket nimm io.github.<dein-github-name>
+# (klein geschrieben) oder deine umgedrehte Domain (REGELN.md, „Herausgeber“).
 herausgeber: app.ablago
 version: 1.0.0                      # SemVer; bei jeder Änderung erhöhen und CHANGELOG.md ergänzen
 beschreibung: Kurz in einem Satz, was das Paket bringt.
@@ -21,6 +22,9 @@ lizenz: MIT                         # SPDX-Kennung aus REGELN.md, Text in LICENS
 # symbol: file-text                 # Lucide-Name aus werkzeuge/symbole/, z. B. car, house, image, mail
 # kuerzel: FR                       # optional, nur mit symbol: 2–3 Großbuchstaben unten rechts (z. B. Sprache)
 
+# Nur wenn Gesetze, Fristen, Ämter oder Vordrucke eines Landes drinstecken (REGELN.md, „Für welches Land“).
+# laender: [DE]
+
 # Ab welcher Ablago-Version das Paket läuft (SemVer-Bereich).
 dms: ">=0.41.0"
 
@@ -31,6 +35,20 @@ abhaengigkeiten: {}
 # Optional: Dieses Paket ergänzt ein anderes (steht dann auch unter abhaengigkeiten), z. B. eine Zusatzsprache die
 # Texterkennung. Ablago ab 0.151.0 zeigt es beim Installieren als Häkchen unter dem ergänzten Paket.
 # ergaenzt: { paket: basis, gruppe: Weitere Vorlagen }
+
+# Nur mit fester Adresse im Internet (code.netz): Anbieter und Kosten des Dienstes (REGELN.md, „Dienste im Internet“).
+# dienst:
+#   anbieter: Beispiel GmbH
+#   ort: Deutschland                 # Sitz des Anbieters
+#   kosten: [kostenlos]              # kostenlos | freikontingent | einmalig | abo | nutzung
+#   datenschutz: https://beispiel.example/datenschutz
+#   impressum: https://beispiel.example/impressum   # mit Name und Anschrift
+#   serverstandort: Deutschland      # Land der Server; nicht_genannt, wenn der Anbieter es nicht sagt
+#   daten: { de: "Die Rechnung als XML-Datei.", en: "The invoice as an XML file." }   # was hingeht
+#   auftragsverarbeitung: https://beispiel.example/avv   # Vertrag (Art. 28 DSGVO) oder nicht_noetig
+#   # Kann etwas kosten? Dann auch:
+#   # kostenText: { de: "5 € im Monat, monatlich kündbar.", en: "€5 a month, cancel monthly." }
+#   # preise: https://beispiel.example/preise
 
 # Was das Paket anlegt. Pfade relativ zum Paketordner.
 inhalt:

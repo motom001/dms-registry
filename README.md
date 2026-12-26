@@ -6,7 +6,7 @@ Die zentrale Ablage für **Pakete** für [Ablago](https://ablago.app) – Dokume
 
 Ein Paket erweitert Ablago, ohne dass jemand die Werkbank Feld für Feld durchklicken muss:
 
-- **Konfiguration:** Mappentypen mit Feldern, Registern und Trefferlisten, Sichten, Beispiel-Mappen. Beispiele sind ein Basis-Paket mit Organisation und Person oder die Pakete „Haushalt“, „Haus“ und „Fahrzeuge“.
+- **Konfiguration:** Mappentypen mit Feldern, Registern und Trefferlisten, Ansichten, Beispiel-Mappen. Beispiele sind ein Basis-Paket mit Organisation und Person oder die Pakete „Haushalt“, „Haus“ und „Fahrzeuge“.
 - **Code (ab Ablago 0.88.0):** Ein Paket reagiert auf Ereignisse in Ablago, etwa „Dokument hochgeladen“, und arbeitet über die [API](https://help.ablago.app/admin/aktuell/api/) mit eigenen, bei der Installation bestätigten Rechten. Beispiele: [Texterkennung](pakete/texterkennung/) (Tesseract als WebAssembly), [KI lokal – Ähnlichkeit](pakete/ki_aehnlich/) (kleines Embedding-Modell, ohne Netz), [KI-Assistent](pakete/ki_assistent/) („Frag deine Ablage“ über einen eigenen KI-Dienst wie Ollama), [Bildformate](pakete/bildformate/) (Vorschau und Volltext für TIFF, WebP, GIF und BMP), [Übersetzen](pakete/uebersetzen/) (Briefe und Notizen auf Knopfdruck in deiner Sprache, auf dem Gerät), [Office und E-Mail](pakete/office_email/) (Volltext für Word, Excel, PowerPoint, OpenDocument und E-Mails), [Sicherungsziel WebDAV](pakete/sicherung_webdav/) (jede Sicherung außer Haus auf Nextcloud, NAS oder zum Hoster, dort geprüft), [Sicherungsziel S3-kompatibel](pakete/sicherung_s3/) (dasselbe in einen S3-Bucket, geprüft mit der Prüfsumme des Ziels) und das kleine [Hallo Post](pakete/hallo_post/). Der Code läuft als WebAssembly abgeschottet im Paket-Läufer von Ablago, nie im Ablago-Prozess selbst; die CI baut ihn aus dem Quellcode (`code/bauen.sh`, [`werkzeuge/bauen.py`](werkzeuge/bauen.py)).
 
 In Ablago installierst du Pakete unter **Werkbank → Pakete**. Die Paketverwaltung ist in Arbeit; bis dahin sammelt dieses Repository die Pakete und legt die Regeln fest.
@@ -36,7 +36,7 @@ Jedes Paket enthält mindestens:
 | `README.md` | was das Paket kann, für wen, mit Beispiel |
 | `LICENSE` | Lizenztext (Open Source, siehe [REGELN.md](REGELN.md)) |
 | `CHANGELOG.md` | Änderungen je Version |
-| `inhalt/` | Mappentypen, Sichten, Beispiele (YAML), optional Beispiel-Dokumente unter `inhalt/beispiele/` – nur erfundene Inhalte ([REGELN.md](REGELN.md#beispiel-dokumente)) –, Rundgänge und Tipps ([REGELN.md](REGELN.md#rundgaenge-und-tipps)) |
+| `inhalt/` | Mappentypen, Ansichten, Beispiele (YAML), optional Beispiel-Dokumente unter `inhalt/beispiele/` – nur erfundene Inhalte ([REGELN.md](REGELN.md#beispiel-dokumente)) –, Rundgänge und Tipps ([REGELN.md](REGELN.md#rundgaenge-und-tipps)) |
 | `code/` | nur bei Paketen mit Code: Quellcode, wird in der CI gebaut |
 | `tests/` | Erwartungen an das Paket |
 
@@ -90,6 +90,7 @@ Die CI **signiert** jeden veröffentlichten Katalog (#74, in Ablago: motom001/dm
 - **`erstellt`** steht in `katalog.json` (Zeitpunkt des Baus). Ablago lehnt online signierte Kataloge ab, die älter sind als der zuletzt gesehene.
 - **Kennung und Fingerabdruck:** SHA-256 über die 32 Bytes des öffentlichen Schlüssels, hexadezimal – Kennung = die ersten 16 Zeichen, Fingerabdruck = alle 64 in Vierergruppen (`python3 werkzeuge/signieren.py fingerabdruck <datei.pub>`).
 - **Zwei Schlüssel:** Der **Signierschlüssel** liegt nur als Secret `KATALOG_SIGNIERSCHLUESSEL` in der Environment `katalog` (nur Branch `main`). Der **Reserveschlüssel** liegt offline beim Maintainer. Beide öffentlichen Schlüssel stehen fest in Ablago und als `schluessel/signier.pub` und `schluessel/reserve.pub` hier; nach jedem Signieren prüft die CI die Signatur damit.
+- **Bauen getrennt vom Signieren:** Pakete mit Code baut ein eigener Job ohne Schlüssel und ohne Schreibrechte. Der Job, der signiert, übernimmt daraus nur `code/modul.wasm` und `code/daten/` und prüft beides vorher (`werkzeuge/ergebnisse.py`).
 - **Ohne Secret** (in Forks, oder solange es noch nicht angelegt ist) läuft der Bau weiter, aber **ohne** Signatur – mit deutlicher Warnung im Lauf. Eine alte `katalog.sig` wird dann entfernt, weil sie nicht mehr passen würde.
 - **Sammeldateien** enthalten den signierten Katalog (`katalog.json` und `katalog.sig`, Byte für Byte). Ablago fragt dann nicht mehr nach der Herkunft. `python3 werkzeuge/sammeldatei.py --pruefen <datei> --oeffentlich schluessel/signier.pub --oeffentlich schluessel/reserve.pub` prüft die Signatur auch hier.
 

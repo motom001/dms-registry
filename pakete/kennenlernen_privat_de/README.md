@@ -1,0 +1,35 @@
+# Kennenlernen zu Hause
+
+Beim ersten Besuch stellt sich Ablago vor und fragt sieben Dinge, die im Alltag eines Haushalts in Deutschland zählen. Das dauert etwa drei Minuten. Danach schlägt es vor, was es schon vorbereiten kann.
+
+## Was gefragt wird
+
+- Wer gehört zu deinem Haushalt?
+- Wie wohnt ihr?
+- Womit seid ihr unterwegs?
+- Wo liegt euer Papier heute?
+- Was machst du beruflich? (auf Wunsch auch für andere Erwachsene im Haushalt)
+- Kümmerst du dich um Papiere außerhalb eures Haushalts?
+- Was nervt dich am Papierkram am meisten?
+
+Jede Frage lässt sich überspringen, und du kannst jederzeit aufhören und später weitermachen.
+
+## Wenn du mehr erzählen magst
+
+Danach gibt es elf Themen, in beliebiger Reihenfolge und auch an einem anderen Tag: Wohnen, Fahrzeuge, Dinge im Haushalt, Kinder, laufende Verträge, Versicherungen, Arbeit, Ausweise und Nummern, Gesundheit, Vorsorge, Geld und Steuer. Ablago fragt nur nach dem, worum du dich selbst kümmerst. Was du zu Gesundheit sagst, steht nicht im Klartext auf dem Spickzettel.
+
+## Was danach passiert
+
+Ablago zeigt eine Liste zum Abwählen, zum Beispiel:
+
+- **Mappen** wie „Mietwohnung“ oder „Auto“, samt den Paketen dafür (Haus, Fahrzeuge, Haushalt …). Was ein Paket darf, bestätigst du wie immer selbst.
+- **Fehlt noch:** Papiere, die es zu deinen Antworten vermutlich gibt, etwa der Mietvertrag.
+- **Als Nächstes:** etwa das E-Mail-Postfach verbinden.
+
+Angelegt wird erst, wenn du auf „So einrichten“ tippst. Deine Antworten bleiben in deinem Ablago.
+
+Nur Daten: kein Code, kein Zugriff auf Netzwerk und Internet.
+
+## Installieren
+
+Werkbank → Pakete → Katalog → „Kennenlernen zu Hause“ installieren. Danach öffnet sich das Gespräch beim nächsten Besuch der Ablage.

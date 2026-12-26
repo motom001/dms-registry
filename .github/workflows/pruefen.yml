@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
       - run: pip install --quiet --require-hashes -r werkzeuge/requirements.txt
       - name: Tests der Prüfung
-        run: python3 -m unittest werkzeuge/test_pruefen.py werkzeuge/test_sammeldatei.py werkzeuge/test_signieren.py werkzeuge/test_symbole.py werkzeuge/test_sprachen.py werkzeuge/test_webseite.py werkzeuge/test_releases.py werkzeuge/test_katalog.py werkzeuge/test_plaketten.py werkzeuge/test_codelisten.py
+        run: python3 -m unittest werkzeuge/test_pruefen.py werkzeuge/test_sammeldatei.py werkzeuge/test_signieren.py werkzeuge/test_symbole.py werkzeuge/test_sprachen.py werkzeuge/test_webseite.py werkzeuge/test_releases.py werkzeuge/test_katalog.py werkzeuge/test_plaketten.py werkzeuge/test_codelisten.py werkzeuge/test_ergebnisse.py werkzeuge/test_herausgeber.py werkzeuge/test_kennenlernen.py
       # Pakete mit Code: aus dem Quellcode bauen (WASI-SDK und Bibliotheken bleiben im Cache), danach prüft
       # pruefen.py das Modul gegen die DMS-Paket-ABI.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -59,7 +59,7 @@ jobs:
       # ABLAGO beim Kern-Update hochziehen.
       - name: Pakete mit dem Installer von Ablago prüfen
         env:
-          ABLAGO: ghcr.io/motom001/dms:0.355.1
+          ABLAGO: ghcr.io/motom001/dms:0.357.0
         run: |
           # Rundgänge und Tipps (#132, #202): werkzeuge/anker.yaml ist eine Kopie der Ankerliste dieser Ablago-Version –
           # beim Hochziehen von ABLAGO mit erneuern: docker run --rm --entrypoint cat "$ABLAGO" /app/shared/entdecken/anker.yaml > werkzeuge/anker.yaml

@@ -9,10 +9,10 @@
   name: Konto
   mehrzahl: Konten
   beschreibung: Girokonto, Sparkonto, Tagesgeld, Depot, Kreditkarte, Kredit oder Bausparvertrag – auch PayPal und ähnliche Dienste.
-  beschriftungen: { en: { erkennbarAn: "Account opening, account agreement or credit card agreement: account holder, IBAN", name: "Account", mehrzahl: "Accounts", beschreibung: "Current account, savings account, overnight money, securities account, credit card, loan or building savings contract – also PayPal and similar services." } }
+  beschriftungen: { en: { erkennbarAn: "Account opening, account contract, credit card contract, your current account, business account or savings account: IBAN, interest rate or account holder", name: "Account", mehrzahl: "Accounts", beschreibung: "Current account, savings account, overnight money, securities account, credit card, loan or building savings contract – also PayPal and similar services." } }
   # #212: wessen Konto es ist, steht vorne; bei Bezahldiensten stand sonst nur der Anbieter da.
   titelVorlage: "{art} – {bank|kurz:25} – {inhaber_verweis}"
-  erkennbarAn: "Kontoeröffnung, Kontovertrag oder Kreditkartenvertrag: Kontoinhaber, IBAN"
+  erkennbarAn: "Kontoeröffnung, Kontovertrag, Kreditkartenvertrag, Ihr Girokonto, Ihr Geschäftskonto oder Ihr Tagesgeld: IBAN, Zinssatz oder Kontoinhaber"
   felder:
     - { key: bank, label: Bank, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: "Bank oder Anbieter, z. B. auch PayPal", beschriftungen: { en: { label: "Bank", hilfe: "Bank or provider, e.g. also PayPal" } } }
     - key: art
@@ -56,11 +56,11 @@
   name: Kontoauszug
   mehrzahl: Kontoauszüge
   beschreibung: Ein Auszug oder Jahresbeleg zu einem Konto – Monatsauszug, Entgeltaufstellung (Kontogebühren), Jahressteuerbescheinigung, Zinsbescheinigung oder Saldenbestätigung zum 31.12., auf Papier oder als PDF.
-  beschriftungen: { en: { name: "Bank statement", mehrzahl: "Bank statements", beschreibung: "A statement or annual document for an account – monthly statement, statement of fees, annual tax certificate, interest certificate or balance confirmation at 31 December, on paper or as a PDF.", erkennbarAn: "Bank statement with balance, transactions and value date" } }
+  beschriftungen: { en: { name: "Bank statement", mehrzahl: "Bank statements", beschreibung: "A statement or annual document for an account – monthly statement, statement of fees, annual tax certificate, interest certificate or balance confirmation at 31 December, on paper or as a PDF.", erkennbarAn: "Bank statement, financial status, balance confirmation, statement of fees, interest certificate or closing statement with balance, transactions or value date" } }
   # Titel (Thomas, #252): z. B. „Kontoauszug 12: 01/2026 - 03/2026 – Girokonto Sparkasse“; leere Teile fallen samt Trenner weg.
   titelVorlage: "{art} {nummer}: {beginn|datum:MM/JJJJ}–{ende|datum:MM/JJJJ} – {konto|kurz:25}"
   # „Woran man ihn erkennt“ (#252): Text für die Klassifizierung (Ablago ab 0.218.0, höchstens 300 Zeichen; die Klassifizierung nutzt die ersten 200).
-  erkennbarAn: "Kontoauszug mit Kontostand, Buchungen, Saldo und Wertstellung"
+  erkennbarAn: "Kontoauszug, Finanzstatus, Saldenbestätigung, Entgeltaufstellung, Zinsbescheinigung oder Rechnungsabschluss mit Kontostand oder Saldo, Buchungen oder Wertstellung"
   felder:
     - { key: konto, label: Konto, typ: referenz, ziel: konto, pflicht: true, verweisart: zugehoerigkeit, beschriftungen: { en: { label: "Account" } } }
     - { key: nummer, label: Auszugsnummer, typ: text, maxLen: 20, wiederfinden: true, erkennung: { art: nummer, woerter: { vor: [Kontoauszug Nr., Kontoauszug Nummer, Kontoauszug, Auszug Nr., Auszugsnummer, Auszug-Nr.] } }, hilfe: z. B. 3/2026, beschriftungen: { en: { label: "Statement number", hilfe: "e.g. 3/2026" } } }
@@ -88,9 +88,9 @@
   name: Freistellungsauftrag
   mehrzahl: Freistellungsaufträge
   beschreibung: Wie viel deiner Kapitalerträge eine Bank in einem Jahr steuerfrei auszahlt – je Person und Bank.
-  beschriftungen: { en: { erkennbarAn: "Exemption order for capital income with tax identification number", name: "Exemption order", mehrzahl: "Exemption orders", beschreibung: "How much of your investment income a bank pays out tax-free in a year – per person and bank." } }
+  beschriftungen: { en: { erkennbarAn: "Tax exemption order or change of your exemption order: investment income, tax identification number", name: "Exemption order", mehrzahl: "Exemption orders", beschreibung: "How much of your investment income a bank pays out tax-free in a year – per person and bank." } }
   titelVorlage: "Freistellungsauftrag {jahr} – {bank|kurz:25} – {person_verweis}"
-  erkennbarAn: "Freistellungsauftrag für Kapitalerträge mit Identifikationsnummer"
+  erkennbarAn: "Freistellungsauftrag, Ihr Freistellungsauftrag oder Anpassung Ihres Freistellungsauftrags: Kapitalerträge, Identifikationsnummer"
   felder:
     - { key: bank, label: Bank, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Bank" } } }
     - { key: betrag, label: Betrag, typ: betrag, erkennung: { art: betrag }, waehrung: EUR, beschriftungen: { en: { label: "Amount" } } }
@@ -166,7 +166,7 @@
     - key: betrifft
       label: Betrifft
       typ: referenz
-      zielOptional: ["vertraege:vertrag", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "vermietung:mietobjekt", "vermietung:wohnung"]
+      zielOptional: ["vertraege:vertrag", "haushalt:arbeitsverhaeltnis", "haushalt:vorsorge", "haus:immobilie", "vermietung:wohnung"]
       verweisart: bezug
       hilfe: Wozu der Nachweis gehört – Arbeitsverhältnis, Vertrag, Vorsorge oder Wohnung; dort steht er dann unter „Verknüpfungen“
       beschriftungen: { en: { label: "Concerns", hilfe: "What the certificate belongs to – employment, contract, pension or flat; it then appears there under “Links”" } }

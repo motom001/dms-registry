@@ -1,5 +1,21 @@
 # Änderungen
 
+## 1.17.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Versicherungsschein, Rahmenvertrag und Kündigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 1.17.0
+
+- **Verträge gehören zu einem Projekt** (dms-registry #414): „Gehört zu“ bietet auch die Projekte aus dem Paket „Rechnungen und Bestellungen“ an, z. B. den Bauvertrag zur neuen Heizung.
+
+## 1.16.4
+
+- **Mietobjekte sind Immobilien** (dms-registry #412): „Betrifft“ nennt sie nicht mehr doppelt.
+
+## 1.16.3
+
+- **Nachtrag, Preisanpassung und Versicherungspolice erkannt** (dms-registry #391): zählen jetzt als Beleg für einen Vertrag.
+
 ## 1.16.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

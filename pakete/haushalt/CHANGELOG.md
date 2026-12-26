@@ -1,5 +1,22 @@
 # Änderungen
 
+## 5.10.1
+
+- **Mehr Dokumente richtig erkannt** (dms-registry #416): Kassenbon, Garantiekarte, Teilnahmebestätigung und Vorsorgebescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.
+
+## 5.10.0
+
+- **Standort an der Anschaffung** (dms-registry #412): In welcher Immobilie oder Wohnung das Gerät steht, etwa die Heizung oder die Klimaanlage. Die Wartungen dazu stehen unter Verknüpfungen.
+
+## 5.9.0
+
+- **Standardbriefe sicher erkannt** (dms#2331): Ablago ab 0.357.0 erkennt die Renteninformation und die Rentenauskunft als *sicher* – auch beim ersten Brief ohne passende Mappe. Ältere Ablago arbeiten wie bisher.
+
+## 5.8.3
+
+- **Zwischenzeugnis erkannt** (dms-registry #391): zählt jetzt als Beleg für ein Arbeitsverhältnis.
+- **Versicherungsbriefe nicht mehr als Vorsorge** (dms-registry #391): Versicherungsnummer und Beitrag stehen auf jeder Versicherung. Für Vorsorge zählen jetzt Renteninformation, Rentenauskunft, Altersrente und Rentenbeginn.
+
 ## 5.8.2
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.

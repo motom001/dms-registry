@@ -1,15 +1,24 @@
 # Ansichten des Pakets Vermietung. Schema: schema/inhalt.schema.json
 # Ab 2.0.0: Mietverträge sind Verträge (Paket Verträge), Ausgaben Rechnungen (Paket Rechnungen) – die Ansichten zeigen die,
-# deren „Betrifft“ auf eine Wohnung bzw. ein Mietobjekt oder eine Wohnung zeigt.
+# deren „Betrifft“ auf eine Wohnung bzw. eine Immobilie oder Wohnung zeigt.
 # Ab 2.2.0 (Thomas, 20.11.2026): Symbole; ohne „Ausgaben dieses Jahr“, „letztes Jahr“ und „Umlagefähig letztes Jahr“.
 # Fristen-Ansichten ziehen unter „Fristen“ aus Basis, sobald Ablago das kann (dms #1517).
 - schluessel: vermietung
   name: Vermietung
-  beschreibung: Mietobjekte, Wohnungen, Mietverträge, Nebenkosten und Ausgaben
-  beschriftungen: { en: { name: "Letting", beschreibung: "Rental properties, units, tenancy agreements, service charges and expenses" } }
+  beschreibung: Immobilien, Wohnungen, Mietverträge, Nebenkosten und Ausgaben
+  beschriftungen: { en: { name: "Letting", beschreibung: "Properties, units, tenancy agreements, service charges and expenses" } }
   symbol: key-round
-  typen: [mietobjekt, wohnung, nebenkostenabrechnung]
-- { schluessel: mietobjekte, name: Mietobjekte, symbol: building, eltern: vermietung, typen: [mietobjekt], beschriftungen: { en: { name: "Rental properties" } }  }
+  typen: ["haus:immobilie", wohnung, nebenkostenabrechnung]
+# Ab 3.0.0 (#412): Immobilien, die euch gehören.
+- schluessel: mietobjekte
+  name: Immobilien
+  beschreibung: Häuser und Wohnungen, die euch gehören
+  beschriftungen: { en: { name: "Properties", beschreibung: "Buildings and flats you own" } }
+  eltern: vermietung
+  symbol: building
+  typen: ["haus:immobilie"]
+  bedingungen:
+    - { feld: besitz, operator: einerVon, wert: { art: fest, wert: [Eigentum] } }
 - { schluessel: wohnungen, name: Wohnungen, symbol: door-open, eltern: vermietung, typen: [wohnung], beschriftungen: { en: { name: "Units" } }  }
 - schluessel: mietvertraege
   name: Mietverträge
@@ -23,13 +32,13 @@
 - { schluessel: nebenkosten, name: Nebenkostenabrechnungen, symbol: calculator, eltern: vermietung, typen: [nebenkostenabrechnung], beschriftungen: { en: { name: "Service charge statements" } }  }
 - schluessel: ausgaben
   name: Ausgaben
-  beschreibung: Rechnungen, die ein Mietobjekt oder eine Wohnung betreffen
-  beschriftungen: { en: { name: "Expenses", beschreibung: "Invoices concerning a rental property or unit" } }
+  beschreibung: Rechnungen, die eine Immobilie oder Wohnung betreffen
+  beschriftungen: { en: { name: "Expenses", beschreibung: "Invoices concerning a property or unit" } }
   eltern: vermietung
   symbol: receipt
   typen: ["rechnung_bestellung:rechnung"]
   bedingungen:
-    - { feld: betrifft, operator: zeigtAufTyp, wert: ["vermietung:mietobjekt", "vermietung:wohnung"] }
+    - { feld: betrifft, operator: zeigtAufTyp, wert: ["haus:immobilie", "vermietung:wohnung"] }
 # Ab dms-registry #231: Fristen unter „Fristen“ aus Basis, in einem Ordner mit dem Namen des Pakets.
 - schluessel: fristen_vermietung
   name: Vermietung

@@ -24,13 +24,14 @@ The full licence text is in the package folder as `LICENSE`. Third-party code in
 - Ready-made automations (see [Automations](#automations))
 - Automation templates for the “Folder” menu, with tasks and notifications only (see [Automation templates](#automation-templates))
 - Code that works through Ablago API (as soon as the package runner is available)
-- Access to the network/internet only to addresses listed in the manifest (`code.netz`) whose purpose the README explains. Without `code.netz`, a package has no access to the network or the internet.
+- Access to the network/internet only to addresses listed in the manifest (`code.netz`) whose purpose the README explains. Without `code.netz`, a package has no access to the network or the internet. Who runs the service behind the address and what it costs is stated under `dienst` (see [Services on the internet](#dienste)).
 
 ## Forbidden
 
 - **Ready-made binaries** of any kind (`.wasm`, `.so`, `.dll`, `.exe`, `.jar`, `.bin` …). They are built in the CI from source code.
 - Obfuscated or minified source code
 - Telemetry, tracking, advertising
+- Hidden costs: subscriptions or other costs of a service that are not stated in the manifest and on the provider’s website
 - Access to the network/internet to addresses not listed in the manifest – except to the service address the administrator enters and confirms in a setting of type `adresse`
 - A preset service address of an external provider (cloud) – not even as `beispiel`
 - More permissions than necessary, e.g. write access where read access is enough
@@ -74,16 +75,68 @@ So that Ablago can sort the packages in the setup assistant without downloading 
 
 The check rejects contradictions: source code under `code/` without a `code` section in the manifest, and a module that calls `dms.netz…` while neither `code.netz` nor a service address names a target. An update that newly goes online moves the package to “with internet” – Ablago only installs it if that is allowed. Say so in the CHANGELOG.
 
+## Services on the internet: provider and costs { #dienste }
+
+A package with a fixed address on the internet (`code.netz`) names the service behind it in the manifest (registry #420). The catalogue and Ablago show the details before anyone installs the package:
+
+```yaml
+dienst:
+  anbieter: Example Ltd                   # who runs the service: company, public authority or person
+  ort: Germany                            # country where the provider is based; German in packages with German texts
+  kosten: [freikontingent, abo]
+  kostenText:                             # what it costs, in one sentence
+    de: 25 Rechnungen im Monat frei, danach 5 € im Monat.
+    en: 25 invoices a month free, then €5 a month.
+  preise: https://beispiel.example/preise
+  datenschutz: https://beispiel.example/datenschutz
+  impressum: https://beispiel.example/impressum       # with the provider's name and postal address
+  serverstandort: Deutschland             # country of the servers, otherwise nicht_genannt
+  daten:                                  # in one sentence, what is sent to the service
+    de: Die Rechnung als XML-Datei.
+    en: The invoice as an XML file.
+  auftragsverarbeitung: https://beispiel.example/avv  # or nicht_noetig
+```
+
+- **Mandatory** for every new version with `code.netz`; otherwise `pruefen.py` reports it. If the administrator enters the address (setting of type `adresse`), the details are optional – the provider is not known in advance. Packages without network access do not need them, and `pruefen.py` rejects them there.
+- **`kosten`**: `kostenlos` (free; stands alone), `freikontingent` (free up to a limit), `einmalig` (one-off), `abo` (subscription, runs until cancelled), `nutzung` (by request or volume). If anything can cost money, `kostenText` (German and English) and `preise` are mandatory.
+- **`impressum`** (registry #432): the page with the provider’s legal name and postal address (imprint). A brand name alone is not enough: whoever sends data has to know who receives it.
+- **`serverstandort`:** the country the servers are in; if there are several, all of them. If the provider does not say, use `nicht_genannt` (not stated); the catalogue and Ablago then openly show that the provider does not state it.
+- **`daten`:** what the package sends to the service, in one sentence, German and English. The README has the full details.
+- **`auftragsverarbeitung`:** if the service processes documents on someone’s behalf, such as invoices or letters, the provider offers a data processing agreement (Art. 28 GDPR), and this is the link to it. If the package only looks something up, for example at a public authority, use `nicht_noetig` (not needed), and the README gives the reason.
+- **Open and complete:** the same costs are clearly visible on the provider’s website, with price, term and cancellation. A subscription never starts by itself: neither the package nor the service turns free use into paid use without consent.
+- **Free services** without a contract, such as those of public authorities, state the same details; for the costs, `kosten: [kostenlos]` is enough.
+- **Changes:** if costs are added or the provider changes, this needs a new version and an entry in the CHANGELOG. Ablago asks on update. If only prices change, a new version with a new `kostenText` is enough.
+- **The same for everyone:** these rules also apply to the packages of the Ablago project.
+- Older Ablago versions skip the field, so `dms:` does not need to rise.
+
 ## Mandatory
 
 - `manifest.yaml`, `README.md`, `LICENSE`, `CHANGELOG.md`, `inhalt/` (empty if need be), `tests/`
 - Package id = folder name: lower-case letters, digits, `_`, starts with a letter, at most 40 characters (more than 20 only from Ablago 0.229.0, `dms: ">=0.229.0"`). It may add **one** dot with a suffix of up to 20 characters – for add-ons only (see [Add-ons](#add-ons-ergaenzt)).
-- **Publisher** (registry #173, motom001/dms#1084): `herausgeber: app.ablago` – mandatory for every new version; the Ablago project publishes all packages of this registry. Ablago from 0.229.0 shows it next to the name (“Verträge · app.ablago”) and accepts `app.ablago` only from the official catalogue. Older versions without the field also count as `app.ablago` in the catalogue; older Ablago versions skip it.
+- **Publisher** (registry #173, #421, motom001/dms#1084): `herausgeber` names who publishes the package, as a reversed domain – mandatory for every new version (see [Publisher](#herausgeber)). Versions without the field count as `app.ablago` in the catalogue; older Ablago versions skip it.
 - **Keys** (folder types, fields, tabs, views, examples, automations) up to 60 characters; more than 40 only from Ablago 0.229.0.
 - **An id only once** (registry #173): a new package adds its id to `werkzeuge/ids.txt` in the same pull request. Every id that was ever in the catalogue stays there for good, even if the package is withdrawn. `pruefen.py` rejects a previously used id for a new package, and so does removing a line.
 - With every change, a higher version (SemVer) and an entry in `CHANGELOG.md`
 - German texts in fields and views; the README in German, additionally in English if you like. English labels (`beschriftungen.en`) are welcome – the bundled packages with Mappe types have them.
 - A maintainer for the package in `CODEOWNERS`
+
+## Publisher { #herausgeber }
+
+People who use a package should see whom they trust. Ablago shows the publisher next to the name, and so does the catalogue.
+
+| Publisher | Who uses it | Proof |
+|---|---|---|
+| `app.ablago` | only the Ablago project | GitHub account in `werkzeuge/plaketten.py` |
+| `io.github.<github-name>` | anyone for their own packages; the name is the one in `autor.github`, in lower case | the GitHub account that opens the pull request |
+| your reversed domain, e.g. `org.example` | companies, associations and everyone with a domain | you show in the pull request that the domain is yours |
+
+- **Proving a domain:** put a file with your GitHub name at `https://<your-domain>/.well-known/ablago.txt`, or set the same text as a TXT record in the DNS, and say so in the pull request. The maintainer checks it by hand and adds domain and account to [`werkzeuge/herausgeber.yaml`](werkzeuge/herausgeber.yaml). Without an entry `pruefen.py` rejects the package.
+- We do not accept names that look like `app.ablago` or another publisher.
+- **Add-ons with a dot** in the id (`texterkennung.fra`) always come from the publisher of the main package. To extend someone else’s package, use your own id without a dot and `ergaenzt`.
+- **Several packages of your own:** start the ids with the same name – separate packages with an underscore (`mycompany_export`), add-ons to your own main package with a dot (`mycompany.export`). Ids have no hyphens. We do not accept ids that look like the package of another publisher.
+- **Changing it:** Ablago accepts no update from a different publisher. The publisher of a package therefore stays the same for as long as the package exists.
+
+**What we check:** source code, permissions, network addresses and details of a package against these rules, for every new version; it is built in our CI from the checked source code. **What we do not check:** a provider’s service itself – what it does with the data, whether it stays available and whether its prices are right. The provider is responsible for that. Being in the catalogue is not a recommendation.
 
 ## Settings
 
@@ -189,6 +242,19 @@ passtZu: [beruflich]   # e.g. Compliance
 - Ablago recommends a package with `passtZu: [beruflich]` only if the attribute **“used for work”** is set. It can always be installed anyway.
 - Without `passtZu`, the package suits everyone. Possible values are `privat` and `beruflich`.
 - The catalogue takes `passtZu` from the manifest of the newest version. A new, purely business package therefore needs no Ablago update. Older Ablago versions ignore both fields.
+
+### For which country { #laender }
+
+If a package contains laws, deadlines, authorities or forms of one country, it says so (#423, motom001/dms#2435):
+
+```yaml
+laender: [DE]   # codes by ISO 3166-1, several are possible: [DE, AT]
+```
+
+- Without `laender`, the package fits everywhere. German texts alone are no reason to state it.
+- A package that general packages build on (e.g. Finanzen under Haushalt) stays without it, even if single folder types exist in one country only.
+- Ablago compares it with the country of the library: packages for other countries are listed further down and not recommended, and a hint appears before installation. Nothing is blocked.
+- The catalogue takes `laender` from the manifest of the newest version. Older Ablago versions ignore the field.
 
 ## Names
 
@@ -328,6 +394,8 @@ ergaenzt: { paket: texterkennung, gruppe: Weitere Sprachen }   # or short: ergae
 **Id with a dot** (from Ablago 0.229.0, motom001/dms#1084): an add-on may be called `<main package>.<suffix>`, e.g. `texterkennung.fra`. The dot always means “extends the package before the dot” – the package must then say `ergaenzt: <main package>`, the main package exists in the registry, and `dms` is at least `">=0.229.0"`. New add-ons use this form.
 
 Ablago from 0.151.0 shows add-ons as checkboxes below the extended package during installation, grouped by `gruppe` (a short question without question mark, at most 40 characters; without a group: "Ergänzungen") – also afterwards, in the setup assistant and in the bundle file. Every add-on stays a package of its own with its own version. Older Ablago versions ignore the field, so no higher `dms` is needed. In the catalogue it appears per version as `ergaenzt: { paket, gruppe }`, on the catalogue website as a group of its own under "Passt dazu".
+
+If a package helps in a particular place, the catalogue build derives this from the manifest and records it per version as `bedarf` (motom001/dms#2403): actions and offers for folder types of the extended package together with the fields from their `bedingung`, plus the file types from `code.volltext` and `code.umwandeln`. Ablago offers the package where it is missing. Nothing has to be entered in the manifest for this.
 
 **What an add-on may do:** it adds something to the extended package – data (e.g. a language model) or documents on its defaults (e.g. a template on an existing contract type). It **changes no folder types and no permissions** of the extended package, brings no folder types of its own and changes no other templates. Removing it takes away only what it added itself.
 
@@ -586,6 +654,21 @@ A **region package** brings a country's data that may change: regions (such as G
 ## Emergency overview { #notfall }
 
 On a person's folder Ablago shows the page **In an emergency** (from Ablago 0.355.0, Ablago #2279, Registry #372): what relatives need in an emergency, gathered from all packages. A package contributes with `inhalt.notfall: inhalt/notfall.yaml` and `dms: ">=0.355.0"` – per own folder type the link fields to the person (`person`), the fields shown (`felder`, never passwords or tables), people under "Whom to call" (`kontakte`), what no longer applies (`ohne`), a choice filter (`nur`) and a short hint with https links (`hinweis`, `beschriftungen.en.hinweis`). Only link forms, don't include them, as long as their licence is unclear; no legal advice. The format is described in the [developer manual under "Emergency overview"](https://help.ablago.app/entwickler/aktuell/en/pakete/#notfall); examples are *Verfügungen*, *Vollmachten* and *Gesundheit*. `pruefen.py` rejects what Ablago rejects on installation. The page is not the emergency sheet of the Workbench.
+
+## Getting to know you { #kennenlernen }
+
+At the start Ablago asks a few questions and then prepares fitting packages, folders and a list “Still missing” (from Ablago 0.357.0, Ablago #2518, Registry #436). The questions come from one package per country and use that consists of nothing else: `inhalt.kennenlernen: inhalt/kennenlernen.yaml`, with `dms: ">=0.357.0"`, `laender` and `passtZu`. The format is described in the [developer manual under “Getting to know you”](https://help.ablago.app/entwickler/aktuell/en/pakete/#kennenlernen); an example is *Kennenlernen zu Hause* (`pakete/kennenlernen_privat_de`).
+
+- **Polite and short:** every page says under `wozu` why Ablago asks. Every question can be skipped. Do not ask about wealth, health or login details, give no legal or tax advice and don't advertise providers.
+- **Only what is certain:** a `mappe` names all required fields, otherwise Ablago does not create it; links to other folders are not possible. Everything else belongs under `fehlt` or `naechstes`.
+- `pruefen.py` rejects what Ablago rejects on installation and checks the packages, folder types, fields and choice values against the packages here. None of them is a dependency in the manifest: only what follows from the answers gets installed.
+
+## Profiles for standard letters { #steckbriefe }
+
+A package can describe common letters such as the German pension notice exactly; if the description matches, Ablago suggests the folder type as *sure* (from Ablago 0.357.0, Ablago #2331). The manifest has `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` stays as it is, because older Ablago versions ignore the entry. The format is described in the [developer handbook under "Profiles"](https://help.ablago.app/entwickler/aktuell/en/pakete/#steckbriefe), examples are *Ämter & Urkunden* and *Haushalt*. `pruefen.py` rejects what Ablago rejects when installing.
+
+- **Rather no match than a wrong "sure":** only titles and marks that really are in the letter, and enough of them that a letter *about* the standard letter (objection, query, advertising) does not match. Such phrases go under `ohne`.
+- **Never real letters** or details from them in the repository: test letters are invented and are part of the demo data (folder `standardbriefe`).
 
 ## Tours and tips { #rundgaenge-und-tipps }
 

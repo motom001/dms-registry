@@ -70,3 +70,5 @@ uebersetzen.it
 uebersetzen.nl
 uebersetzen.pl
 uebersetzen.tr
+region_at
+kennenlernen_privat_de

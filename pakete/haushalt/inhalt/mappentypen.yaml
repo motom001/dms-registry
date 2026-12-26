@@ -18,9 +18,9 @@
   name: Arbeitsverhältnis
   mehrzahl: Arbeitsverhältnisse
   beschreibung: Anstellung, Minijob oder Ausbildung – mit Arbeitsvertrag, Gehaltsabrechnungen und Zeugnis.
-  beschriftungen: { en: { erkennbarAn: "Employment contract, payslip or job reference: employer, employee, salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
+  beschriftungen: { en: { erkennbarAn: "Employment contract, payslip, interim reference or job reference: employer, employee, salary, pay, personnel number", name: "Employment", mehrzahl: "Jobs", beschreibung: "Job, mini-job or apprenticeship – with employment contract, payslips and reference." } }
   titelVorlage: "{person_verweis} – {arbeitgeber|kurz:25} – {beginn|jahr}"
-  erkennbarAn: "Arbeitsvertrag, Verdienstabrechnung, Entgeltabrechnung, Gehaltsabrechnung, Lohnabrechnung oder Arbeitszeugnis: Arbeitgeber, Arbeitnehmer, Gehalt, Entgelt, Personalnummer"
+  erkennbarAn: "Arbeitsvertrag, Verdienstabrechnung, Entgeltabrechnung, Gehaltsabrechnung, Lohnabrechnung, Zwischenzeugnis oder Arbeitszeugnis: Arbeitgeber, Arbeitnehmer, Gehalt, Entgelt, Personalnummer"
   felder:
     - { key: arbeitgeber, label: Arbeitgeber, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Employer" } }  }
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
@@ -40,9 +40,9 @@
   name: Arbeitsmedizinische Vorsorge
   mehrzahl: Arbeitsmedizinische Vorsorgen
   beschreibung: Vorsorgebescheinigung nach der ArbMedVV – Datum, Anlass, Art und nächster Termin. Eine Mappe je Anlass; Befunde gehören ins Paket Gesundheit.
-  beschriftungen: { en: { erkennbarAn: "Occupational health check with the company doctor, reason", name: "Occupational health check", mehrzahl: "Occupational health checks", beschreibung: "Certificate of an occupational health check (German ArbMedVV) – date, reason, type and next appointment. One folder per reason; findings belong in the Health package." } }
+  beschriftungen: { en: { erkennbarAn: "Certificate of preventive check-up, occupational health care or medical certificate for the employer: company doctor, examination or check-up", name: "Occupational health check", mehrzahl: "Occupational health checks", beschreibung: "Certificate of an occupational health check (German ArbMedVV) – date, reason, type and next appointment. One folder per reason; findings belong in the Health package." } }
   titelVorlage: "{anlass} – {person_verweis} – {datum}"
-  erkennbarAn: "Arbeitsmedizinische Vorsorge beim Betriebsarzt, Anlass"
+  erkennbarAn: "Vorsorgebescheinigung, Arbeitsmedizinische Vorsorge oder Ärztliche Bescheinigung für den Arbeitgeber: Betriebsarzt, Untersuchung oder Vorsorge"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } } }
     - { key: arbeitsverhaeltnis, label: Arbeitsverhältnis, typ: referenz, ziel: arbeitsverhaeltnis, verweisart: bezug, hilfe: Die Vorsorge erscheint dort unter „Verknüpfungen“, beschriftungen: { en: { label: "Employment", hilfe: "The check then shows up there under “Links”" } } }
@@ -81,9 +81,9 @@
   name: Vorsorge
   mehrzahl: Vorsorgeverträge
   beschreibung: Gesetzliche, betriebliche und private Altersvorsorge, Riester und Rürup. Bausparverträge sind Konten (Paket Finanzen).
-  beschriftungen: { en: { erkennbarAn: "Pension, retirement provision or pension insurance: insurance number, contribution", name: "Pension", mehrzahl: "Pension plans", beschreibung: "State, company and private pensions, Riester and Rürup. Building savings contracts are accounts (Finances package)." } }
+  beschriftungen: { en: { erkennbarAn: "Pension, pension statement, retirement provision or pension insurance: insurance number, old-age pension or start of pension", name: "Pension", mehrzahl: "Pension plans", beschreibung: "State, company and private pensions, Riester and Rürup. Building savings contracts are accounts (Finances package)." } }
   titelVorlage: "{art} – {person_verweis} – {anbieter|kurz:25}"
-  erkennbarAn: "Rente, Altersvorsorge oder Rentenversicherung: Versicherungsnummer, Beitrag"
+  erkennbarAn: "Rente, Renteninformation, Rentenauskunft, Altersvorsorge oder Rentenversicherung: Versicherungsnummer, Altersrente oder Rentenbeginn"
   felder:
     - key: art
       label: Art
@@ -108,9 +108,9 @@
   name: Anschaffung
   mehrzahl: Anschaffungen
   beschreibung: Gekaufte Geräte und Möbel – mit Kassenbon, Garantie und Seriennummer.
-  beschriftungen: { en: { erkennbarAn: "Device with purchase date, warranty, repair or serial number", name: "Purchase", mehrzahl: "Purchases", beschreibung: "Appliances and furniture you bought – with receipt, warranty and serial number." } }
+  beschriftungen: { en: { erkennbarAn: "Till receipt, warranty, warranty card or proof of purchase: device or item, date of purchase or total, serial number or warranty", name: "Purchase", mehrzahl: "Purchases", beschreibung: "Appliances and furniture you bought – with receipt, warranty and serial number." } }
   titelVorlage: "{gegenstand} – {kaufdatum|datum:MM/JJJJ}"
-  erkennbarAn: "Gerät mit Kaufdatum, Garantie, Reparatur oder Seriennummer"
+  erkennbarAn: "Kassenbon, Kassenbeleg, Garantie, Garantiekarte oder Kaufbeleg: Gerät oder Artikel, Kaufdatum oder Summe, Seriennummer oder Garantie"
   felder:
     - { key: gegenstand, label: Gegenstand, typ: text, pflicht: true, maxLen: 120, beschriftungen: { en: { label: "Item" } }  }
     - { key: haendler, label: Händler, typ: referenz, ziel: "basis:organisation", verweisart: bezug, beschriftungen: { en: { label: "Retailer" } }  }
@@ -124,10 +124,12 @@
       erkennung: { art: datum, woerter: { vor: [Garantie bis, Garantie gültig bis, Garantieschutz bis, also bis einschließlich, also bis] } }
       hilfe: Gewährleistung oder Herstellergarantie. Die mitgelieferte Automatisierung erinnert 30 Tage vorher.
       frist: { vorlauf: 30, einheit: tage }
+    # Ab 5.10.0 (dms-registry #412): wo das Gerät steht. Seine Wartungen (Paket Haus) zeigen auf die Anschaffung.
+    - { key: standort, label: Standort, typ: referenz, zielOptional: ["haus:immobilie", "vermietung:wohnung"], verweisart: bezug, hilfe: "In welchem Haus oder welcher Wohnung das Gerät steht, z. B. die Heizung", beschriftungen: { en: { label: "Location", hilfe: "The building or flat the device is in, e.g. the heating" } }  }
     - { key: steuerjahr, label: Steuerjahr, typ: referenz, ziel: "finanzen:steuerjahr", ausDatum: { datumFeld: kaufdatum, zielFeld: jahr }, verweisart: bezug, hilfe: "Wenn du die Anschaffung absetzt, z. B. Arbeitsmittel", beschriftungen: { en: { label: "Tax year", hilfe: "If you deduct the purchase, e.g. work equipment" } }  }
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo der Kassenbon liegt – ohne ihn keine Garantie, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the receipt is – no warranty without it" } }  }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [gegenstand, haendler, kaufdatum, preis, seriennummer, garantie_bis, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [gegenstand, haendler, kaufdatum, preis, seriennummer, garantie_bis, standort, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }
     # Ab 2.0.0: Kassenbon und Rechnung sind Rechnungen (Paket Rechnungen) mit „Betrifft“ = diese Anschaffung.
     - key: rechnungen
       name: Rechnungen
@@ -143,9 +145,9 @@
   name: Bildung
   mehrzahl: Bildungswege
   beschreibung: Schule, Ausbildung, Studium und Kurse – mit Zeugnissen und Bescheinigungen.
-  beschriftungen: { en: { erkennbarAn: "Report with school year and class, qualification or participation", name: "Education", mehrzahl: "Education records", beschreibung: "School, apprenticeship, university and courses – with certificates and confirmations." } }
+  beschriftungen: { en: { erkennbarAn: "School report, confirmation of attendance, certificate or leaving certificate: school year or course or training, qualification or attended", name: "Education", mehrzahl: "Education records", beschreibung: "School, apprenticeship, university and courses – with certificates and confirmations." } }
   titelVorlage: "{art} – {person_verweis} – {einrichtung}"
-  erkennbarAn: "Zeugnis mit Schuljahr und Klasse, Abschluss oder Teilnahme"
+  erkennbarAn: "Zeugnis, Teilnahmebestätigung, Teilnahmebescheinigung, Zertifikat oder Abschlusszeugnis: Schuljahr oder Kurs oder Fortbildung, Abschluss oder teilgenommen"
   felder:
     - { key: person_verweis, label: Person, typ: referenz, ziel: "basis:person", verweisart: bezug, aus_text: person, beschriftungen: { en: { label: "Person" } }  }
     - key: art

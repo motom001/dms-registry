@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.2.4
+
+- **Wohin die Daten gehen** (dms-registry #432): Das Paket nennt jetzt auch das Impressum des KBA, welche Angaben hingehen und dass das KBA den Standort seiner Server nicht nennt. Das README sagt, warum kein Vertrag zur Auftragsverarbeitung nötig ist. An den Abrufen ändert sich nichts.
+
+## 1.2.3
+
+- **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.
+
+## 1.2.2
+
+- **Anbieter und Kosten genannt** (dms-registry #420): Vor der Installation steht jetzt, dass der Dienst vom Kraftfahrt-Bundesamt kommt und kostenlos ist, mit Link zur Datenschutzerklärung. An den Abrufen ändert sich nichts.
+
 ## 1.2.1
 
 - **Kraftstoff bei älteren CoC-Datensätzen** (dms-registry #378): Diesel B5 bis B50 und Erdgas mit Diesel erscheinen als „Diesel“ statt „Sonstige“, He-15 als „Benzin“ – wie in der amtlichen Übersetzung von IVI 1.x nach 2.0.

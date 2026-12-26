@@ -29,7 +29,7 @@ WURZEL = Path(__file__).resolve().parent.parent
 MEHRZAHL = re.compile(r'_(zero|one|two|few|many|other)$')
 PLATZHALTER = re.compile(r'\{([A-Za-z0-9_]+)\}')
 KLAMMERN = re.compile(r'[<>]')
-STEUERZEICHEN = re.compile('[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
+STEUERZEICHEN = re.compile(r'[\x00-\x08\x0b-\x1f\x7f\u2028\u2029]')
 SPRACHTEXT_MAX = 4000
 
 

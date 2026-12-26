@@ -24,13 +24,14 @@ Der vollständige Lizenztext liegt als `LICENSE` im Paketordner. Fremder Code im
 - Vorgefertigte Automatisierungen (siehe [Automatisierungen](#automatisierungen))
 - Automatisierungsvorlagen fürs Menü „Mappe“, nur mit Aufgaben und Benachrichtigungen (siehe [Automatisierungsvorlagen](#automatisierungsvorlagen))
 - Code, der über die API von Ablago arbeitet (sobald der Paket-Läufer verfügbar ist)
-- Zugriff auf Netzwerk/Internet nur zu Adressen, die im Manifest stehen (`code.netz`) und deren Zweck das README erklärt. Ohne `code.netz` hat ein Paket keinen Zugriff auf Netzwerk und Internet.
+- Zugriff auf Netzwerk/Internet nur zu Adressen, die im Manifest stehen (`code.netz`) und deren Zweck das README erklärt. Ohne `code.netz` hat ein Paket keinen Zugriff auf Netzwerk und Internet. Wer hinter der Adresse steht und was der Dienst kostet, steht unter `dienst` (siehe [Dienste im Internet](#dienste)).
 
 ## Verboten
 
 - **Fertige Programmdateien** jeder Art (`.wasm`, `.so`, `.dll`, `.exe`, `.jar`, `.bin` …). Gebaut wird in der CI aus dem Quellcode.
 - Verschleierter oder minifizierter Quellcode
 - Telemetrie, Tracking, Werbung
+- Versteckte Kosten: Abos oder andere Kosten eines Dienstes, die nicht im Manifest und auf der Webseite des Anbieters stehen
 - Zugriff auf Netzwerk/Internet zu Adressen, die nicht im Manifest stehen – außer zur Dienst-Adresse, die der Administrator in einer Einstellung vom Typ `adresse` einträgt und bestätigt
 - Eine voreingestellte Dienst-Adresse eines fremden Anbieters (Cloud) – auch nicht als `beispiel`
 - Mehr Rechte als nötig, z. B. Schreibrecht, wo Lesen reicht
@@ -74,17 +75,69 @@ Damit Ablago die Pakete im Einrichtungsassistenten einordnen kann, ohne jedes Ar
 
 Die Prüfung lehnt Widersprüche ab: Quellcode unter `code/` ohne Abschnitt `code` im Manifest, und ein Modul, das `dms.netz…` aufruft, ohne dass `code.netz` oder eine Dienst-Adresse ein Ziel nennt. Ein Update, das neu ins Netz geht, hebt das Paket in die Stufe „mit Internet“ – Ablago installiert es nur, wenn das erlaubt ist. Das gehört in den CHANGELOG.
 
+## Dienste im Internet: Anbieter und Kosten { #dienste }
+
+Ein Paket mit einer festen Adresse im Internet (`code.netz`) nennt im Manifest den Dienst dahinter (Registry #420). Der Katalog und Ablago zeigen die Angaben, bevor jemand das Paket installiert:
+
+```yaml
+dienst:
+  anbieter: Beispiel GmbH                 # wer den Dienst betreibt: Firma, Behörde oder Person
+  ort: Deutschland                        # Land, in dem der Anbieter seinen Sitz hat
+  kosten: [freikontingent, abo]
+  kostenText:                             # in einem Satz, was es kostet
+    de: 25 Rechnungen im Monat frei, danach 5 € im Monat.
+    en: 25 invoices a month free, then €5 a month.
+  preise: https://beispiel.example/preise
+  datenschutz: https://beispiel.example/datenschutz
+  impressum: https://beispiel.example/impressum       # mit Name und Anschrift des Anbieters
+  serverstandort: Deutschland             # Land der Server, sonst nicht_genannt
+  daten:                                  # in einem Satz, was an den Dienst geht
+    de: Die Rechnung als XML-Datei.
+    en: The invoice as an XML file.
+  auftragsverarbeitung: https://beispiel.example/avv  # oder nicht_noetig
+```
+
+- **Pflicht** für jede neue Version mit `code.netz`; `pruefen.py` meldet es sonst. Trägt der Administrator die Adresse selbst ein (Einstellung vom Typ `adresse`), ist die Angabe freiwillig – der Anbieter steht dann nicht vorher fest. Pakete ohne Netzzugriff brauchen sie nicht, `pruefen.py` lehnt sie dort ab.
+- **`kosten`**: `kostenlos` (steht allein), `freikontingent` (bis zu einer Grenze frei), `einmalig`, `abo` (läuft weiter, bis man kündigt), `nutzung` (je Abruf oder Menge). Kann etwas Geld kosten, sind `kostenText` (Deutsch und Englisch) und `preise` Pflicht.
+- **`impressum`** (Registry #432): Seite, auf der Name und Anschrift des Anbieters stehen. Ein Markenname allein genügt nicht: Wer Daten schickt, muss wissen, wer sie bekommt.
+- **`serverstandort`:** das Land, in dem die Server stehen, bei mehreren alle. Sagt der Anbieter es nicht, steht dort `nicht_genannt`; Katalog und Ablago zeigen dann offen „vom Anbieter nicht genannt“.
+- **`daten`:** was das Paket an den Dienst schickt, in einem Satz auf Deutsch und Englisch. Ausführlich steht es im README.
+- **`auftragsverarbeitung`:** Verarbeitet der Dienst Unterlagen im Auftrag, z. B. Rechnungen oder Briefe, bietet der Anbieter einen Vertrag zur Auftragsverarbeitung an (Art. 28 DSGVO); hier steht der Link dazu. Fragt das Paket nur etwas ab, z. B. bei einer Behörde, steht dort `nicht_noetig`, und das README nennt den Grund.
+- **Offen und vollständig:** Dieselben Kosten stehen gut sichtbar auf der Webseite des Anbieters, mit Preis, Laufzeit und Kündigung. Ein Abo beginnt nie von selbst: Weder das Paket noch der Dienst macht aus einer kostenlosen Nutzung ohne Zustimmung eine bezahlte.
+- **Kostenlose Dienste** ohne Vertrag, z. B. von Behörden, machen dieselben Angaben; bei den Kosten genügt `kosten: [kostenlos]`.
+- **Änderungen:** Kommen Kosten dazu oder wechselt der Anbieter, braucht das eine neue Version und einen Eintrag im CHANGELOG. Ablago fragt beim Update nach. Ändern sich nur die Preise, genügt eine neue Version mit neuem `kostenText`.
+- **Für alle gleich:** Die Regeln gelten auch für die Pakete des Ablago-Projekts.
+- Ältere Ablago-Versionen übergehen das Feld, `dms:` muss dafür nicht steigen.
+
 ## Pflicht
 
 - `manifest.yaml`, `README.md`, `LICENSE`, `CHANGELOG.md`, `inhalt/` (ggf. leer), `tests/`
 - Paket-Id = Ordnername: Kleinbuchstaben, Ziffern, `_`, beginnt mit einem Buchstaben, höchstens 40 Zeichen (über 20 erst ab Ablago 0.229.0, `dms: ">=0.229.0"`). Dazu darf **ein** Punkt mit einem Zusatz bis 20 Zeichen stehen – nur für Ergänzungen (siehe [Ergänzungen](#ergänzungen)).
-- **Herausgeber** (Registry #173, motom001/dms#1084): `herausgeber: app.ablago` – Pflicht für jede neue Version; alle Pakete dieser Registry gibt das Ablago-Projekt heraus. Ablago ab 0.229.0 zeigt ihn neben dem Namen („Verträge · app.ablago“) und nimmt `app.ablago` nur aus dem offiziellen Katalog. Ältere Versionen ohne das Feld gelten im Katalog ebenfalls als `app.ablago`; ältere Ablago-Versionen übergehen es.
+- **Herausgeber** (Registry #173, #421, motom001/dms#1084): `herausgeber` nennt, wer das Paket herausgibt, als umgedrehte Domain – Pflicht für jede neue Version (siehe [Herausgeber](#herausgeber)). Versionen ohne das Feld gelten im Katalog als `app.ablago`; ältere Ablago-Versionen übergehen es.
 - **Schlüssel** (Mappentypen, Felder, Register, Ansichten, Beispiele, Automatisierungen) bis 60 Zeichen; über 40 erst ab Ablago 0.229.0.
 - **Eine Id nur einmal** (Registry #173): Ein neues Paket trägt seine Id im selben Pull Request in `werkzeuge/ids.txt` ein. Dort steht jede Id, die es im Katalog je gab, für immer, auch wenn das Paket zurückgezogen wird. `pruefen.py` lehnt eine früher vergebene Id für ein neues Paket ab, ebenso das Streichen einer Zeile.
 - Bei jeder Änderung eine höhere Version (SemVer) und ein Eintrag im `CHANGELOG.md`
 - Deutsche Texte in Feldern und Sichten; das README auf Deutsch, gern zusätzlich auf Englisch. Englische Beschriftungen (`beschriftungen.en`) sind erwünscht – die mitgelieferten Pakete mit Mappentypen haben sie.
 - Ein Pfleger in `CODEOWNERS`
 - **Größe:** Ein Paket ist höchstens **128 MB** groß – als Archiv im Katalog und in der Sammeldatei ebenso wie alle Dateien unter `code/` zusammen (`modul.wasm`, `daten/`, Quellcode). Ablago hat dieselbe Grenze (DMS #644); `pruefen.py` und `katalog.py` lehnen größere Pakete ab. Große Daten wie Modelle gehören in eigene Ergänzungspakete (z. B. je Sprache), damit niemand mehr lädt als nötig. Beispiel-Dokumente unter `inhalt/beispiele/` zählen mit (siehe [Beispiel-Dokumente](#beispiel-dokumente)).
+
+## Herausgeber { #herausgeber }
+
+Wer ein Paket nutzt, soll sehen, wem er vertraut. Ablago zeigt den Herausgeber neben dem Namen, der Katalog ebenso.
+
+| Herausgeber | Wer ihn nutzt | Nachweis |
+|---|---|---|
+| `app.ablago` | nur das Ablago-Projekt | GitHub-Konto in `werkzeuge/plaketten.py` |
+| `io.github.<github-name>` | jeder für eigene Pakete; der Name ist der aus `autor.github`, klein geschrieben | das GitHub-Konto, das den Pull Request stellt |
+| deine umgedrehte Domain, z. B. `org.example` | Firmen, Vereine und alle mit eigener Domain | du zeigst im Pull Request, dass dir die Domain gehört |
+
+- **Domain nachweisen:** Lege unter `https://<deine-domain>/.well-known/ablago.txt` eine Datei mit deinem GitHub-Namen ab oder setze denselben Text als TXT-Eintrag im DNS, und nenne das im Pull Request. Der Maintainer prüft es von Hand und trägt Domain und Konto in [`werkzeuge/herausgeber.yaml`](werkzeuge/herausgeber.yaml) ein. Ohne Eintrag lehnt `pruefen.py` das Paket ab.
+- Namen, die wie `app.ablago` oder ein anderer Herausgeber aussehen, nehmen wir nicht auf.
+- **Ergänzungen mit Punkt** in der Id (`texterkennung.fra`) kommen immer vom Herausgeber des Hauptpakets. Willst du ein fremdes Paket ergänzen, nimm eine eigene Id ohne Punkt und `ergaenzt`.
+- **Mehrere eigene Pakete:** Beginne die Ids mit demselben Namen – eigenständige mit Unterstrich (`meinefirma_export`), Ergänzungen zu deinem eigenen Hauptpaket mit Punkt (`meinefirma.export`). Einen Bindestrich gibt es in Ids nicht. Ids, die nach dem Paket eines anderen Herausgebers aussehen, nehmen wir nicht auf.
+- **Wechsel:** Ablago nimmt kein Update von einem anderen Herausgeber. Der Herausgeber eines Pakets bleibt deshalb, solange es das Paket gibt.
+
+**Was wir prüfen:** Quellcode, Rechte, Netzadressen und Angaben eines Pakets gegen diese Regeln, bei jeder neuen Version; gebaut wird in unserer CI aus dem geprüften Quellcode. **Was wir nicht prüfen:** den Dienst eines Anbieters selbst – also was er mit den Daten macht, ob er erreichbar bleibt und ob seine Preise stimmen. Dafür steht der Anbieter ein. Die Aufnahme in den Katalog ist keine Empfehlung.
 
 ## Einstellungen
 
@@ -191,6 +244,19 @@ passtZu: [beruflich]   # z. B. Compliance
 - Ablago empfiehlt ein Paket mit `passtZu: [beruflich]` nur, wenn das Merkmal **„beruflich genutzt“** gesetzt ist. Installieren kann man es trotzdem immer.
 - Ohne `passtZu` passt das Paket für alle. Möglich sind `privat` und `beruflich`.
 - Der Katalog übernimmt `passtZu` aus dem Manifest der neuesten Version. Ein neues, rein berufliches Paket braucht dafür kein Ablago-Update. Ältere Ablago-Versionen übergehen beide Felder.
+
+### Für welches Land { #laender }
+
+Stecken Gesetze, Fristen, Ämter oder Vordrucke eines Landes im Paket, sagt es das (#423, motom001/dms#2435):
+
+```yaml
+laender: [DE]   # Kennungen nach ISO 3166-1, auch mehrere: [DE, AT]
+```
+
+- Ohne `laender` passt das Paket überall. Deutsche Texte allein sind kein Grund für die Angabe.
+- Ein Paket, auf dem allgemeine Pakete aufbauen (z. B. Finanzen unter Haushalt), bleibt ohne Angabe, auch wenn einzelne Mappentypen nur in einem Land vorkommen.
+- Ablago vergleicht die Angabe mit dem Land der Ablage: Pakete für andere Länder stehen weiter unten und werden nicht empfohlen, vor dem Installieren kommt ein Hinweis. Gesperrt wird nichts.
+- Der Katalog übernimmt `laender` aus dem Manifest der neuesten Version. Ältere Ablago-Versionen übergehen das Feld.
 
 ## Namen
 
@@ -330,6 +396,8 @@ ergaenzt: { paket: texterkennung, gruppe: Weitere Sprachen }   # oder kurz: erga
 **Id mit Punkt** (ab Ablago 0.229.0, motom001/dms#1084): Eine Ergänzung darf `<hauptpaket>.<zusatz>` heißen, z. B. `texterkennung.fra`. Der Punkt heißt immer „ergänzt das Paket vor dem Punkt“ – das Paket muss dann `ergaenzt: <hauptpaket>` angeben, das Hauptpaket gibt es in der Registry, und `dms` ist mindestens `">=0.229.0"`. Neue Ergänzungen nehmen diese Form.
 
 Ablago ab 0.151.0 zeigt Ergänzungen beim Installieren als Häkchen unter dem ergänzten Paket, gruppiert nach `gruppe` (kurze Frage ohne Fragezeichen, höchstens 40 Zeichen; ohne Gruppe: „Ergänzungen“) – auch nachträglich, im Einrichtungsassistenten und in der Sammeldatei. Jede Ergänzung bleibt ein eigenes Paket mit eigener Version. Ältere Ablago-Versionen ignorieren das Feld, deshalb braucht es kein höheres `dms`. Im Katalog steht es je Version als `ergaenzt: { paket, gruppe }`, auf der Katalog-Webseite als eigene Gruppe unter „Passt dazu“.
+
+Hilft ein Paket an einer bestimmten Stelle, leitet der Katalogbau das aus dem Manifest ab und trägt es je Version als `bedarf` ein (motom001/dms#2403): Aktionen und Angebote an Mappentypen des ergänzten Pakets samt den Feldern aus ihrer `bedingung`, dazu die Dateitypen aus `code.volltext` und `code.umwandeln`. Ablago bietet das Paket dort an, wo es fehlt. Im Manifest ist dafür nichts einzutragen.
 
 **Was eine Ergänzung darf:** Sie fügt dem ergänzten Paket etwas hinzu – Daten (z. B. ein Sprachmodell) oder Dokumente an dessen Vorgaben (z. B. eine Vorlage an eine vorhandene Vertragsart). Sie **ändert keine Mappentypen und keine Rechte** des ergänzten Pakets, bringt keine eigenen Mappentypen mit und ändert keine fremden Vorlagen. Entfernt man sie, nimmt sie nur mit, was sie selbst hinzugefügt hat.
 
@@ -614,6 +682,21 @@ Ein **Regionspaket** bringt die Daten eines Landes mit, die sich ändern können
 ## Notfall-Übersicht { #notfall }
 
 An der Mappe einer Person zeigt Ablago die Seite **Im Notfall** (ab Ablago 0.355.0, Ablago #2279, Registry #372): was Angehörige im Ernstfall brauchen, aus allen Paketen gesammelt. Ein Paket trägt dazu bei mit `inhalt.notfall: inhalt/notfall.yaml` und `dms: ">=0.355.0"` – je eigenem Mappentyp die Verweisfelder auf die Person (`person`), die gezeigten Felder (`felder`, nie Passwörter oder Tabellen), Personen unter „Wen anrufen“ (`kontakte`), was nicht mehr gilt (`ohne`), ein Auswahlfilter (`nur`) und ein kurzer Hinweis mit https-Links (`hinweis`, `beschriftungen.en.hinweis`). Formulare nur verlinken, nicht beilegen, solange ihre Lizenz nicht geklärt ist; keine Rechtsberatung. Das Format beschreibt das [Entwicklerhandbuch unter „Notfall-Übersicht“](https://help.ablago.app/entwickler/aktuell/pakete/#notfall), Beispiele sind *Verfügungen*, *Vollmachten* und *Gesundheit*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt. Die Seite ist nicht das Notfallblatt der Werkbank.
+
+## Kennenlernen { #kennenlernen }
+
+Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor (ab Ablago 0.357.0, Ablago #2518, Registry #436). Die Fragen bringt ein Paket je Land und Nutzung mit, das nur daraus besteht: `inhalt.kennenlernen: inhalt/kennenlernen.yaml`, dazu `dms: ">=0.357.0"`, `laender` und `passtZu`. Das Format beschreibt das [Entwicklerhandbuch unter „Kennenlernen“](https://help.ablago.app/entwickler/aktuell/pakete/#kennenlernen), ein Beispiel ist *Kennenlernen zu Hause* (`pakete/kennenlernen_privat_de`).
+
+- **Höflich und kurz:** Jede Seite sagt unter `wozu`, warum Ablago fragt. Jede Frage lässt sich überspringen. Nicht nach Vermögen, Gesundheit oder Zugangsdaten fragen, keine Rechts- oder Steuerberatung, keine Werbung für Anbieter.
+- **Nur, was sicher ist:** Eine `mappe` nennt alle Pflichtfelder, sonst legt Ablago sie nicht an; Verweise auf andere Mappen gehen nicht. Alles Übrige gehört unter `fehlt` oder `naechstes`.
+- `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt, und prüft genannte Pakete, Mappentypen, Felder und Auswahlwerte gegen die Pakete hier. Als Abhängigkeit steht keines davon im Manifest: Installiert wird erst, was aus den Antworten folgt.
+
+## Steckbriefe für Standardbriefe { #steckbriefe }
+
+Verbreitete Briefe wie den Rentenbescheid kann ein Paket genau beschreiben; passt die Beschreibung, schlägt Ablago den Mappentyp als *sicher* vor (ab Ablago 0.357.0, Ablago #2331). Im Manifest steht `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` bleibt, wie es ist, denn ältere Ablago übergehen die Angabe. Das Format beschreibt das [Entwicklerhandbuch unter „Steckbriefe“](https://help.ablago.app/entwickler/aktuell/pakete/#steckbriefe), Beispiele sind *Ämter & Urkunden* und *Haushalt*. `pruefen.py` lehnt ab, was Ablago beim Installieren ablehnt.
+
+- **Lieber nicht passen als falsch „sicher“:** nur Titel und Merkmale, die wirklich im Brief stehen, und so viele Merkmale verlangen, dass ein Brief *über* den Standardbrief (Widerspruch, Rückfrage, Werbung) nicht reicht. Solche Wendungen gehören unter `ohne`.
+- **Nie echte Briefe** oder Angaben daraus ins Repository: Prüfbriefe sind erfunden und liegen bei den Demo-Daten (Ordner `standardbriefe`).
 
 ## Rundgänge und Tipps { #rundgaenge-und-tipps }
 
