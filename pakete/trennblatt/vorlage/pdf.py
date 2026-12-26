@@ -3,6 +3,7 @@
 Kann: A4-Seiten, Text in Helvetica (WinAnsi, also mit Umlauten), gefüllte Rechtecke, Code 128 (Zeichensatz B)
 und Graustufenbilder. Die Ausgabe ist bei gleicher Eingabe Byte für Byte gleich (keine Zeitstempel).
 """
+import re
 import zlib
 
 MM = 72 / 25.4
@@ -29,6 +30,25 @@ def code128b(text: str) -> list[int]:
     return [int(z) for w in [104, *werte, pruef, 106] for z in MUSTER[w]]
 
 
+# Zeichenbreiten von Helvetica und Helvetica Fett (Tausendstel der Schriftgröße, Zeichen 32–126, Adobe Core 14).
+_BREITEN = {
+    False: [int(z) for z in (
+        '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 '
+        '1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 '
+        '333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584').split()],
+    True: [int(z) for z in (
+        '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 '
+        '975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 '
+        '333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584').split()],
+}
+_GRUND = str.maketrans('ÄÖÜäöüß', 'AOUaoub')
+
+
+def text_breite(s: str, groesse: float, fett: bool = False) -> float:
+    """Breite in Punkten; Umlaute sind so breit wie ihr Grundbuchstabe."""
+    return sum(_BREITEN[fett][ord(c) - 32] if 32 <= ord(c) <= 126 else 556 for c in s.translate(_GRUND)) * groesse / 1000
+
+
 def _text(s: str) -> bytes:
     b = s.encode('cp1252')
     return b'(' + b.replace(b'\\', b'\\\\').replace(b'(', b'\\(').replace(b')', b'\\)') + b')'
@@ -50,6 +70,18 @@ class Seite:
     def rahmen(self, x: float, y: float, w: float, h: float, grau: float = 0, staerke: float = 0.5, strich: float = 0):
         muster = b'[%.2f %.2f] 0 d' % (strich, strich) if strich else b'[] 0 d'
         self.inhalt.append(b'%.3f G %.2f w %s %.3f %.3f %.3f %.3f re S' % (grau, staerke, muster, x, y, w, h))
+
+    def mittig(self, y: float, groesse: float, s: str, fett: bool = False):
+        self.text((self.breite - text_breite(s, groesse, fett)) / 2, y, groesse, s, fett=fett)
+
+    def linie(self, x: float, oben: float, massstab: float, pfad: str, staerke: float):
+        """Strichzeichnung aus M, L, C und Z mit absoluten Punkten (y nach unten, Ursprung oben links bei (x, oben))."""
+        teile = []
+        for befehl, zahlen in re.findall(r'([MLCZ])([^MLCZ]*)', pfad):
+            z = [float(n) for n in zahlen.split()]
+            punkte = b' '.join(b'%.2f %.2f' % (z[i], -z[i + 1]) for i in range(0, len(z), 2))
+            teile.append((punkte + b' ' if punkte else b'') + {'M': b'm', 'L': b'l', 'C': b'c', 'Z': b'h'}[befehl])
+        self.inhalt.append(b'q %.4f 0 0 %.4f %.3f %.3f cm 0 G %.2f w [] 0 d %s S Q' % (massstab, massstab, x, oben, staerke, b' '.join(teile)))
 
     def barcode(self, x: float, y: float, text: str, modul: float, hoehe: float, drehung: int = 0):
         """Code 128 B; (x, y) = linke untere Ecke der Striche, modul und hoehe in Punkten; drehung 0 oder 90 (Grad)."""

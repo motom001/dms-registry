@@ -271,6 +271,8 @@ DMS_ENTDECKEN_TEXTE_AB = (0, 293, 2)
 DMS_TIPP_HANDBUCH_AB = (0, 305, 0)
 DMS_PAKETREITER_AB = (0, 286, 0)
 DMS_PAKETDATEN_AB = (0, 287, 0)
+# Druckvorlagen aus Paketen (Registry #151): code.druckvorlagen
+DMS_DRUCKVORLAGEN_AB = (0, 357, 0)
 # Eigene Wenn-Karten aus Paketen (Ablago #1318): code.wenn_karten
 DMS_WENN_KARTEN_AB = (0, 355, 0)
 # Namen, die in Automatisierungen schon Platzhalter sind – ein Wert einer Wenn-Karte darf sie nicht überdecken.
@@ -474,6 +476,20 @@ def pruefe_paketreiter(code: dict, ab: tuple[int, ...] | None) -> list[str]:
     if neu and (ab is None or ab < DMS_PAKETREITER_AB):
         v = version_text(DMS_PAKETREITER_AB)
         fehler.append(f'code.{", code.".join(neu)} kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
+    vorlagen = [v for v in code.get('druckvorlagen') or [] if isinstance(v, dict)]
+    if vorlagen:
+        schluessel = [v.get('schluessel') for v in vorlagen]
+        for s in sorted({x for x in schluessel if schluessel.count(x) > 1}, key=str):
+            fehler.append(f'code.druckvorlagen: Den Schlüssel „{s}“ gibt es doppelt')
+        texte = {f.get('schluessel') for a in code.get('einstellungen') or [] if isinstance(a, dict) and 'abschnitt' in a
+                 for f in a.get('felder') or [] if isinstance(f, dict) and f.get('typ') == 'text'}
+        for v in vorlagen:
+            for s in v.get('seiten') or []:
+                if isinstance(s, dict) and s.get('barcode') not in texte:
+                    fehler.append(f'code.druckvorlagen „{v.get("schluessel")}“: „{s.get("barcode")}“ ist kein Textfeld in code.einstellungen')
+        if ab is None or ab < DMS_DRUCKVORLAGEN_AB:
+            v = version_text(DMS_DRUCKVORLAGEN_AB)
+            fehler.append(f'code.druckvorlagen kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     karten = code.get('karten')
     if isinstance(karten, list) and karten:
         if 'zeitplan.ausgefuehrt' not in ereignisse:
@@ -890,7 +906,8 @@ def pruefe_verweise(typen: list, dms_bereich: str) -> list[str]:
 
 # Feldformate und Datumsgrenzen (DMS #535, ab 0.121.0) – wie shared/src/feldformate.ts im DMS.
 DMS_FORMATE_AB = (0, 121, 0)
-FELDFORMATE = ('email', 'telefon', 'internetseite', 'iban', 'plz')
+FELDFORMATE = ('email', 'telefon', 'internetseite', 'iban', 'plz', 'nummernbereich')
+DMS_NUMMERNBEREICH_AB = (0, 357, 0)  # format: nummernbereich (Ablago #2283)
 HEUTE = 'heute'
 # Länge einer IBAN je Land (SWIFT IBAN Registry) – wie IBAN_LAENGEN im DMS (shared/src/erkennung.ts).
 IBAN_LAENGEN = {
@@ -1012,6 +1029,9 @@ def pruefe_formate(typen: list, beispiele: list, dms_bereich: str, heute: str | 
         ab = dms_untergrenze(dms_bereich)
         if ab is None or ab < DMS_FORMATE_AB:
             fehler.append('mappentypen: format, landFeld und Datumsgrenzen kennt das DMS erst ab 0.121.0 – bitte dms: ">=0.121.0" angeben')
+        if any(isinstance(f, dict) and f.get('format') == 'nummernbereich' for felder in je_typ.values() for f in felder) and (ab is None or ab < DMS_NUMMERNBEREICH_AB):
+            v = version_text(DMS_NUMMERNBEREICH_AB)
+            fehler.append(f'mappentypen: format nummernbereich kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     return fehler
 
 

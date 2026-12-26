@@ -372,9 +372,11 @@
   felder:
     - { key: name, label: Name, typ: text, pflicht: true, maxLen: 120, hilfe: "z. B. roter Ordner, Safe im Flur, beim Notar, vernichtet", beschriftungen: { en: { label: "Name", hilfe: "e.g. red binder, safe in the hallway, at the notary's, destroyed" } }  }
     - { key: liegt_in, label: Liegt in, typ: referenz, ziel: ablageort, verweisart: zugehoerigkeit, hilfe: "Der Ort, in dem dieser Ort liegt – z. B. der Schrank, in dem der Ordner steht. Leer lassen für ganz oben.", beschriftungen: { en: { label: "Located in", hilfe: "The location this location is in – e.g. the cupboard the binder stands in. Leave empty for the very top." } }  }
+    # Ab 1.15.0 (Ablago #2283): ein ganzer Nummernkreis oder ein Bereich daraus; Ablago prüft auf Überschneidungen und schlägt den Ort vor.
+    - { key: archivnummern, label: Nummern an diesem Ort, typ: text, maxLen: 200, format: nummernbereich, hilfe: "Welche Archivnummern oder andere Nummern hier liegen – ein ganzer Nummernkreis oder ein Bereich, z. B. A-000100 bis A-000180. Ablago schlägt den Ort dann bei passender Nummer vor.", beschriftungen: { en: { label: "Numbers at this location", hilfe: "Which archive numbers or other numbers are kept here – a whole number sequence or a range, e.g. A-000100 to A-000180. Ablago then suggests this location for a matching number." } }  }
     - { key: beschreibung, label: Beschreibung, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Description" } }  }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [name, liegt_in, beschreibung], beschriftungen: { en: { name: "General" } }  }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [name, liegt_in, archivnummern, beschreibung], beschriftungen: { en: { name: "General" } }  }
     - { key: enthaelt, name: Enthält, art: verknuepfungen, quellen: [{ typ: ablageort, feld: liegt_in }], beschriftungen: { en: { name: "Contains" } }  }
     # Alle Mappen, die auf diesen Ort verweisen (z. B. über „Verbleib Originaldokumente“).
     - { key: liegt_hier, name: Liegt hier, art: verknuepfungen, beschriftungen: { en: { name: "Kept here" } }  }

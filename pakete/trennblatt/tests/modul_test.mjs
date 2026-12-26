@@ -27,7 +27,7 @@ function seite(pdf, nr, dpi) {
 const seitenzahl = (pdf) => Number(/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo', [join(ordner, pdf)]).toString())[1]);
 
 /** Ein Aufruf wie im Paket-Läufer: frischer Speicher, Ereignis rein, Ergebnis und API-Aufrufe raus. */
-function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'application/pdf' }) {
+function lauf({ pdf, probe = false, werte = {}, einstellungen = {}, dokumente = 1, mime = 'application/pdf' }) {
   const aufrufe = [];
   let antwort = new Uint8Array(0), ergebnis = '', protokoll = [];
   const memory = new WebAssembly.Memory({ initial: 256, maximum: 4096 });
@@ -39,6 +39,8 @@ function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'appl
     aufrufe.push(q);
     const { methode, pfad, body } = q;
     let m;
+    // Probemodus (Ablago #1004, #1275): nur die Probedatei, alles andere ist gesperrt.
+    if (probe && !(methode === 'GET' && pfad.startsWith('/dokumente/dok-1/seiten'))) return json(403, { fehler: 'gesperrt' });
     if (methode === 'GET' && pfad === '/mappen/post-1') return json(200, { mappe: post, dokumente: Array.from({ length: dokumente }, (_, i) => ({ id: i ? `dok-${i + 1}` : 'dok-1' })) });
     if (methode === 'GET' && pfad === '/typen') return json(200, [{ id: 'typ-rechnung', system: null }, { id: 'typ-post', system: 'post' }]);
     if (methode === 'GET' && pfad === '/dokumente/dok-1/seiten') return json(200, { id: 'dok-1', anzahl: seitenzahl(pdf) });
@@ -88,7 +90,7 @@ function lauf({ pdf, werte = {}, einstellungen = {}, dokumente = 1, mime = 'appl
   const inst = new WebAssembly.Instance(modul, importe);
   inst.exports._initialize?.();
   const ereignis = new TextEncoder().encode(JSON.stringify({
-    art: 'dokument.hochgeladen', id: 'e-1', versuch: 1, erstellt: new Date().toISOString(),
+    art: 'dokument.hochgeladen', ...(probe ? { probe: true } : {}), id: 'e-1', versuch: 1, erstellt: new Date().toISOString(),
     daten: { dokument: 'dok-1', mappe: 'post-1', name: pdf, mime, groesse: 1, volltextGeplant: true },
     paket: { id: 'trennblatt', version: '1.0.0' },
     einstellungen: { barcode: 'ABLAGO-TRENNEN', barcode_anlage: 'ABLAGO-ANLAGE', behalten: false, rueckseite: true, kanaele: [], archivnummer: true, dpi: 300, max_seiten: 60, ...einstellungen },
@@ -152,6 +154,22 @@ try {
   pruefe('Eigener Barcode für Anlagen', lauf({ pdf: 'werkstatt.pdf', einstellungen: { barcode_anlage: 'ANDERS' } }), {});
   pruefe('E-Mail-Postfach: nie teilen', lauf({ pdf: 'werkstatt.pdf', werte: { kanal: 'E-Mail' } }), {});
   pruefe('E-Mail-Postfach auch, wenn als Kanal gewählt', lauf({ pdf: 'sammelscan.pdf', werte: { kanal: 'E-Mail' }, einstellungen: { kanaele: ['E-Mail-Postfach'] } }), {});
+
+  // Ausprobieren (dms-registry #232): gleiche Erkennung, nur Text; kein Aufruf außer Seiten der Probedatei.
+  const probiere = (name, o, zeilen, seiten) => {
+    const r = lauf({ ...o, probe: true });
+    const ist = r.ergebnis.startsWith('{') ? JSON.parse(r.ergebnis) : { zeilen: [r.ergebnis], seiten: [] };
+    const ok = r.code === 0 && r.aufrufe.every((a) => a.methode === 'GET' && a.pfad.startsWith('/dokumente/dok-1/seiten')) &&
+      JSON.stringify(ist) === JSON.stringify({ zeilen, seiten: seiten.map(([seite, text]) => ({ seite, text })) });
+    if (!ok) { fehler++; console.log(`✗ Ausprobieren, ${name}: Code ${r.code} ${JSON.stringify(ist, null, 1)}`); } else console.log(`✓ Ausprobieren, ${name}`);
+  };
+  probiere('Sammelscan', { pdf: 'sammelscan.pdf' }, ['2 Trennblätter erkannt. Daraus würden 3 Posts:', 'Post 1: Seite 1', 'Post 2: Seite 3; Archivnummer A-000123', 'Post 3: Seite 5'],
+    [[2, 'Trennblatt – fällt weg'], [3, 'Archivnummer-Aufkleber A-000123'], [4, 'Trennblatt – fällt weg']]);
+  probiere('Werkstatt gescannt', { pdf: 'werkstatt-gescannt.pdf' },
+    ['1 Trennblatt, 2 Anlagen-Trennblätter erkannt. Daraus würden 2 Posts:', 'Post 1: Seite 1; Anlage 1: Seiten 4–5; Anlage 2: Seite 8', 'Post 2: Seite 11'],
+    [[2, 'Anlagen-Trennblatt – fällt weg'], [3, 'leere Rückseite – fällt weg'], [6, 'Anlagen-Trennblatt – fällt weg'], [7, 'leere Rückseite – fällt weg'], [9, 'Trennblatt – fällt weg'], [10, 'leere Rückseite – fällt weg']]);
+  probiere('Ohne Trennblatt', { pdf: 'ohne-trennblatt.pdf' }, ['Kein Trennblatt erkannt – der Scan bliebe, wie er ist.', 'Archivnummer A-000123 käme an das Dokument.'], [[2, 'Archivnummer-Aufkleber A-000123']]);
+  probiere('Zu viele Seiten', { pdf: 'sammelscan.pdf', einstellungen: { max_seiten: 4 } }, ['5 Seiten – mehr als eingestellt, nicht geprüft'], []);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

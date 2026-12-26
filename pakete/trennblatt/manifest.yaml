@@ -2,7 +2,7 @@
 schema: 1
 id: trennblatt
 name: Trennblatt
-version: 1.3.0
+version: 1.4.0
 beschreibung: Teilt einen Stapel Briefe, die du in einem Rutsch gescannt hast, an ausgedruckten Trennblättern in einzelne Post auf; ein Anlagen-Trennblatt macht die Seiten danach zur Anlage des Briefs davor. Ein Archivnummer-Aufkleber trägt die Nummer gleich ein. Ohne Internet.
 autor:
   name: Thomas Meissner
@@ -13,19 +13,20 @@ kategorien: [post]
 symbol: scan-barcode
 kurzanleitung:
   de:
-    - Drucke das Trennblatt aus vorlage/trennblatt.pdf und das Anlagen-Trennblatt aus vorlage/anlagen-trennblatt.pdf (A4, 100 %) ein paar Mal aus.
+    - Drucke unter Werkbank → Pakete → Trennblatt → Einstellungen mit „Trennblätter drucken“ das Trennblatt und das Anlagen-Trennblatt ein paar Mal aus.
     - Lege zwischen je zwei Briefe ein Trennblatt und vor jede Anlage eines Briefs ein Anlagen-Trennblatt; scanne den ganzen Stapel in ein PDF.
     - Bring das PDF wie jede Post in Ablago – über den Eingangsordner, „+ Post“, den Scanner, WebDAV oder die API. Post aus dem E-Mail-Postfach teilt das Paket nicht.
     - Nach ein paar Sekunden ist jeder Brief eine eigene Post mit Stand „Neu“, seine Anlagen hängen als Anlage 1, 2, 3 daran; die Trennblätter sind weg.
   en:
-    - Print the separator sheet from vorlage/trennblatt.pdf and the attachment separator sheet from vorlage/anlagen-trennblatt.pdf (A4, 100 %) a few times.
+    - Under Workbench → Packages → Trennblatt → Settings, use “Print separator sheets” to print the separator sheet and the attachment separator sheet a few times.
     - Put a separator sheet between every two letters and an attachment separator sheet in front of every attachment of a letter; scan the whole stack into one PDF.
     - Bring the PDF into Ablago like any post – via the inbox folder, “+ Post”, the scanner, WebDAV or the API. Post from the email mailbox is never split.
     - After a few seconds every letter is a post of its own with status “New”, its attachments hang on it as attachment 1, 2, 3; the separator sheets are gone.
 # 0.88.0: Paket-Läufer, Seite als Graustufenbild, PDF teilen per API (Post teilen), Archivnummer per API
 # 0.94.0: Recht nur für Post (dms:post in code.rechte)
 # 0.264.0: Anlagen beim Teilen (dms:anlagen), 0.231.0: Hinweise (dms:hinweise), 0.286.0: Prüfregel am Barcode
-dms: ">=0.286.0"
+# 0.357.0: Druckvorlagen (code.druckvorlagen) und Seiten der Probedatei beim Ausprobieren (Ablago #1275)
+dms: ">=0.357.0"
 inhalt: {}
 code:
   sprache: c
@@ -41,6 +42,32 @@ code:
     # dms:hinweise (Ablago #1034): Hinweis an der Post, wenn der Scan mit einem Anlagen-Trennblatt beginnt.
     schnittstellen: ["dms:anlagen", "dms:hinweise"]
   netz: []
+  # Ausprobieren (#232): welche Trennblätter das Paket erkennt und wie es den Scan teilen würde.
+  ausprobieren:
+    ereignis: dokument.hochgeladen
+    dateiarten: [application/pdf]
+    hilfe: Lade einen Sammelscan als PDF hoch – du siehst, welche Trennblätter das Paket erkennt und welche Posts daraus würden. Es entsteht nichts in deiner Ablage.
+  # Die Blätter zum Drucken (#151) mit den gespeicherten Barcodes; vorlage/trennblatt.py erzeugt dieselben Blätter.
+  druckvorlagen:
+    - schluessel: trennblaetter
+      name: Trennblätter drucken
+      hilfe: Ein PDF mit zwei Seiten – das Trennblatt und das Anlagen-Trennblatt, mit den gespeicherten Barcodes. Du kannst die Blätter immer wieder verwenden.
+      beschriftungen:
+        en:
+          name: Print separator sheets
+          hilfe: A PDF with two pages – the separator sheet and the attachment separator sheet, with the saved barcodes. You can use the sheets again and again.
+      seiten:
+        - titel: Trennblatt
+          text: 'Ab hier beginnt in Ablago ein neues Dokument. Mehr dazu: help.ablago.app, Stichwort „Trennblatt“'
+          barcode: barcode
+          beschriftungen:
+            en: { titel: Separator sheet, text: 'A new document starts here in Ablago. More: help.ablago.app, search for “separator sheet”' }
+        - titel: ANLAGE
+          text: Ab hier folgt eine Anlage zum Dokument davor.
+          barcode: barcode_anlage
+          rahmen: true
+          beschriftungen:
+            en: { titel: ATTACHMENT, text: An attachment to the previous document starts here. }
   einstellungen:
     - abschnitt: Trennblatt
       felder:
@@ -52,7 +79,7 @@ code:
           laenge_max: 40
           muster: "(?! *[Dd][Mm][Ss]-[Aa][Ss][Nn]:)[ -~]+"
           meldung: Bitte nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie - oder _ – mehr steht in einem Code-128-Barcode nicht. „DMS-ASN:“ am Anfang gehört dem Archivnummer-Aufkleber.
-          hilfe: Inhalt des Barcodes (Code 128), an dem das Paket teilt – hier beginnt ein neuer Brief. Groß- und Kleinschreibung zählen nicht. Ein Trennblatt mit eigenem Inhalt erzeugt vorlage/trennblatt.py.
+          hilfe: Inhalt des Barcodes (Code 128), an dem das Paket teilt – hier beginnt ein neuer Brief. Groß- und Kleinschreibung zählen nicht. Nach einer Änderung brauchst du neue Blätter – drucke sie nach dem Speichern.
         - schluessel: barcode_anlage
           name: Barcode für Anlagen
           typ: text
@@ -61,7 +88,7 @@ code:
           laenge_max: 40
           muster: "(?! *[Dd][Mm][Ss]-[Aa][Ss][Nn]:)[ -~]+"
           meldung: Bitte nur Buchstaben ohne Umlaute, Ziffern und Zeichen wie - oder _ – mehr steht in einem Code-128-Barcode nicht. „DMS-ASN:“ am Anfang gehört dem Archivnummer-Aufkleber.
-          hilfe: Inhalt des Barcodes auf dem Anlagen-Trennblatt – die Seiten danach werden eine Anlage zum Brief davor (Anlage 1, 2, 3 …). Groß- und Kleinschreibung zählen nicht. Muss sich vom Barcode auf dem Trennblatt unterscheiden, sonst teilt das Paket ohne Anlagen. Ein Blatt mit eigenem Inhalt erzeugt vorlage/trennblatt.py --anlage.
+          hilfe: Inhalt des Barcodes auf dem Anlagen-Trennblatt – die Seiten danach werden eine Anlage zum Brief davor (Anlage 1, 2, 3 …). Groß- und Kleinschreibung zählen nicht. Muss sich vom Barcode auf dem Trennblatt unterscheiden, sonst teilt das Paket ohne Anlagen.
         - schluessel: behalten
           name: Trennblatt behalten
           typ: janein

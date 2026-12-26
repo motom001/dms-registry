@@ -7,6 +7,7 @@
 // Anlagen (dms-registry #152, Ablago #998): Ein Anlagen-Trennblatt (zweiter Barcode) beginnt eine Anlage zum Hauptdokument
 // davor (anlagen im selben Aufruf, Recht dms:anlagen). Am Anfang eines Dokuments gilt es als normales Trennblatt; die Post
 // bekommt dann einen Hinweis (dms:hinweise). Post aus dem E-Mail-Postfach teilt das Paket nie (Ablago #999).
+// Ausprobieren (dms-registry #232): Mit probe: true liest das Paket nur die Probedatei und sagt, wie es teilen würde.
 // Kein Netz, kein Dateisystem.
 #include <cctype>
 #include <cstdint>
@@ -203,8 +204,154 @@ bool setzeAsn(const std::string &dok, const std::string &asn) {
   return false;
 }
 
+// Alle Seiten eines Scans mit ihren Barcodes, dazu die Einstellungen, nach denen geteilt wird.
+struct Scan {
+  std::vector<Seite> seiten;
+  int trennblaetter = 0, anlagenblaetter = 0;
+  bool behalten = false, rueckseite = true;
+  std::string ohneAnlagen; // warum ohne Anlagen geteilt wird (Barcodes in den Einstellungen passen nicht)
+};
+
+// Seiten holen und Barcodes suchen; -1 = weiter, sonst fertig mit diesem Rückgabewert (Grund steht im Ergebnis).
+int liesScan(const std::string &dok, const Json &einst, Scan &aus) {
+  Antwort si = api("GET", "/dokumente/" + dok + "/seiten");
+  if (si.status != 200) { log(FEHLER, "Seiten lesen: HTTP " + zahl(si.status) + " " + si.body.substr(0, 200)); return si.status == 422 ? 0 : 1; }
+  const int anzahl = (int)lies(si)["anzahl"].zahl(0);
+  const int maxSeiten = (int)std::max(1.0, std::min(200.0, einst["max_seiten"].zahl(60)));
+  if (anzahl < 1) { ergebnis("keine Seiten"); return 0; }
+  if (anzahl > maxSeiten) {
+    log(WARNUNG, "Dokument " + dok + " hat " + zahl(anzahl) + " Seiten – mehr als eingestellt (" + zahl(maxSeiten) + "), nicht geprüft");
+    ergebnis(zahl(anzahl) + " Seiten – mehr als eingestellt, nicht geprüft");
+    return 0;
+  }
+
+  const std::string code = grossOhneRand(einst["barcode"].text(STANDARD_TRENNEN));
+  std::string anlageCode = grossOhneRand(einst["barcode_anlage"].text(STANDARD_ANLAGE));
+  // Ablago prüft beim Speichern das Muster (kein „DMS-ASN:“ vorn); dass beide verschieden sind, prüft das Paket hier.
+  if (code.empty() || code.rfind(ASN_PRAEFIX, 0) == 0) {
+    log(FEHLER, "Barcode auf dem Trennblatt „" + code + "“ ist leer oder beginnt mit " + ASN_PRAEFIX + " – bitte in den Einstellungen ändern");
+    ergebnis("Barcode auf dem Trennblatt ungültig – nicht geteilt");
+    return 0;
+  }
+  std::string &ohneAnlagen = aus.ohneAnlagen;
+  if (anlageCode.rfind(ASN_PRAEFIX, 0) == 0) ohneAnlagen = "Barcode für Anlagen beginnt mit " + std::string(ASN_PRAEFIX);
+  else if (anlageCode == code) ohneAnlagen = "Barcode für Anlagen ist derselbe wie auf dem Trennblatt";
+  if (!ohneAnlagen.empty()) {
+    log(WARNUNG, ohneAnlagen + " – ohne Anlagen geteilt, bitte in den Einstellungen ändern");
+    anlageCode.clear();
+  }
+  aus.behalten = einst["behalten"].wahr(false);
+  aus.rueckseite = einst["rueckseite"].wahr(true);
+  const bool mitAsn = einst["archivnummer"].wahr(true);
+  const int dpi = (int)std::max(150.0, std::min(400.0, einst["dpi"].zahl(300)));
+  const int schritt = std::max(2, dpi / 60); // etwa alle 0,4 mm eine Abtastlinie
+
+  std::vector<Seite> &seiten = aus.seiten;
+  for (int nr = 1; nr <= anzahl; nr++) {
+    Antwort bild = api("GET", "/dokumente/" + dok + "/seiten/" + zahl(nr) + "/scan?dpi=" + zahl(dpi));
+    if (bild.status != 200) { log(FEHLER, "Seite " + zahl(nr) + ": HTTP " + zahl(bild.status) + " " + bild.body.substr(0, 200)); return 3; }
+    int bw, bh; size_t start;
+    if (!pgm(bild.body, bw, bh, start)) { log(FEHLER, "Seite " + zahl(nr) + ": kein Graustufenbild"); return 3; }
+    const uint8_t *px = reinterpret_cast<const uint8_t *>(bild.body.data()) + start;
+    bc_fund funde[BC_FUNDE_MAX];
+    int n = bc_suche(px, bw, bh, bw, schritt, funde, BC_FUNDE_MAX);
+    Seite s;
+    s.nr = nr;
+    std::string gesehen;
+    for (int i = 0; i < n; i++) {
+      std::string text = funde[i].text, gross = grossOhneRand(text);
+      gesehen += (gesehen.empty() ? "" : ", ") + text;
+      if (gross == code) s.trenn = true;
+      else if (!anlageCode.empty() && gross == anlageCode) s.anlage = true;
+      else if (mitAsn && s.asn.empty() && gross.rfind(ASN_PRAEFIX, 0) == 0)
+        s.asn = ohneRand(ohneRand(text).substr(strlen(ASN_PRAEFIX))); // Aufkleber: „DMS-ASN:<nummer>“
+    }
+    // Leere Rückseite nur direkt nach einem Trennblatt prüfen (beidseitiger Scan) – mit derselben Erkennung wie das
+    // Paket Leerseiten (gemeinsam/leerseite/), Stufe „vorsichtig“: Bleistift, Stempel und Durchscheinendes bleiben.
+    if (s.trenn) s.anlage = false; // beide auf einer Seite: das Trennblatt zählt
+    if (!s.trenn && !s.anlage && !seiten.empty() && (seiten.back().trenn || seiten.back().anlage)) s.leer = ls_pruefe(px, bw, bh, bw, dpi, LS_VORSICHTIG, nullptr) == 1;
+    if (s.trenn) aus.trennblaetter++;
+    if (s.anlage) aus.anlagenblaetter++;
+    if (n) log(DEBUG, "Seite " + zahl(nr) + ": " + gesehen);
+    seiten.push_back(s);
+  }
+  return -1;
+}
+
+std::string blaetterText(const Scan &s) {
+  std::string t = s.trennblaetter ? mehrzahl((size_t)s.trennblaetter, "Trennblatt", "Trennblätter") : "";
+  if (s.anlagenblaetter) t += (t.empty() ? "" : ", ") + mehrzahl((size_t)s.anlagenblaetter, "Anlagen-Trennblatt", "Anlagen-Trennblätter");
+  return t;
+}
+
+/* ---------- Ausprobieren (dms-registry #232, Ablago #1004) ---------- */
+
+// „Seite 3“ bzw. „Seiten 3–5, 7“ (aufsteigend, wie im Scan).
+std::string seitenText(const std::vector<int> &l) {
+  std::string t;
+  for (size_t i = 0; i < l.size();) {
+    size_t j = i;
+    while (j + 1 < l.size() && l[j + 1] == l[j] + 1) j++;
+    t += (t.empty() ? "" : ", ") + zahl(l[i]) + (j > i ? "–" + zahl(l[j]) : "");
+    i = j + 1;
+  }
+  return (l.size() == 1 ? "Seite " : "Seiten ") + t;
+}
+
+// Probemodus: Seiten lesen wie sonst und sagen, wie geteilt würde – ohne Post, ohne zu schreiben.
+int probiere(const Json &e) {
+  const std::string dok = e["daten"]["dokument"].text();
+  if (!sichereId(dok)) return 0;
+  Scan scan;
+  if (int c = liesScan(dok, e["einstellungen"], scan); c >= 0) return c;
+
+  std::vector<Teil> teile;
+  size_t anlagen = 0;
+  bool amAnfang = false;
+  std::vector<bool> bleibt(scan.seiten.size() + 1, false);
+  for (const Teil &t : verteile(scan.seiten, scan.behalten, scan.rueckseite)) {
+    if (!t.seitenzahl()) continue;
+    teile.push_back(t);
+    anlagen += t.abschnitte.size() - 1;
+    amAnfang = amAnfang || t.anlageAmAnfang;
+    for (const Abschnitt &a : t.abschnitte) for (int nr : a.seiten) bleibt[(size_t)nr] = true;
+  }
+  const bool blaetter = scan.trennblaetter + scan.anlagenblaetter > 0;
+  const bool geteilt = blaetter && (teile.size() > 1 || anlagen > 0);
+
+  std::vector<std::string> zeilen;
+  if (!blaetter) zeilen.push_back("Kein Trennblatt erkannt – der Scan bliebe, wie er ist.");
+  else if (!geteilt) zeilen.push_back(blaetterText(scan) + " erkannt, aber nur ein Brief – der Scan bliebe, wie er ist.");
+  else {
+    zeilen.push_back(blaetterText(scan) + " erkannt. Daraus " + (teile.size() == 1 ? "würde eine neue Post" : "würden " + zahl((long)teile.size()) + " Posts") + ":");
+    for (size_t i = 0; i < teile.size(); i++) {
+      std::string z = "Post " + zahl((long)i + 1) + ": " + seitenText(teile[i].abschnitte[0].seiten);
+      for (size_t j = 1; j < teile[i].abschnitte.size(); j++) z += "; Anlage " + zahl((long)j) + ": " + seitenText(teile[i].abschnitte[j].seiten);
+      if (!teile[i].asn.empty()) z += "; Archivnummer " + teile[i].asn;
+      zeilen.push_back(z);
+    }
+  }
+  if (!geteilt) for (const Teil &t : teile) if (!t.asn.empty()) { zeilen.push_back("Archivnummer " + t.asn + " käme an das Dokument."); break; }
+  if (amAnfang) zeilen.push_back(HINWEIS_ANFANG);
+  if (!scan.ohneAnlagen.empty()) zeilen.push_back(scan.ohneAnlagen + " – ohne Anlagen geteilt.");
+
+  std::string l, sl;
+  for (const std::string &z : zeilen) l += (l.empty() ? "" : ",") + jsonText(z);
+  for (const Seite &s : scan.seiten) {
+    std::string t;
+    if (s.trenn) t = "Trennblatt";
+    else if (s.anlage) t = "Anlagen-Trennblatt";
+    if (!s.asn.empty()) t += (t.empty() ? "" : ", ") + std::string("Archivnummer-Aufkleber ") + s.asn;
+    if (geteilt && !bleibt[(size_t)s.nr]) t += t.empty() ? "leere Rückseite – fällt weg" : " – fällt weg";
+    if (!t.empty()) sl += (sl.empty() ? "" : ",") + ("{\"seite\":" + zahl(s.nr)) + ",\"text\":" + jsonText(t) + "}";
+  }
+  ergebnis("{\"zeilen\":[" + l + "],\"seiten\":[" + sl + "]}");
+  return 0;
+}
+
 int verarbeite(const Json &e) {
   if (e["art"].text() != "dokument.hochgeladen") return 0;
+  if (e["probe"].wahr()) return probiere(e);
   const Json &d = e["daten"];
   const Json &einst = e["einstellungen"];
   const std::string dok = d["dokument"].text(), mappe = d["mappe"].text();
@@ -234,70 +381,12 @@ int verarbeite(const Json &e) {
   if (!dabei) { ergebnis("Dokument nicht mehr in der Post"); return 0; }
   if (doks.l.size() != 1) { ergebnis("Post hat " + zahl((long)doks.l.size()) + " Dokumente – geteilt wird nur ein einzelner Sammelscan"); return 0; }
 
-  Antwort si = api("GET", "/dokumente/" + dok + "/seiten");
-  if (si.status != 200) { log(FEHLER, "Seiten lesen: HTTP " + zahl(si.status) + " " + si.body.substr(0, 200)); return si.status == 422 ? 0 : 1; }
-  const int anzahl = (int)lies(si)["anzahl"].zahl(0);
-  const int maxSeiten = (int)std::max(1.0, std::min(200.0, einst["max_seiten"].zahl(60)));
-  if (anzahl < 1) { ergebnis("keine Seiten"); return 0; }
-  if (anzahl > maxSeiten) {
-    log(WARNUNG, "Dokument " + dok + " hat " + zahl(anzahl) + " Seiten – mehr als eingestellt (" + zahl(maxSeiten) + "), nicht geprüft");
-    ergebnis(zahl(anzahl) + " Seiten – mehr als eingestellt, nicht geprüft");
-    return 0;
-  }
+  Scan scan;
+  if (int c = liesScan(dok, einst, scan); c >= 0) return c;
+  const std::string &ohneAnlagen = scan.ohneAnlagen;
+  const int trennblaetter = scan.trennblaetter, anlagenblaetter = scan.anlagenblaetter;
 
-  const std::string code = grossOhneRand(einst["barcode"].text(STANDARD_TRENNEN));
-  std::string anlageCode = grossOhneRand(einst["barcode_anlage"].text(STANDARD_ANLAGE));
-  // Ablago prüft beim Speichern das Muster (kein „DMS-ASN:“ vorn); dass beide verschieden sind, prüft das Paket hier.
-  if (code.empty() || code.rfind(ASN_PRAEFIX, 0) == 0) {
-    log(FEHLER, "Barcode auf dem Trennblatt „" + code + "“ ist leer oder beginnt mit " + ASN_PRAEFIX + " – bitte in den Einstellungen ändern");
-    ergebnis("Barcode auf dem Trennblatt ungültig – nicht geteilt");
-    return 0;
-  }
-  std::string ohneAnlagen;
-  if (anlageCode.rfind(ASN_PRAEFIX, 0) == 0) ohneAnlagen = "Barcode für Anlagen beginnt mit " + std::string(ASN_PRAEFIX);
-  else if (anlageCode == code) ohneAnlagen = "Barcode für Anlagen ist derselbe wie auf dem Trennblatt";
-  if (!ohneAnlagen.empty()) {
-    log(WARNUNG, ohneAnlagen + " – ohne Anlagen geteilt, bitte in den Einstellungen ändern");
-    anlageCode.clear();
-  }
-  const bool behalten = einst["behalten"].wahr(false);
-  const bool rueckseite = einst["rueckseite"].wahr(true);
-  const bool mitAsn = einst["archivnummer"].wahr(true);
-  const int dpi = (int)std::max(150.0, std::min(400.0, einst["dpi"].zahl(300)));
-  const int schritt = std::max(2, dpi / 60); // etwa alle 0,4 mm eine Abtastlinie
-
-  std::vector<Seite> seiten;
-  int trennblaetter = 0, anlagenblaetter = 0;
-  for (int nr = 1; nr <= anzahl; nr++) {
-    Antwort bild = api("GET", "/dokumente/" + dok + "/seiten/" + zahl(nr) + "/scan?dpi=" + zahl(dpi));
-    if (bild.status != 200) { log(FEHLER, "Seite " + zahl(nr) + ": HTTP " + zahl(bild.status) + " " + bild.body.substr(0, 200)); return 3; }
-    int bw, bh; size_t start;
-    if (!pgm(bild.body, bw, bh, start)) { log(FEHLER, "Seite " + zahl(nr) + ": kein Graustufenbild"); return 3; }
-    const uint8_t *px = reinterpret_cast<const uint8_t *>(bild.body.data()) + start;
-    bc_fund funde[BC_FUNDE_MAX];
-    int n = bc_suche(px, bw, bh, bw, schritt, funde, BC_FUNDE_MAX);
-    Seite s;
-    s.nr = nr;
-    std::string gesehen;
-    for (int i = 0; i < n; i++) {
-      std::string text = funde[i].text, gross = grossOhneRand(text);
-      gesehen += (gesehen.empty() ? "" : ", ") + text;
-      if (gross == code) s.trenn = true;
-      else if (!anlageCode.empty() && gross == anlageCode) s.anlage = true;
-      else if (mitAsn && s.asn.empty() && gross.rfind(ASN_PRAEFIX, 0) == 0)
-        s.asn = ohneRand(ohneRand(text).substr(strlen(ASN_PRAEFIX))); // Aufkleber: „DMS-ASN:<nummer>“
-    }
-    // Leere Rückseite nur direkt nach einem Trennblatt prüfen (beidseitiger Scan) – mit derselben Erkennung wie das
-    // Paket Leerseiten (gemeinsam/leerseite/), Stufe „vorsichtig“: Bleistift, Stempel und Durchscheinendes bleiben.
-    if (s.trenn) s.anlage = false; // beide auf einer Seite: das Trennblatt zählt
-    if (!s.trenn && !s.anlage && !seiten.empty() && (seiten.back().trenn || seiten.back().anlage)) s.leer = ls_pruefe(px, bw, bh, bw, dpi, LS_VORSICHTIG, nullptr) == 1;
-    if (s.trenn) trennblaetter++;
-    if (s.anlage) anlagenblaetter++;
-    if (n) log(DEBUG, "Seite " + zahl(nr) + ": " + gesehen);
-    seiten.push_back(s);
-  }
-
-  std::vector<Teil> teile = verteile(seiten, behalten, rueckseite);
+  std::vector<Teil> teile = verteile(scan.seiten, scan.behalten, scan.rueckseite);
   std::vector<Teil> mitInhalt;
   size_t anlagen = 0;
   bool amAnfang = false;
@@ -308,8 +397,7 @@ int verarbeite(const Json &e) {
       amAnfang = amAnfang || x.anlageAmAnfang;
     }
   size_t asnGesetzt = 0;
-  std::string blaetter = trennblaetter ? mehrzahl((size_t)trennblaetter, "Trennblatt", "Trennblätter") : "";
-  if (anlagenblaetter) blaetter += (blaetter.empty() ? "" : ", ") + mehrzahl((size_t)anlagenblaetter, "Anlagen-Trennblatt", "Anlagen-Trennblätter");
+  const std::string blaetter = blaetterText(scan);
 
   if (trennblaetter + anlagenblaetter == 0 || (mitInhalt.size() < 2 && anlagen == 0)) {
     // Nichts zu teilen; eine Archivnummer gilt dann für das ganze Dokument.

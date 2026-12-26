@@ -63,7 +63,7 @@ function wortpositionen(datei, mime) {
 }
 
 /** Ein Aufruf wie im Paket-Läufer: frischer Speicher (höchstens 256 MB), Ereignis rein, Ergebnis und API-Aufrufe raus. */
-function lauf({ datei, speicher = {}, daten = {}, archiv = 404, ablegen = 200, vorhanden = null, art = 'datei.archivfassung', version = '1.0.0', zeitzone = 'Europe/Berlin', mime: typ }) {
+function lauf({ datei, probe = false, einstellungen = {}, speicher = {}, daten = {}, archiv = 404, ablegen = 200, vorhanden = null, art = 'datei.archivfassung', version = '1.0.0', zeitzone = 'Europe/Berlin', mime: typ }) {
   const mime = typ ?? MIME[datei.split('.').pop()];
   const aufrufe = [];
   let antwort = new Uint8Array(0), ergebnis = '', gesetzt = null;
@@ -76,6 +76,12 @@ function lauf({ datei, speicher = {}, daten = {}, archiv = 404, ablegen = 200, v
   const pfad = join(ordner, datei);
   const api = (q, body) => {
     aufrufe.push(`${q.methode} ${q.pfad}`);
+    // Ausprobieren (Ablago #1004, #1275): nur die Probedatei lesen und Dateien zurückgeben.
+    if (probe) {
+      if (q.methode === 'GET' && q.pfad === '/dokumente/dok-1') { antwort = new Uint8Array(readFileSync(pfad)); return 200; }
+      if (q.methode === 'POST' && q.pfad.startsWith('/dateien?')) { gesetzt = Buffer.from(body); return json(201, { datei: 'd1' }); }
+      if (q.methode !== 'GET' || !/^\/dokumente\/dok-1\/(wortpositionen|seiten)/.test(q.pfad)) return json(403, { fehler: 'gesperrt' });
+    }
     if (q.methode === 'GET' && q.pfad === '/dokumente/dok-1/archivfassung') {
       if (vorhanden) { antwort = new Uint8Array(vorhanden); return 200; }
       return json(archiv, { fehler: 'Zu diesem Dokument gibt es keine Archivfassung.' });
@@ -107,7 +113,7 @@ function lauf({ datei, speicher = {}, daten = {}, archiv = 404, ablegen = 200, v
     log: (s, p, l) => { protokoll.push(`${s} ${text(p, l)}`); return 0; },
     // Paketspeicher wie im DMS: Schlüssel → Text
     speicher_lesen: (p, l) => { const k = text(p, l); if (!(k in speicher)) return -1; antwort = new TextEncoder().encode(speicher[k]); return antwort.length; },
-    speicher_schreiben: (p, l, vp, vl) => { speicher[text(p, l)] = text(vp, vl); return 0; },
+    speicher_schreiben: (p, l, vp, vl) => { if (probe) return -1; speicher[text(p, l)] = text(vp, vl); return 0; },
   };
   const dv = () => new DataView(memory.buffer);
   const wasi = {
@@ -125,10 +131,10 @@ function lauf({ datei, speicher = {}, daten = {}, archiv = 404, ablegen = 200, v
   inst.exports._initialize?.();
   const wp = wortpositionen(datei, mime);
   const ereignis = new TextEncoder().encode(JSON.stringify({
-    art, id: 'e-1', versuch: 1, erstellt: '2026-11-03T10:00:00.000Z',
+    art, ...(probe ? { probe: true } : {}), id: 'e-1', versuch: 1, erstellt: '2026-11-03T10:00:00.000Z',
     daten: { dokument: 'dok-1', mappe: 'mappe-1', name: datei, mime, groesse: 1, sha256: SHA, quelle: 'original', seiten: istMail(mime) ? null : wp.seiten.length,
       textebene: 'keine', wortpositionen: istMail(mime) ? true : wp.vollstaendig, sprache: 'deu', signiert: false, erechnung: false, formular: false, extern: datei === 'extern.pdf', ...(zeitzone ? { zeitzone } : {}), ...daten },
-    paket: { id: 'pdfa', version }, einstellungen: { pdf_text: true, pdf_scan: true, bilder: true, emails: true },
+    paket: { id: 'pdfa', version }, einstellungen: { pdf_text: true, pdf_scan: true, bilder: true, emails: true, ...einstellungen },
   }));
   const p = inst.exports.dms_puffer(ereignis.length);
   u8().set(ereignis, p);
@@ -279,5 +285,18 @@ r = lauf({ datei: 'foto.jpg', mime: 'message/rfc822' });
 pruefe('Keine E-Mail am Inhalt: Grund, nichts abgelegt', r.code === 0 && r.gesetzt === null && r.ergebnis.includes('keine lesbare E-Mail'), r);
 r = lauf({ datei: 'html.eml', vorhanden: readFileSync(join(ordner, 'html.eml.pdfa.pdf')) });
 pruefe('Wiederholung bei E-Mails: nichts zu tun', r.code === 0 && r.gesetzt === null && r.ergebnis === 'Archivfassung schon vorhanden', r);
+
+// Ausprobieren (dms-registry #232): Archivfassung zum Ansehen, nichts abgelegt.
+const probiere = (o) => { const x = lauf({ ...o, probe: true }); return { ...x, erg: x.ergebnis.startsWith('{') ? JSON.parse(x.ergebnis) : { zeilen: [x.ergebnis], seiten: [] } }; };
+const nurProbe = (x) => x.code === 0 && !x.aufrufe.some((a) => a.startsWith('PUT'));
+r = probiere({ datei: 'rechnung.pdf' });
+pruefe('Ausprobieren: PDF mit Text', nurProbe(r) && kopf(r.gesetzt) && r.erg.zeilen.length === 1 && r.erg.zeilen[0].startsWith('PDF/A-2b') && !r.erg.seiten.length, r);
+if (r.gesetzt) writeFileSync(join(ordner, 'probe-rechnung.pdf.pdfa.pdf'), r.gesetzt);
+r = probiere({ datei: 'foto.jpg', einstellungen: { bilder: false } });
+pruefe('Ausprobieren: Art ausgeschaltet → sagt es', nurProbe(r) && kopf(r.gesetzt) && r.erg.zeilen[0].startsWith('In den Einstellungen ist diese Art aus'), r);
+r = probiere({ datei: 'durchsichtig.png' });
+pruefe('Ausprobieren: Bild ohne Text → Hinweis auf die Texterkennung', nurProbe(r) && kopf(r.gesetzt) && r.erg.zeilen.some((z) => z.includes('Texterkennung')) === (r.erg.seiten.length > 0), r);
+r = probiere({ datei: 'gestaltet.eml' });
+pruefe('Ausprobieren: E-Mail, ohne Vermerk im Speicher', nurProbe(r) && kopf(r.gesetzt) && r.erg.zeilen[0].includes('E-Mail mit Kopf') && !r.protokoll.length, r);
 
 process.exit(fehler ? 1 : 0);

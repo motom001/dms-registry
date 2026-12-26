@@ -35,6 +35,10 @@ Kann das Paket keine Archivfassung bauen, steht der Grund am Dokument und in **W
 - „Wortpositionen fehlen – Texterkennung aktualisieren (Paket Texterkennung ab 2.2.0) und den Volltext neu erzeugen“: Ein Scan wurde von einer älteren Texterkennung gelesen. Das Paket legt den Text dann **nicht ungefähr** ab, sondern wartet, bis die Wortpositionen da sind (Texterkennung aktualisieren, dann **Werkbank → Pakete → Text aus PDF und Texterkennung → Wartungsoperationen → Volltext neu erzeugen**).
 - „Das Dokument ist zu lang für einen Durchgang“, „größer als 100 MB“.
 
+## Ausprobieren
+
+Unter **Werkbank → Pakete → PDF/A → Ausprobieren** lädst du ein PDF, ein Foto (`.jpg`, `.png`) oder eine E-Mail (`.eml`, `.msg`) hoch und siehst, ob eine Archivfassung entsteht: Seiten, Größe, Wörter in der Textebene und was dabei wegfällt. Die fertige PDF/A-Datei kannst du öffnen (bis 10 MB). Gelesen wird nur die Textebene der Datei: Bei einem Scan oder Foto ohne Text steht dabei, dass in der Ablage erst die Texterkennung liest. In deiner Ablage ändert sich nichts.
+
 ## Rechte und Netzwerkzugriff
 
 Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:
@@ -54,7 +58,7 @@ Unter **Werkbank → Pakete → PDF/A → Einstellungen** kreuzt du unter „Arc
 | PDFs mit Text | an | z. B. Online-Rechnungen, Kontoauszüge. Aus spart Platz; diese PDFs bleiben dann nur im Original. |
 | Gescannte PDFs | an | PDFs ohne Text oder nur mit Text auf einzelnen Seiten. Den Text liefert das Paket Texterkennung. |
 | Fotos und Bilder | an | Immer .jpg, .jpeg und .png; mit dem Paket Bildformate auch .tif, .tiff, .webp, .gif und .bmp. Den Text liefert das Paket Texterkennung. |
-| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten, gestaltet wie im Mailprogramm; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. Braucht Ablago ab 0.221.0. |
+| E-Mails (.eml, .msg) | an | Kopf, Text und Bilder der Mail als Seiten, gestaltet wie im Mailprogramm; Anhänge nur als Liste (sie bleiben im Original). Bilder aus dem Internet werden nie geladen. |
 
 Was du abwählst, steht am Dokument als „ausgelassen – laut Einstellung“. Kreuzt du eine Art später an, holt Ablago die Dokumente nach.
 
@@ -122,10 +126,10 @@ Der Speicher wächst mit der Größe des HTML (rund 180 Byte je Byte HTML). Mail
 
 ## Voraussetzungen
 
-- Ablago **0.149.0** oder neuer (Schnittstelle „Archivfassung ablegen“, `dms:archivfassung`).
+- Ablago **0.357.0** oder neuer (Ausprobieren mit Seitenbildern und Wortpositionen).
 - Für Scans und Fotos: das Paket [Texterkennung](../texterkennung/) **2.2.0** oder neuer (Wortpositionen). Ohne Text bekommt ein Scan keine Archivfassung.
 - Für TIFF, WebP, GIF und BMP: das Paket [Bildformate](../bildformate/).
-- Für E-Mails: Ablago ab 0.221.0. Das Paket [Office und E-Mail](../office_email/) braucht es dafür nicht.
+- Für E-Mails brauchst du nichts weiter, auch nicht das Paket [Office und E-Mail](../office_email/).
 
 ## Warum so gebaut? (Werkzeug und Lizenz)
 

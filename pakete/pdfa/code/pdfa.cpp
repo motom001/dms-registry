@@ -350,6 +350,35 @@ pdfa::Angaben angabenAus(const Json &e, const std::string &sha, const std::strin
   return ang;
 }
 
+/* ---------- Ausprobieren (dms-registry #232, Ablago #1004) ---------- */
+
+// Probemodus: Das Ereignis trägt probe: true, die Datei liegt nur im Arbeitsspeicher von Ablago. Statt abzulegen gibt das
+// Paket das PDF/A zum Ansehen zurück (POST /dateien) und sagt, was in der Ablage geschähe.
+bool probe = false;
+constexpr size_t PROBE_DATEI_MAX = 10 * 1024 * 1024;  // Grenze von POST /dateien
+
+// Pfad der Datei selbst: im Probemodus gibt es nur GET /dokumente/<id>.
+std::string inhaltPfad(const std::string &dok) { return "/dokumente/" + dok + (probe ? "" : "/inhalt"); }
+
+int probeErgebnis(const Json &e, const std::string &art, std::vector<uint8_t> fertig, const std::string &meldung, const std::vector<int> &ohneText) {
+  std::vector<std::string> zeilen;
+  if (!e["einstellungen"][art.c_str()].wahr(true)) zeilen.push_back("In den Einstellungen ist diese Art aus: In der Ablage entstünde keine Archivfassung. So sähe sie aus:");
+  zeilen.push_back(meldung);
+  std::string seiten;
+  for (int nr : ohneText) seiten += (seiten.empty() ? "" : ",") + ("{\"seite\":" + std::to_string(nr)) + ",\"text\":\"ohne Text – in der Ablage liest ihn die Texterkennung\"}";
+  if (!ohneText.empty()) zeilen.push_back("In der Ablage wartet das Paket bei Seiten ohne Text auf das Paket „Texterkennung“; ohne dieses entsteht keine Archivfassung.");
+  if (fertig.size() > PROBE_DATEI_MAX) zeilen.push_back("Zum Ansehen hier ist die Archivfassung zu groß (höchstens 10 MB).");
+  else {
+    const std::string q = "{\"methode\":\"POST\",\"pfad\":\"/dateien?name=archivfassung.pdf&typ=application/pdf\"}";
+    const int s = dms_api_binaer(q.data(), (int32_t)q.size(), fertig.data(), (int32_t)fertig.size());
+    if (s != 201) { log(FEHLER, "Ausprobieren: Datei zurückgeben: HTTP " + std::to_string(s) + " " + grundAus(antwort())); return 2; }
+  }
+  std::string l;
+  for (const std::string &z : zeilen) l += (l.empty() ? "" : ",") + jsonText(z);
+  ergebnis("{\"zeilen\":[" + l + "],\"seiten\":[" + seiten + "]}");
+  return 0;
+}
+
 // Das fertige PDF/A ablegen (PUT /dokumente/{id}/archivfassung?sha256=…) und das Ergebnis melden.
 int ablegen(const std::string &dok, const std::string &sha, std::vector<uint8_t> fertig, const std::string &meldung) {
   const std::string q = "{\"methode\":\"PUT\",\"pfad\":\"/dokumente/" + dok + "/archivfassung?sha256=" + sha + "\"}";
@@ -413,7 +442,7 @@ void schreibeVersuche(std::vector<std::string> l) {
 }
 
 int email(const Json &e, const std::string &dok, const std::string &sha, const std::string &werkzeug, long start) {
-  Antwort b = get("/dokumente/" + dok + "/inhalt");
+  Antwort b = get(inhaltPfad(dok));
   if (b.status == 404) { ergebnis("Das Dokument gibt es nicht mehr – nichts zu tun"); return 0; }
   if (b.status != 200) { log(FEHLER, "Datei holen: HTTP " + std::to_string(b.status) + " " + grundAus(b.body)); return 2; }
   if (b.body.size() > QUELLE_MAX) { ergebnis("Keine Archivfassung: Die E-Mail ist größer als 50 MB"); return 0; }
@@ -448,6 +477,7 @@ int email(const Json &e, const std::string &dok, const std::string &sha, const s
   mailsatz::Leser leser(setzer, zeitzone(e["daten"]), mailBild);
   bool vermerkt = false;
   leser.vorGestaltet = [&]() {
+    if (probe) return true;  // eigener Speicher ist im Probemodus nur lesbar
     std::vector<std::string> l = offeneVersuche();
     if (std::find(l.begin(), l.end(), sha) != l.end()) { log(WARNUNG, "Gestalteter Satz brach beim letzten Versuch ab – diesmal schlicht"); return false; }
     l.push_back(sha);
@@ -504,6 +534,7 @@ int email(const Json &e, const std::string &dok, const std::string &sha, const s
   if (z.extern_) meldung += "; " + std::to_string(z.extern_) + (z.extern_ == 1 ? " externes Bild" : " externe Bilder") + " nicht geladen";
   if (z.verschluesselt) meldung += "; verschlüsselte Teile nicht lesbar";
   if (z.schlicht) meldung += "; Gestaltung (HTML) nicht darstellbar, schlicht gesetzt";
+  if (probe) return probeErgebnis(e, "emails", std::move(fertig), meldung, {});
   return ablegen(dok, sha, std::move(fertig), meldung);
 }
 
@@ -513,12 +544,20 @@ int verarbeite(const Json &e) {
   if (e["art"].text() != "datei.archivfassung") return 0;  // z. B. paket.einstellungen_geaendert
   const long start = jetztMs();
   const Json &d = e["daten"];
-  const std::string dok = d["dokument"].text(), sha = d["sha256"].text();
+  probe = e["probe"].wahr();
+  const std::string dok = d["dokument"].text();
+  std::string sha = d["sha256"].text();
+  if (probe && sichereId(dok)) {
+    // Die Probedatei hat keinen Prüfwert; Kennungen im PDF entstehen dann aus ihrer (zufälligen) Id.
+    sha.clear();
+    for (char c : dok) if (isxdigit((unsigned char)c)) sha += (char)tolower((unsigned char)c);
+    sha.resize(64, '0');
+  }
   if (!sichereId(dok) || !sichererSha(sha)) { ergebnis("Ereignis ohne gültiges Dokument"); return 0; }
   const std::string werkzeug = std::string("DMS-Paket PDF/A ") + e["paket"]["version"].text(PAKET_VERSION);
 
   // Wiederholung (das Ereignis kommt mindestens einmal): Gibt es schon unsere Archivfassung, nichts zu tun.
-  if (!d["neu"].wahr()) {
+  if (!probe && !d["neu"].wahr()) {
     Antwort a = get("/dokumente/" + dok + "/archivfassung");
     if (a.status == 200) {
       const std::string kennung = "<xmp:CreatorTool>" + pdfa::xmlText(werkzeug) + "</xmp:CreatorTool>";
@@ -527,7 +566,7 @@ int verarbeite(const Json &e) {
   }
   // E-Mails (#143): Das Paket setzt die Mail selbst zu Seiten – ohne Wortpositionen, ohne Volltext.
   if (istMail(d["mime"].text(), d["name"].text())) return email(e, dok, sha, werkzeug, start);
-  if (!d["wortpositionen"].wahr()) {
+  if (!probe && !d["wortpositionen"].wahr()) {
     ergebnis("Wortpositionen fehlen – Texterkennung aktualisieren (Paket Texterkennung ab 2.2.0) und den Volltext neu erzeugen");
     return 0;
   }
@@ -536,7 +575,8 @@ int verarbeite(const Json &e) {
   if (w.status != 200) { log(FEHLER, "Wortpositionen: HTTP " + std::to_string(w.status) + " " + grundAus(w.body)); return 2; }
   Wp wp = liesWortpositionen(w.body);
   std::vector<uint8_t>().swap(w.body);
-  if (!wp.vollstaendig || wp.seiten.empty()) {
+  if (probe && wp.seiten.empty()) { ergebnis("Keine Archivfassung: keine Seiten gefunden"); return 0; }
+  if (!probe && (!wp.vollstaendig || wp.seiten.empty())) {
     ergebnis("Wortpositionen fehlen für einen Teil der Seiten – Texterkennung aktualisieren (Paket Texterkennung ab 2.2.0) und den Volltext neu erzeugen");
     return 0;
   }
@@ -559,7 +599,7 @@ int verarbeite(const Json &e) {
   std::string wie;
   std::vector<std::string> hinweise;
   if (mime == "image/jpeg" || mime == "image/png") {
-    Antwort b = get("/dokumente/" + dok + (lesefassung ? "/fassung" : "/inhalt"));
+    Antwort b = get(lesefassung ? "/dokumente/" + dok + "/fassung" : inhaltPfad(dok));
     if (b.status == 404) { ergebnis("Das Dokument gibt es nicht mehr – nichts zu tun"); return 0; }
     if (b.status != 200) { log(FEHLER, "Datei holen: HTTP " + std::to_string(b.status) + " " + grundAus(b.body)); return 2; }
     Gebaut g = bildSeite(std::move(b.body), mime, wp.seiten[0]);
@@ -618,26 +658,18 @@ int verarbeite(const Json &e) {
     ergebnis("Keine Archivfassung: Quelle vom Typ " + (mime.empty() ? std::string("unbekannt") : mime) + " liest das Paket nicht");
     return 0;
   }
+  std::vector<int> ohneText;
+  for (size_t i = 0; i < wp.seiten.size(); i++) if (wp.seiten[i].woerter.empty()) ohneText.push_back((int)i + 1);
   const size_t woerter = pdf.woerter;
   const size_t seiten = pdf.seiten();
   std::vector<uint8_t> fertig = pdf.fertig();
   if (fertig.size() > ARCHIV_MAX) { ergebnis("Keine Archivfassung: " + pdfa::groesse(fertig.size()) + " – höchstens 100 MB"); return 0; }
 
-  const std::string q = "{\"methode\":\"PUT\",\"pfad\":\"/dokumente/" + dok + "/archivfassung?sha256=" + sha + "\"}";
-  int s = dms_api_binaer(q.data(), (int32_t)q.size(), fertig.data(), (int32_t)fertig.size());
   std::string meldung = "PDF/A-2b, " + std::to_string(seiten) + (seiten == 1 ? " Seite, " : " Seiten, ") + pdfa::groesse(fertig.size()) + ", " +
                         std::to_string(woerter) + (woerter == 1 ? " Wort" : " Wörter") + " in der Textebene; " + wie;
   for (const std::string &h : hinweise) meldung += "; " + h;
-  std::vector<uint8_t>().swap(fertig);
-  if (s == 200) { log(INFO, "Dokument " + dok + ": " + meldung); ergebnis(meldung); return 0; }
-  const std::string grund = grundAus(antwort());
-  if (s == 403 || s == 404 || s == 409 || s == 413 || s == 415 || s == 422) {
-    log(WARNUNG, "Dokument " + dok + ": Archivfassung nicht angenommen (HTTP " + std::to_string(s) + ") " + grund);
-    ergebnis("Archivfassung nicht angenommen: " + grund);
-    return 0;
-  }
-  log(FEHLER, "Archivfassung ablegen: HTTP " + std::to_string(s) + " " + grund);
-  return 2;
+  if (probe) return probeErgebnis(e, mime != "application/pdf" ? "bilder" : ohneText.empty() ? "pdf_text" : "pdf_scan", std::move(fertig), meldung, ohneText);
+  return ablegen(dok, sha, std::move(fertig), meldung);
 }
 
 char *eingang = nullptr;

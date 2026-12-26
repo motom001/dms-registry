@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.15.0
+
+- **Nummern an einem Ablageort** (Ablago #2283): Am Ablageort trägst du ein, welche Nummern dort liegen – ein ganzer Nummernkreis oder ein Bereich, z. B. A-000100 bis A-000180 im roten Ordner. Bekommt ein Dokument eine passende Archivnummer, schlägt Ablago den Ort als *Verbleib Originaldokumente* vor. Bereiche dürfen sich nicht überschneiden.
+- Ein Update ergänzt das Feld an deinen Ablageorten, ohne etwas zu ändern. Braucht Ablago 0.357.0.
+
 ## 1.14.1
 
 - **Ohne eigene Beispiel-Mappen** (dms-registry #328): Zum Ausprobieren gibt es die Demo-Daten unter **Werkbank → Demo-Daten**, mit stimmigen Unterlagen zu ganzen Personas. Schon angelegte Beispiel-Mappen bleiben.
