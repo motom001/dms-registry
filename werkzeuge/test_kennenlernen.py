@@ -24,8 +24,8 @@ class Kennenlernen(unittest.TestCase):
         self.d = copy.deepcopy(PRIVAT)
         self.miete = self.d['seiten'][1]['fragen'][0]['antworten'][0]
 
-    def fehler(self, ab=(0, 357, 0)):
-        return '\n'.join(kennenlernen.pruefe(self.d, ab, 10))
+    def fehler(self, ab=(0, 357, 0), laender=('DE',)):
+        return '\n'.join(kennenlernen.pruefe(self.d, ab, 10, laender))
 
     def test_pakete_fehlerfrei(self):
         for self.d in (PRIVAT, BERUFLICH):
@@ -42,6 +42,11 @@ class Kennenlernen(unittest.TestCase):
                 ]
                 dran = [b for b in bedingungen if (branche in b['eine_von'] if 'eine_von' in b else branche not in b['keine_von'])]
                 self.assertEqual(len(dran), 1, (branche, seite))
+
+    def test_werte_aus_laenderteilen(self):
+        # „Kindergeld“ bringt nur der deutsche Teil von „Ämter & Papiere“ mit (Registry #427).
+        for laender in ((), ('AT',), ('DE', 'AT')):
+            self.assertIn('Option „Kindergeld“', self.fehler(laender=laender))
 
     def test_zu_altes_ablago(self):
         self.assertIn('erst ab 0.357.0', self.fehler((0, 356, 0)))

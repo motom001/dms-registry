@@ -3485,7 +3485,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import kennenlernen
             aufbau = schema_fehler(inhalt_validator('kennenlernen'), daten, str(inhalte['kennenlernen']))
-            fehler += aufbau or kennenlernen.pruefe(daten, dms_untergrenze(m.get('dms', '')), pfad.stat().st_size)
+            fehler += aufbau or kennenlernen.pruefe(daten, dms_untergrenze(m.get('dms', '')), pfad.stat().st_size, tuple(m.get('laender') or ()))
 
     if 'steckbriefe' in inhalte:
         pfad = ordner / str(inhalte['steckbriefe'])
