@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.15.0
+
+- **Rechnungspositionen auslesen** (dms-registry #162): Neu im Menü „Mappe“ einer Rechnung. Aus einer E-Rechnung kommen die Positionen genau, sonst liest das Paket die Zeilen des Textes, in denen Menge × Einzelpreis = Gesamtpreis aufgeht. Du siehst die Zeilen und ob sie zum Rechnungsbetrag passen, und hakst an, was angelegt wird. Unter „Ausprobieren“ testest du es mit einer eigenen Datei.
+- **Pflichtangaben prüfen** (dms#1905): Nutzt du Ablago auch beruflich, sagt ein Hinweis an eingehenden Rechnungen, welche Angabe für den Vorsteuerabzug vielleicht fehlt (§ 14 UStG; bis 250 € brutto genügen weniger Angaben). Abschaltbar in den Einstellungen. Keine Steuerberatung.
+- **Neue Felder** Leistungsdatum und (im Archiv) Gefundene Steuerangabe, beide nur bei beruflicher Nutzung und aus dem Dokument gefüllt.
+- **Neue Rechte:** Dokumente lesen (für das Auslesen) sowie Organisationen und Personen lesen (Anschrift und Art des Rechnungsstellers).
+- Braucht Ablago ab 0.357.0.
+
 ## 1.14.0
 
 - **Projekte** (dms-registry #414): Ein neuer Mappentyp hält ein Vorhaben zusammen – die neue Heizung mit drei Angeboten oder im Betrieb den Auftrag eines Kunden. Angebote, Bestellungen und Rechnungen stehen in eigenen Registern, Aufmaß, Pläne und Abnahme hängen als Dokumente daran. An das Ende der Gewährleistung erinnert das Paket 2 Monate vorher.

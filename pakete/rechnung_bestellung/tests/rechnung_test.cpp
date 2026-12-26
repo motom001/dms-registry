@@ -67,6 +67,37 @@ int main() {
   Position q4; q4.gesamtpreis = 5;
   auto je = aus_positionen({q1, q2, q3, q4});
   pruefe("aus Positionen: zwei Sätze, ohne Satz zählt nicht", je.size() == 2 && *je[19].netto == 150.0 && *je[19].steuer == 28.5 && *je[7].netto == 20.0 && *je[7].steuer == 1.4);
+  // Pflichtangaben (dms#1905): Tabelle der Fälle – jeder beschreibt, was von einer vollständigen Rechnung abweicht.
+  const char *ENDE = ". Ablago prüft nur, ob die Angaben da sind. Keine Steuerberatung.";
+  Pruefling voll;
+  voll.betrag = 1190; voll.aussteller = voll.datum = voll.nummer = voll.leistungsdatum = true;
+  voll.steuerangabe = "ustid: DE123456789; satz: 19";
+  auto fall = [&](const char *name, auto aendern, const std::string &soll) {
+    Pruefling p = voll;
+    aendern(p);
+    const std::string ist = pflichthinweis(p);
+    pruefe(name, ist == (soll.empty() ? "" : soll + ENDE) && ist.size() <= 300, ist);
+  };
+  fall("Pflicht: alles da", [](Pruefling &) {}, "");
+  fall("Pflicht: Leistungsdatum fehlt", [](Pruefling &p) { p.leistungsdatum = false; }, "Für den Vorsteuerabzug fehlt vielleicht: Leistungsdatum");
+  fall("Pflicht: Steuernummer und Leistungsdatum", [](Pruefling &p) { p.leistungsdatum = false; p.steuerangabe = "satz: 19"; }, "Für den Vorsteuerabzug fehlen vielleicht: Steuernummer oder USt-IdNr. des Ausstellers, Leistungsdatum");
+  fall("Pflicht: Steuernummer statt USt-IdNr.", [](Pruefling &p) { p.steuerangabe = "steuernummer: 123/456/78901; satz: 19"; }, "");
+  fall("Pflicht: Anschriften", [](Pruefling &p) { p.aussteller_anschrift = p.empfaenger_anschrift = false; }, "Für den Vorsteuerabzug fehlen vielleicht: Anschrift des Ausstellers, Anschrift des Empfängers");
+  fall("Pflicht: Rechnungssteller", [](Pruefling &p) { p.aussteller = p.aussteller_anschrift = false; }, "Für den Vorsteuerabzug fehlt vielleicht: Rechnungssteller");
+  fall("Pflicht: alles fehlt, höchstens 300 Zeichen", [](Pruefling &p) { p = Pruefling{}; p.betrag = 500; p.aussteller = true; p.aussteller_anschrift = p.empfaenger_anschrift = false; Steuerzeile z; z.satz = 19; p.zeilen = {z}; },
+       "Für den Vorsteuerabzug fehlen vielleicht: Anschrift des Ausstellers, Anschrift des Empfängers, Steuernummer oder USt-IdNr. des Ausstellers, Rechnungsdatum, Rechnungsnummer, Leistungsdatum, Nettobetrag je Steuersatz");
+  fall("Pflicht: von Hand erfasst, Nummer an der Organisation", [](Pruefling &p) { p.steuerangabe = ""; p.aussteller_steuernummer = true; p.zeilen = {Steuerzeile{19, 1000, 190}}; }, "");
+  fall("Kleinbetrag: Tankquittung", [](Pruefling &p) { p.betrag = 82.4; p.nummer = p.leistungsdatum = p.empfaenger_anschrift = false; p.steuerangabe = "satz: 19"; }, "");
+  fall("Kleinbetrag: genau 250 €", [](Pruefling &p) { p.betrag = 250; p.nummer = false; }, "");
+  fall("über 250 €: Rechnungsnummer", [](Pruefling &p) { p.betrag = 250.01; p.nummer = false; }, "Für den Vorsteuerabzug fehlt vielleicht: Rechnungsnummer");
+  fall("Kleinbetrag: Steuersatz fehlt", [](Pruefling &p) { p.betrag = 82.4; p.steuerangabe = ""; Steuerzeile z; z.steuer = 13.16; p.zeilen = {z}; }, "Kleinbetragsrechnung: Für den Vorsteuerabzug fehlt vielleicht: Steuersatz");
+  fall("keine Prüfung: ohne Umsatzsteuer (Arzt, Miete)", [](Pruefling &p) { p.steuerangabe = ""; p.leistungsdatum = false; }, "");
+  fall("keine Prüfung: Versicherung", [](Pruefling &p) { p.versicherung = true; p.nummer = false; }, "");
+  fall("keine Prüfung: Ausgangsrechnung", [](Pruefling &p) { p.ausgehend = true; p.nummer = false; }, "");
+  fall("keine Prüfung: Gutschrift", [](Pruefling &p) { p.betrag = -500; p.nummer = false; }, "");
+  fall("keine Prüfung: Betrag noch leer", [](Pruefling &p) { p.betrag.reset(); p.nummer = false; }, "");
+  fall("keine Prüfung: Kleinunternehmer nennt den Satz nur", [](Pruefling &p) { p.steuerangabe = "satz: 19; kleinunternehmer"; p.nummer = false; }, "");
+  fall("Teils steuerfrei, aber Steuer ausgewiesen", [](Pruefling &p) { p.steuerangabe = "satz: 19; befreiung"; p.zeilen = {Steuerzeile{19, 100, 19}, Steuerzeile{0, 500, 0}}; }, "Für den Vorsteuerabzug fehlt vielleicht: Steuernummer oder USt-IdNr. des Ausstellers");
   printf("%d ok, %d Fehler\n", ok, fehler);
   return fehler ? 1 : 0;
 }

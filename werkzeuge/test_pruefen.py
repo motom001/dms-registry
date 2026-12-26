@@ -696,6 +696,13 @@ class Erkennung(unittest.TestCase):
         self.assertTrue(any('passt nicht zur Feldart „zeitraum“' in f for f in pruefen.pruefe_erkennung(typen, '>=0.227.0')))
         self.assertEqual(self.paket({}, dms='>=0.79.0'), [], 'ohne erkennung reicht die alte Version')
 
+    def test_arten_rechnung(self):
+        # Steuerangabe und Leistungszeit (DMS #1905): nur Text und Langtext, je ab eigener Version.
+        for art, ab, davor in (('steuerangabe', '0.355.0', '0.354.0'), ('leistungszeit', '0.357.0', '0.356.0')):
+            self.assertEqual(self.paket({'bezeichnung': {'art': art}}, dms=f'>={ab}'), [])
+            self.assertTrue(any(f'art {art} kennt das DMS erst ab {ab}' in f for f in self.paket({'bezeichnung': {'art': art}}, dms=f'>={davor}')))
+            self.assertTrue(any('passt nicht zur Feldart „datum“' in f for f in self.paket({'datum': {'art': art}}, dms=f'>={ab}')))
+
     def test_art_code(self):
         # Erkennungsart code (DMS #1723): nur Text und Langtext, ab 0.337.0, codeart und muster nur bei art: code.
         dub = {'art': 'code', 'codeart': 'qr', 'muster': 'https://www\\.kba-online\\.de/dub/.+'}

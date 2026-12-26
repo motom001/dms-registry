@@ -10,13 +10,19 @@
 // gibt es an der Rechnung eine Zeile von Hand, fasst das Paket die Steuerzeilen nicht an.
 // Aktion im Menü „Mappe“ (dms-registry #162, DMS #1039, ab 0.245.0): „Als bezahlt markieren“ – dms_aktion mit
 // { aktion: dms:mappenaktion }; Schritt 1 fragt das Datum (heute vorgeschlagen), Schritt 2 setzt „Bezahlt am“.
+// Aktion „Rechnungspositionen auslesen“ (#162): genau aus der E-Rechnung, sonst aus dem Text (positionen.h); Schritt 1
+// zeigt die Zeilen mit Haken, Schritt 2 legt die gewählten an. Ausprobieren (mappe.geaendert mit probe) zeigt nur.
+// Pflichtangaben (dms#1905): Hinweis „pflichtangaben“ an eingehenden Rechnungen, nur bei beruflicher Nutzung.
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "json.h"
+#include "positionen.h"
 #include "rechnung.h"
 
 #define DMS(name) __attribute__((import_module("dms"), import_name(#name)))
@@ -24,6 +30,8 @@ extern "C" {
 DMS(api) int32_t dms_api(const char *json, int32_t len);
 DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
 DMS(antwort_lesen) int32_t dms_antwort_lesen(char *ziel, int32_t max);
+DMS(speicher_lesen) int32_t dms_speicher_lesen(const char *schluessel, int32_t len);
+DMS(speicher_schreiben) int32_t dms_speicher_schreiben(const char *schluessel, int32_t len, const char *wert, int32_t wlen);
 DMS(log) int32_t dms_log(int32_t stufe, const char *text, int32_t len);
 DMS(ergebnis) int32_t dms_ergebnis(const char *text, int32_t len);
 }
@@ -36,7 +44,7 @@ const char *TYP_RECHNUNG = "rechnung_bestellung:rechnung", *TYP_POSITION = "rech
            *TYP_STEUER = "rechnung_bestellung:steuerzeile";
 const char *AUS_POSITIONEN = "aus Positionen";
 const int SEITE = 100, HOECHSTENS = 5000;
-const char *HINWEIS = "summe", *HINWEIS_STEUER = "steuer";
+const char *HINWEIS = "summe", *HINWEIS_STEUER = "steuer", *HINWEIS_PFLICHT = "pflichtangaben";
 
 char *eingang = nullptr;
 void log(int stufe, const std::string &t) { dms_log(stufe, t.data(), (int32_t)t.size()); }
@@ -236,6 +244,98 @@ int aus_positionen(const std::string &rechnung_id, const std::vector<rechnung::P
   return fehler ? 2 : 0;
 }
 
+// ---- Pflichtangaben (dms#1905, § 14 UStG) ----------------------------------------------------------------------------
+
+// Rechnungen mit gesetztem Hinweis, im Speicher des Pakets: Der tägliche Lauf prüft sie neu (etwa wenn inzwischen die
+// Anschrift an der Organisation steht) und räumt sie auf, wenn die Prüfung ausgeschaltet wurde.
+std::set<std::string> pflicht_merker() {
+  std::set<std::string> ids;
+  if (dms_speicher_lesen(HINWEIS_PFLICHT, (int32_t)strlen(HINWEIS_PFLICHT)) < 0) return ids;
+  std::string t((size_t)dms_antwort_laenge(), '\0');
+  if (!t.empty()) dms_antwort_lesen(t.data(), (int32_t)t.size());
+  for (const Json &x : JsonLeser::lies(t.data(), t.size()).l) ids.insert(x.text());
+  return ids;
+}
+void pflicht_merken(const std::set<std::string> &ids) {
+  Json l; l.art = Json::LISTE;
+  for (const std::string &x : ids) if (l.l.size() < 1000) l.l.push_back(text_json(x));  // 1000 Ids sind rund 40 KB
+  const std::string t = jsonSchreib(l);
+  if (dms_speicher_schreiben(HINWEIS_PFLICHT, (int32_t)strlen(HINWEIS_PFLICHT), t.data(), (int32_t)t.size()) < 0) log(WARNUNG, "Speicher des Pakets voll – Hinweis nicht gemerkt");
+}
+
+// Eingeschaltet und Ablage beruflich genutzt? Das Merkmal kann sich jederzeit ändern, deshalb bei jedem Ereignis neu.
+bool pflicht_an(const Json &einstellungen) {
+  if (!einstellungen["pflichtangaben"].wahr(true)) return false;
+  Antwort a = api("GET", "/merkmale");
+  return a.status == 200 && a.json["beruflich"].wahr();
+}
+
+// Was das Paket von einer Organisation oder Person wissen muss; lesbar = false heißt: nichts über sie behaupten.
+struct Partei { bool lesbar = false, eigene = false, versicherung = false, anschrift = false, steuernummer = false; };
+Partei partei(const std::string &id) {
+  static std::map<std::string, Partei> bekannt;
+  auto i = bekannt.find(id);
+  if (i != bekannt.end()) return i->second;
+  Partei p;
+  Antwort a = api("GET", "/mappen/" + id);
+  if (a.status == 200) {
+    const Json &w = mappe_aus(a.json)["werte"];
+    p.lesbar = true;
+    p.eigene = w["eigene_organisation"].wahr();
+    p.versicherung = w["art"].text() == "Versicherung";
+    p.anschrift = !w["strasse"].text().empty() && (!w["plz"].text().empty() || !w["ort"].text().empty());
+    p.steuernummer = !w["ustid"].text().empty() || !w["steuernummer"].text().empty();
+  }
+  return bekannt[id] = p;
+}
+
+// Hinweis an einer Rechnung setzen oder entfernen; m ist die Mappe, zeilen sind ihre Steuerzeilen.
+int pflicht_pruefen(const std::string &id, const Json &m, const std::vector<Zeile> &zeilen, const Json &einstellungen, std::set<std::string> &merker) {
+  const Json &w = m["werte"];
+  const std::string von = verweis(w["von"]), an = verweis(w["an"]);
+  rechnung::Pruefling p;
+  p.betrag = zahl(w["betrag"]);
+  p.grenze = einstellungen["kleinbetrag_bis"].zahl(p.grenze);
+  p.datum = w["datum"].art == Json::TEXT;
+  p.nummer = !w["rechnungsnummer"].text().empty();
+  p.leistungsdatum = !w["leistungsdatum"].text().empty();
+  p.steuerangabe = w["gefundene_steuerangabe"].text();
+  for (const Zeile &z : zeilen) p.zeilen.push_back(steuerzeile(z.mappe["werte"]));
+  p.aussteller = !von.empty();
+  bool eigener_empfaenger = false;
+  if (!an.empty()) {
+    const Partei x = partei(an);
+    eigener_empfaenger = x.eigene;
+    p.empfaenger_anschrift = !x.lesbar || x.anschrift;
+  }
+  if (!von.empty()) {
+    const Partei x = partei(von);
+    p.aussteller_anschrift = !x.lesbar || x.anschrift;
+    p.aussteller_steuernummer = !x.lesbar || x.steuernummer;
+    p.versicherung = x.versicherung;
+    p.ausgehend = x.eigene && !eigener_empfaenger;
+  }
+  const std::string h = rechnung::pflichthinweis(p);
+  // Nichts zu sagen und nichts gesetzt: kein Aufruf.
+  if (h.empty() && !merker.count(id)) return 1;
+  if (hinweis_setzen(id, HINWEIS_PFLICHT, h) == 2) return 2;
+  if (h.empty()) merker.erase(id); else merker.insert(id);
+  return 0;
+}
+// Dasselbe nach einem Ereignis: Rechnung und Steuerzeilen frisch lesen.
+int pflicht_nachziehen(const std::string &id, const std::string &steuer_typ, const Json &einstellungen) {
+  if (id.empty() || !pflicht_an(einstellungen)) return 0;
+  Antwort r = api("GET", "/mappen/" + id);
+  if (r.status != 200) return r.status == 404 ? 0 : 2;
+  std::vector<Zeile> zeilen;
+  if (steuerzeilen_von(id, steuer_typ, zeilen) == 2) return 2;
+  std::set<std::string> merker = pflicht_merker();
+  const std::set<std::string> vorher = merker;
+  const int erg = pflicht_pruefen(id, mappe_aus(r.json), zeilen, einstellungen, merker);
+  if (merker != vorher) pflicht_merken(merker);
+  return erg == 2 ? 2 : 0;
+}
+
 // Nach einer Änderung an Positionen oder Steuerzeilen: Steuerzeilen aus Positionen (falls eingeschaltet), Summen, Hinweis.
 int steuern_nachziehen(const std::string &rechnung_id, const std::string &pos_typ, const std::string &steuer_typ, const Json &einstellungen) {
   if (rechnung_id.empty() || steuer_typ.empty()) return 0;
@@ -283,8 +383,11 @@ int summe_pruefen(const std::string &rechnung_id, const std::string &pos_typ, co
 
 int rechnung_fertig(const std::string &id, int r, const Json &d, const std::string &pos_typ, const Json &e);
 
+int probe(const Json &e);
+
 int verarbeite(const Json &e) {
   const std::string art = e["art"].text();
+  if (e["probe"].wahr()) return probe(e);
   const Json &d = e["daten"];
   if (art == "zeitplan.ausgefuehrt") {
     const std::string typ = typ_id(TYP_RECHNUNG);
@@ -305,6 +408,9 @@ int verarbeite(const Json &e) {
     const std::string steuer_typ = typ_id(TYP_STEUER);
     if (!steuer_typ.empty() && jede(steuer_typ, [&](const std::string &zid, const Json &m) { alle_zeilen.push_back({verweis(m["werte"]["rechnung"]), {zid, m}}); }) == 2) return 2;
     const bool summen = e["einstellungen"]["summenpruefung"].wahr(true);
+    const std::set<std::string> pflicht_vorher = pflicht_merker();
+    std::set<std::string> pflicht_offen;  // nur, was es noch gibt
+    const bool pflicht = !pflicht_vorher.empty() && pflicht_an(e["einstellungen"]);
     int n = 0, neu = 0, fehler = 0;
     if (jede(typ, [&](const std::string &id, const Json &m) {
           // Konflikt (3): Die Rechnung wurde gerade geändert; das Ereignis dazu rechnet den Status ohnehin neu.
@@ -316,11 +422,18 @@ int verarbeite(const Json &e) {
             Antwort f = r == 0 ? api("GET", "/mappen/" + id) : Antwort{200, m};
             if (f.status == 200) fehler += steuern_rechnen(id, r == 0 ? mappe_aus(f.json) : m, zeilen) == 2;
           }
+          if (pflicht_vorher.count(id)) {
+            pflicht_offen.insert(id);
+            if (pflicht) fehler += pflicht_pruefen(id, m, zeilen, e["einstellungen"], pflicht_offen) == 2;
+            else if (hinweis_setzen(id, HINWEIS_PFLICHT, "") == 2) fehler++;
+            else pflicht_offen.erase(id);
+          }
           if (!summen) return;
           std::vector<rechnung::Position> pos;
           for (const auto &p : alle_pos) if (p.first == id) pos.push_back(p.second);
           if (!pos.empty()) fehler += hinweis(id, m["werte"], pos) == 2;
         }) == 2) return 2;
+    if (pflicht_offen != pflicht_vorher) pflicht_merken(pflicht_offen);
     ergebnis(std::to_string(n) + (n == 1 ? " Rechnung" : " Rechnungen") + " geprüft, " + std::to_string(neu) + " Status neu" +
              (pos_neu ? ", " + std::to_string(pos_neu) + (pos_neu == 1 ? " Position" : " Positionen") + " neu berechnet" : ""));
     return fehler && !neu ? 2 : 0;
@@ -346,11 +459,13 @@ int verarbeite(const Json &e) {
     if (ist_position) {
       if (summe_pruefen(verweis(w["rechnung"]), pos_typ, e["einstellungen"]) == 2) return 2;
       if (steuern_nachziehen(verweis(w["rechnung"]), pos_typ, steuer_typ, e["einstellungen"]) == 2) return 2;
+      if (pflicht_nachziehen(verweis(w["rechnung"]), steuer_typ, e["einstellungen"]) == 2) return 2;
       ergebnis(r == 0 ? "Position neu berechnet" : "Position unverändert");
       return 0;
     }
     if (ist_steuer) {
       if (steuern_nachziehen(verweis(w["rechnung"]), pos_typ, steuer_typ, e["einstellungen"]) == 2) return 2;
+      if (pflicht_nachziehen(verweis(w["rechnung"]), steuer_typ, e["einstellungen"]) == 2) return 2;
       ergebnis(r == 0 ? "Steuerzeile neu berechnet" : "Steuerzeile unverändert");
       return 0;
     }
@@ -366,6 +481,11 @@ int rechnung_fertig(const std::string &id, int r, const Json &d, const std::stri
   for (const Json &f : felder.l) betrag = betrag || f.text() == "betrag";
   if (betrag && summe_pruefen(id, pos_typ, e["einstellungen"]) == 2) return 2;
   if (betrag && steuern_nachziehen(id, pos_typ, typ_id(TYP_STEUER), e["einstellungen"]) == 2) return 2;
+  // Pflichtangaben nur, wenn sich eine davon geändert hat – „Bezahlt am“ an einer alten Rechnung bringt keinen neuen Hinweis.
+  bool pflicht = felder.art != Json::LISTE || felder.l.empty();
+  for (const Json &f : felder.l)
+    for (const char *k : {"von", "an", "betrag", "datum", "rechnungsnummer", "leistungsdatum", "gefundene_steuerangabe"}) pflicht = pflicht || f.text() == k;
+  if (pflicht && pflicht_nachziehen(id, typ_id(TYP_STEUER), e["einstellungen"]) == 2) return 2;
   ergebnis(r == 0 ? "Rechnung: Status neu" : "Rechnung unverändert");
   return 0;
 }
@@ -408,9 +528,152 @@ int bezahlt(const Json &e) {
   return 0;
 }
 
+// ---- Rechnungspositionen auslesen (#162) -----------------------------------------------------------------------------
+
+const size_t DOKUMENTE_MAX = 10;
+
+// Positionen der E-Rechnung: genau und netto, mit Satz. Leer, wenn das Dokument keine ist.
+std::optional<positionen::Auslese> aus_erechnung(const std::string &dokument, const std::optional<double> &betrag) {
+  Antwort a = api("GET", "/dokumente/" + dokument + "/erechnung");
+  if (a.status != 200) return std::nullopt;
+  std::vector<positionen::Zeile> z;
+  for (const Json &p : a.json["positionen"].l) {
+    positionen::Zeile x;
+    x.menge = zahl(p["menge"]);
+    x.einzelpreis = zahl(p["einzelpreis"]);
+    auto g = zahl(p["gesamt"]);
+    if (!g && !(x.menge && x.einzelpreis)) continue;
+    x.gesamt = g ? *g : rechnung::runde(*x.menge * *x.einzelpreis);
+    x.ust_satz = zahl(p["ustSatz"]);
+    x.beschreibung = positionen::kurz(p["beschreibung"].text(), 280);
+    x.einheit = positionen::kurz(p["einheit"].text(), 20);
+    x.artikelnummer = positionen::kurz(p["artikelnummer"].text(), 60);
+    z.push_back(x);
+  }
+  if (z.empty()) return std::nullopt;
+  const bool minus = betrag ? *betrag < 0 : a.json["gutschrift"].wahr();
+  positionen::Auslese r = positionen::fertig(z, false, minus);
+  r.passt = betrag && positionen::gleich(r.summe, *betrag, r.zeilen.size());
+  return r;
+}
+std::optional<positionen::Auslese> aus_volltext(const std::string &dokument, const std::optional<double> &betrag) {
+  Antwort a = api("GET", "/dokumente/" + dokument + "/volltext");
+  if (a.status != 200) return std::nullopt;
+  positionen::Auslese r = positionen::aus_text(a.json["text"].text(), betrag);
+  if (r.zeilen.empty()) return std::nullopt;
+  return r;
+}
+std::optional<positionen::Auslese> lies_positionen(const std::string &art, const std::string &dokument, const std::optional<double> &betrag) {
+  return art == "erechnung" ? aus_erechnung(dokument, betrag) : aus_volltext(dokument, betrag);
+}
+
+std::string zeile_text(const positionen::Zeile &z, const std::string &waehrung) {
+  std::string t = z.beschreibung;
+  if (t.size() > 100) t = positionen::kurz(t, 97) + "…";
+  t += " · ";
+  if (z.menge && z.einzelpreis) {
+    char b[32];
+    snprintf(b, sizeof b, "%.6g", *z.menge);
+    std::string m = b;
+    positionen::ersetze(m, ".", ",");
+    t += m + (z.einheit.empty() ? "" : " " + z.einheit) + " × " + rechnung::euro(*z.einzelpreis, waehrung) + " = ";
+  }
+  t += rechnung::euro(z.gesamt, waehrung);
+  if (z.ust_satz) { char b[16]; snprintf(b, sizeof b, "%.4g", *z.ust_satz); std::string s = b; positionen::ersetze(s, ".", ","); t += " + " + s + " % USt"; }
+  return t;
+}
+std::string abgleich_text(const positionen::Auslese &a, const std::optional<double> &betrag, const std::string &waehrung) {
+  std::string t = "Zusammen " + rechnung::euro(a.summe, waehrung);
+  if (!betrag) return t + ". An der Rechnung steht noch kein Betrag zum Vergleichen.";
+  if (a.passt) return t + " – das passt zum Rechnungsbetrag.";
+  return t + ", die Rechnung sagt " + rechnung::euro(*betrag, waehrung) + ". Vielleicht fehlt eine Zeile, etwa Versand oder Rabatt.";
+}
+
+int nur_meldung(const std::string &t) {
+  ergebnis("{\"ergebnis\":{\"meldung\":" + jsonText(t) + "}}");
+  return 0;
+}
+
+int positionen_auslesen(const Json &e) {
+  const Json &m = e["mappe"], &w = m["werte"];
+  const std::optional<double> betrag = zahl(w["betrag"]);
+  const std::string waehrung = w["betrag"]["waehrung"].text("EUR");
+  if ((int)e["schritt"].zahl(1) > 1) {
+    // Neu lesen statt dem Dialog zu glauben; „stand“ sagt nur, welches Dokument und wie viele Zeilen es waren.
+    const Json &stand = e["stand"];
+    auto a = lies_positionen(stand["art"].text(), stand["dokument"].text(), betrag);
+    if (!a || (double)a->zeilen.size() != stand["anzahl"].zahl(-1)) return nur_meldung("Das Dokument hat sich inzwischen geändert – bitte noch einmal auslesen. Es wurde nichts angelegt.");
+    std::string mappen;
+    int n = 0;
+    std::set<std::string> gewaehlt;
+    for (const Json &x : e["antworten"]["zeilen"].l) gewaehlt.insert(x.text());
+    for (size_t i = 0; i < a->zeilen.size(); i++) {
+      if (!gewaehlt.count("z" + std::to_string(i + 1))) continue;
+      const positionen::Zeile &z = a->zeilen[i];
+      Json werte; werte.art = Json::OBJEKT;
+      auto setze = [&](const char *k, const std::optional<double> &x) { if (x) { Json j; j.art = Json::ZAHL; j.z = *x; werte.o[k] = j; } };
+      werte.o["rechnung"] = text_json(m["id"].text());
+      werte.o["beschreibung"] = text_json(z.beschreibung);
+      setze("nr", z.nr); setze("menge", z.menge); setze("ust_satz", z.ust_satz);
+      if (!z.einheit.empty()) werte.o["einheit"] = text_json(z.einheit);
+      if (!z.artikelnummer.empty()) werte.o["artikelnummer"] = text_json(z.artikelnummer);
+      if (z.einzelpreis) werte.o["einzelpreis"] = betrag_json(rechnung::runde(*z.einzelpreis), waehrung);
+      werte.o["gesamtpreis"] = betrag_json(z.gesamt, waehrung);
+      mappen += (n++ ? "," : "") + std::string("{\"typ\":\"rechnungsposition\",\"werte\":") + jsonSchreib(werte) + "}";
+    }
+    if (!n) return nur_meldung("Keine Zeile angehakt – nichts angelegt.");
+    ergebnis("{\"ergebnis\":{\"meldung\":" + jsonText(n == 1 ? "1 Position angelegt." : std::to_string(n) + " Positionen angelegt.") + ",\"mappen\":[" + mappen + "]}}");
+    return 0;
+  }
+  const std::vector<Json> &dokumente = m["dokumente"].l;
+  if (dokumente.empty()) return nur_meldung("An der Rechnung hängt kein Dokument. Lade die Rechnung zuerst hoch.");
+  // Eine E-Rechnung ist genau – sie gilt vor jedem Text. Sonst das Dokument, dessen Zeilen am besten passen.
+  std::string art, dokument, name;
+  positionen::Auslese beste;
+  for (const char *a : {"erechnung", "volltext"}) {
+    for (size_t i = 0; i < dokumente.size() && i < DOKUMENTE_MAX; i++) {
+      const std::string id = dokumente[i]["id"].text();
+      auto r = lies_positionen(a, id, betrag);
+      if (!r || !(dokument.empty() || (r->passt && !beste.passt) || (r->passt == beste.passt && r->zeilen.size() > beste.zeilen.size()))) continue;
+      art = a; dokument = id; name = dokumente[i]["name"].text(); beste = *r;
+    }
+    if (!dokument.empty()) break;
+  }
+  if (dokument.empty())
+    return nur_meldung("Keine Positionen gefunden. Ablago erkennt Zeilen mit Menge, Einzelpreis und Gesamtpreis. Bei einem Scan muss der Text schon gelesen sein.");
+  const bool genau = art == "erechnung";
+  std::string optionen, standard;
+  for (size_t i = 0; i < beste.zeilen.size(); i++) {
+    const std::string k = jsonText("z" + std::to_string(i + 1));
+    optionen += (i ? "," : "") + std::string("{\"wert\":") + k + ",\"name\":" + jsonText(zeile_text(beste.zeilen[i], waehrung)) + "}";
+    standard += (i ? "," : "") + k;
+  }
+  const std::string kopf = (genau ? "Genau aus der E-Rechnung „" : "Aus dem Text von „") + positionen::kurz(name, 200) + "“ gelesen. " + abgleich_text(beste, betrag, waehrung) + (genau ? "" : " Bitte kurz mit dem Beleg vergleichen.");
+  ergebnis("{\"dialog\":{\"titel\":\"Rechnungspositionen auslesen\",\"knopf\":\"Anlegen\",\"felder\":[{\"art\":\"text\",\"text\":" + jsonText(kopf) +
+           "},{\"art\":\"auswahl\",\"schluessel\":\"zeilen\",\"name\":\"Positionen\",\"mehrfach\":true,\"hilfe\":\"Vorhandene Positionen bleiben. Nimm den Haken weg, wo eine Zeile schon an der Rechnung steht.\",\"optionen\":[" + optionen +
+           "],\"standard\":[" + standard + "]}]},\"stand\":{\"art\":" + jsonText(art) + ",\"dokument\":" + jsonText(dokument) + ",\"anzahl\":" + std::to_string(beste.zeilen.size()) + "}}");
+  return 0;
+}
+
+// Ausprobieren (dms#1004): Positionen der Probedatei nur zeigen. Ohne Rechnung gibt es keinen Betrag zum Vergleichen.
+int probe(const Json &e) {
+  const std::string id = e["daten"]["dokument"].text();
+  auto a = aus_erechnung(id, std::nullopt);
+  const bool genau = a.has_value();
+  if (!a) a = aus_volltext(id, std::nullopt);
+  std::string zeilen;
+  if (a) {
+    zeilen = jsonText(std::to_string(a->zeilen.size()) + (a->zeilen.size() == 1 ? " Position " : " Positionen ") + (genau ? "genau aus der E-Rechnung" : "aus dem Text") + ", zusammen " + rechnung::euro(a->summe));
+    for (const positionen::Zeile &z : a->zeilen) if (zeilen.size() < 40000) zeilen += "," + jsonText(zeile_text(z, "EUR"));
+  } else zeilen = jsonText("Keine Positionen gefunden. Gesucht werden Zeilen mit Menge, Einzelpreis und Gesamtpreis.");
+  ergebnis("{\"zeilen\":[" + zeilen + "]}");
+  return 0;
+}
+
 int aktion(const Json &e) {
   if (e["aktion"].text() != "dms:mappenaktion") return 0;
   if (e["mappenaktion"].text() == "bezahlt") return bezahlt(e);
+  if (e["mappenaktion"].text() == "positionen") return positionen_auslesen(e);
   log(WARNUNG, "Unbekannte Aktion „" + e["mappenaktion"].text() + "“");
   return 2;
 }
