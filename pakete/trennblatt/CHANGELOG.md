@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.4.0
+
+- **Trennblätter direkt aus Ablago drucken** (dms-registry #151): Unter *Einstellungen* steht neben den Barcodes **„Trennblätter drucken“**, dieselbe Aktion auf der Übersicht des Pakets. Ablago öffnet ein PDF mit dem Trennblatt und dem Anlagen-Trennblatt – mit den gespeicherten Barcodes, in der Sprache deiner Ablage.
+- **Neu gestaltete Blätter:** nur Schwarz auf Weiß und ohne gefüllte Flächen, das spart Toner. Das Anlagen-Trennblatt erkennst du am großen „ANLAGE“ und am doppelten Rahmen. Der Barcode steht oben und unten. Vorhandene Blätter funktionieren weiter.
+- **Ausprobieren** (dms-registry #232): Unter *Ausprobieren* lädst du einen Sammelscan hoch und siehst, welche Trennblätter das Paket erkennt, welche Seiten wegfallen und welche Posts mit welchen Anlagen und Archivnummern daraus würden. In deiner Ablage ändert sich nichts.
+- Braucht Ablago 0.357.0; ältere Versionen bleiben bei 1.3.0.
+
 ## 1.3.0
 
 - **Anlagen-Trennblatt** (dms-registry #152, Ablago #998): Neue Einstellung **„Barcode für Anlagen“** (Vorgabe `ABLAGO-ANLAGE`). Ein Anlagen-Trennblatt beginnt eine Anlage zum Brief davor; mehrere hintereinander ergeben Anlage 1, 2, 3 … – zum Beispiel ein Werkstattbesuch: Zusammenfassung mit HU/AU-Protokoll, Arbeiten und Teilebestellung als Anlagen. Zum Ausdrucken: `vorlage/anlagen-trennblatt.pdf` (gestreifter Rand oben).

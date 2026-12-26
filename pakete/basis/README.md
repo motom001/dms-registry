@@ -9,7 +9,7 @@ Das Basis-Paket bringt die Mappentypen **Organisation**, **Niederlassung**, **Pe
 | Organisation | jede Stelle, mit der du zu tun hast | Name, Art, Kundennummer, Telefon, E-Mail, Anschrift |
 | Niederlassung | Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation | Organisation, Name, Art, Nummer, Öffnungszeiten, Kontakt, Anschrift |
 | Person | ein Mensch, mit dem du zu tun hast – **kein Benutzer von Ablago** | Anrede, Titel, Vor- und Nachname, Beziehung, Geburtstag, Organisation, Niederlassung, Funktion, Kontakt, Anschrift |
-| Ablageort | wo das Papier liegt – Ordner, Kiste, Schrank, Schließfach oder „vernichtet“ | Name, Liegt in, Beschreibung |
+| Ablageort | wo das Papier liegt – Ordner, Kiste, Schrank, Schließfach oder „vernichtet“ | Name, Liegt in, Nummern an diesem Ort, Beschreibung |
 
 ### Organisation
 
@@ -37,7 +37,9 @@ Eine **Person** ist ein Kontakt – Ansprechpartnerin bei der Bank, Hausarzt, Ve
 
 ### Ablageort
 
-Ein **Ablageort** hält fest, wo das Papier zu einem eingescannten Dokument liegt – oder dass es vernichtet ist. Ablageorte liegen ineinander: Der Titel zeigt den ganzen Pfad, z. B. „zu Hause › Arbeitszimmer Schrank › roter Ordner“. Zieht der Schrank um, änderst du nur *Liegt in* am Schrank; Ablago zieht die Titel darunter nach. Register *Allgemein* (Name, Liegt in, Beschreibung), *Enthält* (die Orte darin), *Liegt hier* (alle Mappen, die auf diesen Ort verweisen) und *Fotos*.
+Ein **Ablageort** hält fest, wo das Papier zu einem eingescannten Dokument liegt – oder dass es vernichtet ist. Ablageorte liegen ineinander: Der Titel zeigt den ganzen Pfad, z. B. „zu Hause › Arbeitszimmer Schrank › roter Ordner“. Zieht der Schrank um, änderst du nur *Liegt in* am Schrank; Ablago zieht die Titel darunter nach. Register *Allgemein* (Name, Liegt in, Nummern an diesem Ort, Beschreibung), *Enthält* (die Orte darin), *Liegt hier* (alle Mappen, die auf diesen Ort verweisen) und *Fotos*.
+
+**Nummern an diesem Ort:** Klebst du Archivnummern auf deine Originale, trag am Ablageort ein, welche Nummern darin liegen: einen ganzen Nummernkreis oder einen Bereich, z. B. *A-000100* bis *A-000180* im roten Ordner. Bekommt ein Dokument eine Nummer daraus, schlägt Ablago diesen Ort als *Verbleib Originaldokumente* vor. Zwei Orte können nicht dieselbe Nummer haben – überschneiden sich Bereiche, sagt Ablago beim Speichern, mit welchem Ort.
 
 Andere Pakete (Haushalt, Haus, Vermietung, Fahrzeuge) verweisen im Feld *Verbleib Originaldokumente* auf ihn – mit `basis:ablageort`. Früher brachte Ablago den Ablageort selbst mit; gibt es ihn in deiner Ablage schon, **übernimmt** Basis ihn beim Installieren bzw. beim Update auf 1.6.0 mit allen Orten und Verweisen. Es entsteht kein zweiter.
 
@@ -51,7 +53,7 @@ Andere Pakete (Haushalt, Haus, Vermietung, Fahrzeuge) verweisen im Feld *Verblei
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.293.2
+- Ablago ab Version 0.357.0
 - keine weiteren Pakete
 
 ## Rechte und Netz

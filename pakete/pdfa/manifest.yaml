@@ -3,7 +3,7 @@
 schema: 1
 id: pdfa
 name: PDF/A
-version: 1.5.1
+version: 1.6.0
 beschreibung: Legt zu jedem Dokument eine Archivfassung als PDF/A ab – durchsuchbar und auch in vielen Jahren noch lesbar, für E-Mails genauso. Für Scans und Fotos braucht es das Paket „Texterkennung“. Das Original bleibt unverändert.
 autor:
   name: Thomas Meissner
@@ -25,7 +25,8 @@ symbol: file-text
 # PUT /dokumente/{id}/archivfassung (DMS #631); 0.176.0: code.archivfassung.auswahl (DMS #660);
 # 0.221.0: Art emails und Feld zeitzone in datei.archivfassung (DMS #946); farbige Seitenbilder (scan?farbe=1) gibt es
 # seit 0.174.0 (DMS #716)
-dms: ">=0.221.0"
+# 0.357.0: beim Ausprobieren gibt Ablago auch Seitenbilder und Wortpositionen der Probedatei (Ablago #1275)
+dms: ">=0.357.0"
 inhalt: {}
 code:
   sprache: c
@@ -46,6 +47,11 @@ code:
     dokumente: lesen      # Datei, Seitenbilder und Wortpositionen lesen; das Paket ändert keine Dokumente
     schnittstellen: ["dms:archivfassung"]  # das PDF/A neben dem Original ablegen
   netz: []
+  # Ausprobieren (#232): die Archivfassung zum Ansehen, ohne sie abzulegen.
+  ausprobieren:
+    ereignis: datei.archivfassung
+    dateiarten: [application/pdf, image/jpeg, image/png, message/rfc822, application/vnd.ms-outlook]
+    hilfe: Lade ein PDF, ein Foto (.jpg, .png) oder eine E-Mail (.eml, .msg) hoch – du siehst, ob eine Archivfassung entsteht, und kannst sie öffnen. Es entsteht nichts in deiner Ablage.
   einstellungen:
     - abschnitt: Archivfassung anlegen für …
       # Englische Texte (Ablago #1815); ältere Ablago-Versionen zeigen weiter die deutschen.

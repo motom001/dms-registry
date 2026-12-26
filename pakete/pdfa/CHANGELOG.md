@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.0
+
+- **Ausprobieren** (dms-registry #232): Unter *Ausprobieren* lädst du ein PDF, ein Foto oder eine E-Mail hoch und siehst, ob eine Archivfassung entsteht, wie viele Seiten und Wörter sie hat und was dabei wegfällt. Die fertige PDF/A-Datei kannst du gleich öffnen. Ist die Art in den Einstellungen aus, sagt es das Paket dazu. In deiner Ablage ändert sich nichts.
+- Braucht Ablago 0.357.0; ältere Versionen bleiben bei 1.5.1.
+
 ## 1.5.1
 
 - Für Entwickler: **Fuzzing des gestalteten Satzes** von HTML-Mails (dms-registry #317). litehtml und gumbo laufen nativ mit libFuzzer, AddressSanitizer und UndefinedBehaviorSanitizer gegen zufällige und kaputte Eingaben, mit denselben Grenzen wie im Modul (`tests/fuzz/`, README „Für Entwickler“).

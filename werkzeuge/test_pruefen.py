@@ -552,7 +552,7 @@ class Inhalt(unittest.TestCase):
     def test_basis_bringt_ablageort(self):
         typen = yaml.safe_load((WURZEL / 'pakete' / 'basis' / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
         a = next(t for t in typen if t['schluessel'] == 'ablageort')
-        self.assertEqual([f['key'] for f in a['felder']], ['name', 'liegt_in', 'beschreibung'])
+        self.assertEqual([f['key'] for f in a['felder']], ['name', 'liegt_in', 'archivnummern', 'beschreibung'])
         self.assertTrue(a['felder'][0].get('pflicht'))
         self.assertEqual((a['felder'][1]['ziel'], a['felder'][1]['verweisart']), ('ablageort', 'zugehoerigkeit'))
         self.assertEqual([r['key'] for r in a['register']], ['allgemein', 'enthaelt', 'liegt_hier', 'fotos'])
@@ -833,6 +833,10 @@ class Formate(unittest.TestCase):
 
     def test_braucht_dms_0_121(self):
         self.assertTrue(any('erst ab 0.121.0' in f for f in self.paket({'datum': {'max': 'heute'}}, dms='>=0.113.0')))
+
+    def test_nummernbereich_braucht_dms_0_357(self):
+        self.assertEqual(self.paket({'bezeichnung': {'format': 'nummernbereich'}}, dms='>=0.357.0'), [])
+        self.assertTrue(any('nummernbereich kennt Ablago erst ab 0.357.0' in f for f in self.paket({'bezeichnung': {'format': 'nummernbereich'}}, dms='>=0.356.0')))
 
     def test_beispiele_passen(self):
         je = {'telefon': {'format': 'telefon'}, 'plz': {'format': 'plz', 'landFeld': 'land'}, 'datum': {'max': 'heute'}}
@@ -2836,6 +2840,19 @@ class ManifestFelder202(unittest.TestCase):
         self.assertTrue(self.paket({**a, 'ausprobieren': {'ereignis': 'post.angelegt', 'dateiarten': []}}))
         self.assertTrue(self.paket({**a, 'ausprobieren': {'ereignis': 'post.angelegt', 'dateiarten': ['pdf']}}))
         self.assertTrue(self.paket({**a, 'ausprobieren': {'ereignis': 'post.angelegt'}}))
+
+    def test_druckvorlagen(self):
+        seite = {'titel': 'Trennblatt', 'text': 'Ab hier beginnt ein neues Dokument.', 'barcode': 'barcode', 'beschriftungen': {'en': {'titel': 'Separator sheet'}}}
+        d = {'einstellungen': [{'abschnitt': 'Blatt', 'felder': [{'schluessel': 'barcode', 'name': 'Barcode', 'typ': 'text'}, {'schluessel': 'dpi', 'name': 'dpi', 'typ': 'zahl'}]}],
+             'druckvorlagen': [{'schluessel': 'blaetter', 'name': 'Blätter drucken', 'beschriftungen': {'en': {'name': 'Print sheets'}}, 'seiten': [seite, {**seite, 'rahmen': True}]}]}
+        neu = '>=0.357.0'
+        self.assertEqual(self.paket(d, dms=neu), [])
+        self.assertIn('erst ab 0.357.0', self.fehler(d, dms='>=0.356.0'))
+        v = d['druckvorlagen'][0]
+        self.assertIn('Den Schlüssel „blaetter“ gibt es doppelt', self.fehler({**d, 'druckvorlagen': [v, v]}, dms=neu))
+        self.assertIn('„dpi“ ist kein Textfeld', self.fehler({**d, 'druckvorlagen': [{**v, 'seiten': [{**seite, 'barcode': 'dpi'}]}]}, dms=neu))
+        self.assertTrue(self.paket({**d, 'druckvorlagen': [{**v, 'seiten': []}]}, dms=neu))
+        self.assertTrue(self.paket({**d, 'druckvorlagen': [{**v, 'seiten': [{**seite, 'bild': 'x.png'}]}]}, dms=neu))
 
     def test_karten(self):
         k = {'ereignisse': ['zeitplan.ausgefuehrt'], 'karten': [

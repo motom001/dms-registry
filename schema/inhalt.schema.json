@@ -209,8 +209,8 @@
           "$ref": "#/$defs/schluessel"
         },
         "format": {
-          "description": "Nur bei typ text (DMS ab 0.121.0, #535): Format der Angabe. Neue und geänderte Werte müssen passen, gespeicherte bleiben gültig.",
-          "enum": ["email", "telefon", "internetseite", "iban", "plz"]
+          "description": "Nur bei typ text (DMS ab 0.121.0, #535; nummernbereich ab 0.357.0, #2283): Format der Angabe. Neue und geänderte Werte müssen passen, gespeicherte bleiben gültig.",
+          "enum": ["email", "telefon", "internetseite", "iban", "plz", "nummernbereich"]
         },
         "landFeld": {
           "description": "Bei format plz: Kennung des Felds mit dem Land (Text oder Auswahl). Deutschland oder leer heißt genau 5 Ziffern.",

@@ -10,7 +10,7 @@ Das Paket läuft im **Paket-Läufer** von Ablago: abgeschottet als WebAssembly, 
 
 ## So geht’s
 
-1. **Trennblätter drucken:** [`vorlage/trennblatt.pdf`](vorlage/trennblatt.pdf) (schwarzer Rand oben) und für Anlagen [`vorlage/anlagen-trennblatt.pdf`](vorlage/anlagen-trennblatt.pdf) (gestreifter Rand oben), A4, mit 100 % drucken. Ein paar Blätter reichen, du kannst sie immer wieder verwenden.
+1. **Trennblätter drucken:** Klicke unter **Werkbank → Pakete → Trennblatt → Einstellungen** auf **Trennblätter drucken**. Ablago öffnet ein PDF mit zwei Seiten: dem Trennblatt und dem Anlagen-Trennblatt (großes „ANLAGE“, doppelter Rahmen). Drucke es mit 100 % auf A4. Ein paar Blätter reichen, du kannst sie immer wieder verwenden. So sehen sie aus: [`vorlage/trennblatt.pdf`](vorlage/trennblatt.pdf), [`vorlage/anlagen-trennblatt.pdf`](vorlage/anlagen-trennblatt.pdf).
 2. **Stapel vorbereiten:** Lege zwischen je zwei Briefe ein Trennblatt. Vor den ersten Brief brauchst du keins, schadet aber auch nicht. Hat ein Brief Anlagen, lege vor jede Anlage ein Anlagen-Trennblatt.
 3. **Scannen:** Scanne den ganzen Stapel in ein PDF. Scannst du beidseitig, ist das kein Problem: Die leere Rückseite eines Trennblatts oder Anlagen-Trennblatts fällt mit weg. Leere Rückseiten der Briefe selbst markiert das Paket [Leerseiten](../leerseiten/) – sie fallen weg, wenn du die Post in eine Mappe übernimmst.
 4. **In Ablago:** Das PDF kommt wie jede andere Post in Ablago, über den Eingangsordner, **+ Post**, den Scanner, WebDAV, die API oder einen Import. Post aus dem **E-Mail-Postfach** teilt das Paket nicht: Eine E-Mail bleibt eine Post.
@@ -55,6 +55,12 @@ Hast du in der Werkbank unter **Nummernkreise** Archivnummer-Aufkleber gedruckt 
 
 Liegt kein Trennblatt im Scan, setzt das Paket nur die Archivnummer am Dokument (ein Brief, ein Aufkleber). Gibt es die Nummer schon an einem anderen Dokument, lässt das Paket sie weg und schreibt eine Warnung ins Protokoll.
 
+## Ausprobieren
+
+Unter **Werkbank → Pakete → Trennblatt → Ausprobieren** lädst du einen Sammelscan (PDF) hoch und siehst, was das Paket damit täte: welche Seiten Trennblätter, Anlagen-Trennblätter oder Archivnummer-Aufkleber sind, welche Seiten wegfallen und welche Posts mit welchen Anlagen daraus würden. Es gelten die Einstellungen, die du gerade eingetragen hast, auch ohne zu speichern. In deiner Ablage ändert sich nichts.
+
+Ob die Post zum Teilen passt (Kanal, Stand, nur ein Dokument), prüft das Ausprobieren nicht – es kennt nur die Datei.
+
 ## Wann das Paket teilt
 
 Das Paket schaut sich ein hochgeladenes PDF an, wenn alles davon stimmt:
@@ -96,7 +102,7 @@ Unter **Werkbank → Pakete → Trennblatt → Einstellungen**:
 
 ### Eigener Barcode
 
-Du willst einen anderen Inhalt als `ABLAGO-TRENNEN` oder `ABLAGO-ANLAGE`, zum Beispiel weil ein anderes Programm schon so ein Trennblatt nutzt? Dann trag ihn in den Einstellungen ein und erzeuge deine Blätter so:
+Du willst einen anderen Inhalt als `ABLAGO-TRENNEN` oder `ABLAGO-ANLAGE`, zum Beispiel weil ein anderes Programm schon so ein Trennblatt nutzt? Dann trag ihn in den Einstellungen ein, speichere und klicke auf **Trennblätter drucken** – die neuen Blätter tragen deinen Barcode. Ohne Ablago geht es auch mit dem Skript:
 
 ```sh
 python3 vorlage/trennblatt.py --text MEIN-TRENNBLATT mein-trennblatt.pdf
@@ -120,7 +126,7 @@ Den größten Teil der Zeit braucht Ablago, um die Seiten zu rastern. Mit dem St
 
 ## Grenzen
 
-- Das Paket liest **Code 128**, so wie Ablago seine Aufkleber druckt. QR-Codes liest es nicht.
+- Das Paket liest **Code 128**, so wie Ablago seine Aufkleber druckt. QR-Codes und DataMatrix liest es nicht: Der eigene Leser für Code 128 ist klein und schnell, ein Leser für 2D-Codes würde das Paket um ein Vielfaches größer machen und jede Seite langsamer. Auf dem Trennblatt bringt ein 2D-Code nichts, was die zwei großen Barcodes nicht schon leisten.
 - Barcodes auf stark schiefen Seiten (mehr als etwa 15°) oder auf sehr kleinen Aufklebern bei niedriger Auflösung findet es unter Umständen nicht. Dann bleibt der Scan ungeteilt, und du kannst ihn in Ablago von Hand teilen (**Post → Dokument → Seiten bearbeiten**).
 - Eine Post mit mehreren Dokumenten teilt das Paket nicht.
 - Post aus dem E-Mail-Postfach teilt das Paket nicht.
@@ -128,7 +134,7 @@ Den größten Teil der Zeit braucht Ablago, um die Seiten zu rastern. Mit dem St
 
 ## Voraussetzungen
 
-- Ablago **0.286.0** oder neuer (Prüfregel für den Barcode).
+- Ablago **0.357.0** oder neuer (Trennblätter drucken, Ausprobieren mit Seitenbildern).
 
 ## Für Entwickler
 
