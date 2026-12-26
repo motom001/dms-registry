@@ -4,7 +4,7 @@ schema: 1
 id: kennenlernen_privat_de
 name: Kennenlernen zu Hause
 herausgeber: app.ablago
-version: 1.0.0
+version: 1.1.0
 beschreibung: Ablago lernt dich und deinen Haushalt mit sieben kurzen Fragen und elf Themen zum Vertiefen kennen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor.
 autor:
   name: Thomas Meissner
@@ -16,6 +16,6 @@ kategorien: [vorlagen]
 symbol: message-circle-question-mark
 kuerzel: DE
 # Kennenlernen gibt es ab Ablago 0.357.0 (Ablago #2519, #2520).
-dms: ">=0.357.0"
+dms: ">=0.358.0"
 inhalt:
   kennenlernen: inhalt/kennenlernen.yaml
