@@ -5,7 +5,7 @@ id: kennenlernen_privat_de
 name: Kennenlernen zu Hause
 herausgeber: app.ablago
 version: 1.0.0
-beschreibung: Ablago lernt dich und deinen Haushalt mit sieben kurzen Fragen kennen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor.
+beschreibung: Ablago lernt dich und deinen Haushalt mit sieben kurzen Fragen und elf Themen zum Vertiefen kennen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor.
 autor:
   name: Thomas Meissner
   github: motom001

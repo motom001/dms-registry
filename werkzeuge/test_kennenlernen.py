@@ -58,6 +58,45 @@ class Kennenlernen(unittest.TestCase):
         for erwartet in ('„nerv“ ist keine frühere Frage', '„ab“ passt nicht', 'Seite „leute“', 'nur mit teil: ich'):
             self.assertIn(erwartet, f)
 
+    def test_schema_themen(self):
+        for aendern in ({'je': 'hund'}, {'mehr': {'text': 'Noch eins'}}, {'mappe': {'typ': 'haus:immobilie', 'name': 'x', 'werte': {'a': 'b'}}},
+                        {'fragen': [{'schluessel': 'x', 'art': 'datum', 'genau': 'tag'}]}):
+            d = copy.deepcopy(self.d)
+            d['themen'][0]['seiten'][0].update(aendern)
+            self.assertTrue(list(pruefen.inhalt_validator('kennenlernen').iter_errors(d)), aendern)
+
+    def test_verweise(self):
+        def vertrag(**werte):
+            return {'mappe': {'typ': 'vertraege:vertrag', 'name': 'x', 'werte': {'bezeichnung': 'x', **werte}}}
+        orga = {'typ': 'basis:organisation', 'name': 'x', 'werte': {'name': 'x'}}
+        self.miete['folgt'] = [
+            vertrag(art={'vorgabe': 'vertraege:gibtsnicht'}),
+            vertrag(art={'mappe': orga}),
+            vertrag(von={'person': 'wohnen'}),
+            vertrag(von={'personen': 'person'}),
+            vertrag(bezeichnung={'person': 'person'}),
+            {'mappe': {**vertrag()['mappe'], 'gleich': ['von']}},
+            {'mappe': {'typ': 'haus:immobilie', 'name': 'x', 'werte': {'bezeichnung': 'x', 'art': '{wert}'}}},
+        ]
+        f = self.fehler()
+        for erwartet in ('Vorgabe „vertraege:gibtsnicht“', '„art“ zeigt nicht auf „basis:organisation“', '„wohnen“ ist keine Frage nach Personen',
+                         'nimmt nur eine Mappe', '„bezeichnung“ ist kein Verweis', 'gleich: „von“', 'nur eine feste Option'):
+            self.assertIn(erwartet, f)
+
+    def test_themen_und_neue_fragen(self):
+        erstes = self.d['themen'][0]
+        erstes['kennt'] = 'fremd'
+        erstes['seiten'][0]['fragen'] = [
+            {'schluessel': 'a1', 'art': 'zeilen', 'aus': ['nerv', 'leute'], 'folgt': [{'fehlt': '{zeile} von {wer}'}]},
+            {'schluessel': 'a2', 'art': 'zahl', 'text': '{wert}?', 'plus': 'Noch eins', 'folgt': [{'fehlt': '{anbieter}'}]},
+            {'schluessel': 'nummer', 'art': 'auswahl', 'text': 'Und?'},
+        ]
+        f = self.fehler()
+        for erwartet in ('kennt: die Frage „fremd“', 'aus: „leute“', 'plus passt nicht zu art: zahl', 'text: den Platzhalter „wert“',
+                         'fehlt: den Platzhalter „anbieter“', 'Frage „nummer“', 'braucht antworten oder aus'):
+            self.assertIn(erwartet, f)
+        self.assertNotIn('Platzhalter „zeile“', f)
+
 
 if __name__ == '__main__':
     unittest.main()

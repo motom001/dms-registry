@@ -15,10 +15,19 @@ WURZEL = Path(__file__).resolve().parent.parent
 AB = (0, 357, 0)
 DATEI_MAX = 256 * 1024
 PLATZHALTER = re.compile(r'\{([a-z][a-z0-9_]*)\}')
-VERGEBEN = {'wert', 'person', 'name'}
+VERGEBEN = {'wert', 'person', 'name', 'vorname', 'nachname', 'nr', 'jahr', 'zeile', 'wer', 'anbieter', 'nummer'}
+# In den Folgen von „zeilen“ dazu: was in der Zeile steht.
+IN_ZEILEN = {'zeile': 'auswahl', 'wer': 'personen', 'anbieter': 'eingabe', 'nummer': 'eingabe'}
+# Angaben, die nur eine Art von Frage kennt.
+EIGENE = {
+    'auswahl': {'antworten', 'aus', 'mehrere', 'dicht'}, 'datum': {'genau'}, 'liste': {'plus'}, 'personen': {'mehrere', 'wen'},
+    'zeilen': {'aus', 'wen', 'nummer', 'extra'},
+}
+PERSON = 'basis:person'
 # Texte eines Eintrags mit den Platzhaltern, die dort etwas bedeuten; bei Folgen kommen alle Fragen dazu.
 IM_TITEL = {'name'}
-IN_ANDERE = {'name', 'person'}
+MIT_PERSON = {'name', 'person'}
+KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt'}
 
 
 @lru_cache(maxsize=None)
@@ -33,12 +42,37 @@ def mappentypen(paket: str) -> dict | None:
     return {t['schluessel']: {f['key']: f for f in t.get('felder') or []} for t in liste or []}
 
 
+@lru_cache(maxsize=None)
+def vorgaben(paket: str) -> dict:
+    """Vorgaben eines Pakets dieser Registry: Schlüssel und ihr Mappentyp."""
+    ordner = WURZEL / 'pakete' / paket
+    if not (ordner / 'manifest.yaml').exists():
+        return {}
+    m = yaml.safe_load((ordner / 'manifest.yaml').read_text(encoding='utf-8'))
+    datei = (m.get('inhalt') or {}).get('vorgaben')
+    liste = yaml.safe_load((ordner / datei).read_text(encoding='utf-8')) if datei else []
+    return {v['kennung']: v['typ'] if ':' in v['typ'] else f'{paket}:{v["typ"]}' for v in liste or []}
+
+
+def ziele(feld: dict, paket: str) -> set[str]:
+    """Mappentypen, auf die ein Verweisfeld zeigen darf, mit Paket davor."""
+    alle = []
+    for k in ('ziel', 'zielOptional'):
+        alle += feld[k] if isinstance(feld.get(k), list) else [feld[k]] if k in feld else []
+    return {z if ':' in z else f'{paket}:{z}' for z in alle}
+
+
 class Pruefung:
     def __init__(self, daten: dict):
         self.daten = daten
         self.fehler: list[str] = []
         # Stelle im Gespräch: Bedingungen an Seiten und Fragen dürfen nur auf Früheres zeigen, Folgen auf alles.
-        self.fragen = {f['schluessel']: (i, f) for i, f in enumerate(f for s in daten['seiten'] for f in s['fragen'])}
+        self.fragen = {f['schluessel']: (i, f) for i, f in enumerate(f for s in self.seiten() for f in s['fragen'])}
+        self.in_zeile: dict[str, str] = {}
+
+    def seiten(self) -> list[dict]:
+        """Erst die kurzen Fragen, dann die Themen."""
+        return [*self.daten['seiten'], *(s for t in self.daten.get('themen') or [] for s in t['seiten'])]
 
     def melde(self, wo: str, text: str) -> None:
         self.fehler.append(f'inhalt.kennenlernen: {wo}: {text}')
@@ -49,13 +83,15 @@ class Pruefung:
             for name, v in d.items():
                 if spr and name not in o:
                     self.melde(wo, f'beschriftungen.{spr}: „{name}“ gibt es auf Deutsch nicht')
-                if isinstance(v, str) and name not in ('schluessel', 'art', 'teil', 'paket'):
+                if isinstance(v, str) and name not in KEINE_TEXTE:
                     for p in PLATZHALTER.findall(v):
                         if p not in erlaubt:
                             self.melde(wo, f'{name}: den Platzhalter „{p}“ gibt es hier nicht')
 
     def wenn(self, roh, wo: str, vor: int | None) -> None:
         for b in roh if isinstance(roh, list) else [roh] if roh else []:
+            if b['frage'] in self.in_zeile:
+                continue
             platz, frage = self.fragen.get(b['frage'], (None, None))
             if frage is None or (vor is not None and platz >= vor):
                 self.melde(wo, f'wenn: „{b["frage"]}“ ist keine frühere Frage')
@@ -65,11 +101,13 @@ class Pruefung:
                 fremd = set(b[art]) - {a['schluessel'] for a in frage.get('antworten') or []}
                 if fremd:
                     self.melde(wo, f'wenn: „{b["frage"]}“ hat keine Antwort {", ".join(sorted(fremd))}')
-            elif art == 'ab' and (frage['art'] not in ('zahl', 'haushalt') or ('art' in b and frage['art'] != 'haushalt')):
+            elif art == 'ab' and (frage['art'] not in ('zahl', 'haushalt', 'liste', 'personen') or ('art' in b and frage['art'] != 'haushalt')):
                 self.melde(wo, f'wenn: „ab“ passt nicht zur Frage „{b["frage"]}“')
+            elif art == 'andere' and frage['art'] != 'personen':
+                self.melde(wo, f'wenn: „andere“ passt nicht zur Frage „{b["frage"]}“')
 
     def folgt(self, liste, wo: str) -> None:
-        alles = {'wert', 'person', *self.fragen}
+        alles = {'wert', 'person', 'vorname', 'nachname', 'jahr', *self.in_zeile, *self.fragen}
         for i, f in enumerate(liste or []):
             dort = f'{wo}.folgt[{i}]'
             self.wenn(f.get('wenn'), dort, None)
@@ -79,26 +117,60 @@ class Pruefung:
             if 'mappe' in f:
                 self.mappe(f['mappe'], dort, alles)
 
-    def mappe(self, m: dict, wo: str, erlaubt: set[str]) -> None:
+    def mappe(self, m: dict, wo: str, erlaubt: set[str], tiefe: int = 1) -> None:
         self.texte({'name': m['name']}, wo, erlaubt)
         paket, _, typ = m['typ'].partition(':')
         felder = (mappentypen(paket) or {}).get(typ)
         if felder is None:
             self.melde(wo, f'den Mappentyp „{m["typ"]}“ gibt es hier nicht')
             return
+        for k in set(m.get('gleich') or []) - set(m['werte']):
+            self.melde(wo, f'gleich: „{k}“ steht nicht in den Werten')
         for k, v in m['werte'].items():
             f = felder.get(k)
             if f is None:
                 self.melde(wo, f'„{m["typ"]}“ hat kein Feld „{k}“')
-            elif f['typ'] == 'referenz':
-                self.melde(wo, f'„{k}“ ist ein Verweis – die Mappe dazu gibt es beim Kennenlernen noch nicht')
-            elif isinstance(v, str) and PLATZHALTER.search(v):
-                self.texte({k: v}, wo, erlaubt)
-            elif f['typ'] == 'auswahl' and v not in f.get('optionen', []):
-                self.melde(wo, f'„{k}“ kennt die Option „{v}“ nicht')
+            elif isinstance(v, dict) or f['typ'] == 'referenz':
+                self.verweis(k, v, f, m['typ'], wo, erlaubt, tiefe)
+            else:
+                self.wert(k, v, f, wo, erlaubt)
         offen = [k for k, f in felder.items() if f.get('pflicht') and k not in m['werte'] and 'standard' not in f]
         if offen:
             self.melde(wo, f'„{m["typ"]}“ braucht auch {", ".join(offen)} – ohne Pflichtfelder legt Ablago nichts an')
+
+    def wert(self, k: str, v, f: dict, wo: str, erlaubt: set[str]) -> None:
+        platz = PLATZHALTER.findall(v) if isinstance(v, str) else []
+        self.texte({k: v}, wo, erlaubt)
+        if f['typ'] == 'auswahl' and platz:
+            # Antworten stehen in der Sprache der Person da, die Optionen eines Felds nicht.
+            self.melde(wo, f'„{k}“ ist eine Auswahl – dort geht nur eine feste Option')
+        elif f['typ'] == 'auswahl' and v not in f.get('optionen', []):
+            self.melde(wo, f'„{k}“ kennt die Option „{v}“ nicht')
+
+    def verweis(self, k: str, v, f: dict, typ: str, wo: str, erlaubt: set[str], tiefe: int) -> None:
+        """Ein Verweis zeigt auf einen Menschen, eine weitere Mappe oder eine Vorgabe – und das Feld muss das Ziel kennen."""
+        if f['typ'] != 'referenz' or not isinstance(v, dict):
+            self.melde(wo, f'„{k}“ ist {"ein" if f["typ"] == "referenz" else "kein"} Verweis')
+            return
+        (art, was), = v.items()
+        ziel = PERSON
+        if art == 'mappe':
+            ziel = was['typ']
+            if tiefe > 1:
+                self.melde(wo, f'„{k}“: eine Mappe in einer Mappe geht nur einmal')
+            self.mappe(was, f'{wo}.{k}', erlaubt, tiefe + 1)
+        elif art == 'vorgabe':
+            paket, _, name = was.partition(':')
+            ziel = vorgaben(paket).get(name)
+            if ziel is None:
+                self.melde(wo, f'„{k}“: die Vorgabe „{was}“ gibt es hier nicht')
+                return
+        elif was != 'person' and (self.in_zeile.get(was) or (self.fragen.get(was) or (0, {'art': ''}))[1]['art']) != 'personen':
+            self.melde(wo, f'„{k}“: „{was}“ ist keine Frage nach Personen')
+        if art == 'personen' and not f.get('mehrfach'):
+            self.melde(wo, f'„{k}“ nimmt nur eine Mappe – bitte person statt personen')
+        if ziel not in ziele(f, typ.partition(':')[0]):
+            self.melde(wo, f'„{k}“ zeigt nicht auf „{ziel}“')
 
     def einmal(self, liste: list, was: str, wo: str) -> None:
         namen = [x['schluessel'] for x in liste]
@@ -109,32 +181,74 @@ class Pruefung:
         d = self.daten
         for name in ('vorstellung', 'dank'):
             self.texte(d[name], name, IM_TITEL)
-        self.einmal(d['seiten'], 'Seite', 'seiten')
-        self.einmal([f for s in d['seiten'] for f in s['fragen']], 'Frage', 'seiten')
+        self.einmal(self.seiten(), 'Seite', 'seiten')
+        self.einmal([f for s in self.seiten() for f in s['fragen']], 'Frage', 'seiten')
         for s in d['seiten']:
-            wo = s['schluessel']
-            self.texte(s, wo, IM_TITEL)
-            self.wenn(s.get('wenn'), wo, self.fragen[s['fragen'][0]['schluessel']][0])
-            if 'andere' in s:
-                self.texte(s['andere'], f'{wo}.andere', IN_ANDERE)
-                if s.get('teil') != 'ich':
-                    self.melde(wo, 'andere geht nur mit teil: ich')
-            for i, f in enumerate(s['fragen']):
-                self.frage(f, f'{wo}.{f["schluessel"]}', erste=i == 0)
+            self.seite(s)
+        self.einmal(d.get('themen') or [], 'Thema', 'themen')
+        for t in d.get('themen') or []:
+            self.texte(t, t['schluessel'], set())
+            self.wenn(t.get('wenn'), t['schluessel'], self.platz(t['seiten'][0]))
+            if 'kennt' in t and t['kennt'] not in self.fragen:
+                self.melde(t['schluessel'], f'kennt: die Frage „{t["kennt"]}“ gibt es nicht')
+            for s in t['seiten']:
+                self.seite(s)
         return self.fehler
 
+    def platz(self, seite: dict) -> int:
+        return self.fragen[seite['fragen'][0]['schluessel']][0]
+
+    def seite(self, s: dict) -> None:
+        wo = s['schluessel']
+        self.texte(s, wo, MIT_PERSON if 'je' in s else IM_TITEL)
+        self.wenn(s.get('wenn'), wo, self.platz(s))
+        if 'andere' in s:
+            self.texte(s['andere'], f'{wo}.andere', MIT_PERSON)
+            if s.get('teil') != 'ich':
+                self.melde(wo, 'andere geht nur mit teil: ich')
+        if 'mehr' in s:
+            self.texte(s['mehr'], f'{wo}.mehr', {*MIT_PERSON, 'nr'})
+        if 'mappe' in s:
+            self.texte({k: v for k, v in s['mappe'].items() if k in ('leer', 'reiter')}, f'{wo}.mappe', {*MIT_PERSON, 'nr'})
+            self.mappe(s['mappe'], f'{wo}.mappe', {'person', 'vorname', 'nachname', 'jahr', *self.fragen})
+        for i, f in enumerate(s['fragen']):
+            self.frage(f, f'{wo}.{f["schluessel"]}', erste=i == 0)
+
     def frage(self, f: dict, wo: str, erste: bool) -> None:
-        self.texte(f, wo, set())
+        texte = {'text': MIT_PERSON, 'voll': {'wert'}}
+        for spr, d in [(None, f), *(f.get('beschriftungen') or {}).items()]:
+            for k, v in d.items():
+                if isinstance(v, str):
+                    self.texte({k: v}, wo, texte.get(k, set()))
+                if spr and k not in f:
+                    self.melde(wo, f'beschriftungen.{spr}: „{k}“ gibt es auf Deutsch nicht')
         self.wenn(f.get('wenn'), wo, self.fragen[f['schluessel']][0])
         if not erste and 'text' not in f:
             self.melde(wo, 'text fehlt (nur die erste Frage einer Seite kommt ohne aus)')
-        if (f['art'] == 'auswahl') != ('antworten' in f):
-            self.melde(wo, 'antworten gehören zu art: auswahl und nur dorthin')
+        fremd = {k for l in EIGENE.values() for k in l} & set(f) - EIGENE.get(f['art'], set())
+        if fremd:
+            self.melde(wo, f'{", ".join(sorted(fremd))} passt nicht zu art: {f["art"]}')
+        self.quellen(f, wo)
+        self.in_zeile = IN_ZEILEN if f['art'] == 'zeilen' else {}
         self.folgt(f.get('folgt'), wo)
+        self.in_zeile = {}
         self.einmal(f.get('antworten') or [], 'Antwort', wo)
         for a in f.get('antworten') or []:
             self.texte(a, f'{wo}.{a["schluessel"]}', set())
+            self.wenn(a.get('wenn'), f'{wo}.{a["schluessel"]}', self.fragen[f['schluessel']][0])
             self.folgt(a.get('folgt'), f'{wo}.{a["schluessel"]}')
+
+    def quellen(self, f: dict, wo: str) -> None:
+        """`antworten` oder `aus`: Auswahl nimmt Zeilen früherer Listen, „zeilen“ auch Antworten früherer Auswahlen."""
+        if f['art'] == 'auswahl' and ('antworten' in f) == ('aus' in f):
+            self.melde(wo, 'eine Auswahl braucht antworten oder aus')
+        if f['art'] == 'zeilen' and 'aus' not in f:
+            self.melde(wo, 'zeilen brauchen aus')
+        arten = ('liste',) if f['art'] == 'auswahl' else ('liste', 'auswahl')
+        for k in f.get('aus') or []:
+            platz, frage = self.fragen.get(k, (None, None))
+            if frage is None or platz >= self.fragen[f['schluessel']][0] or frage['art'] not in arten:
+                self.melde(wo, f'aus: „{k}“ ist keine passende frühere Frage')
 
 
 def pruefe(daten: dict, untergrenze: tuple[int, ...] | None, groesse: int) -> list[str]:

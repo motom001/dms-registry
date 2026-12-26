@@ -96,38 +96,38 @@ seiten:
             bild: auto
             beschriftungen: { en: { text: Car, sagt: I’ll think of the vehicle inspection. } }
             folgt:
-              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Auto, werte: { bezeichnung: Auto, art: Pkw } } }
-              - { fehlt: Kfz-Versicherung für das Auto, beschriftungen: { en: { fehlt: Car insurance } } }
+              - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: auto, name: Auto, werte: { bezeichnung: Auto, art: Pkw } } }
+              - { wenn: { frage: auto_wer, andere: false }, fehlt: Kfz-Versicherung für das Auto, beschriftungen: { en: { fehlt: Car insurance } } }
           - schluessel: motorrad
             text: Motorrad
             sagt: Brumm.
             bild: auto
             beschriftungen: { en: { text: Motorbike, sagt: Vroom. } }
             folgt:
-              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Motorrad, werte: { bezeichnung: Motorrad, art: Motorrad } } }
-              - { fehlt: Kfz-Versicherung für das Motorrad, beschriftungen: { en: { fehlt: Motorbike insurance } } }
+              - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: motorrad, name: Motorrad, werte: { bezeichnung: Motorrad, art: Motorrad } } }
+              - { wenn: { frage: motorrad_wer, andere: false }, fehlt: Kfz-Versicherung für das Motorrad, beschriftungen: { en: { fehlt: Motorbike insurance } } }
           - schluessel: wohnmobil
             text: Wohnmobil
             sagt: Da möchte ich mit.
             bild: auto
             beschriftungen: { en: { text: Motorhome, sagt: Take me along! } }
             folgt:
-              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Wohnmobil, werte: { bezeichnung: Wohnmobil, art: Wohnmobil } } }
-              - { fehlt: Kfz-Versicherung für das Wohnmobil, beschriftungen: { en: { fehlt: Motorhome insurance } } }
+              - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: wohnmobil, name: Wohnmobil, werte: { bezeichnung: Wohnmobil, art: Wohnmobil } } }
+              - { wenn: { frage: wohnmobil_wer, andere: false }, fehlt: Kfz-Versicherung für das Wohnmobil, beschriftungen: { en: { fehlt: Motorhome insurance } } }
           - schluessel: anhaenger
             text: Anhänger
             sagt: Der hat auch eine Plakette.
             bild: auto
             beschriftungen: { en: { text: Trailer, sagt: It has an inspection sticker as well. } }
             folgt:
-              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Anhänger, werte: { bezeichnung: Anhänger, art: Anhänger } } }
+              - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: anhaenger, name: Anhänger, werte: { bezeichnung: Anhänger, art: Anhänger } } }
           - schluessel: rad
             text: Fahrrad oder E-Bike
             sagt: Rahmennummer merken hilft.
             bild: rad
             beschriftungen: { en: { text: Bicycle or e-bike, sagt: Noting the frame number helps. } }
             folgt:
-              - { mappe: { typ: "haushalt:anschaffung", name: Fahrrad, werte: { gegenstand: Fahrrad } } }
+              - { mappe: { typ: "haushalt:anschaffung", kennung: rad, name: Fahrrad, werte: { gegenstand: Fahrrad } } }
           - { schluessel: nichts, text: Nichts davon, sagt: Dann frage ich nicht weiter., allein: true, beschriftungen: { en: { text: None of these, sagt: Then I won’t ask further. } } }
 
   - schluessel: papier
@@ -305,3 +305,1024 @@ seiten:
               - { paket: finanzen }
               - { naechstes: Belege für die Steuer sammeln, beschriftungen: { en: { naechstes: Collect receipts for the tax return } } }
           - { schluessel: allein, text: Alles hängt an mir, sagt: Jetzt sind wir zu zweit., bild: tasse, beschriftungen: { en: { text: Everything depends on me, sagt: Now there are two of us. } } }
+
+# Themen zum Vertiefen (Ablago #2522): nach den kurzen Fragen, jedes für sich und jederzeit. Mappen mit derselben
+# „kennung“ ergänzen, was die kurzen Fragen schon vorgeschlagen haben: Aus „Auto“ wird „Familienauto“ mit Kennzeichen.
+themen:
+  - schluessel: t_wohnen
+    teil: alle
+    titel: Wohnen
+    kurz: "Verwaltung, Heizung, Zähler"
+    kennt: wohnen
+    beschriftungen: { en: { titel: Home, kurz: "Property manager, heating, meters" } }
+    seiten:
+      - schluessel: verwaltung
+        teil: alle
+        titel: Mit wem hast du hauptsächlich zu tun, wenn es um deine Wohnung geht?
+        titel_mehrere: Mit wem hast du hauptsächlich zu tun, wenn es um eure Wohnung geht?
+        wozu: Dann lege ich den Kontakt an und erkenne die Post von dort sofort.
+        beschriftungen:
+          en:
+            titel: Who do you mostly deal with when it comes to your flat?
+            titel_mehrere: Who do you mostly deal with when it comes to your flat?
+            wozu: Then I create the contact and recognise mail from there at once.
+        wenn: { frage: wohnen, eine_von: [miete, wohnung] }
+        fragen:
+          - schluessel: wohnen_mit
+            art: auswahl
+            antworten:
+              - schluessel: privat
+                text: Privater Vermieter
+                sagt: Dann lege ich eine Person an.
+                beschriftungen: { en: { text: Private landlord, sagt: Then I create a person. } }
+                wenn: { frage: wohnen, eine_von: [miete] }
+                folgt:
+                  - { mappe: { typ: "basis:person", kennung: vermieter, name: "{vermieter}", werte: { nachname: "{vermieter}", ort: "{vermieter_ort}", telefon: "{vermieter_telefon}", beziehung: Vermieter/in } } }
+              - schluessel: verwaltung
+                text: Hausverwaltung
+                sagt: Die schreibt gern Briefe.
+                beschriftungen: { en: { text: Property manager, sagt: They like writing letters. } }
+                folgt:
+                  - { mappe: { typ: "basis:organisation", kennung: vermieter, gleich: [name], name: "{vermieter}", werte: { name: "{vermieter}", ort: "{vermieter_ort}", telefon: "{vermieter_telefon}", art: Vermieter } } }
+              - schluessel: firma
+                text: Genossenschaft oder Wohnungsfirma
+                sagt: Alles klar.
+                beschriftungen: { en: { text: Housing association or company, sagt: All right. } }
+                wenn: { frage: wohnen, eine_von: [miete] }
+                folgt:
+                  - { mappe: { typ: "basis:organisation", kennung: vermieter, gleich: [name], name: "{vermieter}", werte: { name: "{vermieter}", ort: "{vermieter_ort}", telefon: "{vermieter_telefon}", art: Vermieter } } }
+              - schluessel: niemand
+                text: Mit niemandem
+                sagt: Umso besser.
+                beschriftungen: { en: { text: Nobody, sagt: All the better. } }
+                wenn: { frage: wohnen, eine_von: [wohnung] }
+          - schluessel: vermieter
+            art: eingabe
+            text: Name
+            beispiel: z. B. Genossenschaft Ahornfeld
+            beschriftungen: { en: { text: Name, beispiel: e.g. Ahornfeld Housing } }
+            wenn: { frage: wohnen_mit, eine_von: [privat, verwaltung, firma] }
+          - schluessel: vermieter_ort
+            art: eingabe
+            still: true
+            text: Ort
+            beispiel: z. B. Ahornfeld
+            beschriftungen: { en: { text: Town, beispiel: e.g. Ahornfeld } }
+            wenn: { frage: wohnen_mit, eine_von: [privat, verwaltung, firma] }
+          - schluessel: vermieter_telefon
+            art: eingabe
+            still: true
+            text: "Telefon, wenn du magst"
+            beispiel: z. B. 01234 567890
+            hinweis: "Dann hast du die Nummer zur Hand, wenn etwas ist."
+            beschriftungen: { en: { text: "Phone, if you like", beispiel: e.g. 01234 567890, hinweis: Then you have the number at hand when something comes up. } }
+            wenn: { frage: wohnen_mit, eine_von: [privat, verwaltung, firma] }
+      - schluessel: notfall
+        teil: alle
+        titel: "Wen rufst du an, wenn in der Wohnung etwas kaputtgeht?"
+        wozu: "Hausmeister, Notdienst oder Verwaltung. Im Ernstfall findest du die Nummer dann sofort."
+        beschriftungen: { en: { titel: "Who do you call when something breaks in the flat?", wozu: "Caretaker, emergency service or manager. If it happens, you find the number at once." } }
+        wenn: { frage: wohnen, eine_von: [miete, wohnung] }
+        fragen:
+          - schluessel: notfall_gleich
+            art: auswahl
+            still: true
+            mehrere: true
+            wenn: { frage: vermieter, gefuellt: true }
+            antworten:
+              - schluessel: ja
+                text: Mein Vermieter oder meine Hausverwaltung
+                sagt: Dann frage ich nicht noch einmal.
+                beschriftungen: { en: { text: My landlord or property manager, sagt: Then I won’t ask again. } }
+                folgt: [{ notiz: "Notfall Wohnung: {vermieter}", beschriftungen: { en: { notiz: "Emergency at home: {vermieter}" } } }]
+          - schluessel: notfall_wer
+            art: eingabe
+            kurz: Notfall
+            text: Name oder Firma
+            beispiel: z. B. Hausmeisterdienst Ahornfeld
+            beschriftungen: { en: { kurz: Emergency, text: Name or company, beispiel: e.g. Ahornfeld Caretakers } }
+            wenn: { frage: notfall_gleich, keine_von: [ja] }
+            folgt:
+              - { mappe: { typ: "basis:organisation", kennung: notfall, gleich: [name], name: "{wert}", werte: { name: "{wert}", telefon: "{notfall_telefon}", art: Handwerker } } }
+              - { notiz: "Notfall Wohnung: {wert}", beschriftungen: { en: { notiz: "Emergency at home: {wert}" } } }
+          - schluessel: notfall_telefon
+            art: eingabe
+            still: true
+            text: Telefon
+            beispiel: z. B. 01234 112233
+            hinweis: Oft hängt beides am schwarzen Brett im Hausflur.
+            beschriftungen: { en: { text: Phone, beispiel: e.g. 01234 112233, hinweis: Often both are on the notice board in the hallway. } }
+            wenn: { frage: notfall_gleich, keine_von: [ja] }
+      - schluessel: heizen
+        teil: alle
+        titel: Wie wird es bei dir warm?
+        titel_mehrere: Wie wird es bei euch warm?
+        wozu: "Daran sehe ich, wer regelmäßig vorbeikommt und welche Papiere dazugehören."
+        beschriftungen: { en: { titel: "How do you heat?", titel_mehrere: "How do you heat?", wozu: This tells me who comes by regularly and which papers go with it. } }
+        wenn: { frage: wohnen, eine_von: [wohnung, haus] }
+        fragen:
+          - schluessel: heizung
+            art: auswahl
+            kurz: Heizung
+            beschriftungen: { en: { kurz: Heating } }
+            mehrere: true
+            antworten:
+              - { schluessel: gas, text: Gas, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Gas, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: oel, text: Öl, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Oil, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: fernwaerme, text: Fernwärme, sagt: Dann kommt eine Abrechnung., beschriftungen: { en: { text: District heating, sagt: Then there is a statement. } }, folgt: [{ fehlt: Abrechnung der Fernwärme, beschriftungen: { en: { fehlt: District heating statement } } }] }
+              - { schluessel: strom, text: Wärmepumpe oder Strom, sagt: Gemerkt., beschriftungen: { en: { text: Heat pump or electricity, sagt: Noted. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: kamin, text: Kamin oder Ofen, sagt: Gemütlich! Dann kommt der Schornsteinfeger., beschriftungen: { en: { text: Fireplace or stove, sagt: Cosy! Then the chimney sweep comes. } } }
+              - { schluessel: anders, text: Etwas anderes, sagt: Auch gut., beschriftungen: { en: { text: Something else, sagt: "That’s fine, too." } } }
+            folgt:
+              - { fehlt: Feuerstättenbescheid, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { fehlt: Chimney inspection notice } } }
+              - { naechstes: Termin mit dem Schornsteinfeger eintragen, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { naechstes: Enter the appointment with the chimney sweep } } }
+          - schluessel: feger
+            art: eingabe
+            kurz: Schornsteinfeger
+            text: Welcher Schornsteinfeger ist zuständig?
+            beispiel: z. B. Kaminkehrerei Ahorn
+            hinweis: Name und Termine stehen auf dem Feuerstättenbescheid. Den kannst du mir auch einfach zeigen.
+            beschriftungen: { en: { kurz: Chimney sweep, text: "Which chimney sweep is responsible?", beispiel: e.g. Ahorn Chimney Sweeps, hinweis: Name and dates are on the chimney inspection notice. You can also just show it to me. } }
+            wenn: { frage: heizung, eine_von: [gas, oel, kamin] }
+            folgt: [{ mappe: { typ: "basis:organisation", kennung: feger, gleich: [name], name: "{wert}", werte: { name: "{wert}", art: Handwerker } } }]
+      - schluessel: handwerk
+        teil: alle
+        titel: Wer hat in letzter Zeit am Haus gearbeitet?
+        wozu: "Dann finde ich die Rechnung wieder, wenn etwas nachgebessert werden muss oder die Steuer ansteht."
+        beschriftungen: { en: { titel: "Who has worked on the house lately?", wozu: Then I find the invoice again when something needs fixing or the tax return is due. } }
+        wenn: { frage: wohnen, eine_von: [haus] }
+        fragen:
+          - schluessel: handwerker
+            art: liste
+            kurz: Handwerker
+            text: Je Zeile ein Betrieb oder ein Stichwort
+            beispiel: "z. B. Malerbetrieb Ahorn, Treppenhaus"
+            plus: Noch ein Handwerker
+            beschriftungen: { en: { kurz: Craftsmen, text: One company or keyword per line, beispiel: "e.g. Ahorn Painters, staircase", plus: One more craftsman } }
+            folgt: [{ fehlt: "Rechnung {wert}", beschriftungen: { en: { fehlt: "Invoice {wert}" } } }, { paket: haus }]
+      - schluessel: zaehler
+        teil: alle
+        titel: Welche Zähler kannst du selbst ablesen?
+        titel_mehrere: Welche Zähler könnt ihr selbst ablesen?
+        wozu: "Daran sehe ich, welche Verträge du wohl selbst hast."
+        wozu_mehrere: "Daran sehe ich, welche Verträge ihr wohl selbst habt."
+        beschriftungen:
+          en:
+            titel: Which meters can you read yourself?
+            titel_mehrere: Which meters can you read yourselves?
+            wozu: This tells me which contracts you probably have yourself.
+            wozu_mehrere: This tells me which contracts you probably have yourselves.
+        fragen:
+          - schluessel: zaehler
+            art: auswahl
+            still: true
+            mehrere: true
+            hinweis: Der Stromzähler hängt oft im Flur oder im Keller. Ein Foto davon genügt mir später.
+            beschriftungen: { en: { hinweis: The electricity meter is often in the hallway or the basement. A photo of it is enough for me later. } }
+            antworten:
+              - { schluessel: strom, text: Strom, sagt: Dann hast du wohl einen Stromvertrag., beschriftungen: { en: { text: Electricity, sagt: Then you probably have an electricity contract. } } }
+              - { schluessel: gas, text: Gas, sagt: Gemerkt., beschriftungen: { en: { text: Gas, sagt: Noted. } } }
+              - { schluessel: wasser, text: Wasser, sagt: Gemerkt., beschriftungen: { en: { text: Water, sagt: Noted. } } }
+              - { schluessel: waerme, text: Wärme, sagt: Gemerkt., beschriftungen: { en: { text: Heat, sagt: Noted. } } }
+              - { schluessel: keinen, text: Keinen, sagt: Dann läuft es über die Nebenkosten., allein: true, beschriftungen: { en: { text: None, sagt: Then it is part of the service charges. } } }
+      - schluessel: zaehler_vertrag
+        teil: alle
+        titel: Und wer kümmert sich um diese Verträge?
+        wozu: "Worum du dich nicht kümmerst, danach frage ich dich auch nicht. Die Zählernummer steht am Zähler und auf jeder Abrechnung."
+        beschriftungen: { en: { titel: "And who looks after these contracts?", wozu: "What you don’t look after I won’t ask you about. The meter number is on the meter and on every bill." } }
+        fragen:
+          - schluessel: versorgung
+            art: zeilen
+            aus: [zaehler]
+            nummer: Zählernummer
+            extra: Läuft über die Nebenkosten
+            beschriftungen: { en: { nummer: Meter number, extra: Part of the service charges } }
+            folgt:
+              - wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, keine_von: [extra, jemand] }]
+                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
+              - wenn: [{ frage: zeile, eine_von: [wasser, waerme] }, { frage: wer, gefuellt: true }, { frage: wer, keine_von: [extra, jemand] }]
+                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
+              - { wenn: [{ frage: zeile, eine_von: [strom] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:strom" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [gas] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:gas" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, andere: false }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: [{ frage: zeile, eine_von: [wasser, waerme] }, { frage: wer, gefuellt: true }, { frage: wer, andere: false }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: { frage: wer, eine_von: [extra] }, notiz: "{wert} läuft über die Nebenkosten", beschriftungen: { en: { notiz: "{wert} is part of the service charges" } } }
+              - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
+              - { notiz: "Zählernummer {wert}: {nummer}", beschriftungen: { en: { notiz: "Meter number {wert}: {nummer}" } } }
+
+  - schluessel: t_fahrzeuge
+    teil: alle
+    titel: Fahrzeuge
+    kurz: "Kennzeichen, Plakette, Versicherung"
+    kennt: fahrt
+    wenn: { frage: fahrt, eine_von: [auto, motorrad, wohnmobil, anhaenger, rad] }
+    beschriftungen: { en: { titel: Vehicles, kurz: "Registration number, inspection, insurance" } }
+    seiten:
+      - schluessel: auto
+        teil: alle
+        titel: Erzählst du mir etwas über das Auto?
+        wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
+        beschriftungen: { en: { titel: "Will you tell me about the car?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
+        wenn: { frage: fahrt, eine_von: [auto] }
+        mehr: { text: Es gibt noch ein weiteres Auto, titel: "Und das {nr}. Auto?", beschriftungen: { en: { text: There is another car, titel: "And car no. {nr}?" } } }
+        mappe:
+          typ: fahrzeuge:fahrzeug
+          kennung: auto
+          reiter: Fahrzeug
+          leer: Auto
+          beschriftungen: { en: { reiter: Vehicle, leer: Car } }
+          name: "{auto_name}"
+          werte: { bezeichnung: "{auto_name}", art: Pkw, kennzeichen: "{auto_kennzeichen}", hu_faellig: "{auto_hu}" }
+        fragen:
+          - { schluessel: auto_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. VW Golf, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. VW Golf, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
+          - { schluessel: auto_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 123, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 123, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
+          - { schluessel: auto_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - schluessel: auto_vers
+            art: eingabe
+            text: Versichert bei
+            beispiel: z. B. Ahorn Versicherung
+            leer: "Versicherung: wird als eigener Vertrag angelegt"
+            voll: "Versicherung: {wert}"
+            beschriftungen: { en: { text: Insured with, beispiel: e.g. Ahorn Insurance, leer: "Insurance: gets its own contract", voll: "Insurance: {wert}" } }
+            folgt:
+              - { mappe: { typ: "vertraege:vertrag", kennung: kfz_auto, name: "Kfz-Versicherung {auto_name}", werte: { bezeichnung: "Kfz-Versicherung {auto_name}", art: { vorgabe: "vertraege:versicherung" }, versicherung_art: Kfz, von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{wert}", werte: { name: "{wert}", art: Versicherung } } } } } }
+          - schluessel: auto_wer
+            art: personen
+            text: Wer kümmert sich um Termine und Post dazu?
+            voll: "Zuständig: {wert}"
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            folgt: [{ wenn: { frage: auto_wer, andere: true }, notiz: "{auto_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{auto_name}: {wert} looks after it" } } }]
+      - schluessel: motorrad
+        teil: alle
+        titel: Erzählst du mir etwas über das Motorrad?
+        wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
+        beschriftungen: { en: { titel: "Will you tell me about the motorbike?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
+        wenn: { frage: fahrt, eine_von: [motorrad] }
+        mehr: { text: Es gibt noch ein weiteres Motorrad, titel: "Und das {nr}. Motorrad?", beschriftungen: { en: { text: There is another motorbike, titel: "And motorbike no. {nr}?" } } }
+        mappe:
+          typ: fahrzeuge:fahrzeug
+          kennung: motorrad
+          reiter: Fahrzeug
+          leer: Motorrad
+          beschriftungen: { en: { reiter: Vehicle, leer: Motorbike } }
+          name: "{motorrad_name}"
+          werte: { bezeichnung: "{motorrad_name}", art: Motorrad, kennzeichen: "{motorrad_kennzeichen}", hu_faellig: "{motorrad_hu}" }
+        fragen:
+          - { schluessel: motorrad_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Honda CB, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Honda CB, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
+          - { schluessel: motorrad_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 7, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 7, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
+          - { schluessel: motorrad_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - schluessel: motorrad_vers
+            art: eingabe
+            text: Versichert bei
+            beispiel: z. B. Ahorn Versicherung
+            leer: "Versicherung: wird als eigener Vertrag angelegt"
+            voll: "Versicherung: {wert}"
+            beschriftungen: { en: { text: Insured with, beispiel: e.g. Ahorn Insurance, leer: "Insurance: gets its own contract", voll: "Insurance: {wert}" } }
+            folgt:
+              - { mappe: { typ: "vertraege:vertrag", kennung: kfz_motorrad, name: "Kfz-Versicherung {motorrad_name}", werte: { bezeichnung: "Kfz-Versicherung {motorrad_name}", art: { vorgabe: "vertraege:versicherung" }, versicherung_art: Kfz, von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{wert}", werte: { name: "{wert}", art: Versicherung } } } } } }
+          - schluessel: motorrad_wer
+            art: personen
+            text: Wer kümmert sich um Termine und Post dazu?
+            voll: "Zuständig: {wert}"
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            folgt: [{ wenn: { frage: motorrad_wer, andere: true }, notiz: "{motorrad_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{motorrad_name}: {wert} looks after it" } } }]
+      - schluessel: wohnmobil
+        teil: alle
+        titel: Erzählst du mir etwas über das Wohnmobil?
+        wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
+        beschriftungen: { en: { titel: "Will you tell me about the motorhome?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
+        wenn: { frage: fahrt, eine_von: [wohnmobil] }
+        mehr: { text: Es gibt noch ein weiteres Wohnmobil, titel: "Und das {nr}. Wohnmobil?", beschriftungen: { en: { text: There is another motorhome, titel: "And motorhome no. {nr}?" } } }
+        mappe:
+          typ: fahrzeuge:fahrzeug
+          kennung: wohnmobil
+          reiter: Fahrzeug
+          leer: Wohnmobil
+          beschriftungen: { en: { reiter: Vehicle, leer: Motorhome } }
+          name: "{wohnmobil_name}"
+          werte: { bezeichnung: "{wohnmobil_name}", art: Wohnmobil, kennzeichen: "{wohnmobil_kennzeichen}", hu_faellig: "{wohnmobil_hu}" }
+        fragen:
+          - { schluessel: wohnmobil_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Unser Bulli, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Unser Bulli, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
+          - { schluessel: wohnmobil_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 88, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 88, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
+          - { schluessel: wohnmobil_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - schluessel: wohnmobil_vers
+            art: eingabe
+            text: Versichert bei
+            beispiel: z. B. Ahorn Versicherung
+            leer: "Versicherung: wird als eigener Vertrag angelegt"
+            voll: "Versicherung: {wert}"
+            beschriftungen: { en: { text: Insured with, beispiel: e.g. Ahorn Insurance, leer: "Insurance: gets its own contract", voll: "Insurance: {wert}" } }
+            folgt:
+              - { mappe: { typ: "vertraege:vertrag", kennung: kfz_wohnmobil, name: "Kfz-Versicherung {wohnmobil_name}", werte: { bezeichnung: "Kfz-Versicherung {wohnmobil_name}", art: { vorgabe: "vertraege:versicherung" }, versicherung_art: Kfz, von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{wert}", werte: { name: "{wert}", art: Versicherung } } } } } }
+          - schluessel: wohnmobil_wer
+            art: personen
+            text: Wer kümmert sich um Termine und Post dazu?
+            voll: "Zuständig: {wert}"
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            folgt: [{ wenn: { frage: wohnmobil_wer, andere: true }, notiz: "{wohnmobil_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{wohnmobil_name}: {wert} looks after it" } } }]
+      - schluessel: anhaenger
+        teil: alle
+        titel: Erzählst du mir etwas über den Anhänger?
+        wozu: "Ein Name genügt, dann lege ich die Mappe an. Jede weitere Angabe hilft mir beim Zuordnen."
+        beschriftungen: { en: { titel: "Will you tell me about the trailer?", wozu: "A name is enough for me to create the folder. Everything else helps me file things." } }
+        wenn: { frage: fahrt, eine_von: [anhaenger] }
+        mehr: { text: Es gibt noch einen weiteren Anhänger, titel: "Und der {nr}. Anhänger?", beschriftungen: { en: { text: There is another trailer, titel: "And trailer no. {nr}?" } } }
+        mappe:
+          typ: fahrzeuge:fahrzeug
+          kennung: anhaenger
+          reiter: Fahrzeug
+          leer: Anhänger
+          beschriftungen: { en: { reiter: Vehicle, leer: Trailer } }
+          name: "{anhaenger_name}"
+          werte: { bezeichnung: "{anhaenger_name}", art: Anhänger, kennzeichen: "{anhaenger_kennzeichen}", hu_faellig: "{anhaenger_hu}" }
+        fragen:
+          - { schluessel: anhaenger_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Pkw-Anhänger, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Pkw-Anhänger, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
+          - { schluessel: anhaenger_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 901, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 901, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
+          - { schluessel: anhaenger_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - schluessel: anhaenger_wer
+            art: personen
+            text: Wer kümmert sich um Termine und Post dazu?
+            voll: "Zuständig: {wert}"
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            folgt: [{ wenn: { frage: anhaenger_wer, andere: true }, notiz: "{anhaenger_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{anhaenger_name}: {wert} looks after it" } } }]
+      - schluessel: rad
+        teil: alle
+        titel: Erzählst du mir etwas über das Fahrrad?
+        wozu: Bei Diebstahl fragt die Versicherung nach Rechnung und Rahmennummer.
+        beschriftungen: { en: { titel: "Will you tell me about the bicycle?", wozu: "If it is stolen, the insurer asks for the receipt and the frame number." } }
+        wenn: { frage: fahrt, eine_von: [rad] }
+        mehr: { text: Es gibt noch ein weiteres Fahrrad, titel: "Und das {nr}. Fahrrad?", beschriftungen: { en: { text: There is another bicycle, titel: "And bicycle no. {nr}?" } } }
+        mappe:
+          typ: haushalt:anschaffung
+          kennung: rad
+          reiter: Anschaffung
+          leer: Fahrrad
+          beschriftungen: { en: { reiter: Purchase, leer: Bicycle } }
+          name: "{rad_name}"
+          werte: { gegenstand: "{rad_name}", seriennummer: "{rad_rahmen}", kaufdatum: "{rad_kauf}" }
+        fragen:
+          - { schluessel: rad_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. E-Bike blau, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. blue e-bike, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
+          - { schluessel: rad_rahmen, art: eingabe, text: Rahmennummer, beispiel: z. B. AB123456, leer: "Rahmennummer: wichtig für Polizei und Versicherung", voll: "Rahmennummer {wert} ist notiert", beschriftungen: { en: { text: Frame number, beispiel: e.g. AB123456, leer: "Frame number: important for police and insurance", voll: "Frame number {wert} is noted" } } }
+          - { schluessel: rad_kauf, art: datum, genau: monatsanfang, text: Gekauft im, leer: "Kaufdatum: dann denke ich an das Ende der Garantie", voll: "Gekauft {wert}: ich denke an die Garantie", beschriftungen: { en: { text: Bought in, leer: "Date of purchase: then I think of the end of the warranty", voll: "Bought {wert}: I think of the warranty" } } }
+          - { schluessel: rad_wem, art: personen, mehrere: true, wen: alle, text: "Wem gehört es?", voll: "Gehört {wert}", beschriftungen: { en: { text: "Whose is it?", voll: "Belongs to {wert}" } }, folgt: [{ wenn: { frage: rad_wem, andere: true }, notiz: "{rad_name} gehört {wert}", beschriftungen: { en: { notiz: "{rad_name} belongs to {wert}" } } }] }
+      - schluessel: frueher
+        teil: alle
+        titel: Welche Fahrzeuge hattest du früher?
+        titel_mehrere: Welche Fahrzeuge hattet ihr früher?
+        wozu: "Alles zählt, zu dem es noch Papiere gibt: Autos, Motorräder, Wohnmobile, Anhänger und auch Fahrräder. Erinnern werde ich daran nicht."
+        beschriftungen: { en: { titel: "Which vehicles did you have before?", titel_mehrere: "Which vehicles did you have before?", wozu: "Everything counts that still has papers: cars, motorbikes, motorhomes, trailers and bicycles too. I won’t send reminders for them." } }
+        wenn: { frage: papier, eine_von: [ordner, karton] }
+        fragen:
+          - schluessel: frueher
+            art: liste
+            kurz: Früher
+            text: "Je Zeile ein Fahrzeug, ein Stichwort genügt"
+            beispiel: "z. B. grüner Kombi, bis letztes Jahr"
+            plus: Noch ein Fahrzeug
+            beschriftungen: { en: { kurz: Before, text: "One vehicle per line, a keyword is enough", beispiel: "e.g. green estate car, until last year", plus: One more vehicle } }
+            folgt: [{ notiz: "Früheres Fahrzeug: {wert}", beschriftungen: { en: { notiz: "Former vehicle: {wert}" } } }]
+
+  - schluessel: t_dinge
+    teil: alle
+    titel: Dinge im Haushalt
+    kurz: "was fehlen würde, wenn es kaputtgeht"
+    minuten: 2
+    beschriftungen: { en: { titel: Things at home, kurz: what you would miss if it broke } }
+    seiten:
+      - schluessel: dinge
+        teil: alle
+        titel: "Was wäre ärgerlich, wenn es morgen kaputtgeht?"
+        wozu: "Dafür merke ich mir Kaufbeleg und Garantie. Zwei oder drei Dinge genügen, es muss nichts Besonderes sein."
+        beschriftungen: { en: { titel: "What would annoy you if it broke tomorrow?", wozu: "I remember the receipt and the warranty for it. Two or three things are enough, nothing special needed." } }
+        fragen:
+          - schluessel: raeume
+            art: auswahl
+            still: true
+            mehrere: true
+            dicht: true
+            text: Wo fällt dir etwas ein?
+            beschriftungen: { en: { text: "Where does something come to mind?" } }
+            antworten:
+              - { schluessel: kueche, text: Küche, beschriftungen: { en: { text: Kitchen } } }
+              - { schluessel: waschen, text: Waschen und Putzen, beschriftungen: { en: { text: Washing and cleaning } } }
+              - { schluessel: wohnraum, text: Wohnen und Schlafen, beschriftungen: { en: { text: Living and sleeping } } }
+              - { schluessel: arbeiten, text: Arbeiten und Lernen, beschriftungen: { en: { text: Working and learning } } }
+              - { schluessel: hobby, text: Hobby und Draußen, beschriftungen: { en: { text: Hobbies and outdoors } } }
+          - schluessel: ding_kueche
+            art: liste
+            text: In der Küche
+            beispiel: z. B. Kühlschrank
+            plus: Noch etwas
+            beschriftungen: { en: { text: In the kitchen, beispiel: e.g. fridge, plus: Something else } }
+            wenn: { frage: raeume, eine_von: [kueche] }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+          - schluessel: ding_waschen
+            art: liste
+            text: Beim Waschen und Putzen
+            beispiel: z. B. Waschmaschine
+            plus: Noch etwas
+            beschriftungen: { en: { text: For washing and cleaning, beispiel: e.g. washing machine, plus: Something else } }
+            wenn: { frage: raeume, eine_von: [waschen] }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+          - schluessel: ding_wohnen
+            art: liste
+            text: Beim Wohnen und Schlafen
+            beispiel: z. B. Sofa
+            plus: Noch etwas
+            beschriftungen: { en: { text: For living and sleeping, beispiel: e.g. sofa, plus: Something else } }
+            wenn: { frage: raeume, eine_von: [wohnraum] }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+          - schluessel: ding_arbeit
+            art: liste
+            text: Beim Arbeiten und Lernen
+            beispiel: z. B. Laptop
+            plus: Noch etwas
+            beschriftungen: { en: { text: For working and learning, beispiel: e.g. laptop, plus: Something else } }
+            wenn: { frage: raeume, eine_von: [arbeiten] }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+          - schluessel: ding_hobby
+            art: liste
+            text: Für Hobby und Draußen
+            beispiel: z. B. Gitarre
+            plus: Noch etwas
+            beschriftungen: { en: { text: For hobbies and outdoors, beispiel: e.g. guitar, plus: Something else } }
+            wenn: { frage: raeume, eine_von: [hobby] }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+      - schluessel: belege
+        teil: alle
+        titel: Wovon gibt es noch einen Kaufbeleg?
+        wozu: "Den legen wir dazu. Dann ist er da, wenn du ihn für die Garantie oder die Versicherung brauchst."
+        beschriftungen: { en: { titel: "What do you still have a receipt for?", wozu: Let’s add it. Then it is there when you need it for the warranty or the insurance. } }
+        fragen:
+          - schluessel: beleg
+            art: auswahl
+            kurz: Kaufbeleg
+            mehrere: true
+            dicht: true
+            aus: [ding_kueche, ding_waschen, ding_wohnen, ding_arbeit, ding_hobby]
+            hinweis: "Keiner mehr da? Auch gut, die Mappe hilft trotzdem."
+            beschriftungen: { en: { kurz: Receipt, hinweis: "None left? That’s fine, the folder still helps." } }
+            folgt: [{ fehlt: "Kaufbeleg {wert}", beschriftungen: { en: { fehlt: "Receipt {wert}" } } }]
+
+  - schluessel: t_kinder
+    teil: alle
+    titel: Kinder
+    kurz: "Schule, Ausweis, Kindergeld"
+    wenn: { frage: leute, ab: 1, art: kind }
+    beschriftungen: { en: { titel: Children, kurz: "School, ID card, child benefit" } }
+    seiten:
+      - schluessel: kind
+        teil: alle
+        je: kind
+        titel: "Was gibt es rund um {person}?"
+        wozu: "Dann finden Elternbriefe und Zeugnisse von selbst zu {person}."
+        beschriftungen: { en: { titel: "What is there about {person}?", wozu: "Then letters to parents and reports find their way to {person} by themselves." } }
+        fragen:
+          - schluessel: kind_ort
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: "Wo geht {person} hin?"
+            beschriftungen: { en: { text: "Where does {person} go?" } }
+            antworten:
+              - { schluessel: kita, text: Kita oder Tagesmutter, beschriftungen: { en: { text: Nursery or childminder } }, folgt: [{ mappe: { typ: "haushalt:bildung", kennung: kind, name: "Kita von {person}", werte: { art: Sonstige, person_verweis: { person: person }, einrichtung: { mappe: { typ: "basis:organisation", gleich: [name], name: "{kind_einrichtung}", werte: { name: "{kind_einrichtung}", art: Sonstige } } } } } }] }
+              - { schluessel: hort, text: Hort oder Betreuung, beschriftungen: { en: { text: After-school care } }, folgt: [{ mappe: { typ: "haushalt:bildung", kennung: kind, name: "Betreuung von {person}", werte: { art: Sonstige, person_verweis: { person: person }, einrichtung: { mappe: { typ: "basis:organisation", gleich: [name], name: "{kind_einrichtung}", werte: { name: "{kind_einrichtung}", art: Sonstige } } } } } }] }
+              - { schluessel: schule, text: Schule, beschriftungen: { en: { text: School } }, folgt: [{ mappe: { typ: "haushalt:bildung", kennung: kind, name: "Schule von {person}", werte: { art: Schule, person_verweis: { person: person }, einrichtung: { mappe: { typ: "basis:organisation", gleich: [name], name: "{kind_einrichtung}", werte: { name: "{kind_einrichtung}", art: Sonstige } } } } } }] }
+          - schluessel: kind_einrichtung
+            art: eingabe
+            text: Wie heißt die Einrichtung?
+            beispiel: z. B. Grundschule Ahornfeld
+            beschriftungen: { en: { text: "What is it called?", beispiel: e.g. Ahornfeld Primary School } }
+            wenn: { frage: kind_ort, eine_von: [kita, hort, schule] }
+          - schluessel: kind_papiere
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Welche Papiere gibt es schon?
+            beschriftungen: { en: { text: "Which papers are there already?" } }
+            antworten:
+              - { schluessel: pass, text: Reisepass, beschriftungen: { en: { text: Passport } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: reisepass, name: "Reisepass von {person}", werte: { art: Reisepass, person_verweis: { person: person }, ende: "{kind_bis}" } } }] }
+              - { schluessel: perso, text: Personalausweis, beschriftungen: { en: { text: ID card } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: personalausweis, name: "Personalausweis von {person}", werte: { art: Personalausweis, person_verweis: { person: person }, ende: "{kind_bis}" } } }] }
+              - { schluessel: geburt, text: Geburtsurkunde, beschriftungen: { en: { text: Birth certificate } }, folgt: [{ mappe: { typ: "aemter:urkunde", kennung: geburtsurkunde, name: "Geburtsurkunde von {person}", werte: { art: Geburtsurkunde, personen: { personen: person } } } }] }
+              - { schluessel: impfpass, text: Impfpass, beschriftungen: { en: { text: Vaccination record } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: impfpass, name: "Impfpass von {person}", werte: { art: Impfpass, person_verweis: { person: person } } } }] }
+              - { schluessel: uheft, text: U-Heft, beschriftungen: { en: { text: Check-up booklet } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: uheft, name: "U-Heft von {person}", werte: { art: U-Heft, person_verweis: { person: person } } } }] }
+          - schluessel: kind_bis
+            art: datum
+            still: true
+            text: Bis wann gilt der Ausweis?
+            hinweis: Dann erinnere ich euch rechtzeitig vor den nächsten Ferien.
+            beschriftungen: { en: { text: "Until when is it valid?", hinweis: Then I remind you in time before the next holidays. } }
+            wenn: { frage: kind_papiere, eine_von: [pass, perso] }
+      - schluessel: kindergeld
+        teil: alle
+        titel: Bekommt ihr Kindergeld?
+        wozu: Dann erkenne ich den Bescheid und die Post der Familienkasse.
+        beschriftungen: { en: { titel: "Do you receive child benefit?", wozu: Then I recognise the notice and mail from the family benefits office. } }
+        fragen:
+          - schluessel: kindergeld
+            art: auswahl
+            kurz: Kindergeld
+            beschriftungen: { en: { kurz: Child benefit } }
+            antworten:
+              - { schluessel: ja, text: Ja, sagt: Dann fehlt mir nur der Bescheid., beschriftungen: { en: { text: "Yes", sagt: Then I only need the notice. } }, folgt: [{ paket: aemter }, { fehlt: Bescheid über Kindergeld, beschriftungen: { en: { fehlt: Child benefit notice } } }] }
+              - { schluessel: beantragt, text: Schon beantragt, sagt: Dann warte ich mit euch auf den Bescheid., beschriftungen: { en: { text: Applied for, sagt: Then I wait for the notice with you. } }, folgt: [{ mappe: { typ: "aemter:antrag", kennung: kindergeld, name: Antrag auf Kindergeld, werte: { art: Kindergeld, status: gestellt, behoerde: { mappe: { typ: "basis:organisation", gleich: [name], name: Familienkasse, werte: { name: Familienkasse, art: Behörde } } } } } }, { fehlt: Bescheid über Kindergeld, beschriftungen: { en: { fehlt: Child benefit notice } } }] }
+              - { schluessel: nein, text: Nein, sagt: Alles klar., beschriftungen: { en: { text: "No", sagt: All right. } } }
+
+  - schluessel: t_vertraege
+    teil: alle
+    titel: Laufende Verträge
+    kurz: "Handy, Bus und Bahn, Mitgliedschaften"
+    minuten: 3
+    beschriftungen: { en: { titel: Running contracts, kurz: "Mobile phone, public transport, memberships" } }
+    seiten:
+      - schluessel: vertraege
+        teil: alle
+        titel: Wofür bezahlst du regelmäßig?
+        titel_mehrere: Wofür bezahlt ihr regelmäßig?
+        wozu: Dann achte ich auf die Kündigungsfristen.
+        beschriftungen: { en: { titel: "What do you pay for regularly?", titel_mehrere: "What do you pay for regularly?", wozu: Then I watch the notice periods. } }
+        fragen:
+          - schluessel: v_medien
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Medien und Zuhause
+            beschriftungen: { en: { text: Media and home } }
+            antworten:
+              - { schluessel: handy, text: "Handy", beschriftungen: { en: { text: "Mobile phone" } } }
+              - { schluessel: internet, text: "Internet", beschriftungen: { en: { text: "Internet" } } }
+              - { schluessel: streaming, text: "Streaming", beschriftungen: { en: { text: "Streaming" } } }
+              - { schluessel: rundfunk, text: "Rundfunkbeitrag", beschriftungen: { en: { text: "Broadcasting fee" } } }
+              - { schluessel: zeitung, text: "Zeitung oder Zeitschrift", beschriftungen: { en: { text: "Newspaper or magazine" } } }
+              - { schluessel: software, text: "Software oder Cloud", beschriftungen: { en: { text: "Software or cloud" } } }
+          - schluessel: v_freizeit
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Unterwegs und Freizeit
+            beschriftungen: { en: { text: Travel and leisure } }
+            antworten:
+              - { schluessel: bahn, text: "Bus und Bahn", beschriftungen: { en: { text: "Public transport" } } }
+              - { schluessel: club, text: "Automobilclub", beschriftungen: { en: { text: "Breakdown service" } } }
+              - { schluessel: stellplatz, text: "Stellplatz oder Garage", beschriftungen: { en: { text: "Parking space or garage" } } }
+              - { schluessel: fitness, text: "Fitnessstudio", beschriftungen: { en: { text: "Gym" } }, sagt: "Ich verrate nichts." }
+              - { schluessel: verein, text: "Verein", beschriftungen: { en: { text: "Club" } } }
+              - { schluessel: garten, text: "Kleingarten", beschriftungen: { en: { text: "Allotment" } } }
+          - schluessel: v_familie
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Familie und Geld
+            beschriftungen: { en: { text: Family and money } }
+            antworten:
+              - { schluessel: kita, text: "Kita oder Betreuung", beschriftungen: { en: { text: "Nursery or childcare" } } }
+              - { schluessel: kurs, text: "Musikschule oder Kurs", beschriftungen: { en: { text: "Music school or course" } } }
+              - { schluessel: spende, text: "Spende oder Patenschaft", beschriftungen: { en: { text: "Donation or sponsorship" } } }
+              - { schluessel: raten, text: "Ratenkauf", beschriftungen: { en: { text: "Instalment purchase" } } }
+              - { schluessel: kredit, text: "Kredit", beschriftungen: { en: { text: "Loan" } } }
+          - schluessel: v_geraete
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Für Geräte
+            beschriftungen: { en: { text: For devices } }
+            antworten:
+              - { schluessel: garantie, text: "Garantieverlängerung", beschriftungen: { en: { text: "Extended warranty" } } }
+              - { schluessel: wartung, text: "Wartungsvertrag", beschriftungen: { en: { text: "Maintenance contract" } } }
+              - { schluessel: leasing, text: "Leasing", beschriftungen: { en: { text: "Leasing" } } }
+          - schluessel: v_eigene
+            art: liste
+            text: "Fehlt etwas? Schreib es dazu"
+            beispiel: z. B. Winterdienst
+            plus: Noch ein Vertrag
+            beschriftungen: { en: { text: "Something missing? Add it", beispiel: e.g. snow clearing, plus: One more contract } }
+      - schluessel: vertraege_wer
+        teil: alle
+        titel: Wer kümmert sich um welchen Vertrag?
+        wozu: Der Anbieter genügt. Laufzeit und Frist lese ich aus dem Vertrag.
+        beschriftungen: { en: { titel: "Who looks after which contract?", wozu: The provider is enough. I read term and notice period from the contract. } }
+        fragen:
+          - schluessel: vertrag
+            art: zeilen
+            aus: [v_medien, v_freizeit, v_familie, v_geraete, v_eigene]
+            folgt:
+              - wenn: { frage: wer, keine_von: [jemand] }
+                mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", vertragsnummer: "{nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}" } } } } }
+              - { wenn: [{ frage: zeile, eine_von: [handy] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:mobilfunk" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [internet] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:internet" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [streaming] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:streaming" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [zeitung] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:zeitschrift" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [club, fitness, verein, garten] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:mitgliedschaft" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [stellplatz] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:miete" } } } }
+              - { wenn: [{ frage: zeile, eine_von: [rundfunk, software, bahn, kita, kurs, spende, raten, kredit, garantie, wartung, leasing] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:sonstiges" } } } }
+              - { wenn: { frage: wer, andere: false }, fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
+      - schluessel: geraete
+        teil: alle
+        titel: Um welche Geräte geht es?
+        wozu: "Dann lege ich für jedes eine Mappe an, mit Kaufbeleg, Garantie und Versicherung."
+        beschriftungen: { en: { titel: "Which devices is it about?", wozu: "Then I create a folder for each, with receipt, warranty and insurance." } }
+        wenn: { frage: v_geraete, gefuellt: true }
+        fragen:
+          - schluessel: geraete
+            art: liste
+            kurz: Geräte
+            text: Je Zeile ein Gerät
+            beispiel: z. B. Waschmaschine
+            plus: Noch ein Gerät
+            beschriftungen: { en: { text: One device per line, kurz: Devices, beispiel: e.g. washing machine, plus: One more device } }
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }]
+      - schluessel: dazu_vertrag
+        teil: alle
+        titel: Gibt es das bei dir dann auch?
+        titel_mehrere: Gibt es das bei euch dann auch?
+        wozu: Das schließe ich aus den Antworten. Tippe an, was ich mit aufnehmen soll.
+        beschriftungen: { en: { titel: "Do you have this as well, then?", titel_mehrere: "Do you have this as well, then?", wozu: I conclude this from the answers. Tap what I should add. } }
+        fragen:
+          - schluessel: dazu_vertrag
+            art: auswahl
+            kurz: Dazu
+            beschriftungen: { en: { kurz: Also } }
+            mehrere: true
+            antworten:
+              - { schluessel: auto, text: Ein Auto, sagt: Nehme ich mit auf., bild: auto, wenn: [{ frage: v_freizeit, eine_von: [club] }, { frage: fahrt, keine_von: [auto] }], beschriftungen: { en: { text: A car, sagt: I’ll add it. } }, folgt: [{ mappe: { typ: "fahrzeuge:fahrzeug", kennung: auto, name: Auto, werte: { bezeichnung: Auto, art: Pkw } } }] }
+              - { schluessel: handy, text: Ein Smartphone, sagt: Nehme ich mit auf., wenn: { frage: v_medien, eine_von: [handy] }, beschriftungen: { en: { text: A smartphone, sagt: I’ll add it. } }, folgt: [{ mappe: { typ: "haushalt:anschaffung", name: Smartphone, werte: { gegenstand: Smartphone } } }] }
+
+  - schluessel: t_versicherungen
+    teil: alle
+    titel: Versicherungen
+    kurz: "was es gibt, ohne Verkaufsrat"
+    minuten: 3
+    beschriftungen: { en: { titel: Insurance, kurz: "what there is, without sales advice" } }
+    seiten:
+      - schluessel: versicherungen
+        teil: alle
+        titel: Welche Versicherungen hast du?
+        titel_mehrere: Welche Versicherungen habt ihr?
+        wozu: "Ich sage nur, wo ein Schein fehlt. Zu einer Versicherung rate ich nie. Die fürs Auto steht bei den Fahrzeugen."
+        beschriftungen: { en: { titel: "Which insurance do you have?", titel_mehrere: "Which insurance do you have?", wozu: "I only say where a policy is missing. I never recommend insurance. The one for the car is with the vehicles." } }
+        fragen:
+          - schluessel: p_haus
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Haus und Haftung
+            beschriftungen: { en: { text: Home and liability } }
+            antworten:
+              - { schluessel: haftpflicht, text: "Haftpflicht", beschriftungen: { en: { text: "Liability" } } }
+              - { schluessel: hausrat, text: "Hausrat", beschriftungen: { en: { text: "Home contents" } } }
+              - { schluessel: gebaeude, text: "Wohngebäude", beschriftungen: { en: { text: "Buildings" } } }
+              - { schluessel: recht, text: "Rechtsschutz", beschriftungen: { en: { text: "Legal expenses" } } }
+          - schluessel: p_gesund
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Gesundheit und Vorsorge
+            beschriftungen: { en: { text: Health and provision } }
+            antworten:
+              - { schluessel: kasse, text: "Krankenkasse", beschriftungen: { en: { text: "Health insurance" } } }
+              - { schluessel: zahn, text: "Zahnzusatz", beschriftungen: { en: { text: "Extra dental cover" } } }
+              - { schluessel: klinik, text: "Krankenhauszusatz", beschriftungen: { en: { text: "Extra hospital cover" } } }
+              - { schluessel: pflege, text: "Pflegezusatz", beschriftungen: { en: { text: "Extra care cover" } } }
+              - { schluessel: unfall, text: "Unfall", beschriftungen: { en: { text: "Accident" } } }
+              - { schluessel: bu, text: "Berufsunfähigkeit", beschriftungen: { en: { text: "Occupational disability" } } }
+              - { schluessel: leben, text: "Leben oder Rente", beschriftungen: { en: { text: "Life or annuity" } } }
+              - { schluessel: reise, text: "Auslandsreise", beschriftungen: { en: { text: "Travel health" } } }
+          - schluessel: p_dinge
+            art: auswahl
+            mehrere: true
+            dicht: true
+            text: Dinge und Tiere
+            beschriftungen: { en: { text: Things and pets } }
+            antworten:
+              - { schluessel: geraet, text: "Geräteversicherung", beschriftungen: { en: { text: "Device insurance" } } }
+              - { schluessel: handy, text: "Handyversicherung", beschriftungen: { en: { text: "Phone insurance" } } }
+              - { schluessel: rad, text: "Fahrradversicherung", beschriftungen: { en: { text: "Bicycle insurance" } } }
+              - { schluessel: tier, text: "Tierversicherung", beschriftungen: { en: { text: "Pet insurance" } } }
+          - schluessel: p_eigene
+            art: liste
+            text: "Fehlt eine? Schreib sie dazu"
+            beispiel: z. B. Brille
+            plus: Noch eine Versicherung
+            beschriftungen: { en: { text: "One missing? Add it", beispiel: e.g. glasses, plus: One more insurance } }
+      - schluessel: versicherungen_wer
+        teil: alle
+        titel: Und wer kümmert sich um welche Versicherung?
+        wozu: Der Versicherer genügt. Mit der Nummer ordne ich Briefe noch sicherer zu.
+        beschriftungen: { en: { titel: "And who looks after which insurance?", wozu: The insurer is enough. With the number I file letters even more reliably. } }
+        fragen:
+          - schluessel: police
+            art: zeilen
+            aus: [p_haus, p_gesund, p_dinge, p_eigene]
+            nummer: Versicherungsnummer
+            beschriftungen: { en: { nummer: Policy number } }
+            folgt:
+              - wenn: { frage: wer, keine_von: [jemand] }
+                mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:versicherung" }, vertragsnummer: "{nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versicherung } } } } }
+              - { wenn: [{ frage: zeile, eine_von: [haftpflicht] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Haftpflicht } } }
+              - { wenn: [{ frage: zeile, eine_von: [hausrat] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Hausrat } } }
+              - { wenn: [{ frage: zeile, eine_von: [gebaeude] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Wohngebäude } } }
+              - { wenn: [{ frage: zeile, eine_von: [recht] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Rechtsschutz } } }
+              - { wenn: [{ frage: zeile, eine_von: [kasse] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Krankenversicherung } } }
+              - { wenn: [{ frage: zeile, eine_von: [zahn, klinik, pflege] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Kranken-Zusatz } } }
+              - { wenn: [{ frage: zeile, eine_von: [unfall] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Unfall } } }
+              - { wenn: [{ frage: zeile, eine_von: [bu] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Berufsunfähigkeit } } }
+              - { wenn: [{ frage: zeile, eine_von: [leben] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Leben } } }
+              - { wenn: [{ frage: zeile, eine_von: [reise] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Reise } } }
+              - { wenn: [{ frage: zeile, eine_von: [geraet, handy, rad, tier] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Sonstige } } }
+              - { wenn: { frage: wer, andere: false }, fehlt: "Versicherungsschein {wert}", beschriftungen: { en: { fehlt: "Policy {wert}" } } }
+              - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
+      - schluessel: dazu_police
+        teil: alle
+        titel: Gibt es das bei dir dann auch?
+        titel_mehrere: Gibt es das bei euch dann auch?
+        wozu: Das schließe ich aus den Antworten. Tippe an, was ich mit aufnehmen soll.
+        beschriftungen: { en: { titel: "Do you have this as well, then?", titel_mehrere: "Do you have this as well, then?", wozu: I conclude this from the answers. Tap what I should add. } }
+        fragen:
+          - schluessel: dazu_police
+            art: auswahl
+            kurz: Dazu
+            beschriftungen: { en: { kurz: Also } }
+            mehrere: true
+            antworten:
+              - { schluessel: handy, text: Ein Smartphone, sagt: Nehme ich mit auf., wenn: [{ frage: p_dinge, eine_von: [handy] }, { frage: v_medien, keine_von: [handy] }], beschriftungen: { en: { text: A smartphone, sagt: I’ll add it. } }, folgt: [{ mappe: { typ: "haushalt:anschaffung", name: Smartphone, werte: { gegenstand: Smartphone } } }] }
+              - { schluessel: rad, text: Ein Fahrrad, sagt: Nehme ich mit auf., bild: rad, wenn: [{ frage: p_dinge, eine_von: [rad] }, { frage: fahrt, keine_von: [rad] }], beschriftungen: { en: { text: A bicycle, sagt: I’ll add it. } }, folgt: [{ mappe: { typ: "haushalt:anschaffung", kennung: rad, name: Fahrrad, werte: { gegenstand: Fahrrad } } }] }
+              - { schluessel: haus, text: Ein Haus, sagt: Nehme ich mit auf., bild: haus, wenn: [{ frage: p_haus, eine_von: [gebaeude] }, { frage: wohnen, keine_von: [haus] }], beschriftungen: { en: { text: A house, sagt: I’ll add it. } }, folgt: [{ mappe: { typ: "haus:immobilie", name: Haus, werte: { bezeichnung: Haus, besitz: Eigentum } } }] }
+              - { schluessel: tier, text: Ein Haustier, sagt: Wie schön!, wenn: { frage: p_dinge, eine_von: [tier] }, beschriftungen: { en: { text: A pet, sagt: How lovely! } }, folgt: [{ notiz: Es gibt ein Haustier, beschriftungen: { en: { notiz: There is a pet } } }] }
+
+  - schluessel: t_arbeit
+    teil: ich
+    titel: Arbeit
+    kurz: "Arbeitgeber, Gehaltszettel"
+    beschriftungen: { en: { titel: Work, kurz: "Employer, payslips" } }
+    seiten:
+      - schluessel: arbeit
+        teil: ich
+        titel: Wo arbeitest du?
+        wozu: "Dann lege ich das Arbeitsverhältnis an, und deine Gehaltszettel finden von selbst dorthin."
+        beschriftungen: { en: { titel: "Where do you work?", wozu: "Then I create the employment, and your payslips find their way there." } }
+        wenn: { frage: beruf, eine_von: [angestellt, verbeamtet] }
+        mappe:
+          typ: haushalt:arbeitsverhaeltnis
+          kennung: arbeit
+          reiter: Arbeitsverhältnis
+          leer: Meine Arbeit
+          beschriftungen: { en: { reiter: Employment, leer: My work } }
+          name: "Arbeit bei {arbeit_name}"
+          werte: { arbeitgeber: { mappe: { typ: "basis:organisation", gleich: [name], name: "{arbeit_name}", werte: { name: "{arbeit_name}", ort: "{arbeit_ort}", art: Arbeitgeber } } }, person_verweis: { person: person }, beginn: "{arbeit_seit}" }
+        fragen:
+          - { schluessel: arbeit_name, art: eingabe, text: Arbeitgeber, beispiel: z. B. Buchhandlung Ahorn, leer: "Arbeitgeber: daran erkenne ich die Gehaltszettel", voll: "Post von {wert} kommt hierher", beschriftungen: { en: { text: Employer, beispiel: e.g. Ahorn Books, leer: "Employer: tells me which payslips belong here", voll: "Mail from {wert} comes here" } } }
+          - { schluessel: arbeit_ort, art: eingabe, text: Ort, beispiel: z. B. Ahornfeld, leer: "Ort: unterscheidet Firmen mit gleichem Namen", voll: "Ort: {wert}", beschriftungen: { en: { text: Town, beispiel: e.g. Ahornfeld, leer: "Town: tells companies with the same name apart", voll: "Town: {wert}" } } }
+          - { schluessel: arbeit_seit, art: datum, genau: monatsanfang, text: "Seit wann?", leer: "Beginn: hilft bei alten Gehaltszetteln", voll: "Seit {wert}", beschriftungen: { en: { text: "Since when?", leer: "Start: helps with old payslips", voll: "Since {wert}" } } }
+      - schluessel: arbeit_andere
+        teil: ich
+        je: erwachsen
+        titel: "Wo arbeitet {person}?"
+        wozu: "Dann finden die Gehaltszettel von selbst dorthin. Was du nicht weißt, überspringst du einfach."
+        beschriftungen: { en: { titel: "Where does {person} work?", wozu: "Then the payslips find their way there. Just skip what you don’t know." } }
+        wenn: { frage: beruf, eine_von: [angestellt, verbeamtet] }
+        mappe:
+          typ: haushalt:arbeitsverhaeltnis
+          kennung: arbeit
+          reiter: Arbeitsverhältnis
+          leer: "Arbeit von {person}"
+          beschriftungen: { en: { reiter: Employment, leer: "Work of {person}" } }
+          name: "{person} – {arbeit_andere_name}"
+          werte: { arbeitgeber: { mappe: { typ: "basis:organisation", gleich: [name], name: "{arbeit_andere_name}", werte: { name: "{arbeit_andere_name}", ort: "{arbeit_andere_ort}", art: Arbeitgeber } } }, person_verweis: { person: person }, beginn: "{arbeit_andere_seit}" }
+        fragen:
+          - { schluessel: arbeit_andere_name, art: eingabe, text: Arbeitgeber, beispiel: z. B. Gärtnerei Linde, leer: "Arbeitgeber: daran erkenne ich die Gehaltszettel", voll: "Post von {wert} kommt hierher", beschriftungen: { en: { text: Employer, beispiel: e.g. Linde Nursery, leer: "Employer: tells me which payslips belong here", voll: "Mail from {wert} comes here" } } }
+          - { schluessel: arbeit_andere_ort, art: eingabe, text: Ort, beispiel: z. B. Ahornfeld, leer: "Ort: unterscheidet Firmen mit gleichem Namen", voll: "Ort: {wert}", beschriftungen: { en: { text: Town, beispiel: e.g. Ahornfeld, leer: "Town: tells companies with the same name apart", voll: "Town: {wert}" } } }
+          - { schluessel: arbeit_andere_seit, art: datum, genau: monatsanfang, text: "Seit wann?", leer: "Beginn: hilft bei alten Gehaltszetteln", voll: "Seit {wert}", beschriftungen: { en: { text: "Since when?", leer: "Start: helps with old payslips", voll: "Since {wert}" } } }
+
+  - schluessel: t_ausweise
+    teil: ich
+    titel: Ausweise und Nummern
+    kurz: was abläuft und was man oft sucht
+    beschriftungen: { en: { titel: ID cards and numbers, kurz: what expires and what you often look for } }
+    seiten:
+      - schluessel: ausweise
+        teil: ich
+        titel: Welche Ausweise von dir laufen irgendwann ab?
+        wozu: "Dann sage ich rechtzeitig Bescheid, denn ein neuer dauert ein paar Wochen."
+        beschriftungen: { en: { titel: "Which of your documents expire at some point?", wozu: "Then I let you know in time, because a new one takes a few weeks." } }
+        fragen:
+          - schluessel: ausweise
+            art: auswahl
+            mehrere: true
+            antworten:
+              - { schluessel: perso, text: "Personalausweis", beschriftungen: { en: { text: "ID card" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: personalausweis, gleich: [art, person_verweis], name: Mein Personalausweis, werte: { art: Personalausweis, person_verweis: { person: person }, ende: "{bis_perso}" } } }] }
+              - { schluessel: pass, text: "Reisepass", beschriftungen: { en: { text: "Passport" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: reisepass, gleich: [art, person_verweis], name: Mein Reisepass, werte: { art: Reisepass, person_verweis: { person: person }, ende: "{bis_pass}" } } }] }
+              - { schluessel: fuehrerschein, text: "Führerschein", beschriftungen: { en: { text: "Driving licence" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: fuehrerschein, gleich: [art, person_verweis], name: Mein Führerschein, werte: { art: Führerschein, person_verweis: { person: person }, ende: "{bis_fuehrerschein}" } } }] }
+          - { schluessel: bis_perso, art: datum, text: Personalausweis gültig bis, wenn: { frage: ausweise, eine_von: [perso] }, beschriftungen: { en: { text: ID card valid until } } }
+          - { schluessel: bis_pass, art: datum, text: Reisepass gültig bis, wenn: { frage: ausweise, eine_von: [pass] }, beschriftungen: { en: { text: Passport valid until } } }
+          - { schluessel: bis_fuehrerschein, art: datum, text: Führerschein gültig bis, wenn: { frage: ausweise, eine_von: [fuehrerschein] }, beschriftungen: { en: { text: Driving licence valid until } } }
+      - schluessel: suche
+        teil: ich
+        titel: Was suchst du immer wieder?
+        wozu: "Diese Dinge braucht man selten, aber dann sofort."
+        beschriftungen: { en: { titel: "What do you keep looking for?", wozu: "You rarely need these things, but then at once." } }
+        fragen:
+          - schluessel: suche
+            art: auswahl
+            mehrere: true
+            dicht: true
+            antworten:
+              - { schluessel: steuerid, text: Steuer-ID, sagt: Bekommt einen festen Platz., beschriftungen: { en: { text: Tax ID, sagt: Gets its own place. } }, folgt: [{ mappe: { typ: "aemter:bescheinigung", kennung: steuerid, gleich: [art, person_verweis], name: Meine Steuer-ID, werte: { art: Steuer-Identifikationsnummer, person_verweis: { person: person } } } }] }
+              - { schluessel: rentennummer, text: Rentenversicherungsnummer, sagt: Bekommt einen festen Platz., beschriftungen: { en: { text: Pension insurance number, sagt: Gets its own place. } }, folgt: [{ mappe: { typ: "aemter:bescheinigung", kennung: rentennummer, gleich: [art, person_verweis], name: Meine Rentenversicherungsnummer, werte: { art: Rentenversicherungsnummer, person_verweis: { person: person } } } }] }
+              - { schluessel: geburt, text: Geburtsurkunde, sagt: Bekommt einen festen Platz., beschriftungen: { en: { text: Birth certificate, sagt: Gets its own place. } }, folgt: [{ mappe: { typ: "aemter:urkunde", kennung: geburtsurkunde, name: Meine Geburtsurkunde, werte: { art: Geburtsurkunde, personen: { personen: person } } } }] }
+              - { schluessel: heirat, text: Heiratsurkunde, sagt: Bekommt einen festen Platz., beschriftungen: { en: { text: Marriage certificate, sagt: Gets its own place. } }, folgt: [{ mappe: { typ: "aemter:urkunde", kennung: heiratsurkunde, name: Meine Heiratsurkunde, werte: { art: Heiratsurkunde, personen: { personen: person } } } }] }
+
+  - schluessel: t_gesundheit
+    teil: ich
+    titel: Gesundheit
+    kurz: "nur Papiere, nur wenn du magst"
+    vertraulich: true
+    minuten: 2
+    beschriftungen: { en: { titel: Health, kurz: "only papers, only if you like" } }
+    seiten:
+      - schluessel: gesundheit
+        teil: ich
+        titel: Welche Gesundheitspapiere sollen einen festen Platz bekommen?
+        wozu: "Mir geht es nur um die Papiere, nicht darum, wie es dir geht. Wer sie sehen darf, bestimmst du allein."
+        beschriftungen: { en: { titel: "Which health papers should get their own place?", wozu: "I only care about the papers, not about how you are. You alone decide who may see them." } }
+        fragen:
+          - schluessel: gesundheit
+            art: auswahl
+            mehrere: true
+            dicht: true
+            antworten:
+              - { schluessel: impfpass, text: "Impfpass", beschriftungen: { en: { text: "Vaccination record" } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: impfpass, gleich: [art, person_verweis], name: Impfpass, werte: { art: Impfpass, person_verweis: { person: person } } } }] }
+              - { schluessel: bonusheft, text: "Bonusheft vom Zahnarzt", beschriftungen: { en: { text: "Dentist’s bonus booklet" } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: bonusheft, gleich: [art, person_verweis], name: Zahn-Bonusheft, werte: { art: Zahn-Bonusheft, person_verweis: { person: person } } } }] }
+              - { schluessel: brillenpass, text: "Brillenpass", beschriftungen: { en: { text: "Glasses prescription card" } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: brillenpass, gleich: [art, person_verweis], name: Brillenpass, werte: { art: Brillenpass, person_verweis: { person: person } } } }] }
+              - { schluessel: organspende, text: "Organspendeausweis", beschriftungen: { en: { text: "Organ donor card" } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: organspende, gleich: [art, person_verweis], name: Organspendeausweis, werte: { art: Organspendeausweis, person_verweis: { person: person } } } }] }
+              - { schluessel: befunde, text: Arztbriefe und Befunde, beschriftungen: { en: { text: Doctor’s letters and findings } }, folgt: [{ paket: gesundheit }] }
+              - { schluessel: medikamente, text: Medikamentenplan, beschriftungen: { en: { text: Medication plan } }, folgt: [{ mappe: { typ: "gesundheit:medikamentenplan", kennung: medikamentenplan, name: Medikamentenplan, werte: { person_verweis: { person: person } } } }] }
+              - { schluessel: krank, text: Krankmeldungen, beschriftungen: { en: { text: Sick notes } }, folgt: [{ paket: gesundheit }] }
+      - schluessel: praxis
+        teil: ich
+        titel: Kommt gerade öfter Post von einer Praxis oder Klinik?
+        wozu: "Dann halte ich zusammen, was zusammengehört, zum Beispiel Rezepte, Termine und Berichte."
+        beschriftungen: { en: { titel: "Do you often get mail from a practice or clinic right now?", wozu: "Then I keep together what belongs together, such as prescriptions, appointments and reports." } }
+        fragen:
+          - schluessel: praxis
+            art: auswahl
+            antworten:
+              - { schluessel: ja, text: "Ja, öfter", beschriftungen: { en: { text: "Yes, often" } } }
+              - { schluessel: manchmal, text: Ab und zu, beschriftungen: { en: { text: Now and then } } }
+              - { schluessel: privat, text: Möchte ich nicht sagen, sagt: Das ist völlig in Ordnung., beschriftungen: { en: { text: I’d rather not say, sagt: That is perfectly fine. } } }
+          - schluessel: praxis_name
+            art: eingabe
+            text: Wie soll die Mappe heißen?
+            beispiel: z. B. Praxis Ahorn
+            hinweis: "Ein Stichwort genügt, gern auch ein ganz neutrales."
+            beschriftungen: { en: { text: "What should the folder be called?", beispiel: e.g. Ahorn Practice, hinweis: "A keyword is enough, a neutral one if you like." } }
+            wenn: { frage: praxis, eine_von: [ja] }
+            folgt: [{ mappe: { typ: "gesundheit:behandlungsfall", kennung: praxis, name: "{wert}", werte: { bezeichnung: "{wert}", person_verweis: { person: person } } } }]
+      - schluessel: gesund_erinnern
+        teil: ich
+        titel: Woran darf ich dich erinnern?
+        wozu: "Einmal kurz vorher, mehr nicht."
+        beschriftungen: { en: { titel: "What may I remind you of?", wozu: "Once shortly before, no more." } }
+        fragen:
+          - schluessel: gesund_erinnern
+            art: auswahl
+            mehrere: true
+            antworten:
+              - { schluessel: zahn, text: "Zahnarzt, wegen Bonusheft", beschriftungen: { en: { text: "Dentist, for the bonus booklet" } }, folgt: [{ naechstes: Termin beim Zahnarzt eintragen, beschriftungen: { en: { naechstes: Enter the dentist appointment } } }] }
+              - { schluessel: impfen, text: Impfungen auffrischen, beschriftungen: { en: { text: Vaccination boosters } }, folgt: [{ naechstes: Impfpass ansehen und nächste Auffrischung eintragen, beschriftungen: { en: { naechstes: Look at the vaccination record and enter the next booster } } }] }
+              - { schluessel: vorsorge, text: Vorsorge beim Arzt, beschriftungen: { en: { text: Check-up at the doctor } }, folgt: [{ naechstes: Nächste Vorsorgeuntersuchung eintragen, beschriftungen: { en: { naechstes: Enter the next check-up } } }] }
+              - { schluessel: rezepte, text: Neue Rezepte, beschriftungen: { en: { text: New prescriptions } }, folgt: [{ naechstes: Erinnerung für neue Rezepte einrichten, beschriftungen: { en: { naechstes: Set a reminder for new prescriptions } } }] }
+              - { schluessel: nichts, text: An nichts davon, sagt: Alles klar., allein: true, beschriftungen: { en: { text: None of these, sagt: All right. } } }
+
+  - schluessel: t_vorsorge
+    teil: ich
+    titel: Vorsorge
+    kurz: "nur, wenn du magst"
+    minuten: 2
+    beschriftungen: { en: { titel: Provision, kurz: only if you like } }
+    seiten:
+      - schluessel: vorsorge
+        teil: ich
+        titel: Was gibt es davon schon?
+        wozu: "Ich merke mir nur, wo das Original liegt, damit es im Notfall jemand findet."
+        beschriftungen: { en: { titel: "Which of these do you already have?", wozu: "I only remember where the original is, so that someone finds it in an emergency." } }
+        fragen:
+          - schluessel: vorsorge
+            art: auswahl
+            mehrere: true
+            dicht: true
+            antworten:
+              - { schluessel: vollmacht, text: "Vorsorgevollmacht", beschriftungen: { en: { text: "Lasting power of attorney" } }, folgt: [{ mappe: { typ: "vollmachten:vollmacht", kennung: vollmacht, name: Vorsorgevollmacht, werte: { art: Vorsorgevollmacht, vollmachtgeber: { person: person }, verbleib_original: { mappe: { typ: "basis:ablageort", gleich: [name], name: "{ort_vollmacht}", werte: { name: "{ort_vollmacht}" } } } } } }] }
+              - { schluessel: patient, text: "Patientenverfügung", beschriftungen: { en: { text: "Living will" } }, folgt: [{ mappe: { typ: "verfuegungen:verfuegung", kennung: patient, name: Patientenverfügung, werte: { art: Patientenverfügung, fuer: { personen: person }, verbleib_original: { mappe: { typ: "basis:ablageort", gleich: [name], name: "{ort_patient}", werte: { name: "{ort_patient}" } } } } } }] }
+              - { schluessel: betreuung, text: "Betreuungsverfügung", beschriftungen: { en: { text: "Guardianship directive" } }, folgt: [{ mappe: { typ: "verfuegungen:verfuegung", kennung: betreuung, name: Betreuungsverfügung, werte: { art: Betreuungsverfügung, fuer: { personen: person }, verbleib_original: { mappe: { typ: "basis:ablageort", gleich: [name], name: "{ort_betreuung}", werte: { name: "{ort_betreuung}" } } } } } }] }
+              - { schluessel: testament, text: "Testament", beschriftungen: { en: { text: "Last will" } }, folgt: [{ mappe: { typ: "verfuegungen:verfuegung", kennung: testament, name: Testament, werte: { art: Testament, fuer: { personen: person }, verbleib_original: { mappe: { typ: "basis:ablageort", gleich: [name], name: "{ort_testament}", werte: { name: "{ort_testament}" } } } } } }] }
+          - { schluessel: ort_vollmacht, art: eingabe, text: "Wo liegt die Vorsorgevollmacht?", beispiel: z. B. blauer Ordner im Schrank, wenn: { frage: vorsorge, eine_von: [vollmacht] }, beschriftungen: { en: { text: "Where is it kept: lasting power of attorney?", beispiel: e.g. blue binder in the cupboard } } }
+          - { schluessel: ort_patient, art: eingabe, text: "Wo liegt die Patientenverfügung?", beispiel: z. B. blauer Ordner im Schrank, wenn: { frage: vorsorge, eine_von: [patient] }, beschriftungen: { en: { text: "Where is it kept: living will?", beispiel: e.g. blue binder in the cupboard } } }
+          - { schluessel: ort_betreuung, art: eingabe, text: "Wo liegt die Betreuungsverfügung?", beispiel: z. B. blauer Ordner im Schrank, wenn: { frage: vorsorge, eine_von: [betreuung] }, beschriftungen: { en: { text: "Where is it kept: guardianship directive?", beispiel: e.g. blue binder in the cupboard } } }
+          - { schluessel: ort_testament, art: eingabe, text: "Wo liegt das Testament?", beispiel: z. B. blauer Ordner im Schrank, wenn: { frage: vorsorge, eine_von: [testament] }, beschriftungen: { en: { text: "Where is it kept: last will?", beispiel: e.g. blue binder in the cupboard } } }
+          - schluessel: ernstfall
+            art: eingabe
+            kurz: Im Ernstfall
+            text: Wen soll man im Ernstfall fragen?
+            beispiel: Vorname genügt
+            beschriftungen: { en: { kurz: In an emergency, text: "Who should be asked in an emergency?", beispiel: First name is enough } }
+            folgt: [{ notiz: "Im Ernstfall fragen: {wert}", beschriftungen: { en: { notiz: "In an emergency ask: {wert}" } } }]
+
+  - schluessel: t_geld
+    teil: ich
+    titel: Geld und Steuer
+    kurz: "Konten, Steuererklärung"
+    minuten: 3
+    beschriftungen: { en: { titel: Money and tax, kurz: "Accounts, tax return" } }
+    seiten:
+      - schluessel: steuer
+        teil: ich
+        titel: Machst du eine Steuererklärung?
+        wozu: "Dann sammle ich das Jahr über, was du dafür brauchst."
+        beschriftungen: { en: { titel: "Do you file a tax return?", wozu: Then I collect what you need for it throughout the year. } }
+        fragen:
+          - schluessel: steuer
+            art: auswahl
+            kurz: Steuererklärung
+            beschriftungen: { en: { kurz: Tax return } }
+            antworten:
+              - { schluessel: selbst, text: "Ja, selbst", sagt: Dann sammeln wir gemeinsam., beschriftungen: { en: { text: "Yes, myself", sagt: Then we collect together. } }, folgt: [{ mappe: { typ: "finanzen:steuerjahr", kennung: steuerjahr, name: "Steuerjahr {jahr}", werte: { jahr: "{jahr}" } } }] }
+              - { schluessel: hilfe, text: "Ja, mit Hilfe", sagt: Dann stelle ich alles zusammen., beschriftungen: { en: { text: "Yes, with help", sagt: Then I put everything together. } }, folgt: [{ mappe: { typ: "finanzen:steuerjahr", kennung: steuerjahr, name: "Steuerjahr {jahr}", werte: { jahr: "{jahr}" } } }, { naechstes: Belege für die Steuerhilfe zusammenstellen, beschriftungen: { en: { naechstes: Put together the receipts for your tax adviser } } }] }
+              - { schluessel: nein, text: Nein, sagt: Alles klar., beschriftungen: { en: { text: "No", sagt: All right. } } }
+      - schluessel: steuerthemen
+        teil: ich
+        titel: Was davon kommt bei dir im Jahr vor?
+        wozu: "Dann lege ich passende Belege gleich ins Steuerjahr. Ich sammle nur. Was davon zählt, klärt sich mit der Steuererklärung."
+        beschriftungen: { en: { titel: "Which of these occur in your year?", wozu: "Then I put matching receipts straight into the tax year. I only collect. What counts is settled with the tax return." } }
+        wenn: { frage: steuer, eine_von: [selbst, hilfe] }
+        fragen:
+          - schluessel: steuerthemen
+            art: auswahl
+            mehrere: true
+            antworten:
+              - { schluessel: homeoffice, text: Arbeiten von zu Hause, sagt: Dann zählen wir die Tage mit., beschriftungen: { en: { text: Working from home, sagt: Then we count the days. } }, folgt: [{ naechstes: Tage im Homeoffice notieren, beschriftungen: { en: { naechstes: Note the days working from home } } }] }
+              - { schluessel: zimmer, text: Eigenes Arbeitszimmer, sagt: Dazu sammle ich die Belege., beschriftungen: { en: { text: Separate study, sagt: I collect the receipts for it. } }, folgt: [{ notiz: Belege zum Arbeitszimmer kommen ins Steuerjahr, beschriftungen: { en: { notiz: Receipts for the study go into the tax year } } }] }
+              - { schluessel: fahrten, text: Fahrten zur Arbeit, sagt: Gemerkt., beschriftungen: { en: { text: Commuting, sagt: Noted. } }, folgt: [{ notiz: Fahrten zur Arbeit gehören ins Steuerjahr, beschriftungen: { en: { notiz: Commuting belongs in the tax year } } }] }
+              - { schluessel: handwerker, text: Handwerker in der Wohnung oder am Haus, sagt: "Rechnung und Überweisung, bitte.", beschriftungen: { en: { text: Craftsmen in the flat or on the house, sagt: "Invoice and bank transfer, please." } }, folgt: [{ notiz: "Handwerker: Rechnung und Überweisung bleiben zusammen", beschriftungen: { en: { notiz: "Craftsmen: invoice and transfer stay together" } } }] }
+              - { schluessel: haushaltshilfe, text: Hilfe im Haushalt oder Garten, sagt: Gemerkt., beschriftungen: { en: { text: Help in the household or garden, sagt: Noted. } }, folgt: [{ fehlt: Rechnung für Hilfe im Haushalt, beschriftungen: { en: { fehlt: Invoice for household help } } }] }
+              - { schluessel: betreuung, text: Kinderbetreuung, sagt: Gemerkt., beschriftungen: { en: { text: Childcare, sagt: Noted. } }, folgt: [{ fehlt: Rechnung der Kinderbetreuung, beschriftungen: { en: { fehlt: Childcare invoice } } }] }
+              - { schluessel: spenden, text: Spenden, sagt: Schön von dir., beschriftungen: { en: { text: Donations, sagt: Nice of you. } }, folgt: [{ fehlt: Spendenbescheinigung, beschriftungen: { en: { fehlt: Donation receipt } } }] }
+          - schluessel: steuer_dinge
+            art: auswahl
+            kurz: Für die Arbeit
+            mehrere: true
+            dicht: true
+            aus: [ding_arbeit]
+            text: Nutzt du davon etwas auch für die Arbeit?
+            beschriftungen: { en: { kurz: For work, text: "Do you use any of this for work as well?" } }
+            folgt: [{ notiz: "{wert}: Kaufbeleg auch fürs Steuerjahr", beschriftungen: { en: { notiz: "{wert}: receipt also for the tax year" } } }]
+      - schluessel: altersvorsorge
+        teil: ich
+        titel: Von wem bekommst du Post zur Altersvorsorge?
+        wozu: Die kommt meist nur einmal im Jahr und ist dann schnell verlegt.
+        beschriftungen: { en: { titel: "Who sends you mail about your pension?", wozu: It usually comes only once a year and is quickly misplaced. } }
+        wenn: { frage: beruf, keine_von: [rente] }
+        fragen:
+          - schluessel: altersvorsorge
+            art: auswahl
+            kurz: Altersvorsorge
+            beschriftungen: { en: { kurz: Pension } }
+            mehrere: true
+            antworten:
+              - { schluessel: gesetzlich, text: "Gesetzliche Rentenversicherung", beschriftungen: { en: { text: "Statutory pension" } }, folgt: [{ mappe: { typ: "haushalt:vorsorge", kennung: gesetzlich, name: Gesetzliche Rentenversicherung, werte: { art: gesetzliche Rente, person_verweis: { person: person } } } }, { fehlt: "Letzte Renteninformation", beschriftungen: { en: { fehlt: "Latest pension statement" } } }] }
+              - { schluessel: betrieb, text: "Betriebsrente", beschriftungen: { en: { text: "Company pension" } }, folgt: [{ mappe: { typ: "haushalt:vorsorge", kennung: betrieb, name: Betriebsrente, werte: { art: betriebliche Altersvorsorge, person_verweis: { person: person } } } }, { fehlt: "Letzte Mitteilung zur Betriebsrente", beschriftungen: { en: { fehlt: "Latest notice on the company pension" } } }] }
+              - { schluessel: riester, text: "Riester oder Rürup", beschriftungen: { en: { text: "Riester or Rürup plan" } }, folgt: [{ mappe: { typ: "haushalt:vorsorge", kennung: riester, name: Riester oder Rürup, werte: { art: Riester, person_verweis: { person: person } } } }, { fehlt: "Letzte Mitteilung zu Riester oder Rürup", beschriftungen: { en: { fehlt: "Latest notice on the Riester or Rürup plan" } } }] }
+              - { schluessel: privatrente, text: "Private Rentenversicherung", beschriftungen: { en: { text: "Private pension" } }, folgt: [{ mappe: { typ: "haushalt:vorsorge", kennung: privatrente, name: Private Rentenversicherung, werte: { art: private Rente, person_verweis: { person: person } } } }, { fehlt: "Letzte Mitteilung zur privaten Rente", beschriftungen: { en: { fehlt: "Latest notice on the private pension" } } }] }
+              - { schluessel: niemand, text: Von niemandem, sagt: Alles klar., allein: true, beschriftungen: { en: { text: Nobody, sagt: All right. } } }
+      - schluessel: konto
+        teil: ich
+        titel: Welches Konto nutzt du im Alltag?
+        wozu: "Dann lege ich das Konto an, und Kontoauszüge finden von selbst dorthin. Zugangsdaten brauche ich nicht."
+        beschriftungen: { en: { titel: "Which account do you use day to day?", wozu: "Then I create the account, and statements find their way there. I don’t need any login details." } }
+        mehr: { text: "Es gibt noch ein weiteres Konto, vielleicht ein gemeinsames", titel: "Und das {nr}. Konto?", beschriftungen: { en: { text: "There is another account, perhaps a joint one", titel: "And account no. {nr}?" } } }
+        mappe:
+          typ: finanzen:konto
+          kennung: konto
+          reiter: Konto
+          leer: Mein Konto
+          beschriftungen: { en: { reiter: Account, leer: My account } }
+          name: "Konto {konto_bank}"
+          werte: { bank: { mappe: { typ: "basis:organisation", gleich: [name], name: "{konto_bank}", werte: { name: "{konto_bank}", art: Bank } } }, art: Girokonto, iban: "{konto_iban}", inhaber_verweis: { personen: konto_wem } }
+        fragen:
+          - { schluessel: konto_bank, art: eingabe, text: Bank, beispiel: z. B. Ahornbank, leer: "Bank: mehr brauche ich nicht zum Anlegen", voll: "Bank: {wert}", beschriftungen: { en: { text: Bank, beispiel: e.g. Ahornbank, leer: "Bank: that is all I need to create it", voll: "Bank: {wert}" } } }
+          - schluessel: konto_art
+            art: auswahl
+            dicht: true
+            text: Art
+            voll: "Art: {wert}"
+            beschriftungen: { en: { text: Type, voll: "Type: {wert}" } }
+            antworten:
+              - { schluessel: giro, text: "Girokonto", beschriftungen: { en: { text: "Current account" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Girokonto – {konto_bank}", werte: { art: Girokonto } } }] }
+              - { schluessel: spar, text: "Sparkonto", beschriftungen: { en: { text: "Savings account" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Sparkonto – {konto_bank}", werte: { art: Sparkonto } } }] }
+              - { schluessel: tagesgeld, text: "Tagesgeld", beschriftungen: { en: { text: "Instant access savings" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Tagesgeld – {konto_bank}", werte: { art: Tagesgeld } } }] }
+              - { schluessel: depot, text: "Depot", beschriftungen: { en: { text: "Securities account" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Depot – {konto_bank}", werte: { art: Depot } } }] }
+              - { schluessel: karte, text: "Kreditkarte", beschriftungen: { en: { text: "Credit card" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Kreditkarte – {konto_bank}", werte: { art: Kreditkarte } } }] }
+              - { schluessel: kredit, text: "Kredit", beschriftungen: { en: { text: "Loan" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Kredit – {konto_bank}", werte: { art: Kredit } } }] }
+              - { schluessel: bauspar, text: "Bausparvertrag", beschriftungen: { en: { text: "Building savings plan" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Bausparvertrag – {konto_bank}", werte: { art: Bausparvertrag } } }] }
+          - { schluessel: konto_iban, art: eingabe, text: IBAN, beispiel: z. B. DE00 0000 0000 …, leer: "IBAN: daran erkenne ich Auszüge und Lastschriften", voll: Auszüge mit dieser IBAN kommen hierher, beschriftungen: { en: { text: IBAN, beispiel: e.g. DE00 0000 0000 …, leer: "IBAN: tells me which statements and debits belong here", voll: Statements with this IBAN come here } } }
+          - { schluessel: konto_wem, art: personen, mehrere: true, wen: alle, text: "Wem gehört das Konto?", voll: "Gehört {wert}", beschriftungen: { en: { text: "Whose account is it?", voll: "Belongs to {wert}" } } }
