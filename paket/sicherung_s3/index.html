@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sicherungsziel S3-kompatibel – Ablago-Pakete</title>
+  <meta name="description" content="Bringt jede Sicherung von Ablago außer Haus in einen Online-Speicher mit S3-Schnittstelle – beim Anbieter, auf dem NAS oder dem eigenen Server –, prüft, dass sie heil angekommen ist, und holt sie bei Bedarf zurück. Das Paket sieht nur die verschlüsselte Sicherung und löscht dort nichts.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../rahmen.css?v=1edebc8182">
+  <link rel="stylesheet" href="../../stil.css?v=1edebc8182">
+  <script src="../../dms.js?v=1edebc8182" defer></script>
+</head>
+<body>
+<!-- Erzeugt aus motom001/dms-website (werkzeuge/rahmen.py), bitte dort ändern. -->
+<header class="ar-kopf ar-fest" lang="de">
+  <nav class="ar-innen" aria-label="Ablago-Seiten">
+    <a class="ar-marke" href="https://catalog.ablago.app/"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21"/><path d="M12 60H28c4 8 11 12 20 12s16-4 20-12H84v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6Z" fill="#FFFFFF"/><g transform="rotate(-12 48 32)"><rect x="33" y="12" width="30" height="40" rx="4" fill="#E8A33D"/></g></svg><span>Ablago <small>Katalog</small></span></a>
+    <ul class="ar-links">
+      <li><a href="https://ablago.app/">Webseite</a></li>
+      <li><a href="https://help.ablago.app/installieren/aktuell/">Installieren</a></li>
+      <li><a href="https://help.ablago.app/">Hilfe</a></li>
+      <li><a href="https://cdn.ablago.app/">Videos</a></li>
+      <li><a href="https://catalog.ablago.app/" aria-current="true">Katalog</a></li>
+      <li><a href="https://github.com/motom001/dms">GitHub</a></li>
+    </ul>
+    <div class="ar-sprache" role="group" aria-label="Sprache"><span aria-current="true">DE</span><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a></div>
+  </nav>
+</header>
+  <main>
+    <p class="zurueck"><a href="../../index.html">← Alle Pakete</a></p>
+    <div class="paketkopf" data-paket="sicherung_s3" data-versionen="[[&quot;1.1.0&quot;,&quot;&gt;=0.290.0&quot;],[&quot;1.0.0&quot;,&quot;&gt;=0.158.1&quot;]]">
+      <span class="symbol gross bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg></span>
+      <div class="titel"><h1>Sicherungsziel S3-kompatibel</h1>
+        <button type="button" class="knopf primaer installieren" data-installieren="sicherung_s3@1.1.0">In meinem Ablago installieren</button>
+        <p class="kurztext">Bringt jede Sicherung von Ablago außer Haus in einen Online-Speicher mit S3-Schnittstelle – beim Anbieter, auf dem NAS oder dem eigenen Server –, prüft, dass sie heil angekommen ist, und holt sie bei Bedarf zurück. Das Paket sieht nur die verschlüsselte Sicherung und löscht dort nichts.</p>
+        <p class="leise klein">Version 1.1.0 · von <a href="../../autor/motom001/">Thomas Meissner</a> · <span title="Downloads laut GitHub, nicht Installationen – Updates und Tests zählen mit">über 100 Downloads</span></p>
+        <p class="chips plaketten" aria-label="Plaketten"><span class="chip plakette" title="Der Autor gehört zum Ablago-Projekt.">vom Ablago-Projekt gepflegt</span><span class="chip plakette" title="Die aktuelle Version lässt sich mit Ablago 0.356.0, der neuesten Version, installieren.">passt zu Ablago 0.356.0</span></p>
+        <p class="chips"><a class="chip" href="../../?kategorie=sicherung">Sicherung</a></p></div>
+    </div>
+    <div id="dms-passt" class="dms-passt"></div>
+    <section class="anleitung"><h2>So nutzt du es</h2><ol><li>Lege beim Speicher einen Bucket mit Object Lock (oder Versionen) an und einen Schlüssel, der nur hochladen und prüfen darf (README).</li><li>Trag unter Werkbank → Pakete → Sicherungsziel S3-kompatibel → Einstellungen Endpunkt, Bucket, Access Key und Secret Key ein.</li><li>Klicke „Verbindung testen“ und danach unter Werkbank → Sicherung „Jetzt sichern“.</li><li>Ab dann zeigt jede Sicherung „extern ✓ geprüft“ – oder warum nicht.</li></ol></section>
+    <details class="bereich "><summary><h2>Was mitkommt</h2> <span class="leise kurz">legt nichts in der Ablage an · 9 Einstellungen</span></summary><div class="innen"><p>Dieses Paket legt <strong>nichts</strong> in deiner Ablage an – keine Mappentypen, keine Ansichten, keine Beispielmappen. Es bringt eine Funktion mit (siehe „Was das Paket darf“).</p><h3>Einstellungen</h3><p class="leise klein">In Ablago unter Werkbank → Pakete → Sicherungsziel S3-kompatibel → Einstellungen. Adresse und Zugangsdaten trägst du selbst ein.</p><details class="typ"><summary><strong>Ziel</strong> <span class="leise klein">7 Einstellungen</span></summary><ul class="felder"><li><strong>Endpunkt</strong><span class="art">Adresse</span><span class="leise mehr">Die Adresse des Speichers, z. B. https://s3.example.org oder http://nas.example.org:9000 im eigenen Netz. Beim Adressstil „Virtual Host“ mit dem Bucket vorn: https://&lt;bucket&gt;.s3.example.org. Nur dorthin darf das Paket ins Netz.</span></li><li><strong>Bucket</strong><span class="art">Text</span><span class="leise mehr">Der Name des Buckets. Das Paket legt ihn nicht an – lege ihn beim Speicher an, am besten mit Object Lock.</span></li><li><strong>Adressstil</strong><span class="art">Auswahl</span><span class="leise mehr">Pfad – der Bucket steht hinter dem Endpunkt (…/bucket/…), das können fast alle. Virtual Host – der Bucket steht vorn im Endpunkt; nur, wenn dein Anbieter das verlangt.</span></li><li><strong>Region</strong><span class="art">Text</span><span class="leise mehr">Die Region des Buckets, wie der Anbieter sie nennt. Leer bedeutet us-east-1 – das nehmen viele eigene Server.</span></li><li><strong>Access Key</strong><span class="art">Text</span><span class="leise mehr">Die Kennung des Schlüssels. Am besten ein eigener Schlüssel nur für die Sicherungen, mit den Rechten aus dem README.</span></li><li><strong>Secret Key</strong><span class="art">Geheim</span><span class="leise mehr">Das Geheimnis zum Access Key. Ablago speichert es verschlüsselt und zeigt es nicht mehr an.</span></li><li><strong>Ordner im Bucket</strong><span class="art">Text</span><span class="leise mehr">Unter diesem Präfix legt das Paket die Sicherungen ab (leer = oberste Ebene des Buckets).</span></li></ul></details><details class="typ"><summary><strong>Hochladen und Prüfen</strong> <span class="leise klein">2 Einstellungen</span></summary><ul class="felder"><li><strong>Teilgröße (MB)</strong><span class="art">Zahl</span><span class="leise mehr">So groß ist jeder Teil beim Hochladen. Bei einem langsamen Anschluss kleiner – jeder Teil muss innerhalb von etwa 2 Minuten oben sein. Mit 8 MB gehen Sicherungen bis etwa 78 GB.</span></li><li><strong>Vollständig zurücklesen bis (MB)</strong><span class="art">Zahl</span><span class="leise mehr">Nur für Speicher, die ihre Prüfsumme nicht nennen – dann liest das Paket die Sicherung zurück, bis zu dieser Größe ganz, darüber mit 8 Stichproben und einmal im Monat ganz.</span></li></ul></details></div></details>
+    <details class="bereich "><summary><h2>Was das Paket darf</h2> <span class="leise kurz">mit Zugriff auf Netzwerk/Internet</span></summary><div class="innen"><ul class="rechte"><li>Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen) <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#recht-sicherung-lesen" title="Erklärung: Sicherung lesen" aria-label="Erklärung: Sicherung lesen (Administratorhandbuch)">?</a></li><li>Sicherungen am Ziel auflisten und verschlüsselt zurückliefern – nur was Ablago anfordert (dms:sicherung-holen) <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#recht-sicherung-lesen" title="Erklärung: Sicherung lesen" aria-label="Erklärung: Sicherung lesen (Administratorhandbuch)">?</a></li><li>Zugriff auf Netzwerk/Internet nur zu: der Adresse aus der Einstellung „Endpunkt“ (trägst du ein und bestätigst sie) <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#dienst-adresse" title="Erklärung: Dienst-Adresse" aria-label="Erklärung: Dienst-Adresse (Administratorhandbuch)">?</a></li><li>Reagiert auf diese Ereignisse: <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#ereignisse" title="Erklärung: Ereignisse" aria-label="Erklärung: Ereignisse (Administratorhandbuch)">?</a><ul><li>Eine Sicherung ist fertig (verschlüsselt) und kann außer Haus kopiert werden <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#ereignis-sicherung-fertig" title="Erklärung: Eine Sicherung ist fertig (verschlüsselt) und kann außer Haus kopiert werden" aria-label="Erklärung: Eine Sicherung ist fertig (verschlüsselt) und kann außer Haus kopiert werden (Administratorhandbuch)">?</a></li></ul></li></ul><p class="leise klein">Diese Rechte zeigt Ablago vor der Installation; du erlaubst sie mit einem Haken. Bei einem Update fragt Ablago nur, wenn sich die Rechte ändern.</p></div></details>
+    <details class="bereich readme"><summary><h2>Beschreibung</h2> <span class="leise kurz">ausführlich</span></summary><div class="innen"><p>Bringt jede Sicherung von Ablago <strong>außer Haus</strong> in einen <strong>Bucket eines S3-kompatiblen Speichers</strong> – bei einem Anbieter, auf einem NAS oder einem eigenen Server (z. B. Garage, Ceph, versitygw, Bunny Storage) – und <strong>prüft</strong> dort mit der <strong>Prüfsumme des Ziels</strong>, dass sie heil angekommen ist. Geht die lokale Sicherung verloren, <strong>holt</strong> Ablago sie mit dem Paket wieder <strong>zurück</strong>. Gedacht für alle, deren Ablago ohne Sicherungs-App des NAS läuft und die einen S3-Speicher statt WebDAV nutzen (für Nextcloud und WebDAV gibt es <a href="../sicherung_webdav/">Sicherungsziel WebDAV</a>).</p>
+<p>Es läuft im <strong>Paket-Läufer</strong> von Ablago: abgeschottet, mit Grenzen für Speicher und Zeit, ins Netz nur zum Endpunkt, den du einträgst und bestätigst. Ein Anbieter ist nicht voreingestellt.</p>
+<h3 id="so-arbeitet-es">So arbeitet es</h3>
+<ol>
+<li>Ablago sichert wie immer <strong>zuerst lokal</strong> in den Sicherungsordner. Danach meldet es dem Paket die fertige Sicherung (Ereignis <em>Sicherung fertig</em>).</li>
+<li>Das Paket liest die <strong>verschlüsselte</strong> Sicherung in Stücken und lädt sie hoch – bis zur Teilgröße (8 MB) am Stück, größere <strong>in Teilen</strong> (<em>S3 Multipart Upload</em>, Teile von 5 bis 8 MB), ohne sie ganz in den Speicher zu laden. Jeder Teil geht mit seiner <strong>SHA-256-Prüfsumme</strong> (<code>x-amz-checksum-sha256</code>) hinaus; das Ziel rechnet nach und lehnt beschädigte Teile ab. Bricht das Netz ab, versucht es Ablago nach 1, 5, 30 Minuten, 2 und 6 Stunden erneut; das Paket macht an der letzten Stelle weiter, mit demselben Upload. Die lokale Sicherung bleibt davon unberührt.</li>
+<li>Neben die Sicherung legt es die <strong>schlanken Metadaten</strong> (<code>&lt;name&gt;.json</code>: Größe, Prüfsumme, Zeitpunkt, Fingerabdruck des Schlüssels – keine Namen, keine Versionen). Mit beiden Dateien lässt sich die Kopie wiederherstellen, auch wenn das Gerät weg ist.</li>
+<li>Es <strong>prüft</strong> ohne den Inhalt zurückzulesen: Das Ziel nennt Größe und Prüfsumme der abgelegten Datei (<em>GetObjectAttributes</em>), das Paket vergleicht sie mit seiner eigenen – am Stück die SHA-256 der Sicherung, in Teilen die SHA-256 über die Prüfsummen der Teile („COMPOSITE“, so rechnet S3 sie). Nennt ein Speicher keine Prüfsumme, liest das Paket zurück wie das WebDAV-Paket (bis 2 GB vollständig, größere mit 8 Stichproben und einmal im Monat vollständig).</li>
+<li>
+<p><strong>Werkbank → Sicherung</strong> zeigt je Sicherung „lokal ✓ · extern ✓ geprüft“ – oder „fehlgeschlagen“ mit Grund, z. B. „Zugriff verweigert“, „Den Bucket … gibt es am Ziel nicht“, „Der Secret Key ist falsch“, „Der Speicher am Ziel ist voll“, „Die Prüfsumme am Ziel weicht ab“. Kommt seit mehr als 2 Tagen keine neuere Sicherung am Ziel an oder schlägt eine Kopie endgültig fehl, bekommen die Administratoren eine E-Mail.</p>
+</li>
+<li>
+<p><strong>Zurückholen:</strong> Gibt es eine Sicherung lokal nicht mehr (Aufbewahrung, Plattenschaden, neu aufgesetzt), zeigt Werkbank → Sicherung sie als „nur außer Haus“ mit <strong>Zurückholen</strong>. Ablago fragt das Paket dafür nach der Liste am Ziel (<em>ListObjectsV2</em> unter dem eigenen Ordner im Bucket, mit der <code>.json</code> daneben, höchstens 150) und lässt sich die gewählte Sicherung <strong>unverändert in Stücken bis 8 MB</strong> liefern (<em>GetObject</em> mit <code>Range</code>). Ablago prüft Größe und SHA-256 selbst, bevor es sie als lokale Sicherung ablegt – auch bei Speichern, die keine Prüfsumme nennen. Danach geht Wiederherstellen wie bei jeder lokalen Sicherung. Dateien außerhalb des eigenen Ordners nimmt das Paket nie.</p>
+</li>
+</ol>
+<p><strong>Ehrlich:</strong> „geprüft“ meldet das Paket nur, wenn die Prüfsumme des Ziels stimmt oder die Datei zurückgelesen ist. Kann der Schlüssel weder das eine noch das andere, steht dort „hochgeladen“.</p>
+<p>Die <strong>Unterschrift</strong> jeder Anfrage (AWS Signature Version 4) rechnet das Paket selbst – SHA-256 und HMAC in C, ohne fremde Bibliothek. Die Uhr des Servers muss dafür ungefähr stimmen (bis 15 Minuten Abweichung).</p>
+<h3 id="rechte-und-netzwerkzugriff">Rechte und Netzwerkzugriff</h3>
+<p>Bei der Installation zeigt Ablago diese Rechte und lässt sie dich bestätigen:</p>
+<ul>
+<li><strong>Sicherungen am Ziel auflisten und eine davon unverändert an Ablago zurückgeben (dms:sicherung-holen)</strong> – nur auf Anfrage von Ablago, nur Dateien <code>*.dms-sicherung</code> direkt im eigenen Ordner im Bucket, nur die angeforderte und nur so viele Bytes, wie sie groß ist. Am Ziel braucht das nur Leserechte.</li>
+<li><strong>Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen (kein Schlüssel, keine Inhalte) (dms:sicherung-lesen)</strong> – das Paket liest genau die Sicherung aus seinem Ereignis, so wie sie verschlüsselt im Sicherungsordner liegt, und meldet in seiner Antwort, ob sie angekommen ist. Sein API-Schlüssel darf in Ablago <strong>nur lesen</strong> – schreiben muss es dort nichts. Den Schlüssel der Werkbank, Mappen, Dokumente und andere Dateien des Sicherungsordners bekommt es nie.</li>
+<li><strong>Zugriff auf Netzwerk/Internet nur zu: der Adresse aus der Einstellung „Endpunkt“ (trägst du ein und bestätigst sie)</strong> – dorthin geht die verschlüsselte Sicherung, sonst nirgends hin. Weiterleitungen auf andere Server folgt es nicht.</li>
+<li>Es reagiert auf <strong>Eine Sicherung ist fertig (verschlüsselt) und kann außer Haus kopiert werden</strong> (<code>sicherung.fertig</code>).</li>
+</ul>
+<p>Den Secret Key speichert Ablago verschlüsselt wie jedes Passwortfeld und zeigt ihn nach dem Speichern nicht mehr an. Er verlässt das Paket nie: In den Anfragen steht nur die damit gerechnete Unterschrift; im Protokoll und in den Meldungen an die Werkbank steht er nicht.</p>
+<h3 id="einrichten">Einrichten</h3>
+<p>Beispiel mit der erfundenen Adresse <code>https://s3.example.org</code> und dem Bucket <code>ablago-sicherung</code>:</p>
+<ol>
+<li>Beim Speicher einen <strong>Bucket</strong> anlegen, am besten <strong>mit Object Lock</strong> (schaltet Versionen ein) und einer Aufbewahrung als Vorgabe, z. B. 30 Tage im Modus <em>Compliance</em> – siehe <a href="#schutz-gegen-erpressersoftware">Schutz gegen Erpressersoftware</a>. Dazu eine <strong>Lebensdauer-Regel</strong> (siehe unten).</li>
+<li>Einen <strong>eigenen Schlüssel</strong> (Access Key und Secret Key) nur für die Sicherungen anlegen und ihm nur die Rechte aus der <a href="#minimale-rechte">minimalen Policy</a> geben.</li>
+<li>In Ablago <strong>Werkbank → Pakete → Sicherungsziel S3-kompatibel → Einstellungen</strong>: <em>Endpunkt</em> <code>https://s3.example.org</code>, <em>Bucket</em> <code>ablago-sicherung</code>, <em>Adressstil</em> <strong>Pfad</strong>, <em>Region</em> wie beim Anbieter (leer = <code>us-east-1</code>), <em>Access Key</em> und <em>Secret Key</em>, <em>Ordner im Bucket</em> <code>Ablago-Sicherung</code>. Speichern und den Endpunkt bestätigen.</li>
+<li><strong>Verbindung testen</strong> – das Paket beginnt einen Probe-Upload, fragt seine Teile ab und gibt ihn wieder auf; abgelegt wird nichts. Es sagt auch, ob der Schlüssel auflisten darf (nötig fürs Zurückholen). Dann unter <em>Werkbank → Sicherung</em> <strong>Jetzt sichern</strong> und zusehen, wie die Kopie in der Spalte <em>Wo</em> ankommt.</li>
+</ol>
+<p><strong>Adressstil:</strong> <em>Pfad</em> (<code>https://s3.example.org/ablago-sicherung/…</code>) können fast alle Speicher. Verlangt dein Anbieter <em>Virtual Host</em>, trag den Endpunkt mit dem Bucket vorn ein (<code>https://ablago-sicherung.s3.example.org</code>) – nur zu genau dieser Adresse darf das Paket ins Netz.</p>
+<h3 id="anbieter">Anbieter</h3>
+<p>Ausprobiert mit <a href="https://github.com/versity/versitygw">versitygw</a> (in der CI, alles einschließlich Zurückholen) und <strong>Bunny Storage</strong> (S3, Region Frankfurt: Verbindung testen, Hochladen, Prüfen durch Zurücklesen).</p>
+<p><strong>Bunny Storage</strong></p>
+<ul>
+<li>S3 muss beim <strong>Anlegen der Storage Zone</strong> eingeschaltet werden – nachträglich geht es nicht.</li>
+<li><em>Endpunkt</em> je Region, z. B. <code>https://de-s3.storage.bunnycdn.com</code> (Frankfurt); <em>Adressstil</em> <strong>Pfad</strong>.</li>
+<li><em>Bucket</em> und <em>Access Key</em> = der <strong>Name der Storage Zone</strong>; <em>Secret Key</em> = das <strong>„Password“</strong> der Zone (unter <em>FTP &amp; API Access</em>), <strong>nicht</strong> das „Read-only password“ – das Paket muss schreiben.</li>
+<li>Bunny kennt weder Object Lock noch Versionen und nennt keine Prüfsumme. Das Paket liest deshalb jede Sicherung zur Prüfung zurück (siehe <em>Vollständig zurücklesen bis</em>), und Ablago prüft beim Zurückholen die SHA-256 selbst. Eigene Schlüssel mit weniger Rechten gibt es bei Bunny nicht: Wer das Password kennt, kann in der Zone auch löschen. Halte deshalb eine zweite Kopie woanders, wenn dir der Schutz gegen Erpressersoftware wichtig ist.</li>
+</ul>
+<h3 id="minimale-rechte">Minimale Rechte</h3>
+<p>Der Schlüssel braucht nur diese Rechte, und nur für den Ordner des Pakets im Bucket:</p>
+<table>
+<thead>
+<tr>
+<th>Recht</th>
+<th>wofür</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s3:PutObject</code></td>
+<td>Sicherung und <code>.json</code> ablegen; deckt auch den Upload in Teilen ab (beginnen, Teile, zusammensetzen)</td>
+</tr>
+<tr>
+<td><code>s3:ListMultipartUploadParts</code></td>
+<td>die Teile <strong>des eigenen, laufenden Uploads</strong> abfragen – S3 nennt ihre Kennung (ETag) nur so; das listet keine Sicherungen auf</td>
+</tr>
+<tr>
+<td><code>s3:GetObjectAttributes</code> und <code>s3:GetObject</code></td>
+<td>Größe und Prüfsumme des Ziels abfragen (S3 verlangt dafür beide); <code>GetObject</code> liest nur, wo das Ziel keine Prüfsumme nennt</td>
+</tr>
+<tr>
+<td><code>s3:ListBucket</code> (fürs Zurückholen)</td>
+<td>die Sicherungen im eigenen Ordner auflisten, damit Ablago sie nach einem Verlust findet – liest nur Namen und Größen; ohne dieses Recht geht das Sichern weiter, Ablago holt dann nur Sicherungen zurück, die es sich selbst gemerkt hat</td>
+</tr>
+<tr>
+<td><code>s3:AbortMultipartUpload</code> (freiwillig)</td>
+<td>einen abgebrochenen Upload aufgeben, wenn das Paket neu beginnt; ohne dieses Recht räumt die Lebensdauer-Regel auf</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nicht</strong> dabei – und so soll es bleiben: <code>s3:DeleteObject</code>, <code>s3:DeleteObjectVersion</code>, <code>s3:PutLifecycleConfiguration</code>, <code>s3:PutBucketPolicy</code>, <code>s3:PutObjectRetention</code>, <code>s3:BypassGovernanceRetention</code>. Das Paket <strong>löscht am Ziel nichts</strong>; eine Einstellung zum Löschen gibt es nicht.</p>
+<p>Als Policy (für einen Benutzer bzw. als Bucket-Policy mit <code>Principal</code>):</p>
+<pre><code class="language-json">{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;AblagoSicherungNurHochladenUndPruefen&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [&quot;s3:PutObject&quot;, &quot;s3:ListMultipartUploadParts&quot;, &quot;s3:GetObjectAttributes&quot;, &quot;s3:GetObject&quot;],
+      &quot;Resource&quot;: &quot;arn:aws:s3:::ablago-sicherung/Ablago-Sicherung/*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;AblagoSicherungAuflistenZumZurueckholen&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: &quot;s3:ListBucket&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::ablago-sicherung&quot;,
+      &quot;Condition&quot;: { &quot;StringLike&quot;: { &quot;s3:prefix&quot;: [&quot;Ablago-Sicherung/*&quot;] } }
+    }
+  ]
+}
+</code></pre>
+<p>Manche Speicher verlangen bei Buckets mit Versionen (Object Lock schaltet sie immer ein) fürs Prüfen zusätzlich <code>s3:GetObjectVersion</code> und <code>s3:GetObjectVersionAttributes</code>. Meldet <em>Verbindung testen</em> alles in Ordnung, die Sicherung aber „Zugriff verweigert“ beim Prüfen, nimm diese beiden dazu – löschen kann der Schlüssel damit weiterhin nicht.</p>
+<h3 id="schutz-gegen-erpressersoftware">Schutz gegen Erpressersoftware</h3>
+<p>Übernimmt jemand dein Ablago, kennt er die gespeicherten Zugangsdaten. Mit den Rechten oben kann er am Ziel nichts löschen und die Regeln des Buckets nicht ändern; auflisten kann er nur den Ordner der Sicherungen. Er kann aber eine Sicherung unter demselben Namen <strong>überschreiben</strong> – deshalb gehören Versionen und Object Lock dazu:</p>
+<ul>
+<li><strong>Object Lock</strong> (empfohlen): Jede abgelegte Fassung ist für die eingestellte Zeit gesperrt – im Modus <em>Compliance</em> kann sie bis dahin niemand löschen oder überschreiben, auch du nicht. Wähle die Aufbewahrung so lang, wie du Sicherungen außer Haus behalten willst (z. B. 30 Tage). Das Paket schickt bei jedem Ablegen eine Prüfsumme mit, wie es S3 für gesperrte Buckets verlangt.</li>
+<li><strong>Versionen</strong> ohne Object Lock: Überschreiben legt eine neue Fassung an, die alte bleibt. Löschen kann sie nur, wer <code>s3:DeleteObjectVersion</code> hat – der Schlüssel des Pakets hat es nicht.</li>
+<li>
+<p><strong>Aufräumen macht das Ziel selbst – mit einer Lebensdauer-Regel</strong> (<em>Lifecycle Rule</em>) statt eines Löschrechts für Ablago, z. B. für das Präfix <code>Ablago-Sicherung/</code>:</p>
+<ul>
+<li>aktuelle Fassungen nach 30 Tagen ablaufen lassen (<em>Expiration</em>),</li>
+<li>ältere Fassungen nach 1 Tag entfernen (<em>NoncurrentVersionExpiration</em>) – gesperrte erst, wenn ihre Sperre abgelaufen ist,</li>
+<li>unvollständige Uploads nach 7 Tagen aufgeben (<em>AbortIncompleteMultipartUpload</em>).</li>
+</ul>
+<p>So bleiben die Sicherungen der letzten 30 Tage am Ziel. Rechne den Platz durch: Jede Sicherung ist eine vollständige Kopie.
+- Der <strong>Schlüssel</strong> der Werkbank gehört nie auf das Ziel – ohne ihn ist die Kopie wertlos, mit ihm wäre sie für jeden lesbar.</p>
+</li>
+</ul>
+<h3 id="einstellungen">Einstellungen</h3>
+<table>
+<thead>
+<tr>
+<th>Einstellung</th>
+<th>Standard</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Endpunkt</td>
+<td>–</td>
+<td>Adresse des Speichers; bei <em>Virtual Host</em> mit dem Bucket vorn</td>
+</tr>
+<tr>
+<td>Bucket</td>
+<td>–</td>
+<td>Name des Buckets (das Paket legt ihn nicht an)</td>
+</tr>
+<tr>
+<td>Adressstil</td>
+<td>Pfad</td>
+<td><em>Pfad</em> oder <em>Virtual Host</em></td>
+</tr>
+<tr>
+<td>Region</td>
+<td>leer = <code>us-east-1</code></td>
+<td>Region des Buckets, wie der Anbieter sie nennt</td>
+</tr>
+<tr>
+<td>Access Key, Secret Key</td>
+<td>–</td>
+<td>eigener Schlüssel mit den Rechten oben</td>
+</tr>
+<tr>
+<td>Ordner im Bucket</td>
+<td>Ablago-Sicherung</td>
+<td>Präfix der Sicherungen (leer = oberste Ebene)</td>
+</tr>
+<tr>
+<td>Teilgröße (MB)</td>
+<td>8</td>
+<td>5–8; jeder Teil muss in etwa 2 Minuten hochgeladen sein</td>
+</tr>
+<tr>
+<td>Vollständig zurücklesen bis (MB)</td>
+<td>2048</td>
+<td>nur für Speicher ohne Prüfsumme: darüber Stichproben, einmal im Monat vollständig</td>
+</tr>
+</tbody>
+</table>
+<h3 id="grenzen">Grenzen</h3>
+<ul>
+<li>S3 nimmt höchstens 10 000 Teile: mit 8 MB Teilgröße gehen Sicherungen bis etwa 78 GB, mit 5 MB bis etwa 48 GB.</li>
+<li>Ein Aufruf darf 2 Minuten dauern; jeder Teil muss in dieser Zeit oben sein. Das ganze Hochladen einer Sicherung verteilt sich auf höchstens 500 Fortsetzungen (gut 8 Stunden) – danach gilt es als fehlgeschlagen.</li>
+<li>Speicher, die Prüfsummen nicht kennen, prüft das Paket durch Zurücklesen – das kostet Zeit und Datenvolumen in voller Größe der Sicherung.</li>
+<li>Auflisten zeigt höchstens die 150 neuesten Sicherungen im Ordner, Zurückholen braucht Ablago ab 0.290.0.</li>
+</ul>
+<h3 id="tests">Tests</h3>
+<p><code>tests/modul_test.mjs</code> prüft das gebaute Modul gegen eine Nachbildung von Ablago und eines S3-Servers, der jede Unterschrift unabhängig nachrechnet. <code>tests/server_test.mjs</code> läuft in der CI gegen einen echten S3-kompatiblen Testserver (<a href="https://github.com/versity/versitygw">versitygw</a>, Apache-2.0, im Container nur auf <code>127.0.0.1</code>): Hochladen am Stück und in Teilen, Abbruch und Wiederholung, Prüfung, falsche Prüfsumme (unterwegs beschädigt und am Ziel abweichend), Auflisten und Zurückholen und ein Schlüssel mit genau der Policy oben, der nachweislich nicht löschen und die Policy nicht ändern kann – ohne <code>s3:ListBucket</code> auch nicht auflisten. Lokal: <code>pakete/sicherung_s3/tests/pruefen.sh</code> (der Testserver braucht docker).</p>
+<h3 id="pflege">Pflege</h3>
+<p>Fehler und Wünsche bitte als <a href="https://github.com/motom001/dms-registry/issues">Issue in dms-registry</a> mit dem Paketnamen im Titel.</p></div></details>
+    <details class="bereich changelog"><summary><h2>Änderungen</h2> <span class="leise kurz">Version 1.1.0</span></summary><div class="innen"><h3>1.1.0</h3>
+<ul>
+<li><strong>Sicherungen zurückholen</strong> (dms-registry #370, motom001/dms#976): Mit dem neuen Recht <code>dms:sicherung-holen</code> zeigt Werkbank → Sicherung auch Sicherungen, die es nur noch im Bucket gibt, und holt sie auf Wunsch zurück – wie beim WebDAV-Paket. Das Paket listet dafür auf Anfrage von Ablago die <code>*.dms-sicherung</code> unter dem eigenen Ordner im Bucket (ListObjectsV2, mit der <code>.json</code> daneben, höchstens 150) und liefert die angeforderte Datei unverändert in Stücken bis 8 MB (GetObject mit Range). Ablago prüft Größe und SHA-256 selbst. Auflisten braucht <code>s3:ListBucket</code> (README); ohne dieses Recht sagt das Paket das verständlich, und <em>Verbindung testen</em> weist darauf hin.</li>
+<li>README: Hinweise für <strong>Bunny Storage</strong> (dms-registry #369) – S3 beim Anlegen der Zone einschalten, Endpunkt je Region, Bucket und Access Key = Name der Zone, Secret Key = „Password“ (nicht das Read-only password), keine Prüfsummen und kein Object Lock.</li>
+<li>Braucht Ablago ab 0.290.0.</li>
+</ul>
+<h3>1.0.0</h3>
+<ul>
+<li>Erste Fassung (DMS #585, dms-registry #71, Stufe 2): bringt jede Sicherung von Ablago nach dem Ereignis <em>Sicherung fertig</em> in einen Bucket eines S3-kompatiblen Speichers – bis zur Teilgröße am Stück (PutObject), größer in Teilen (Multipart Upload, Teile 5–8 MB), jeder Teil mit seiner SHA-256 (<code>x-amz-checksum-sha256</code>), die das Ziel nachrechnet.</li>
+<li>Prüft mit der Prüfsumme des Ziels (GetObjectAttributes, bei Teilen die Prüfsumme über die Prüfsummen der Teile), ohne den Inhalt zurückzulesen; Speicher ohne Prüfsumme prüft es durch Zurücklesen wie das WebDAV-Paket, sonst meldet es ehrlich „hochgeladen“.</li>
+<li>Unterschrift AWS Signature Version 4 im Modul selbst (SHA-256 und HMAC in C), Adressstil Pfad oder Virtual Host, Region einstellbar; kein Anbieter voreingestellt.</li>
+<li>Liest die verschlüsselte Sicherung in Stücken zu höchstens 8 MB, verteilt lange Arbeit auf mehrere Aufrufe und macht nach einem Abbruch an der letzten Stelle mit demselben Upload weiter.</li>
+<li>Legt die schlanken Metadaten (<code>&lt;name&gt;.json</code>) neben die Sicherung.</li>
+<li>Löschschutz: listet am Ziel nichts auf und löscht nichts; braucht nur <code>s3:PutObject</code>, <code>s3:ListMultipartUploadParts</code>, <code>s3:GetObjectAttributes</code> und <code>s3:GetObject</code>. Das README erklärt Object Lock, Versionen und die Lebensdauer-Regel statt eines Löschrechts.</li>
+<li>Meldet Ablago je Sicherung „läuft“, „geprüft“, „hochgeladen“ oder „fehlgeschlagen“ mit verständlichem Grund (z. B. „Zugriff verweigert“, „Den Bucket … gibt es am Ziel nicht“, „Der Secret Key ist falsch“, „Der Speicher am Ziel ist voll“, „Die Prüfsumme am Ziel weicht ab“).</li>
+<li><em>Verbindung testen</em> mit den gespeicherten Einstellungen, ohne etwas abzulegen.</li>
+<li>Braucht Ablago ab 0.158.1.</li>
+</ul></div></details>
+    <details class="bereich klein"><summary><h2>Für Fortgeschrittene und Entwickler</h2> <span class="leise kurz">Version, Lizenz, Quellcode, Downloads</span></summary><div class="innen"><div id="dms-frage" class="dms-passt"></div><dl class="eckdaten"><dt>Version</dt><dd>1.1.0 vom 19.12.2026</dd><dt>Herausgeber</dt><dd>app.ablago <span class="leise">– das Ablago-Projekt, geprüft über den signierten Katalog</span></dd><dt>Lizenz</dt><dd>Apache-2.0</dd><dt>Nötige Ablago-Version</dt><dd>&gt;=0.290.0</dd><dt>Prüfung</dt><dd>vom Ablago-Projekt gepflegt <span class="leise">– Der Autor gehört zum Ablago-Projekt.</span><br>passt zu Ablago 0.356.0 <span class="leise">– Die aktuelle Version lässt sich mit Ablago 0.356.0, der neuesten Version, installieren.</span></dd><dt>Downloads</dt><dd>über 100 <span class="leise">– Downloads aller Versionen laut GitHub, nicht Installationen; Updates und Tests zählen mit</span></dd><dt>Abhängigkeiten</dt><dd>keine</dd><dt>Quellcode</dt><dd><a href="https://github.com/motom001/dms-registry/tree/main/pakete/sicherung_s3">auf GitHub ansehen</a></dd></dl><h3>Alle Versionen</h3><div class="tabelle"><table><thead><tr><th>Version</th><th>Datum</th><th>Ablago</th><th>Download</th><th><span class="unsichtbar">Installieren</span></th></tr></thead><tbody><tr><td>1.1.0</td><td>19.12.2026</td><td>&gt;=0.290.0</td><td><a href="https://github.com/motom001/dms-registry/releases/download/sicherung_s3-v1.1.0/sicherung_s3-1.1.0.zip">Archiv</a></td><td><button type="button" class="textknopf" data-installieren="sicherung_s3@1.1.0">installieren</button></td></tr><tr><td>1.0.0</td><td>16.12.2026</td><td>&gt;=0.158.1</td><td><a href="https://github.com/motom001/dms-registry/releases/download/sicherung_s3-v1.0.0/sicherung_s3-1.0.0.zip">Archiv</a></td><td><button type="button" class="textknopf" data-installieren="sicherung_s3@1.0.0">installieren</button></td></tr></tbody></table></div><p><a href="https://github.com/motom001/dms-registry/issues/new?template=paket-meldung.yml&amp;title=%5BSicherungsziel%20S3-kompatibel%5D%20&amp;paket=Sicherungsziel%20S3-kompatibel%20%28sicherung_s3%29">Fehler oder Wunsch zu diesem Paket melden</a> <span class="leise">(auf GitHub; übertragen wird nur der Paketname)</span></p></div></details>
+    <section class="passt"><h2>Passt dazu</h2><h3><a class="weiter" href="../../?kategorie=sicherung">Ähnliche Pakete <span aria-hidden="true">›</span></a></h3><div class="minis"><a class="mini" href="../../paket/sicherung_webdav/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg></span><span><strong>Sicherungsziel WebDAV</strong><br><span class="leise kurzfassung">Bringt jede Sicherung von Ablago außer Haus – auf eine Nextcloud, ein NAS oder einen Speicher beim Hoster (WebDAV) – und prüft, dass sie heil angekommen ist. Das Paket sieht nur die verschlüsselte Sicherung.</span></span></a></div><h3><a class="weiter" href="../../autor/motom001/">Weitere Pakete von Thomas Meissner <span aria-hidden="true">›</span></a></h3><div class="minis"><a class="mini" href="../../paket/auskunft/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span><span><strong>Auskunftsersuchen</strong><br><span class="leise kurzfassung">Anfragen nach Art. 15 DSGVO erfassen, wenn sie am Telefon, per Brief oder E-Mail ankommen: Die Frist läuft ab dem Eingang, die Anfrage landet bei der Verwaltung, und die Mappe zeigt den Stand.</span></span></a><a class="mini" href="../../paket/barcodes/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></svg></span><span><strong>Barcodes</strong><br><span class="leise kurzfassung">Liest QR-Codes und Strichcodes auf deinen Dokumenten – etwa den Link zum digitalen HU-Bericht oder die Nummer auf einem Paketschein – und trägt sie in passende Felder ein. Visitenkarten mit QR-Code füllt es wie bisher aus.</span></span></a><a class="mini" href="../../paket/basis/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 2v2"/><path d="M7 21v-2a2 2 0 012-2h6a2 2 0 012 2v2"/><path d="M8 2v2"/><circle cx="12" cy="10" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span><span><strong>Basis</strong><br><span class="leise kurzfassung">Die Grundlage für die anderen Pakete: Firmen, Behörden, Ärzte und Banken mit ihren Filialen, die Menschen, mit denen du zu tun hast, und die Orte, an denen dein Papier liegt.</span></span></a></div></section>
+
+  </main>
+  <nav class="werkzeugzeile" aria-label="Ablago – Paketkatalog"><a href="../../sammeldatei.html">Pakete herunterladen</a><a href="https://github.com/motom001/dms-registry">Registry</a>
+    <button type="button" class="textknopf" data-dms-adresse>Ablago-Adresse</button></nav>
+  <dialog id="dms-dialog">
+    <form method="dialog" class="stapel">
+      <h2>Adresse deines Ablago</h2>
+      <p class="leise">Zum Beispiel <code>https://dms.example.org</code> oder <code>http://192.168.1.20:3000</code>. Die Adresse bleibt nur in diesem Browser; die Seite sendet nichts an dein Ablago.</p>
+      <input type="url" id="dms-url" required placeholder="https://…" autocomplete="url">
+      <p class="fehler" id="dms-fehler" hidden>Bitte eine Adresse mit http:// oder https:// angeben.</p>
+      <div class="knoepfe"><button value="ok" class="knopf primaer">Speichern und öffnen</button><button value="abbruch" class="textknopf" formnovalidate>Abbrechen</button></div>
+    </form>
+  </dialog>
+<!-- Erzeugt aus motom001/dms-website (werkzeuge/rahmen.py), bitte dort ändern. -->
+<footer class="ar-fuss" lang="de">
+  <div class="ar-innen">
+    <div class="ar-spalten">
+      <div><a class="ar-marke" href="https://catalog.ablago.app/"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21"/><path d="M12 60H28c4 8 11 12 20 12s16-4 20-12H84v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6Z" fill="#FFFFFF"/><g transform="rotate(-12 48 32)"><rect x="33" y="12" width="30" height="40" rx="4" fill="#E8A33D"/></g></svg><span>Ablago <small>Katalog</small></span></a><p>Dokumentenablage für zu Hause und kleine Betriebe.</p></div>
+      <div><h2>Ablago</h2><ul><li><a href="https://help.ablago.app/">Hilfe und Handbuch</a></li><li><a href="https://cdn.ablago.app/">Videos</a></li><li><a href="https://catalog.ablago.app/">Paketkatalog</a></li><li><a href="https://github.com/motom001/dms">Quellcode</a></li><li><a href="https://github.com/sponsors/motom001">Spenden</a></li></ul></div>
+      <div><h2>Kontakt</h2><ul><li class="ar-adresse"><a href="mailto:kontakt@ablago.app">kontakt@ablago.app</a></li><li>Sicherheitslücke melden:</li><li class="ar-adresse"><a href="mailto:security@ablago.app">security@ablago.app</a></li></ul></div>
+      <div><h2>Rechtliches</h2><ul><li><a href="https://ablago.app/impressum.html">Impressum</a></li><li><a href="https://ablago.app/datenschutz.html">Datenschutz</a></li><li><a href="https://ablago.app/code-signatur.html">Code-Signatur</a></li><li>Code: Apache-2.0</li></ul></div>
+    </div>
+    <div class="ar-zusatz">
+      <p><a href="https://github.com/motom001/dms-registry/blob/main/REGELN.md">Regeln für Pakete</a> · <a href="../../zusammenhaenge/">Wie alles zusammenhängt</a> · <a href="../../leistungen/">Wer macht was?</a> · <a href="../../katalog.json">katalog.json</a> · <a href="https://github.com/motom001/dms-registry/blob/main/werkzeuge/symbole/LICENSE">Symbole: Lucide (ISC-Lizenz)</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
