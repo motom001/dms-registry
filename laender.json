@@ -31,7 +31,7 @@
     {
       "land": "AT",
       "name": {"de": "Österreich", "en": "Austria"},
-      "pakete": ["region_at", "aemter.at"],
+      "pakete": ["region_at", "aemter.at", "fahrzeuge.at", "finanzen.at", "vermietung.at"],
       "stempel": {
         "sprechen": {
           "stand": "da",
@@ -43,7 +43,7 @@
         },
         "verstehen": {
           "stand": "angefangen",
-          "text": {"de": "Acht verbreitete Behördenbriefe samt Fristen. Fahrzeuge, Finanzen und Vermietung kennen nur deutsche Begriffe.", "en": "Eight common letters from authorities with their deadlines. Vehicles, finances and letting only know German terms."}
+          "text": {"de": "Behördenbriefe, Pickerl, Lohnzettel und Betriebskosten samt Fristen, aus amtlichen Quellen. Es fehlt noch, dass ein Mensch es freigibt.", "en": "Letters from authorities, vehicle inspection, annual pay slip and operating costs with their deadlines, from official sources. A person still has to approve it."}
         },
         "rechnen": {
           "stand": "da",

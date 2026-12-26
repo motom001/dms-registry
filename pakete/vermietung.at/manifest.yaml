@@ -1,0 +1,25 @@
+# Länderteil zu „Vermietung“ (dms-registry #442). Schema: schema/manifest.schema.json
+# Kommt für das Land unter „Sprache und Region“ mit dem Paket mit (Ablago #2442). Nur Angaben, kein Code.
+schema: 1
+id: vermietung.at
+name: Vermietung Österreich
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: 'Was Vermieten in Österreich eigen hat: Betriebskostenabrechnung bis 30. Juni, Nutzfläche, Hauptmietzins und die Beilage E 1b. Ergänzt „Vermietung“.'
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+laender: [AT]
+kategorien: [vorlagen]
+symbol: key-round
+kuerzel: AT
+# 0.357.0: Zusätze an Mappentypen eines anderen Pakets (Ablago #2441) und Steckbriefe (Ablago #2331)
+dms: ">=0.357.0"
+abhaengigkeiten:
+  vermietung: ">=3.1.0"
+ergaenzt: { paket: vermietung, gruppe: Vermietung in welchem Land }
+inhalt:
+  typzusaetze: inhalt/typzusaetze.yaml
+  steckbriefe: inhalt/steckbriefe.yaml
+  wortlisten: inhalt/wortlisten.yaml

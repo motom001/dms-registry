@@ -1,0 +1,32 @@
+# Vorschriften und amtliche Seiten hinter den Angaben dieses Pakets (REGELN.md, „Amtliche Quellen“).
+# Ein Jahr nach „geprueft“ meldet der Workflow „Codelisten prüfen“, dass jemand noch einmal nachsehen soll.
+- art: recht
+  titel: 'Allgemeines zur Arbeitnehmerveranlagung'
+  link: https://www.oesterreich.gv.at/de/themen/arbeit_beruf_und_pension/arbeitnehmerveranlagung/Seite.340000
+  geprueft: '2026-12-26'
+  felder: [Steuerjahr → Abgegeben am]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – Fristen für Steuererklärungen (§ 134 BAO)'
+  link: https://www.bmf.gv.at/themen/steuern/fristen-verfahren/fristen-faelligkeiten.html
+  geprueft: '2026-12-26'
+  felder: [Steuerjahr → Abgegeben am, Steuerjahr → Umsatzsteuererklärung abgegeben am]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – Steuerreporting für Einkünfte aus Kapitalvermögen'
+  link: https://www.bmf.gv.at/themen/steuern/sparen-veranlagen/steuerreporting.html
+  geprueft: '2026-12-26'
+  felder: [Kontoauszug → Art, Steuerreporting]
+- art: recht
+  titel: 'Unternehmensserviceportal – Übermittlung der Jahreslohnzettel'
+  link: https://www.usp.gv.at/mitarbeiter-und-gesundheit/entgelt/uebermittlung-der-jahreslohnzettel-an-das-finanzamt.html
+  geprueft: '2026-12-26'
+  felder: [Steuernachweis → Art, Lohnzettel]
+- art: recht
+  titel: 'Wirtschaftskammer – Ausfüllhilfe zum Lohnzettel (Formular L 16)'
+  link: https://wko.at/sbg/steuern/lohnzettel-formular-l16-broschuere.pdf
+  geprueft: '2026-12-26'
+  felder: [Lohnzettel]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – automatische Meldung von Spenden und Kirchenbeitrag'
+  link: https://www.bmf.gv.at/themen/steuern/spenden-gemeinnuetzigkeit/informationen-fuer-spenderinnen-und-spender/faq-automatische-datenuebermittlung-sa.html
+  geprueft: '2026-12-26'
+  felder: [Steuernachweis → Art]

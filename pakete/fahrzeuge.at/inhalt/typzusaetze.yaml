@@ -1,0 +1,47 @@
+# Was „Fahrzeuge“ in Österreich dazubekommt (Registry #442, Ablago #2441): Auswahlwerte, Suchwörter, Hilfetexte.
+# Quellen und Tag der Prüfung in quellen.yaml. Noch niemand aus Österreich hat das geprüft (README, „Mithelfen“).
+- typ: fahrzeuge:fahrzeug
+  felder:
+    - key: hu_faellig
+      woerter: { vor: [Nächste Begutachtung, Nächste § 57a-Begutachtung] }
+      hilfe: "In Österreich ist das die § 57a-Begutachtung („Pickerl“). Bis 18. Mai 2027 darfst du einen Monat früher und vier Monate später kommen. Ab 19. Mai 2027 gilt für Pkw: erstmals nach vier Jahren, dann dreimal alle zwei Jahre, danach jährlich, bis zu vier Monate früher, aber nicht mehr später. Für Plaketten bis Oktober 2027 gibt es einen Übergang bis November 2027."
+      beschriftungen: { en: { hilfe: "In Austria this is the § 57a inspection (“Pickerl”). Until 18 May 2027 you may come one month early and four months late. From 19 May 2027 for cars: first after four years, then three times every two years, then yearly; up to four months early, but no longer late. For stickers up to October 2027 there is a transition until November 2027." } }
+    - key: co2
+      hilfe: In Österreich zählt der Wert je nach Erstzulassung bei der motorbezogenen Versicherungssteuer.
+      beschriftungen: { en: { hilfe: "In Austria the value counts for the engine-related insurance tax, depending on the first registration." } }
+    - key: verbleib_original
+      hilfe: In Österreich ist es das Genehmigungsdokument, etwa der Typenschein, verbunden mit Teil II der Zulassungsbescheinigung. Du brauchst es bei jeder neuen Zulassung.
+      beschriftungen: { en: { hilfe: "In Austria it is the approval document, for example the “Typenschein”, attached to part II of the registration certificate. You need it for every new registration." } }
+- typ: fahrzeuge:hauptuntersuchung
+  erkennbarAn: [§ 57a-Begutachtung, § 57a-Gutachten]
+  felder:
+    - key: art_untersuchung
+      optionen: [§ 57a-Begutachtung]
+      vor: Sicherheitsprüfung
+      woerter: { jeOption: { § 57a-Begutachtung: [wiederkehrende Begutachtung, § 57a KFG, Begutachtung gemäß § 57a] } }
+      beschriftungen: { en: { optionen: { § 57a-Begutachtung: § 57a inspection (Pickerl) } } }
+    - key: pruefstelle
+      hilfe: "In Österreich die Begutachtungsstelle, etwa eine Werkstatt oder ein Autofahrerclub."
+      beschriftungen: { en: { hilfe: "In Austria the inspection station, for example a garage or a motoring club." } }
+    # Die Mängelgruppen beider Länder folgen der Richtlinie 2014/45/EU. Deshalb Wörter für die vorhandenen Werte statt neuer:
+    # So erscheint „Nachprüfung bis“ auch hier, und die Automatisierung erinnert.
+    - key: ergebnis
+      woerter: { jeOption: { geringe Mängel: [Leichte Mängel, leichter Mangel], erhebliche Mängel: [Schwere Mängel, schwerer Mangel], gefährliche Mängel: [Gefahr im Verzug, Mängel mit Gefahr im Verzug] } }
+      hilfe: "In Österreich heißen geringe Mängel „leichte Mängel“, erhebliche „schwere Mängel“ und gefährliche „Mängel mit Gefahr im Verzug“."
+      beschriftungen: { en: { hilfe: "In Austria minor defects are called “leichte Mängel”, major ones “schwere Mängel” and dangerous ones “Mängel mit Gefahr im Verzug”." } }
+    - key: nachpruefung_bis
+      hilfe: "In Österreich darfst du mit schweren Mängeln höchstens zwei Monate nach der Begutachtung fahren und nicht länger, als die alte Plakette gilt (§ 10 PBStV). Bei Gefahr im Verzug muss der Mangel sofort behoben werden."
+      beschriftungen: { en: { hilfe: "In Austria you may drive with major defects for at most two months after the inspection and not longer than the old sticker is valid (§ 10 PBStV). Dangerous defects must be fixed at once." } }
+    - key: naechste_hu
+      woerter: { vor: [Nächste Begutachtung, Nächste § 57a-Begutachtung] }
+      hilfe: In Österreich stehen Monat und Jahr als Lochung auf der Plakette.
+      beschriftungen: { en: { hilfe: "In Austria month and year are punched into the sticker." } }
+- typ: fahrzeuge:fahrzeugpapiere
+  erkennbarAn: [Zulassungsschein, Typenschein]
+  felder:
+    - key: art
+      optionen: [Typenschein, Einzelgenehmigung, Datenauszug]
+      vor: Abmeldebescheinigung
+      woerter: { jeOption: { Teil I: [Zulassungsschein], Typenschein: [Typenschein], Einzelgenehmigung: [Einzelgenehmigung, Einzelgenehmigungsbescheid], Datenauszug: [Datenauszug aus der Genehmigungsdatenbank] } }
+      hilfe: "In Österreich ist Teil I der Zulassungsschein, auf Papier oder als Scheckkarte. Teil II ist mit dem Genehmigungsdokument verbunden: Typenschein, Einzelgenehmigung oder Datenauszug aus der Genehmigungsdatenbank."
+      beschriftungen: { en: { hilfe: "In Austria part I is the “Zulassungsschein”, on paper or as a card. Part II is attached to the approval document: Typenschein, individual approval or an extract from the approval database.", optionen: { Typenschein: Type certificate (Typenschein), Einzelgenehmigung: Individual approval, Datenauszug: Approval database extract } } }

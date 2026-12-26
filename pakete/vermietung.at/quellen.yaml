@@ -1,0 +1,22 @@
+# Vorschriften und amtliche Seiten hinter den Angaben dieses Pakets (REGELN.md, „Amtliche Quellen“).
+# Ein Jahr nach „geprueft“ meldet der Workflow „Codelisten prüfen“, dass jemand noch einmal nachsehen soll.
+- art: recht
+  titel: 'Mietrechtsgesetz § 21 – Betriebskosten, Abrechnung bis 30. Juni'
+  link: https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40008322/NOR40008322.pdf
+  geprueft: '2026-12-26'
+  felder: [Nebenkostenabrechnung → Versenden bis, Nebenkostenabrechnung → Nachzahlungen/Guthaben gesamt]
+- art: recht
+  titel: 'Mieten-Wertsicherungsgesetz § 1 – Anpassung nur am 1. April'
+  link: https://ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20013068&FassungVom=2026-04-30&Artikel=&Paragraf=1&Anlage=&Uebergangsrecht=&ShowPrintPreview=True
+  geprueft: '2026-12-26'
+  felder: [README, Fristen]
+- art: recht
+  titel: 'Arbeiterkammer Wien – Betriebskosten, Aufbau und Begriffe'
+  link: https://wien.arbeiterkammer.at/service/broschueren/wohnen/Betriebskosten_rg_bf.pdf
+  geprueft: '2026-12-26'
+  felder: [Betriebskostenabrechnung, Wohnung → Wohnfläche]
+- art: recht
+  titel: 'Bundesministerium für Finanzen – Beilage E 1b für Vermietung und Verpachtung'
+  link: https://formulare.bmf.gv.at/service/formulare/inter-Steuern/pdfs/2021/E1b.pdf?open=download
+  geprueft: '2026-12-26'
+  felder: [Nebenkostenabrechnung → Steuerjahr]

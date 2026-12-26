@@ -1,0 +1,26 @@
+# Erfundene Unterlagen, keine echten: Namen, Nummern und Beträge sind ausgedacht. pruefen.py vergleicht sie mit den
+# Steckbriefen – `steckbrief` nennt den, der passen muss; ohne ihn darf keiner passen.
+- name: Pickerl mit leichten Mängeln
+  steckbrief: begutachtung_57a
+  text: |
+    Kfz-Technik Beispiel GmbH, Begutachtungsstelle Nr. 000000
+    GUTACHTEN GEMÄSS § 57A
+    Wiederkehrende Begutachtung nach KFG 1967
+    Kennzeichen: XX-000 AA
+    Fahrzeugidentifizierungsnummer: WVWZZZ00000000000
+    Erstzulassung: 14.04.2021
+    Kilometerstand: 48.210
+    Leichte Mängel: Scheibenwischer links
+    Begutachtungsplakette wurde ausgefolgt
+- name: Rechnung der Werkstatt zum Pickerl
+  text: |
+    Kfz-Technik Beispiel GmbH
+    Rechnungsnummer 2026-0001
+    § 57a Begutachtung samt Begutachtungsplakette 79,00 €
+    Kennzeichen XX-000 AA, Kilometerstand 48.210
+    Rechnungsbetrag 79,00 €
+- name: Deutscher Prüfbericht
+  text: |
+    Prüfbericht der Hauptuntersuchung nach § 29 StVZO
+    Amtliches Kennzeichen MU-ST 123, Kilometerstand 51.000
+    Ergebnis: ohne festgestellte Mängel

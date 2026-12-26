@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.1.0
+
+- **Auch für Österreich** (dms-registry #442): Der Länderteil „Vermietung Österreich“ bringt Begriffe und Fristen mit; mit Ablago ab 0.357.0 kommt er in Österreich von selbst dazu. „Versenden bis“ und „Steuerjahr“ nennen die deutsche Regel jetzt als deutsche. Die Suche kennt auch „Hauptmietzins“.
+
 ## 3.0.2
 
 - **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.

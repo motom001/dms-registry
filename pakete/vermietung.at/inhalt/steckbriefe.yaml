@@ -1,0 +1,10 @@
+# Steckbriefe (Ablago #2331): was Ablago ab 0.357.0 sicher erkennt. Im Zweifel lieber nicht passen.
+# Aus Gesetz und Beschreibungen der Arbeiterkammer (quellen.yaml), nicht aus echten Unterlagen.
+
+- schluessel: betriebskostenabrechnung
+  name: Betriebskostenabrechnung (Österreich)
+  typ: vermietung:nebenkostenabrechnung
+  titel: [Betriebskostenabrechnung, Abrechnung der Betriebskosten, Jahresabrechnung der Betriebskosten, Betriebskosten-Jahresabrechnung]
+  merkmale: [Mietrechtsgesetz, MRG, Nutzflächenschlüssel, Nutzfläche, Nutzwert, Rauchfangkehrer, Hausbetreuung, Hausbesorger, Vorschreibung, Vorschreibungen, Zinstermin, Kanal, Schädlingsbekämpfung, Verwaltungshonorar, Grundsteuer, Guthaben, Nachzahlung]
+  mindestens: 5
+  ohne: [Betriebskostenverordnung, BetrKV, § 556 BGB, Schornsteinfeger, Umlageschlüssel, Mietvertrag, Einspruch gegen]

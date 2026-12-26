@@ -4,6 +4,8 @@ Das Paket **Vermietung** ist für Vermieter mit wenigen Wohnungen – das vermie
 
 > **Kein Ersatz für Steuer- oder Rechtsberatung.** Das Paket hilft beim Ordnen und erinnert an Termine. Ob eine Mieterhöhung zulässig ist, welche Kosten umlagefähig sind und was in die Anlage V gehört, klärst du mit deinem Steuerberater, einem Mieterverein bzw. Haus- und Grundbesitzerverein oder einer Anwältin.
 
+**Österreich:** Begriffe, Fristen und typische Unterlagen bringt der Länderteil [Vermietung Österreich](../vermietung.at/README.md) mit (Ablago ab 0.357.0). Fristen in diesem Text gelten für Deutschland.
+
 ## Inhalt
 
 | Mappentyp | wofür | wichtige Felder | Frist |

@@ -1,0 +1,32 @@
+# Was „Finanzen“ in Österreich dazubekommt (Registry #442, Ablago #2441): Auswahlwerte, Suchwörter, Hilfetexte.
+# Quellen und Tag der Prüfung in quellen.yaml. Noch niemand aus Österreich hat das geprüft (README, „Mithelfen“).
+- typ: finanzen:kontoauszug
+  felder:
+    - key: art
+      optionen: [Steuerreporting]
+      vor: Zinsbescheinigung
+      woerter: { jeOption: { Steuerreporting: [Steuerreporting, Steuerreporting für Einkünfte aus Kapitalvermögen] } }
+      hilfe: "In Österreich heißt die Bescheinigung der Bank über Kapitalerträge und KESt „Steuerreporting“. Du bekommst sie auf Verlangen bis 31. März des Folgejahres, erstmals für 2025."
+      beschriftungen: { en: { hilfe: "In Austria the bank’s certificate on investment income and tax withheld (KESt) is called “Steuerreporting”. You get it on request by 31 March of the following year, first for 2025.", optionen: { Steuerreporting: Tax reporting (Steuerreporting) } } }
+- typ: finanzen:steuerjahr
+  erkennbarAn: [Arbeitnehmerveranlagung]
+  felder:
+    - key: abgegeben_am
+      hilfe: "In Österreich: Die freiwillige Arbeitnehmerveranlagung kannst du fünf Jahre lang beantragen. Musst du eine Erklärung abgeben, ist bis 30. April des Folgejahres Zeit, über FinanzOnline bis 30. Juni."
+      beschriftungen: { en: { hilfe: "In Austria you can apply for the voluntary employee tax assessment for five years. If you have to file a return, it is due by 30 April of the following year, via FinanzOnline by 30 June." } }
+    - key: ust_abgegeben_am
+      hilfe: "In Österreich ist die Jahreserklärung bis 30. April des Folgejahres fällig, elektronisch bis 30. Juni."
+      beschriftungen: { en: { hilfe: "In Austria the annual return is due by 30 April of the following year, electronically by 30 June." } }
+    - key: abschluss_art
+      optionen: [Einnahmen-Ausgaben-Rechnung]
+      vor: Bilanz
+      beschriftungen: { en: { optionen: { Einnahmen-Ausgaben-Rechnung: Cash-basis accounts (Austria) } } }
+- typ: finanzen:steuernachweis
+  erkennbarAn: [Lohnzettel, Kirchenbeitrag]
+  felder:
+    - key: art
+      optionen: [Lohnzettel]
+      vor: Beitragsbescheinigung
+      woerter: { jeOption: { Lohnzettel: [Lohnzettel, Jahreslohnzettel, Lohnzettel und Beitragsgrundlagennachweis], Beitragsbescheinigung: [Kirchenbeitrag], Spendenquittung: [Spendenbestätigung] } }
+      hilfe: "In Österreich melden Arbeitgeber, Kirchen und Spendenorganisationen die Beträge selbst ans Finanzamt, bis Ende Februar des Folgejahres. Der Nachweis hilft dir beim Vergleichen. Den Kirchenbeitrag legst du als Beitragsbescheinigung ab."
+      beschriftungen: { en: { hilfe: "In Austria employers, churches and charities report the amounts to the tax office themselves, by the end of February of the following year. The certificate helps you compare. File the church contribution as a contribution certificate.", optionen: { Lohnzettel: Annual pay slip (Lohnzettel) } } }

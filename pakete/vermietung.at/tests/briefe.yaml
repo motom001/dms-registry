@@ -1,0 +1,26 @@
+# Erfundene Unterlagen, keine echten: Namen, Nummern und Beträge sind ausgedacht. pruefen.py vergleicht sie mit den
+# Steckbriefen – `steckbrief` nennt den, der passen muss; ohne ihn darf keiner passen.
+- name: Betriebskostenabrechnung eines Zinshauses
+  steckbrief: betriebskostenabrechnung
+  text: |
+    Hausverwaltung Beispiel GmbH
+    Liegenschaft Musterweg 1, 9999 Musterdorf
+    Betriebskostenabrechnung 2025
+    Wasser 1.900,00  Kanal 1.200,00  Rauchfangkehrer 240,00
+    Hausbetreuung 2.600,00  Grundsteuer 410,00
+    Summe der Vorschreibungen 6.100,00
+    Anteil nach Nutzflächenschlüssel 12,40 %
+    Nachzahlung 31,00, fällig zum übernächsten Zinstermin (MRG)
+- name: Deutsche Betriebskostenabrechnung
+  text: |
+    Hausverwaltung Muster
+    Betriebskostenabrechnung 2025
+    Grundsteuer, Wasser, Schornsteinfeger, Hausmeister
+    Umlageschlüssel Wohnfläche, Nachzahlung 40,00
+    nach § 556 BGB und Betriebskostenverordnung
+- name: Mietvertrag
+  text: |
+    Mietvertrag
+    Vermieterin: Lena Beispiel, Mieter: Tom Beispiel
+    Hauptmietzins 780,00, Nutzfläche 68 m²
+    Es gilt das Mietrechtsgesetz (MRG).
