@@ -144,6 +144,8 @@ class Pruefung:
         if f['typ'] == 'auswahl' and platz:
             # Antworten stehen in der Sprache der Person da, die Optionen eines Felds nicht.
             self.melde(wo, f'„{k}“ ist eine Auswahl – dort geht nur eine feste Option')
+        elif f['typ'] == 'datum' and 'wert' in platz:
+            self.melde(wo, f'„{k}“ ist ein Datum – bitte den Schlüssel der Frage statt {{wert}}, das ist die Schreibweise zum Lesen')
         elif f['typ'] == 'auswahl' and v not in f.get('optionen', []):
             self.melde(wo, f'„{k}“ kennt die Option „{v}“ nicht')
 
