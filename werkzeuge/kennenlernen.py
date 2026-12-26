@@ -62,9 +62,28 @@ def ziele(feld: dict, paket: str) -> set[str]:
     return {z if ':' in z else f'{paket}:{z}' for z in alle}
 
 
+@lru_cache(maxsize=None)
+def dazu(paket: str, laender: tuple[str, ...]) -> dict[tuple[str, str], set[str]]:
+    """Auswahlwerte, die Länderteile (Ablago #2441) einem Paket geben, je Mappentyp und Feld – nur die, die in jedem der
+    Länder mit dem Paket mitkommen."""
+    werte: dict[tuple[str, str], set[str]] = {}
+    if not laender:
+        return werte
+    for datei in sorted(WURZEL.glob('pakete/*/manifest.yaml')):
+        m = yaml.safe_load(datei.read_text(encoding='utf-8'))
+        zusaetze = (m.get('inhalt') or {}).get('typzusaetze')
+        if not zusaetze or (m.get('ergaenzt') or {}).get('paket') != paket or not set(laender) <= set(m.get('laender') or []):
+            continue
+        for z in yaml.safe_load((datei.parent / zusaetze).read_text(encoding='utf-8')) or []:
+            for f in z.get('felder') or []:
+                werte.setdefault((z['typ'], f['key']), set()).update(f.get('optionen') or [])
+    return werte
+
+
 class Pruefung:
-    def __init__(self, daten: dict):
+    def __init__(self, daten: dict, laender: tuple[str, ...] = ()):
         self.daten = daten
+        self.laender = laender
         self.fehler: list[str] = []
         # Stelle im Gespräch: Bedingungen an Seiten und Fragen dürfen nur auf Früheres zeigen, Folgen auf alles.
         self.fragen = {f['schluessel']: (i, f) for i, f in enumerate(f for s in self.seiten() for f in s['fragen'])}
@@ -133,7 +152,7 @@ class Pruefung:
             elif isinstance(v, dict) or f['typ'] == 'referenz':
                 self.verweis(k, v, f, m['typ'], wo, erlaubt, tiefe)
             else:
-                self.wert(k, v, f, wo, erlaubt)
+                self.wert(k, v, {**f, 'optionen': {*f.get('optionen', []), *dazu(paket, self.laender).get((m['typ'], k), ())}}, wo, erlaubt)
         offen = [k for k, f in felder.items() if f.get('pflicht') and k not in m['werte'] and 'standard' not in f]
         if offen:
             self.melde(wo, f'„{m["typ"]}“ braucht auch {", ".join(offen)} – ohne Pflichtfelder legt Ablago nichts an')
@@ -251,12 +270,12 @@ class Pruefung:
                 self.melde(wo, f'aus: „{k}“ ist keine passende frühere Frage')
 
 
-def pruefe(daten: dict, untergrenze: tuple[int, ...] | None, groesse: int) -> list[str]:
-    """Nach dem Schema aufrufen: verlässt sich auf dessen Aufbau."""
+def pruefe(daten: dict, untergrenze: tuple[int, ...] | None, groesse: int, laender: tuple[str, ...] = ()) -> list[str]:
+    """Nach dem Schema aufrufen: verlässt sich auf dessen Aufbau. `laender`: für welche Länder das Paket ist."""
     fehler = []
     if untergrenze is None or untergrenze < AB:
         v = '.'.join(map(str, AB))
         fehler.append(f'inhalt.kennenlernen: kennt Ablago erst ab {v} – bitte dms: ">={v}" angeben')
     if groesse > DATEI_MAX:
         fehler.append('inhalt.kennenlernen: höchstens 256 KB')
-    return fehler + Pruefung(daten).lauf()
+    return fehler + Pruefung(daten, laender).lauf()
