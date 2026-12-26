@@ -14,6 +14,10 @@ Beim ersten Besuch stellt sich Ablago vor und fragt sieben Dinge, die im Alltag 
 
 Jede Frage lässt sich überspringen, und du kannst jederzeit aufhören und später weitermachen.
 
+## Wenn du mehr erzählen magst
+
+Danach gibt es elf Themen, in beliebiger Reihenfolge und auch an einem anderen Tag: Wohnen, Fahrzeuge, Dinge im Haushalt, Kinder, laufende Verträge, Versicherungen, Arbeit, Ausweise und Nummern, Gesundheit, Vorsorge, Geld und Steuer. Ablago fragt nur nach dem, worum du dich selbst kümmerst. Was du zu Gesundheit sagst, steht nicht im Klartext auf dem Spickzettel.
+
 ## Was danach passiert
 
 Ablago zeigt eine Liste zum Abwählen, zum Beispiel:
