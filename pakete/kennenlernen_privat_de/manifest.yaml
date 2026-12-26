@@ -1,0 +1,21 @@
+# Kennenlernen zu Hause in Deutschland (Registry #436, Ablago #2518). Schema: schema/manifest.schema.json
+# Nur Fragen (inhalt/kennenlernen.yaml) – kein Code, legt selbst nichts in der Ablage an.
+schema: 1
+id: kennenlernen_privat_de
+name: Kennenlernen zu Hause
+herausgeber: app.ablago
+version: 1.0.0
+beschreibung: Ablago lernt dich und deinen Haushalt mit sieben kurzen Fragen kennen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor.
+autor:
+  name: Thomas Meissner
+  github: motom001
+lizenz: Apache-2.0
+laender: [DE]
+passtZu: [privat]
+kategorien: [vorlagen]
+symbol: message-circle-question-mark
+kuerzel: DE
+# Kennenlernen gibt es ab Ablago 0.357.0 (Ablago #2519, #2520).
+dms: ">=0.357.0"
+inhalt:
+  kennenlernen: inhalt/kennenlernen.yaml

@@ -3290,6 +3290,17 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
         else:
             fehler += pruefe_notfall(lies_yaml(pfad, fehler), str(m.get('dms', '')), geladen.get('mappentypen', []))
 
+    if 'kennenlernen' in inhalte:
+        pfad = ordner / str(inhalte['kennenlernen'])
+        if not pfad.exists():
+            fehler.append(f'inhalt.kennenlernen: Datei {inhalte["kennenlernen"]} fehlt')
+        else:
+            daten = lies_yaml(pfad, fehler)
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import kennenlernen
+            aufbau = schema_fehler(inhalt_validator('kennenlernen'), daten, str(inhalte['kennenlernen']))
+            fehler += aufbau or kennenlernen.pruefe(daten, dms_untergrenze(m.get('dms', '')), pfad.stat().st_size)
+
     if 'steckbriefe' in inhalte:
         pfad = ordner / str(inhalte['steckbriefe'])
         if not pfad.exists():

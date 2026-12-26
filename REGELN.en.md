@@ -655,6 +655,14 @@ A **region package** brings a country's data that may change: regions (such as G
 
 On a person's folder Ablago shows the page **In an emergency** (from Ablago 0.355.0, Ablago #2279, Registry #372): what relatives need in an emergency, gathered from all packages. A package contributes with `inhalt.notfall: inhalt/notfall.yaml` and `dms: ">=0.355.0"` – per own folder type the link fields to the person (`person`), the fields shown (`felder`, never passwords or tables), people under "Whom to call" (`kontakte`), what no longer applies (`ohne`), a choice filter (`nur`) and a short hint with https links (`hinweis`, `beschriftungen.en.hinweis`). Only link forms, don't include them, as long as their licence is unclear; no legal advice. The format is described in the [developer manual under "Emergency overview"](https://help.ablago.app/entwickler/aktuell/en/pakete/#notfall); examples are *Verfügungen*, *Vollmachten* and *Gesundheit*. `pruefen.py` rejects what Ablago rejects on installation. The page is not the emergency sheet of the Workbench.
 
+## Getting to know you { #kennenlernen }
+
+At the start Ablago asks a few questions and then prepares fitting packages, folders and a list “Still missing” (from Ablago 0.357.0, Ablago #2518, Registry #436). The questions come from one package per country and use that consists of nothing else: `inhalt.kennenlernen: inhalt/kennenlernen.yaml`, with `dms: ">=0.357.0"`, `laender` and `passtZu`. The format is described in the [developer manual under “Getting to know you”](https://help.ablago.app/entwickler/aktuell/en/pakete/#kennenlernen); an example is *Kennenlernen zu Hause* (`pakete/kennenlernen_privat_de`).
+
+- **Polite and short:** every page says under `wozu` why Ablago asks. Every question can be skipped. Do not ask about wealth, health or login details, give no legal or tax advice and don't advertise providers.
+- **Only what is certain:** a `mappe` names all required fields, otherwise Ablago does not create it; links to other folders are not possible. Everything else belongs under `fehlt` or `naechstes`.
+- `pruefen.py` rejects what Ablago rejects on installation and checks the packages, folder types, fields and choice values against the packages here. None of them is a dependency in the manifest: only what follows from the answers gets installed.
+
 ## Profiles for standard letters { #steckbriefe }
 
 A package can describe common letters such as the German pension notice exactly; if the description matches, Ablago suggests the folder type as *sure* (from Ablago 0.357.0, Ablago #2331). The manifest has `inhalt.steckbriefe: inhalt/steckbriefe.yaml`; `dms:` stays as it is, because older Ablago versions ignore the entry. The format is described in the [developer handbook under "Profiles"](https://help.ablago.app/entwickler/aktuell/en/pakete/#steckbriefe), examples are *Ämter & Urkunden* and *Haushalt*. `pruefen.py` rejects what Ablago rejects when installing.

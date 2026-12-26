@@ -1,0 +1,307 @@
+# Kennenlernen zu Hause in Deutschland (dms-registry #436, Ablago #2518). Ablago stellt diese Fragen beim Einstieg und
+# rechnet aus den Antworten, was es vorbereitet. Angelegt wird erst, wenn die Person zustimmt.
+# „paket“ nennt ein Paket, das passt; eine „mappe“ bringt ihr Paket von selbst mit. „fehlt“ und „naechstes“ stehen
+# danach auf der Startseite, jeder Punkt lässt sich dort entfernen.
+fuer: privat
+
+vorstellung:
+  titel: Hallo, ich bin Ablago!
+  text: Ich passe ab jetzt auf deine Papiere auf. Damit ich dir besser helfen kann, würde ich dich gern ein bisschen kennenlernen.
+  bitte: Hast du drei Minuten?
+  beschriftungen:
+    en:
+      titel: Hello, I’m Ablago!
+      text: From now on I look after your papers. To help you better, I would like to get to know you a little.
+      bitte: Do you have three minutes?
+
+dank:
+  titel: Danke, {name}! Jetzt habe ich einen ersten Eindruck.
+  text: Das waren die drei Minuten, die ich dir versprochen habe.
+  beschriftungen:
+    en:
+      titel: Thank you, {name}! Now I have a first impression.
+      text: Those were the three minutes I promised you.
+
+seiten:
+  - schluessel: leute
+    teil: alle
+    titel: Wer gehört zu deinem Haushalt?
+    wozu: Dann weiß ich, wem ein Brief gehört. Vornamen genügen.
+    beschriftungen: { en: { titel: "Who belongs to your household?", wozu: Then I know who a letter belongs to. First names are enough. } }
+    fragen:
+      - { schluessel: leute, art: haushalt }
+
+  - schluessel: wohnen
+    teil: alle
+    titel: Wie wohnst du?
+    titel_mehrere: Wie wohnt ihr?
+    wozu: Davon hängt ab, welche Papiere rund ums Wohnen bei dir ankommen.
+    wozu_mehrere: Davon hängt ab, welche Papiere rund ums Wohnen bei euch ankommen.
+    beschriftungen:
+      en:
+        titel: How do you live?
+        titel_mehrere: How do you all live?
+        wozu: This decides which papers about your home reach you.
+        wozu_mehrere: This decides which papers about your home reach you.
+    fragen:
+      - schluessel: wohnen
+        art: auswahl
+        antworten:
+          - schluessel: miete
+            text: Zur Miete
+            sagt: Zur Miete, gemerkt.
+            bild: schluessel
+            beschriftungen: { en: { text: Rented, sagt: "Rented, noted." } }
+            folgt:
+              - { mappe: { typ: "haus:immobilie", name: Mietwohnung, werte: { bezeichnung: Mietwohnung, art: Wohnung, besitz: Miete } } }
+              - { paket: vertraege }
+              - { fehlt: Mietvertrag, beschriftungen: { en: { fehlt: Tenancy agreement } } }
+              - { fehlt: Nebenkostenabrechnung, beschriftungen: { en: { fehlt: Service charge statement } } }
+          - schluessel: wohnung
+            text: In der eigenen Wohnung
+            sagt: Schön, die eigenen vier Wände.
+            bild: haus
+            beschriftungen: { en: { text: In a flat I own, sagt: "Nice, your own four walls." } }
+            folgt:
+              - { mappe: { typ: "haus:immobilie", name: Eigentumswohnung, werte: { bezeichnung: Eigentumswohnung, art: Wohnung, besitz: Eigentum } } }
+              - { fehlt: Kaufvertrag der Wohnung, beschriftungen: { en: { fehlt: Purchase contract of the flat } } }
+              - { fehlt: Hausgeldabrechnung, beschriftungen: { en: { fehlt: Statement of the owners’ association } } }
+              - { fehlt: Grundsteuerbescheid, beschriftungen: { en: { fehlt: Property tax assessment } } }
+          - schluessel: haus
+            text: Im eigenen Haus
+            sagt: Ein Haus! Da kommt einiges an Papier.
+            bild: haus
+            beschriftungen: { en: { text: In a house I own, sagt: "A house! That brings quite some paper." } }
+            folgt:
+              - { mappe: { typ: "haus:immobilie", name: Eigenes Haus, werte: { bezeichnung: Eigenes Haus, art: Einfamilienhaus, besitz: Eigentum } } }
+              - { paket: vertraege }
+              - { fehlt: Gebäudeversicherung, beschriftungen: { en: { fehlt: Buildings insurance } } }
+              - { fehlt: Grundsteuerbescheid, beschriftungen: { en: { fehlt: Property tax assessment } } }
+          - { schluessel: anders, text: Etwas anderes, sagt: Auch gut., bild: schluessel, beschriftungen: { en: { text: Something else, sagt: "That’s fine, too." } } }
+
+  - schluessel: fahrt
+    teil: alle
+    titel: Womit bist du unterwegs?
+    titel_mehrere: Womit seid ihr unterwegs?
+    wozu: Für alles, was fährt, denke ich an Versicherung und Termine.
+    beschriftungen: { en: { titel: "How do you get around?", titel_mehrere: "How do you all get around?", wozu: "For everything on wheels I think of insurance and dates." } }
+    fragen:
+      - schluessel: fahrt
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: auto
+            text: Auto
+            sagt: An die HU denke ich.
+            bild: auto
+            beschriftungen: { en: { text: Car, sagt: I’ll think of the vehicle inspection. } }
+            folgt:
+              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Auto, werte: { bezeichnung: Auto, art: Pkw } } }
+              - { fehlt: Kfz-Versicherung für das Auto, beschriftungen: { en: { fehlt: Car insurance } } }
+          - schluessel: motorrad
+            text: Motorrad
+            sagt: Brumm.
+            bild: auto
+            beschriftungen: { en: { text: Motorbike, sagt: Vroom. } }
+            folgt:
+              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Motorrad, werte: { bezeichnung: Motorrad, art: Motorrad } } }
+              - { fehlt: Kfz-Versicherung für das Motorrad, beschriftungen: { en: { fehlt: Motorbike insurance } } }
+          - schluessel: wohnmobil
+            text: Wohnmobil
+            sagt: Da möchte ich mit.
+            bild: auto
+            beschriftungen: { en: { text: Motorhome, sagt: Take me along! } }
+            folgt:
+              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Wohnmobil, werte: { bezeichnung: Wohnmobil, art: Wohnmobil } } }
+              - { fehlt: Kfz-Versicherung für das Wohnmobil, beschriftungen: { en: { fehlt: Motorhome insurance } } }
+          - schluessel: anhaenger
+            text: Anhänger
+            sagt: Der hat auch eine Plakette.
+            bild: auto
+            beschriftungen: { en: { text: Trailer, sagt: It has an inspection sticker as well. } }
+            folgt:
+              - { mappe: { typ: "fahrzeuge:fahrzeug", name: Anhänger, werte: { bezeichnung: Anhänger, art: Anhänger } } }
+          - schluessel: rad
+            text: Fahrrad oder E-Bike
+            sagt: Rahmennummer merken hilft.
+            bild: rad
+            beschriftungen: { en: { text: Bicycle or e-bike, sagt: Noting the frame number helps. } }
+            folgt:
+              - { mappe: { typ: "haushalt:anschaffung", name: Fahrrad, werte: { gegenstand: Fahrrad } } }
+          - { schluessel: nichts, text: Nichts davon, sagt: Dann frage ich nicht weiter., allein: true, beschriftungen: { en: { text: None of these, sagt: Then I won’t ask further. } } }
+
+  - schluessel: papier
+    teil: alle
+    titel: Wo liegt dein Papier heute?
+    titel_mehrere: Wo liegt euer Papier heute?
+    wozu: Dann schlage ich dir den bequemsten Weg vor, es hereinzuholen.
+    wozu_mehrere: Dann schlage ich euch den bequemsten Weg vor, es hereinzuholen.
+    beschriftungen:
+      en:
+        titel: Where is your paper today?
+        titel_mehrere: Where is your paper today?
+        wozu: Then I suggest the easiest way to bring it in.
+        wozu_mehrere: Then I suggest the easiest way to bring it in.
+    fragen:
+      - schluessel: papier
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: ordner
+            text: Im Ordner
+            sagt: Ordentlich!
+            bild: stapel
+            beschriftungen: { en: { text: In a binder, sagt: Tidy! } }
+            folgt: [{ naechstes: Alte Papiere in Ruhe einscannen, beschriftungen: { en: { naechstes: Scan old papers at your own pace } } }]
+          - schluessel: karton
+            text: Im Karton
+            sagt: Den kriegen wir leer.
+            bild: karton
+            beschriftungen: { en: { text: In a box, sagt: We’ll get it empty. } }
+            folgt: [{ naechstes: Alte Papiere in Ruhe einscannen, beschriftungen: { en: { naechstes: Scan old papers at your own pace } } }]
+          - schluessel: gescannt
+            text: Schon eingescannt
+            sagt: Das geht dann schnell.
+            beschriftungen: { en: { text: Already scanned, sagt: That will be quick. } }
+            folgt: [{ naechstes: Eingescannte Papiere übernehmen, beschriftungen: { en: { naechstes: Bring in the scanned papers } } }]
+          - schluessel: mail
+            text: Im E-Mail-Postfach
+            sagt: Das können wir verbinden.
+            beschriftungen: { en: { text: In my mailbox, sagt: We can connect it. } }
+            folgt: [{ naechstes: Postfach verbinden, beschriftungen: { en: { naechstes: Connect the mailbox } } }]
+
+  - schluessel: beruf
+    teil: ich
+    titel: Was machst du beruflich?
+    titel_mehrere: Was machst du selbst beruflich, {name}?
+    wozu: Daraus sehe ich, ob Gehaltszettel, Bescheide oder Rentenpost kommen.
+    andere:
+      titel: Was macht {person} beruflich?
+      wozu: Was du nicht weißt, überspringst du einfach.
+      beschriftungen: { en: { titel: "What does {person} do for a living?", wozu: Just skip what you don’t know. } }
+    beschriftungen:
+      en:
+        titel: What do you do for a living?
+        titel_mehrere: What do you do for a living yourself, {name}?
+        wozu: "This tells me whether payslips, official notices or pension letters will come."
+    fragen:
+      - schluessel: beruf
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: angestellt
+            text: Angestellt
+            sagt: Dann gibt es Gehaltszettel.
+            bild: koffer
+            beschriftungen: { en: { text: Employed, sagt: Then there are payslips. } }
+            folgt:
+              - { paket: haushalt }
+              - { fehlt: "Arbeitsvertrag von {person}", beschriftungen: { en: { fehlt: "Employment contract of {person}" } } }
+          - schluessel: verbeamtet
+            text: Verbeamtet
+            sagt: Dann kommen Bezügemitteilungen.
+            bild: koffer
+            beschriftungen: { en: { text: Civil servant, sagt: Then there are salary statements. } }
+            folgt:
+              - { paket: haushalt }
+              - { fehlt: "Letzte Bezügemitteilung von {person}", beschriftungen: { en: { fehlt: "Latest salary statement of {person}" } } }
+          - schluessel: selbstaendig
+            text: Selbständig
+            sagt: Darüber reden wir gern extra.
+            bild: koffer
+            beschriftungen: { en: { text: Self-employed, sagt: Let’s talk about that separately. } }
+          - schluessel: ausbildung
+            text: In Ausbildung
+            sagt: Viel Erfolg dabei!
+            bild: koffer
+            beschriftungen: { en: { text: In training or studying, sagt: Good luck with it! } }
+            folgt:
+              - { paket: haushalt }
+              - { fehlt: "Ausbildungsvertrag oder Immatrikulation von {person}", beschriftungen: { en: { fehlt: "Training contract or enrolment of {person}" } } }
+          - schluessel: rente
+            text: In Rente
+            sagt: Genieß es.
+            beschriftungen: { en: { text: Retired, sagt: Enjoy it. } }
+            folgt:
+              - { paket: aemter }
+              - { fehlt: "Rentenbescheid von {person}", beschriftungen: { en: { fehlt: "Pension notice of {person}" } } }
+          - { schluessel: nichts, text: Gerade nichts davon, sagt: Alles klar., allein: true, beschriftungen: { en: { text: None of these right now, sagt: All right. } } }
+
+  - schluessel: sorge
+    teil: ich
+    titel: Kümmerst du dich um die Papiere von noch jemandem?
+    titel_mehrere: Kümmerst du dich auch um Papiere außerhalb eures Haushalts?
+    wozu: Dann halte ich das getrennt von deinen eigenen Sachen.
+    beschriftungen:
+      en:
+        titel: Do you look after someone else’s papers?
+        titel_mehrere: Do you also look after papers outside your household?
+        wozu: Then I keep them apart from your own things.
+    fragen:
+      - schluessel: sorge
+        art: auswahl
+        mehrere: true
+        antworten:
+          - schluessel: eltern
+            text: Meine Eltern
+            sagt: Gut, dass sie dich haben.
+            beschriftungen: { en: { text: My parents, sagt: Good that they have you. } }
+            folgt:
+              - { paket: vollmachten }
+              - { fehlt: Vollmacht der Eltern, beschriftungen: { en: { fehlt: Power of attorney of your parents } } }
+          - { schluessel: kinder, text: Kinder außer Haus, sagt: Die Post kommt trotzdem zu dir., beschriftungen: { en: { text: Children who moved out, sagt: Their mail still comes to you. } } }
+          - { schluessel: verein, text: Ein Verein, sagt: Ehrenamt macht Papier., bild: karten, beschriftungen: { en: { text: A club, sagt: Volunteering makes paper. } } }
+          - schluessel: mieter
+            text: Meine Mieter
+            sagt: Dann denke ich an die Abrechnungen.
+            bild: schluessel
+            beschriftungen: { en: { text: My tenants, sagt: Then I’ll think of the statements. } }
+            folgt:
+              - { paket: vermietung }
+              - { fehlt: Mietvertrag mit deinen Mietern, beschriftungen: { en: { fehlt: Tenancy agreement with your tenants } } }
+          - { schluessel: nein, text: Nein, sagt: Dann bleibt es bei dir., allein: true, beschriftungen: { en: { text: "No", sagt: Then it’s just yours. } } }
+      - schluessel: hilft
+        art: auswahl
+        text: Hilft dir dabei jemand?
+        beschriftungen: { en: { text: "Does anyone help you with it?" } }
+        wenn: [{ frage: sorge, eine_von: [eltern, kinder, verein, mieter] }]
+        antworten:
+          - schluessel: ja
+            text: Ja
+            sagt: Dann teilen wir das später.
+            beschriftungen: { en: { text: "Yes", sagt: Then we’ll share it later. } }
+            folgt: [{ naechstes: "Einladen, wer dir bei den Papieren hilft", beschriftungen: { en: { naechstes: Invite whoever helps you with the papers } } }]
+          - { schluessel: allein, text: "Nein, ich mache das allein", sagt: Jetzt bin ich ja da., beschriftungen: { en: { text: "No, I do it alone", sagt: Now I’m here. } } }
+
+  - schluessel: nerv
+    teil: ich
+    titel: Was nervt dich am Papierkram am meisten?
+    wozu: Damit fange ich an.
+    beschriftungen: { en: { titel: "What annoys you most about paperwork?", wozu: That’s where I start. } }
+    fragen:
+      - schluessel: nerv
+        art: auswahl
+        antworten:
+          - schluessel: fristen
+            text: Ich verpasse Fristen
+            sagt: Ich sage dir rechtzeitig Bescheid.
+            bild: uhr
+            beschriftungen: { en: { text: I miss deadlines, sagt: I’ll let you know in time. } }
+            folgt:
+              - { paket: vertraege }
+              - { naechstes: "Zuerst die Verträge ablegen, dann kenne ich die Fristen", beschriftungen: { en: { naechstes: "File the contracts first, then I know the deadlines" } } }
+          - schluessel: finden
+            text: Ich finde nichts wieder
+            sagt: Finden kann ich gut.
+            bild: lupe
+            beschriftungen: { en: { text: I can’t find anything, sagt: Finding is what I’m good at. } }
+            folgt: [{ naechstes: Nach einem Wort aus einem Brief suchen, beschriftungen: { en: { naechstes: Search for a word from a letter } } }]
+          - schluessel: steuer
+            text: Die Steuer
+            sagt: Die sammeln wir zusammen.
+            bild: rechner
+            beschriftungen: { en: { text: The tax return, sagt: We’ll collect for it together. } }
+            folgt:
+              - { paket: finanzen }
+              - { naechstes: Belege für die Steuer sammeln, beschriftungen: { en: { naechstes: Collect receipts for the tax return } } }
+          - { schluessel: allein, text: Alles hängt an mir, sagt: Jetzt sind wir zu zweit., bild: tasse, beschriftungen: { en: { text: Everything depends on me, sagt: Now there are two of us. } } }
