@@ -290,7 +290,10 @@ function kugelZeigen(mitte, rechts, st, { male, zeige }) {
     los();
   }
 
-  const halb = () => [Math.min(w * (eng() ? 0.47 : 0.455), h * 0.95), h * (eng() ? 0.375 : 0.41)],
+  /* Halbe Breite und Höhe des Felds, in dem die Karten liegen: immer ganz auf der Bühne, aber nicht viel länger als deren kurze Seite */
+  const halb = () => [Math.min(w * (eng() ? 0.47 : 0.455), Math.max(h * 0.75, 520)), Math.min(h * (eng() ? 0.375 : 0.41), w * 0.75)],
+    /* Die Kugel dahinter ist immer rund und trägt alle Karten; auf breiter Bühne ragt sie oben und unten hinaus, auf hoher an den Seiten */
+    rund = () => Math.max(...halb()) + (eng() ? 0 : 8),
     mittelpunkt = () => [w / 2, h / 2 + (eng() ? -8 : 2)];
   const blick = v => drehe(drehe(v, [0, 1, 0], dreh[0]), [1, 0, 0], dreh[1]);
   function mal(jetzt) {
@@ -298,6 +301,7 @@ function kugelZeigen(mitte, rechts, st, { male, zeige }) {
     const t = RUHIG ? 1 : Math.min(1, (jetzt - t0) / 900),
       e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2,
       [rx, ry] = halb(),
+      R = rund(),
       [mx, my] = mittelpunkt(),
       m = modus();
     const q = Math.min(2, devicePixelRatio || 1);
@@ -307,13 +311,14 @@ function kugelZeigen(mitte, rechts, st, { male, zeige }) {
     }
     cx.setTransform(q, 0, 0, q, 0, 0);
     cx.clearRect(0, 0, w, h);
-    const pr = v => [mx + v[0] * rx, my + v[1] * ry, v[2]];
-    const g = cx.createRadialGradient(mx - rx * 0.3, my - ry * 0.4, ry * 0.1, mx, my, Math.max(rx, ry) * 1.1);
+    const pr = v => [mx + v[0] * rx, my + v[1] * ry, v[2]],
+      netz = v => [mx + v[0] * R, my + v[1] * R, v[2]];
+    const g = cx.createRadialGradient(mx - R * 0.3, my - R * 0.3, R * 0.1, mx, my, R * 1.1);
     g.addColorStop(0, farbe.flaeche);
     g.addColorStop(1, farbe.senke);
     cx.fillStyle = g;
     cx.beginPath();
-    cx.ellipse(mx, my, rx, ry, 0, 0, 7);
+    cx.arc(mx, my, R, 0, 7);
     cx.fill();
     cx.lineWidth = 1;
     for (let i = 0; i < 12; i++) {
@@ -325,7 +330,7 @@ function kugelZeigen(mitte, rechts, st, { male, zeige }) {
             i < 7
               ? [Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)]
               : [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)],
-          s = pr(blick(v));
+          s = netz(blick(v));
         if (vor) {
           cx.strokeStyle = farbe.linie;
           cx.globalAlpha = s[2] > 0 ? 0.8 : 0.3;
