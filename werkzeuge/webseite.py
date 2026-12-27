@@ -262,19 +262,27 @@ def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '', pfad: str = '
     return text.replace('{{ZUSATZ}}', zusatz).rstrip()
 
 
-def unternavi(aktiv: str, sprache: str, vor: str) -> str:
-    """Zweite Navigation unter der Kopfzeile: der Katalog als Liste aller Pakete oder als Universum."""
+def mit_unterpunkten(kopf: str, aktiv: str, sprache: str, vor: str) -> str:
+    """Hängt an den aktuellen Eintrag der Kopfzeile („Katalog“) seine Unterpunkte: alle Pakete oder das Universum.
+    Geht mit jedem Eintrag und zwei bis drei Unterpunkten; gestaltet unter „.ar-unter“ in STIL."""
     t, zu = TEXTE[sprache], vor + SPRACHEN[sprache]
     punkte = (('pakete', f'{zu}index.html', t['alle_pakete']), ('universum', f'{zu}universum/index.html', t['universum']))
     links = ''.join(f'<li><a href="{url}"{" aria-current=" + chr(34) + "page" + chr(34) if k == aktiv else ""}>{e(name)}</a></li>' for k, url, name in punkte)
-    return f'\n  <nav class="unternavi" aria-label="{e(t["ansichten"])}"><ul>{links}</ul></nav>'
+    kopf, n = re.subn(r'(<li)(><a [^>]*aria-current="true"[^>]*>[^<]*</a>)(</li>)',
+                      lambda m: f'{m[1]} class="ar-ober"{m[2]}<ul class="ar-unter" aria-label="{e(t["ansichten"])}">{links}</ul>{m[3]}', kopf, count=1)
+    if n != 1:
+        raise ValueError('Kein aktueller Eintrag in der Kopfzeile (werkzeuge/rahmen), Unterpunkte finden keinen Platz')
+    return kopf.replace('class="ar-kopf', 'class="ar-kopf ar-mit-unter', 1)
 
 
 def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = (), pfad: str = '', ansicht: str = '') -> str:
     """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN; pfad ist ihr Ordner (leer: die Übersicht).
-    ansicht: Eintrag der zweiten Navigation („pakete“ oder „universum“), leer ohne sie."""
+    ansicht: Unterpunkt des Katalogs in der Kopfzeile („pakete“ oder „universum“), leer ohne sie."""
     vor = '../' * tiefe
     t = TEXTE[sprache]
+    kopf = kopf_fuss('kopf', sprache, vor, pfad=pfad)
+    if ansicht:
+        kopf = mit_unterpunkten(kopf, ansicht, sprache, vor)
     alternativ = ''
     if umschalter:
         alternativ = ''.join(f'\n  <link rel="alternate" hreflang="{s}" href="{vor}{o}{pfad}index.html">' for s, o in SPRACHEN.items())
@@ -296,7 +304,7 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
   <script src="{vor}dms.js?v={STAND}" defer></script>{mehr}
 </head>
 <body>
-{kopf_fuss('kopf', sprache, vor, pfad=pfad)}{unternavi(ansicht, sprache, vor) if ansicht else ''}
+{kopf}
   <main{' class="breit"' if ansicht == 'universum' else ''}>
 {inhalt}
   </main>
@@ -1553,12 +1561,20 @@ a { color: var(--a); }
 .werkzeugzeile { display: flex; justify-content: flex-start; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
 main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 40px; }
-/* Zweite Navigation des Katalogs, gestaltet wie die Links der Kopfzeile; das Universum nutzt die ganze Breite */
-.unternavi { border-bottom: 1px solid var(--linie); }
-.unternavi ul { display: flex; gap: 4px 24px; max-width: 1120px; margin: 0 auto; padding: 0 16px; list-style: none; }
-.unternavi a { display: block; padding: 10px 0 8px; border-bottom: 3px solid transparent; color: var(--leise); text-decoration: none; }
-.unternavi a:hover { color: var(--a); }
-.unternavi a[aria-current] { border-color: #E8A33D; color: var(--tinte); font-weight: 700; }
+/* Unterpunkte des aktuellen Eintrags in der Kopfzeile: ein Kästchen mit Spitze, das unter seinem Eintrag hängt. Nur Farben des
+   Rahmens (--ar-…), damit der Block unverändert in den gemeinsamen Rahmen (rahmen.css von dms-website) ziehen kann. */
+.ar-mit-unter .ar-innen { position: relative; padding-bottom: 58px; }
+.ar-ober, .ar-ober > a { position: relative; }
+.ar-ober > a::after { content: ""; position: absolute; z-index: 1; left: 50%; top: calc(100% + 7px); width: 11px; height: 11px; margin-left: -6px; background: var(--ar-grund); border: solid var(--ar-linie); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.ar-kopf .ar-unter { position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%); display: flex; gap: 4px 20px; margin: 0; padding: 5px 16px 7px; list-style: none; white-space: nowrap; border: 1px solid var(--ar-linie); border-radius: 8px; }
+.ar-kopf .ar-unter a { display: inline-block; }
+.ar-kopf .ar-unter a[aria-current] { box-shadow: none; background: linear-gradient(var(--ar-akzent) 0 0) bottom / 100% 2px no-repeat; }
+@media (max-width: 900px) {
+  .ar-ober { position: static; }
+  .ar-kopf .ar-unter { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: auto; bottom: 12px; transform: none; justify-content: space-evenly; padding-block: 0; }
+  .ar-kopf .ar-unter a { padding-block: 5px 7px; }
+}
+body.ba-dragging { cursor: col-resize; user-select: none; }
 main.breit { max-width: none; padding: 0 0 24px; }
 #universum h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 h1 { font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 4px; }
@@ -2248,6 +2264,7 @@ def main():
     for sprache, ordner in SPRACHEN.items():
         (ausgabe / ordner / 'universum').mkdir(parents=True, exist_ok=True)
         (ausgabe / ordner / 'universum' / 'index.html').write_text(universumseite(sprache), encoding='utf-8')
+    universum.pruefe_bau()
     (ausgabe / 'universum-daten.js').write_text(universum.daten(pakete), encoding='utf-8')
     (ausgabe / 'universum.js').write_text(universum.skript(), encoding='utf-8')
     (ausgabe / 'universum.css').write_text(universum.stil(), encoding='utf-8')

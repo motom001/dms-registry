@@ -2,24 +2,78 @@
 const ANFANG = P.haus ? 'haus' : Object.values(T)[0].p;
 const stand = { paket: ANFANG, typ: '', n: 0, reg: 0, werte: true, liste: false };
 let ansicht = '',
+  gesucht = '',
   ende = () => {};
-wurzel.innerHTML = `<link rel="stylesheet" href="${platz.dataset.stil}">
-<div class="app"><header><slot></slot>
-<div id="nav" role="group" aria-label="${tr('Darstellung', 'Display')}"><button data-a="beispiel">${tr('Beispielmappe', 'Example folder')}</button><button data-a="verbindungen">${tr('Verbindungen', 'Connections')}</button></div>
-<p>${tr('Mappentypen ansehen und deine Pakete zusammenstellen, ohne etwas zu installieren.', 'Look at folder types and put your packages together without installing anything. Package contents are in German for now.')}</p></header>
-<nav id="pakete" aria-label="${tr('Pakete', 'Packages')}"></nav><div id="main"></div></div>`;
-const leiste = wurzel.getElementById('pakete');
-leiste.innerHTML =
-  `<h2>${tr('Pakete', 'Packages')}</h2><button data-p="" id="alle">${sy('boxes')}<span>${tr('Alle Pakete', 'All packages')}</span></button>` +
-  Object.entries(P)
-    .filter(([k]) => Object.values(T).some(t => t.p === k))
-    .sort((a, b) => a[1].n.localeCompare(b[1].n, 'de'))
-    .map(
-      ([k, p]) => `<button data-p="${k}">${sy(p.s)}<span${DE}>${p.n}</span><small>${Object.values(T).filter(t => t.p === k).length}</small></button>`,
-    )
-    .join('');
+wurzel.innerHTML = `<link rel="stylesheet" href="${platz.dataset.stil}"><slot></slot><div class="app"></div><div id="treffer" hidden></div>`;
+const app = wurzel.querySelector('.app');
+const suche = trefferliste(wurzel.getElementById('treffer'), {
+  feld: () => app.querySelector('.ba-appbar__field input'),
+  gehe: x => {
+    stand.geh({ paket: x.p, typ: x.t || '', n: 0, reg: 0, liste: false });
+    if (ansicht === 'beispiel' && innerWidth <= 900) app.querySelector(x.t ? '.mappe' : '.liste').scrollIntoView();
+  },
+  leere: () => {
+    sucheNach('');
+    app.querySelector('.ba-appbar__field input').blur();
+  },
+});
+const sucheNach = x => {
+  gesucht = x;
+  rahmen();
+  suche.auf(x);
+};
+/* Leiste und Spalten aus der Basis-App; ruft sich bei jeder Änderung neu auf, der Inhalt der Spalten bleibt dabei stehen */
+function rahmen() {
+  const n = WAHL.size;
+  window.ABLAGO_OBERFLAECHE(app, {
+    en: EN,
+    ansicht,
+    name: tr('Ablago-Universum', 'Ablago universe'),
+    zeichen: sy('boxes'),
+    ansichten: [
+      { id: 'verbindungen', name: tr('Verbindungen', 'Connections') },
+      { id: 'beispiel', name: tr('Beispielmappe', 'Example folder') },
+    ],
+    spalten: [tr('Pakete', 'Packages'), ansicht === 'beispiel' ? tr('Beispielmappe', 'Example folder') : tr('Einzelheiten', 'Details')],
+    /* Was sich rechts neu öffnet, klappt die Spalte wieder auf. An der Kugel nur die Paketliste: Wer sie groß haben will, soll sich ungestört durchklicken. */
+    offen: ansicht === 'beispiel' ? stand.typ : stand.liste ? 'liste' : undefined,
+    suche: {
+      value: gesucht,
+      onChange: sucheNach,
+      onEnter: () => suche.nimm(),
+      label: tr('Pakete und Mappentypen suchen', 'Search packages and folder types'),
+      placeholder: tr('Pakete, Mappentypen, Unterlagen suchen …', 'Search packages, folder types, documents …'),
+    },
+    auswahl: n &&
+      !stand.liste && {
+        text: `${innerWidth <= 600 ? tr('Auswahl', 'Selection') : tr('Meine Auswahl', 'My selection')} (${n})`,
+        zeige: () => {
+          if (ansicht === 'verbindungen') return stand.geh({ liste: true });
+          stand.liste = true;
+          zeige('verbindungen');
+        },
+      },
+  });
+}
+let leiste;
+function pakete() {
+  leiste = wurzel.getElementById('pakete');
+  leiste.innerHTML =
+    `<h2>${tr('Pakete', 'Packages')}</h2><button data-p="" id="alle">${sy('boxes')}<span>${tr('Alle Pakete', 'All packages')}</span></button>` +
+    MIT_TYPEN.sort((a, b) => P[a].n.localeCompare(P[b].n, 'de'))
+      .map(
+        k =>
+          `<button data-p="${k}">${sy(P[k].s)}<span${DE}>${P[k].n}</span><small>${Object.values(T).filter(t => t.p === k).length}</small></button>`,
+      )
+      .join('');
+  leiste.onclick = e => {
+    const b = e.target.closest('button');
+    if (b) stand.geh({ paket: b.dataset.p, typ: '', n: 0, reg: 0, liste: false });
+  };
+}
 const male = () => {
-  wurzel.getElementById('alle').hidden = ansicht === 'vorschau';
+  rahmen();
+  wurzel.getElementById('alle').hidden = ansicht === 'beispiel';
   for (const b of leiste.querySelectorAll('button')) {
     const an = !stand.liste && b.dataset.p === stand.paket;
     if (an && b.getAttribute('aria-current') !== 'true') leiste.scrollTo({ left: b.offsetLeft - 60 });
@@ -38,46 +92,40 @@ zaehlen = () => {
         : l.length;
     b.lastChild.className = n ? 'an' : '';
   }
-  const a = wurzel.getElementById('auswahl');
-  if (a) {
-    a.textContent = `${tr('Meine Auswahl', 'My selection')} (${WAHL.size})`;
-    a.hidden = !WAHL.size || stand.liste;
-  }
+  rahmen();
 };
 const zeige = a => {
   if (location.hash.slice(1) === a) route();
   else location.hash = a;
 };
 function route() {
-  const a = location.hash === '#beispiel' ? 'vorschau' : 'kugel',
-    main = wurzel.getElementById('main');
+  const a = location.hash === '#beispiel' ? 'beispiel' : 'verbindungen';
   ende();
-  main.innerHTML = '';
-  main.className = ansicht = a;
-  for (const b of wurzel.getElementById('nav').children)
-    b.setAttribute('aria-pressed', b.dataset.a === (a === 'kugel' ? 'verbindungen' : 'beispiel'));
-  if (a === 'vorschau') {
+  if (a === 'beispiel') {
     stand.liste = false;
     if (!stand.paket) stand.paket = ANFANG;
   }
-  ende = (a === 'kugel' ? kugelZeigen : vorschauZeigen)(main, stand, { male, zeige });
+  ansicht = a;
+  rahmen();
+  if (!leiste) pakete();
+  const mitte = wurzel.getElementById('mitte'),
+    rechts = wurzel.getElementById('rechts');
+  ende = (a === 'verbindungen' ? kugelZeigen : vorschauZeigen)(mitte, rechts, stand, { male, zeige });
   male();
   zaehlen();
 }
-wurzel.getElementById('nav').onclick = e => {
-  const b = e.target.closest('button');
-  if (b) zeige(b.dataset.a);
-};
-leiste.onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  Object.assign(stand, { paket: b.dataset.p, typ: '', n: 0, reg: 0, liste: false });
-  stand.neu();
-  male();
-};
+/* Name in der Leiste: zurück zum Anfang, allen Paketen auf der Kugel */
+app.addEventListener('click', e => {
+  if (!e.target.closest('.ba-appbar__brand')) return;
+  e.preventDefault();
+  if (ansicht === 'verbindungen') return stand.geh({ paket: '', typ: '', liste: false });
+  Object.assign(stand, { paket: '', typ: '', liste: false });
+  zeige('verbindungen');
+});
 /* Erst mit dem Stil: Er gibt der Kugel ihre Größe und ihre Farben */
 const los = () => {
   addEventListener('hashchange', route);
+  addEventListener('resize', rahmen);
   route();
 };
 wurzel.querySelector('link').addEventListener('load', los);

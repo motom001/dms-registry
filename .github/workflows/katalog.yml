@@ -57,8 +57,33 @@ jobs:
           path: ${{ runner.temp }}/bau.tar
           retention-days: 1
 
+  # Leiste und Spalten des Ablago-Universums aus @basis-app/ui. Eigener Job ohne Rechte und Schlüssel: npm lädt fremden
+  # Code; weiter geht nur das fertige Skript mit seinem Stil.
+  oberflaeche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: werkzeuge/universum
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oberflaeche
+          path: |
+            werkzeuge/universum/gebaut/oberflaeche.js
+            werkzeuge/universum/gebaut/oberflaeche.css
+          if-no-files-found: error
+          retention-days: 1
+
   katalog:
-    needs: bauen
+    needs: [bauen, oberflaeche]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -127,6 +152,10 @@ jobs:
         env:
           KATALOG_SIGNIERSCHLUESSEL: ${{ secrets.KATALOG_SIGNIERSCHLUESSEL }}
         run: python3 werkzeuge/signieren.py signieren site --schluessel-env KATALOG_SIGNIERSCHLUESSEL
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: oberflaeche
+          path: werkzeuge/universum/gebaut
       - name: Webseite bauen
         run: python3 werkzeuge/webseite.py site
       - name: Größe prüfen

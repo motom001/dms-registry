@@ -34,10 +34,11 @@ const hakenUm = t => {
 };
 
 /* Links die Pakete (app.js), in der Mitte die Mappentypen eines Pakets, rechts eine Beispielmappe, wie Ablago sie zeigen würde */
-function vorschauZeigen(main, st, { male, zeige }) {
-  main.innerHTML = '<section class="liste"></section><article class="mappe"></article>';
-  const liste = main.querySelector('.liste'),
-    mappe = main.querySelector('.mappe');
+function vorschauZeigen(mitte, rechts, st, { male }) {
+  mitte.innerHTML = '<section class="liste"></section>';
+  rechts.innerHTML = '<article class="mappe"></article>';
+  const liste = mitte.querySelector('.liste'),
+    mappe = rechts.querySelector('.mappe');
   function hin(typ, n = 0) {
     Object.assign(st, { paket: T[typ].p, typ, n, reg: 0 });
     neu();
@@ -158,7 +159,7 @@ function vorschauZeigen(main, st, { male, zeige }) {
   const protokoll = () =>
     `<ul class="hist"><li><b>${tr('Mappe angelegt', 'Folder created')}</b><span>Lena Becker</span></li></ul><p class="leise">${tr('Ablago hält hier jede Änderung fest.', 'Ablago records every change here.')}</p>`;
 
-  main.onclick = e => {
+  mitte.onclick = rechts.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.w) return hakenUm(b.dataset.w);
@@ -176,14 +177,18 @@ function vorschauZeigen(main, st, { male, zeige }) {
     }
     if (b.dataset.t) {
       hin(b.dataset.t, +(b.dataset.n || 0));
-      mappe.scrollTop = 0;
-      if (innerWidth <= 760) mappe.scrollIntoView();
+      rechts.parentNode.scrollTop = 0;
+      if (innerWidth <= 900) mappe.scrollIntoView();
     }
   };
-  st.neu = neu;
+  st.geh = x => {
+    Object.assign(st, x);
+    neu();
+    male();
+  };
   neu();
   return () => {
-    main.onclick = null;
+    mitte.onclick = rechts.onclick = null;
   };
 }
 

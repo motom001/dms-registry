@@ -4,3 +4,6 @@ pakete/*/code/modul.wasm
 pakete/*/code/daten/
 # Private Schlüssel nie einchecken (Katalog signieren, #74).
 *.pem
+# Fremde Pakete und Bau der Leiste des Universums (werkzeuge/universum/bauen.mjs)
+node_modules/
+werkzeuge/universum/gebaut/

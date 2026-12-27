@@ -1,0 +1,17 @@
+{
+  "name": "ablago-universum",
+  "private": true,
+  "description": "Leiste mit Suche und verschiebbare Spalten für das Ablago-Universum, aus @basis-app/ui",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node bauen.mjs"
+  },
+  "dependencies": {
+    "@basis-app/ui": "0.10.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

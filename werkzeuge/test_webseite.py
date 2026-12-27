@@ -4,7 +4,7 @@
 
 Ein Query (?dms=…) ginge an GitHub Pages und stünde dort im Zugriffsprotokoll – das Fragment nicht.
 """
-import json, re, sys, unittest
+import json, re, sys, unittest, unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -96,7 +96,7 @@ class BeispielDokumente(unittest.TestCase):
 
 
 class Universum(unittest.TestCase):
-    """„Ablago-Universum“: Daten aus den echten Paketen, zweite Navigation, beide Sprachen."""
+    """„Ablago-Universum“: Daten aus den echten Paketen, Unterpunkte in der Kopfzeile, beide Sprachen."""
 
     @classmethod
     def setUpClass(cls):
@@ -128,14 +128,20 @@ class Universum(unittest.TestCase):
         for teil in 'PTS':
             self.assertNotIn('<', json.dumps(self.daten[teil], ensure_ascii=False))
 
-    def test_seite_in_beiden_sprachen_mit_zweiter_navigation(self):
+    def test_seite_in_beiden_sprachen_unter_katalog(self):
         for sprache, vor, name in (('de', '../', 'Ablago-Universum'), ('en', '../../', 'Ablago universe')):
             h = w.universumseite(sprache)
             self.assertIn(f'<a href="{vor}{w.SPRACHEN[sprache]}universum/index.html" aria-current="page">{name}</a>', h)
             self.assertIn(f'hreflang="{"en" if sprache == "de" else "de"}"', h)
             self.assertLess(h.index('universum-daten.js?v='), h.index('universum.js?v='))
             self.assertIn('<noscript>', h)
-        self.assertNotIn('class="unternavi"', w.seite('Titel', '', 2))
+            katalog = h[h.index('<li class="ar-ober">'):h.index('</header>')]
+            self.assertRegex(katalog, r'^<li class="ar-ober"><a [^>]*>(Katalog|Catalog)</a><ul class="ar-unter"')
+        self.assertNotIn('ar-unter', w.seite('Titel', '', 2))
+
+    def test_ohne_gebaute_oberflaeche_bricht_der_bau_ab(self):
+        with unittest.mock.patch.object(self.u, 'GEBAUT', Path('/gibt/es/nicht')), self.assertRaises(SystemExit):
+            self.u.pruefe_bau()
 
 
 if __name__ == '__main__':

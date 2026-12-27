@@ -68,12 +68,13 @@ const PLATZ = (() => {
   return O;
 })();
 
-function kugelZeigen(main, st, { male, zeige }) {
-  main.innerHTML = `<div class="buehne"><canvas></canvas><p id="satz"></p><div class="fuss"><button class="knopf" id="zurueck">${tr('Zurück', 'Back')}</button><button class="knopf haupt" id="auswahl" hidden></button></div></div><aside aria-live="polite"></aside>`;
-  const buehne = main.querySelector('.buehne'),
-    cv = main.querySelector('canvas'),
+function kugelZeigen(mitte, rechts, st, { male, zeige }) {
+  mitte.innerHTML = `<div class="buehne"><canvas></canvas><p id="satz"></p><div class="fuss"><button class="knopf" id="zurueck">${tr('Zurück', 'Back')}</button></div></div>`;
+  rechts.innerHTML = '<aside aria-live="polite"></aside>';
+  const buehne = mitte.querySelector('.buehne'),
+    cv = mitte.querySelector('canvas'),
     cx = cv.getContext('2d'),
-    seite = main.querySelector('aside'),
+    seite = rechts.querySelector('aside'),
     RUHIG = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const K = {},
     weg = [];
@@ -265,7 +266,7 @@ function kugelZeigen(main, st, { male, zeige }) {
         k.e.className = 'karte';
       }
     }
-    main.querySelector('#satz').innerHTML =
+    mitte.querySelector('#satz').innerHTML =
       m === 'alles'
         ? tr(
             'Alle Mappentypen. Was zu einem Paket gehört, liegt beieinander. Ziehen dreht die Kugel.',
@@ -282,7 +283,7 @@ function kugelZeigen(main, st, { male, zeige }) {
                 `In der Mitte die Mappentypen aus ${P[st.paket].n}. Ein Pfeil heißt: gehört zu.`,
                 `In the middle, the folder types of ${P[st.paket].n}. An arrow means: belongs to.`,
               );
-    main.querySelector('#zurueck').hidden = m === 'alles' && !weg.length;
+    mitte.querySelector('#zurueck').hidden = m === 'alles' && !weg.length;
     zaehlen();
     t0 = performance.now();
     panel();
@@ -290,14 +291,14 @@ function kugelZeigen(main, st, { male, zeige }) {
   }
 
   const halb = () => [Math.min(w * (eng() ? 0.47 : 0.455), h * 0.95), h * (eng() ? 0.375 : 0.41)],
-    mitte = () => [w / 2, h / 2 + (eng() ? -8 : 2)];
+    mittelpunkt = () => [w / 2, h / 2 + (eng() ? -8 : 2)];
   const blick = v => drehe(drehe(v, [0, 1, 0], dreh[0]), [1, 0, 0], dreh[1]);
   function mal(jetzt) {
     raf = 0;
     const t = RUHIG ? 1 : Math.min(1, (jetzt - t0) / 900),
       e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2,
       [rx, ry] = halb(),
-      [mx, my] = mitte(),
+      [mx, my] = mittelpunkt(),
       m = modus();
     const q = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== ((w * q) | 0) || cv.height !== ((h * q) | 0)) {
@@ -500,18 +501,16 @@ function kugelZeigen(main, st, { male, zeige }) {
     if (st.liste) stell();
     else for (const id in K) if (K[id].x) K[id].e.innerHTML = stapel(K[id].x);
   };
-  const waehle = t => {
+  /* Woandershin: Zustand ändern, Kugel neu ordnen, links und oben nachziehen */
+  st.geh = neu => {
     merke();
     auf = '';
-    gross = false;
-    st.liste = false;
-    st.typ = t;
-    st.paket = T[t].p;
-    st.n = 0;
-    st.reg = 0;
+    gross = !!neu.liste && eng();
+    Object.assign(st, neu);
     stell();
     male();
   };
+  const waehle = t => st.geh({ liste: false, typ: t, paket: T[t].p, n: 0, reg: 0 });
   seite.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -523,22 +522,13 @@ function kugelZeigen(main, st, { male, zeige }) {
       zeige('beispiel');
     } else if (b.dataset.t) waehle(b.dataset.t);
   };
-  main.querySelector('#zurueck').onclick = () => {
+  mitte.querySelector('#zurueck').onclick = () => {
     const z = weg.pop() || ['', '', false];
     [st.paket, st.typ, st.liste] = z;
     auf = '';
     stell();
     male();
   };
-  main.querySelector('#auswahl').onclick = () => {
-    merke();
-    st.liste = true;
-    auf = '';
-    gross = eng();
-    stell();
-    male();
-  };
-
   let zieht = null,
     bewegt = 0;
   const runter = e => {
@@ -616,15 +606,10 @@ function kugelZeigen(main, st, { male, zeige }) {
   const ro = new ResizeObserver(() => {
     w = buehne.clientWidth;
     h = buehne.clientHeight;
+    buehne.classList.toggle('eng', eng());
     if (w && h) stell();
   });
   ro.observe(buehne);
-  st.neu = () => {
-    merke();
-    auf = '';
-    gross = false;
-    stell();
-  };
   return () => {
     cancelAnimationFrame(raf);
     raf = -1;

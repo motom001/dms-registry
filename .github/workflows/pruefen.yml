@@ -110,6 +110,12 @@ jobs:
         run: |
           if git fetch --depth 1 origin gh-pages; then git worktree add site FETCH_HEAD; else mkdir site; fi
           python3 werkzeuge/katalog.py --probe site
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Leiste und Spalten des Universums bauen (@basis-app/ui)
+        working-directory: werkzeuge/universum
+        run: npm ci --ignore-scripts && npm run build
       - name: Webseite lässt sich bauen
         run: |
           mkdir -p /tmp/probe && python3 werkzeuge/katalog.py --ohne-bau /tmp/probe && python3 werkzeuge/webseite.py /tmp/probe

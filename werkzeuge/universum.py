@@ -4,7 +4,7 @@ Alles kommt beim Bau des Katalogs aus den Paketordnern: Pakete, Mappentypen mit 
 Beispielwerte denkt sich das Skript im Browser aus (universum/beispiele.js). Nichts wird installiert, nichts gesendet.
 
     daten(pakete)   Text von universum-daten.js
-    skript()        universum.js: die Teile aus werkzeuge/universum/, zusammengesetzt
+    skript()        universum.js: Leiste und Spalten aus @basis-app/ui, dann die Teile aus werkzeuge/universum/
     stil()          universum.css, gilt nur in der Fläche des Universums (Shadow DOM)
 
 universum/symbolformen.json: Zeichnungen der Symbole aus ansichtsymbole.txt (Lucide, ISC, siehe symbole/LICENSE), Kopie
@@ -21,7 +21,8 @@ from vorlagen import symbol_teile, symbolnamen
 
 WURZEL = Path(__file__).resolve().parent.parent
 ORDNER = Path(__file__).resolve().parent / 'universum'
-TEILE = ('vorschau.js', 'beispiele.js', 'kugel.js', 'app.js')
+TEILE = ('vorschau.js', 'beispiele.js', 'kugel.js', 'suche.js', 'app.js')
+GEBAUT = ORDNER / 'gebaut'
 FORMEN = json.loads((ORDNER / 'symbolformen.json').read_text(encoding='utf-8'))
 ERSATZ = 'file-signature'
 # Angaben eines Felds im Manifest → kurzer Name in den Daten
@@ -135,10 +136,21 @@ def daten(pakete: list) -> str:
     return 'window.ABLAGO_UNIVERSUM = ' + json.dumps(sammle(pakete), ensure_ascii=False, separators=(',', ':')) + ';\n'
 
 
+def oberflaeche(endung: str) -> str:
+    """Leiste und Spalten aus @basis-app/ui, gebaut von universum/bauen.mjs; leer, solange sie nicht gebaut sind."""
+    datei = GEBAUT / f'oberflaeche.{endung}'
+    return datei.read_text(encoding='utf-8') if datei.exists() else ''
+
+
+def pruefe_bau() -> None:
+    if not (oberflaeche('js') and oberflaeche('css')):
+        raise SystemExit('Leiste und Spalten des Universums fehlen. Zuerst in werkzeuge/universum: npm ci --ignore-scripts && npm run build')
+
+
 def skript() -> str:
     teile = '\n'.join((ORDNER / t).read_text(encoding='utf-8') for t in TEILE)
-    return f"(() => {{\n'use strict';\n{teile}}})();\n"
+    return f"{oberflaeche('js')}(() => {{\n'use strict';\n{teile}}})();\n"
 
 
 def stil() -> str:
-    return (ORDNER / 'stil.css').read_text(encoding='utf-8')
+    return oberflaeche('css') + (ORDNER / 'stil.css').read_text(encoding='utf-8')
