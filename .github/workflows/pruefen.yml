@@ -114,6 +114,7 @@ jobs:
         run: |
           mkdir -p /tmp/probe && python3 werkzeuge/katalog.py --ohne-bau /tmp/probe && python3 werkzeuge/webseite.py /tmp/probe
           node --check /tmp/probe/sammeldatei.js
+          node --check /tmp/probe/universum.js
       - name: Neues Paket aus der Vorlage lässt sich anlegen
         run: |
           werkzeuge/neues-paket.sh probe_paket "Probe"

@@ -9,6 +9,7 @@ Im Ausgabeordner entstehen:
     index.html                   Übersicht: Kacheln je Paket, Suche, Filter (Konfiguration / mit Code)
     en/index.html                dieselbe Übersicht auf Englisch (Umschalter „Deutsch · English“ oben)
     paket/<id>/index.html        Detailseite: README, was angelegt wird, Rechte, Changelog, Versionen
+    universum/index.html         „Ablago-Universum“: Mappentypen ansehen und Pakete zusammenstellen; auch unter en/
     zusammenhaenge/index.html    „Wie alles zusammenhängt“: alle Mappentypen aller Pakete als Zeichnung (#115)
     leistungen/<name>/           „Wer macht das?“ je Tätigkeit, Ziel der Links aus Ablago (#381); auch unter en/
     ablago/index.html            Eintrag „Ablago“: was ohne Pakete schon geht (#381); auch unter en/
@@ -44,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from herausgeber import vom_projekt  # noqa: E402
 from vorlagen import lies_kategorien, option as vorlagen_option, symbol_svg  # noqa: E402
 import taetigkeiten  # noqa: E402
+import universum  # noqa: E402
 import zusammenhang  # noqa: E402
 
 KATEGORIEN = {k['kennung']: k for k in lies_kategorien()['kategorien']}
@@ -139,6 +141,10 @@ TEXTE = {
         'symbole': 'Symbole: Lucide (ISC-Lizenz)',
         'zusammenhaenge': 'Wie alles zusammenhängt',
         'titel': 'Pakete für Ablago',
+        'ansichten': 'Katalog ansehen als',
+        'universum': 'Ablago-Universum',
+        'universum_text': 'Alle Mappentypen ansehen und die eigenen Pakete zusammenstellen, ohne etwas zu installieren',
+        'universum_ohne_js_html': 'Das Universum entsteht in deinem Browser und braucht JavaScript. Als Text findest du alle Mappentypen unter <a href="{vor}zusammenhaenge/">Wie alles zusammenhängt</a>.',
         'einleitung_html': 'Auto, Wohnung, Verträge oder Rechnungen: Such dir aus, was zu dir passt. Jedes Paket bringt deinem <a href="https://ablago.app/">Ablago</a> bei, was es über diese Unterlagen wissen muss. Alle sind kostenlos, und du kannst sie jederzeit wieder entfernen.',
         'hinweis_html': '',
         'suche': 'Paket suchen …',
@@ -193,6 +199,10 @@ TEXTE = {
         'symbole': 'Icons: Lucide (ISC licence)',
         'zusammenhaenge': 'How it all fits together (German)',
         'titel': 'Packages for Ablago',
+        'ansichten': 'View the catalogue as',
+        'universum': 'Ablago universe',
+        'universum_text': 'Look at all folder types and put your packages together, without installing anything',
+        'universum_ohne_js_html': 'The universe is built in your browser and needs JavaScript. All folder types are listed as text (in German) under <a href="{vor}zusammenhaenge/">Wie alles zusammenhängt</a>.',
         'einleitung_html': 'Car, home, contracts or invoices: pick what fits you. Each package teaches your <a href="https://ablago.app/en/">Ablago</a> what it needs to know about these documents. All of them are free, and you can remove them at any time.',
         'hinweis_html': '<strong>Note:</strong> Package names and descriptions come from the packages themselves and are in German for now, as are the package pages (multilingual package content will follow). Where the German and English wording differ, the German one applies.',
         'suche': 'Search packages …',
@@ -252,8 +262,17 @@ def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '', pfad: str = '
     return text.replace('{{ZUSATZ}}', zusatz).rstrip()
 
 
-def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = (), pfad: str = '') -> str:
-    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN; pfad ist ihr Ordner (leer: die Übersicht)."""
+def unternavi(aktiv: str, sprache: str, vor: str) -> str:
+    """Zweite Navigation unter der Kopfzeile: der Katalog als Liste aller Pakete oder als Universum."""
+    t, zu = TEXTE[sprache], vor + SPRACHEN[sprache]
+    punkte = (('pakete', f'{zu}index.html', t['alle_pakete']), ('universum', f'{zu}universum/index.html', t['universum']))
+    links = ''.join(f'<li><a href="{url}"{" aria-current=" + chr(34) + "page" + chr(34) if k == aktiv else ""}>{e(name)}</a></li>' for k, url, name in punkte)
+    return f'\n  <nav class="unternavi" aria-label="{e(t["ansichten"])}"><ul>{links}</ul></nav>'
+
+
+def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = (), pfad: str = '', ansicht: str = '') -> str:
+    """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN; pfad ist ihr Ordner (leer: die Übersicht).
+    ansicht: Eintrag der zweiten Navigation („pakete“ oder „universum“), leer ohne sie."""
     vor = '../' * tiefe
     t = TEXTE[sprache]
     alternativ = ''
@@ -277,8 +296,8 @@ def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: 
   <script src="{vor}dms.js?v={STAND}" defer></script>{mehr}
 </head>
 <body>
-{kopf_fuss('kopf', sprache, vor, pfad=pfad)}
-  <main>
+{kopf_fuss('kopf', sprache, vor, pfad=pfad)}{unternavi(ansicht, sprache, vor) if ansicht else ''}
+  <main{' class="breit"' if ansicht == 'universum' else ''}>
 {inhalt}
   </main>
   <nav class="werkzeugzeile" aria-label="{e(t['marke'])}"><a href="{vor}sammeldatei.html">{e(t['ohne_internet'])}</a><a href="{t['registry_url']}">{e(t['registry'])}</a>
@@ -461,7 +480,18 @@ def uebersicht(katalog: dict, pakete: list, sprache: str) -> str:
     <p id="keine" class="leerhinweis" {'hidden' if pakete else ''}>{e(t['keine'])}</p>
     <p class="leise">{e(t['stand'])}: {datum(katalog.get('erstellt', ''), sprache)} · {len(pakete)} {e(t['anzahl'][0 if len(pakete) == 1 else 1])}</p>
 '''
-    return seite(t['marke'], inhalt, SPRACHEN[sprache].count('/'), sprache=sprache, umschalter=True)
+    return seite(t['marke'], inhalt, SPRACHEN[sprache].count('/'), sprache=sprache, umschalter=True, ansicht='pakete')
+
+
+def universumseite(sprache: str) -> str:
+    """„Ablago-Universum“: Das Skript baut die Fläche in #universum auf; ohne JavaScript bleibt der Weg zur Textfassung."""
+    t = TEXTE[sprache]
+    tiefe = SPRACHEN[sprache].count('/') + 1
+    vor = '../' * tiefe
+    inhalt = f'''    <div id="universum" data-wurzel="{vor}" data-stil="{vor}universum.css?v={STAND}"><h1>{e(t['universum'])}</h1></div>
+    <noscript><p class="hinweis">{t['universum_ohne_js_html'].format(vor=vor)}</p></noscript>'''
+    return seite(f"{t['universum']} – {t['titel']}", inhalt, tiefe, t['universum_text'], sprache=sprache, umschalter=True,
+                 skripte=('universum-daten.js', 'universum.js'), pfad='universum/', ansicht='universum')
 
 
 # Wie im DMS (shared/src/pakete.ts, #449): dieselben Formulierungen in der Rechte-Vorschau vor der Installation.
@@ -1523,6 +1553,14 @@ a { color: var(--a); }
 .werkzeugzeile { display: flex; justify-content: flex-start; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
 main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 40px; }
+/* Zweite Navigation des Katalogs, gestaltet wie die Links der Kopfzeile; das Universum nutzt die ganze Breite */
+.unternavi { border-bottom: 1px solid var(--linie); }
+.unternavi ul { display: flex; gap: 4px 24px; max-width: 1120px; margin: 0 auto; padding: 0 16px; list-style: none; }
+.unternavi a { display: block; padding: 10px 0 8px; border-bottom: 3px solid transparent; color: var(--leise); text-decoration: none; }
+.unternavi a:hover { color: var(--a); }
+.unternavi a[aria-current] { border-color: #E8A33D; color: var(--tinte); font-weight: 700; }
+main.breit { max-width: none; padding: 0 0 24px; }
+#universum h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 h1 { font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 4px; }
 .leise { color: var(--leise); }
 a.hilfe { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-left: .3em; border: 1px solid var(--linie); border-radius: 50%; font-size: .8em; font-weight: 700; line-height: 1; color: var(--leise); text-decoration: none; vertical-align: .1em; }
@@ -2155,7 +2193,7 @@ SAMMEL_SKRIPT = r'''
 
 
 # Stand von Stil und Skripten im Dateinamen-Anhang, damit Browser nach Änderungen nicht die alte Fassung zeigen
-STAND = hashlib.sha256((RAHMEN['rahmen.css'] + STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT).encode()).hexdigest()[:10]
+STAND = hashlib.sha256((RAHMEN['rahmen.css'] + STIL + SAMMEL_STIL + SKRIPT + SAMMEL_SKRIPT + universum.skript() + universum.stil()).encode()).hexdigest()[:10]
 
 
 def nicht_gefunden() -> str:
@@ -2207,6 +2245,12 @@ def main():
     for pfad, text in taetigkeitsseiten(pakete).items():
         (ausgabe / pfad).parent.mkdir(parents=True, exist_ok=True)
         (ausgabe / pfad).write_text(text, encoding='utf-8')
+    for sprache, ordner in SPRACHEN.items():
+        (ausgabe / ordner / 'universum').mkdir(parents=True, exist_ok=True)
+        (ausgabe / ordner / 'universum' / 'index.html').write_text(universumseite(sprache), encoding='utf-8')
+    (ausgabe / 'universum-daten.js').write_text(universum.daten(pakete), encoding='utf-8')
+    (ausgabe / 'universum.js').write_text(universum.skript(), encoding='utf-8')
+    (ausgabe / 'universum.css').write_text(universum.stil(), encoding='utf-8')
     (ausgabe / 'rahmen.css').write_text(RAHMEN['rahmen.css'], encoding='utf-8')
     (ausgabe / 'stil.css').write_text((STIL + SAMMEL_STIL).lstrip(), encoding='utf-8')
     (ausgabe / 'dms.js').write_text(SKRIPT.lstrip(), encoding='utf-8')

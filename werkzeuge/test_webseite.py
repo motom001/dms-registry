@@ -94,6 +94,50 @@ class BeispielDokumente(unittest.TestCase):
         self.assertNotIn('Dokumente)', h)
 
 
+
+class Universum(unittest.TestCase):
+    """„Ablago-Universum“: Daten aus den echten Paketen, zweite Navigation, beide Sprachen."""
+
+    @classmethod
+    def setUpClass(cls):
+        import universum
+        import yaml
+        cls.u = universum
+        cls.pakete = []
+        for m in sorted((w.WURZEL / 'pakete').glob('*/manifest.yaml')):
+            x = yaml.safe_load(m.read_text(encoding='utf-8'))
+            cls.pakete.append({'id': x['id'], 'name': x['name'], 'beschreibung': x['beschreibung'], 'symbol': x.get('symbol')})
+        cls.daten = universum.sammle(cls.pakete)
+
+    def test_alle_mappentypen_sind_dabei(self):
+        self.assertEqual(set(self.daten['T']), set(w.alle_typen(self.pakete)))
+
+    def test_pakete_bringen_mit_was_sie_brauchen(self):
+        for pid, p in self.daten['P'].items():
+            for x in p['ab']:
+                self.assertIn(x, self.daten['P'], pid)
+
+    def test_jedes_symbol_ist_gezeichnet(self):
+        for x in (*self.daten['P'].values(), *self.daten['T'].values()):
+            self.assertTrue(self.daten['FORM'][x['s']], x['n'])
+        namen = [z.strip() for z in (w.WURZEL / 'werkzeuge' / 'ansichtsymbole.txt').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual(set(self.u.FORMEN), {z for z in namen if z and not z.startswith('#')})
+
+    def test_kein_paket_bringt_html_in_die_seite(self):
+        self.assertEqual(self.u.sicher({'n': ['<img src=x onerror="a">', 3]}), {'n': ['&lt;img src=x onerror=&quot;a&quot;&gt;', 3]})
+        for teil in 'PTS':
+            self.assertNotIn('<', json.dumps(self.daten[teil], ensure_ascii=False))
+
+    def test_seite_in_beiden_sprachen_mit_zweiter_navigation(self):
+        for sprache, vor, name in (('de', '../', 'Ablago-Universum'), ('en', '../../', 'Ablago universe')):
+            h = w.universumseite(sprache)
+            self.assertIn(f'<a href="{vor}{w.SPRACHEN[sprache]}universum/index.html" aria-current="page">{name}</a>', h)
+            self.assertIn(f'hreflang="{"en" if sprache == "de" else "de"}"', h)
+            self.assertLess(h.index('universum-daten.js?v='), h.index('universum.js?v='))
+            self.assertIn('<noscript>', h)
+        self.assertNotIn('class="unternavi"', w.seite('Titel', '', 2))
+
+
 if __name__ == '__main__':
     unittest.main()
 
