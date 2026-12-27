@@ -639,7 +639,7 @@ seiten:
             sagt: Dann verbinden wir ein Postfach.
             beschriftungen: { en: { text: By e-mail, sagt: Then we connect a mailbox. } }
             folgt:
-              - { naechstes: Postfach verbinden, beschriftungen: { en: { naechstes: Connect the mailbox } } }
+              - { naechstes: Postfach verbinden, wohin: postfaecher, beschriftungen: { en: { naechstes: Connect the mailbox } } }
           - schluessel: systeme
             text: Aus anderen Systemen
             sagt: Das sehen wir uns zusammen an.

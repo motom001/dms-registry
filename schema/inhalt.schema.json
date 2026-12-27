@@ -58,6 +58,7 @@
           "mappe": { "$ref": "#/$defs/kl_mappe", "unevaluatedProperties": false },
           "fehlt": { "$ref": "#/$defs/kl_titel", "description": "Papier, das noch fehlt" },
           "naechstes": { "$ref": "#/$defs/kl_titel", "description": "Nächster Schritt" },
+          "wohin": { "enum": ["postfaecher"], "description": "nur zu naechstes, ab 0.359.0 (dms #2589): Seite, die „Öffnen“ zeigt" },
           "notiz": { "$ref": "#/$defs/kl_titel" },
           "wenn": { "$ref": "#/$defs/kl_wenn" },
           "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" }

@@ -27,7 +27,7 @@ PERSON = 'basis:person'
 # Texte eines Eintrags mit den Platzhaltern, die dort etwas bedeuten; bei Folgen kommen alle Fragen dazu.
 IM_TITEL = {'name'}
 MIT_PERSON = {'name', 'person'}
-KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt', 'ich'}
+KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt', 'ich', 'wohin'}
 
 
 @lru_cache(maxsize=None)
@@ -149,6 +149,8 @@ class Pruefung:
             dort = f'{wo}.folgt[{i}]'
             self.wenn(f.get('wenn'), dort, None)
             self.texte(f, dort, alles)
+            if 'wohin' in f and 'naechstes' not in f:
+                self.melde(dort, 'wohin geht nur mit naechstes')
             if 'paket' in f and mappentypen(f['paket']) is None:
                 self.melde(dort, f'das Paket „{f["paket"]}“ gibt es hier nicht')
             if 'mappe' in f:

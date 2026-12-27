@@ -195,7 +195,7 @@ seiten:
             text: Im E-Mail-Postfach
             sagt: Das können wir verbinden.
             beschriftungen: { en: { text: In my mailbox, sagt: We can connect it. } }
-            folgt: [{ naechstes: Postfach verbinden, beschriftungen: { en: { naechstes: Connect the mailbox } } }]
+            folgt: [{ naechstes: Postfach verbinden, wohin: postfaecher, beschriftungen: { en: { naechstes: Connect the mailbox } } }]
 
   - schluessel: beruf
     teil: ich

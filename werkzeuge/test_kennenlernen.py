@@ -107,6 +107,15 @@ class Kennenlernen(unittest.TestCase):
                          'braucht auch bezeichnung', 'Platzhalter „fremd“', 'Platzhalter „turmname“', 'keine Antwort zelt'):
             self.assertIn(erwartet, f)
 
+    def test_wohin_nur_zum_naechsten_schritt(self):
+        self.miete['folgt'] = [{'naechstes': 'Postfach verbinden', 'wohin': 'postfaecher'}]
+        self.assertEqual(self.fehler(), '')
+        self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
+        self.miete['folgt'] = [{'fehlt': 'Mietvertrag', 'wohin': 'postfaecher'}]
+        self.assertIn('wohin geht nur mit naechstes', self.fehler())
+        self.miete['folgt'] = [{'naechstes': 'Postfach verbinden', 'wohin': 'mond'}]
+        self.assertTrue(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)))
+
     def test_bedingungen_und_schluessel(self):
         self.d['seiten'][2]['wenn'] = {'frage': 'nerv', 'eine_von': ['steuer']}
         self.d['seiten'][3]['wenn'] = {'frage': 'wohnen', 'ab': 2}
