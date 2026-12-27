@@ -265,7 +265,7 @@ def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '', pfad: str = '
 def mit_unterpunkten(kopf: str, aktiv: str, sprache: str, vor: str, hier: bool) -> str:
     """Hängt an den aktuellen Eintrag der Kopfzeile („Katalog“) seine Unterpunkte: alle Pakete oder das Universum.
     aktiv: „pakete“, „universum“ oder leer; hier: Der aktive Punkt ist diese Seite selbst, sonst liegt sie darunter.
-    Geht mit jedem Eintrag und zwei bis drei Unterpunkten; gestaltet unter „.ar-unter“ in STIL."""
+    Geht mit jedem Eintrag und zwei bis drei Unterpunkten; gestaltet im gemeinsamen Rahmen (rahmen.css, „.ar-unter“)."""
     t, zu = TEXTE[sprache], vor + SPRACHEN[sprache]
     punkte = (('pakete', f'{zu}index.html', t['alle_pakete']), ('universum', f'{zu}universum/index.html', t['universum']))
     stand = f' aria-current="{"page" if hier else "true"}"'
@@ -1563,19 +1563,6 @@ a { color: var(--a); }
 .werkzeugzeile { display: flex; justify-content: flex-start; gap: 4px 16px; align-items: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; font-size: .95rem; }
 .hinweis { background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--a); border-radius: 8px; padding: 10px 14px; }
 main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 40px; }
-/* Unterpunkte des aktuellen Eintrags in der Kopfzeile: ein Kästchen mit Spitze, das unter seinem Eintrag hängt. Nur Farben des
-   Rahmens (--ar-…), damit der Block unverändert in den gemeinsamen Rahmen (rahmen.css von dms-website) ziehen kann. */
-.ar-mit-unter .ar-innen { position: relative; padding-bottom: 58px; }
-.ar-ober, .ar-ober > a { position: relative; }
-.ar-ober > a::after { content: ""; position: absolute; z-index: 1; left: 50%; top: calc(100% + 7px); width: 11px; height: 11px; margin-left: -6px; background: var(--ar-grund); border: solid var(--ar-linie); border-width: 1px 0 0 1px; transform: rotate(45deg); }
-.ar-kopf .ar-unter { position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%); display: flex; gap: 4px 20px; margin: 0; padding: 5px 16px 7px; list-style: none; white-space: nowrap; border: 1px solid var(--ar-linie); border-radius: 8px; }
-.ar-kopf .ar-unter a { display: inline-block; }
-.ar-kopf .ar-unter a[aria-current] { box-shadow: none; background: linear-gradient(var(--ar-akzent) 0 0) bottom / 100% 2px no-repeat; }
-@media (max-width: 900px) {
-  .ar-ober { position: static; }
-  .ar-kopf .ar-unter { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: auto; bottom: 12px; transform: none; justify-content: space-evenly; padding-block: 0; }
-  .ar-kopf .ar-unter a { padding-block: 5px 7px; }
-}
 body.ba-dragging { cursor: col-resize; user-select: none; }
 main.breit { max-width: none; padding: 0 0 24px; }
 #universum h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
