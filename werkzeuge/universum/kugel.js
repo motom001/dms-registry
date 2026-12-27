@@ -291,10 +291,10 @@ function kugelZeigen(mitte, rechts, st, { male, zeige }) {
   }
 
   /* Halbe Breite und Höhe des Felds, in dem die Karten liegen: immer ganz auf der Bühne, aber nicht viel länger als deren kurze Seite */
-  const halb = () => [Math.min(w * (eng() ? 0.47 : 0.455), Math.max(h * 0.75, 520)), Math.min(h * (eng() ? 0.375 : 0.41), w * 0.75)],
+  const halb = () => [Math.min(w * (eng() ? 0.47 : 0.455), Math.max(h * 0.75, 520)), Math.min(h * (eng() ? 0.4 : 0.41), w * 0.75)],
     /* Die Kugel dahinter ist immer rund und trägt alle Karten; auf breiter Bühne ragt sie oben und unten hinaus, auf hoher an den Seiten */
     rund = () => Math.max(...halb()) + (eng() ? 0 : 8),
-    mittelpunkt = () => [w / 2, h / 2 + (eng() ? -8 : 2)];
+    mittelpunkt = () => [w / 2, h / 2 + (eng() ? 4 : 2)];
   const blick = v => drehe(drehe(v, [0, 1, 0], dreh[0]), [1, 0, 0], dreh[1]);
   function mal(jetzt) {
     raf = 0;

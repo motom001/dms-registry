@@ -262,12 +262,14 @@ def kopf_fuss(teil: str, sprache: str, vor: str, zusatz: str = '', pfad: str = '
     return text.replace('{{ZUSATZ}}', zusatz).rstrip()
 
 
-def mit_unterpunkten(kopf: str, aktiv: str, sprache: str, vor: str) -> str:
+def mit_unterpunkten(kopf: str, aktiv: str, sprache: str, vor: str, hier: bool) -> str:
     """Hängt an den aktuellen Eintrag der Kopfzeile („Katalog“) seine Unterpunkte: alle Pakete oder das Universum.
+    aktiv: „pakete“, „universum“ oder leer; hier: Der aktive Punkt ist diese Seite selbst, sonst liegt sie darunter.
     Geht mit jedem Eintrag und zwei bis drei Unterpunkten; gestaltet unter „.ar-unter“ in STIL."""
     t, zu = TEXTE[sprache], vor + SPRACHEN[sprache]
     punkte = (('pakete', f'{zu}index.html', t['alle_pakete']), ('universum', f'{zu}universum/index.html', t['universum']))
-    links = ''.join(f'<li><a href="{url}"{" aria-current=" + chr(34) + "page" + chr(34) if k == aktiv else ""}>{e(name)}</a></li>' for k, url, name in punkte)
+    stand = f' aria-current="{"page" if hier else "true"}"'
+    links = ''.join(f'<li><a href="{url}"{stand if k == aktiv else ""}>{e(name)}</a></li>' for k, url, name in punkte)
     kopf, n = re.subn(r'(<li)(><a [^>]*aria-current="true"[^>]*>[^<]*</a>)(</li>)',
                       lambda m: f'{m[1]} class="ar-ober"{m[2]}<ul class="ar-unter" aria-label="{e(t["ansichten"])}">{links}</ul>{m[3]}', kopf, count=1)
     if n != 1:
@@ -277,12 +279,10 @@ def mit_unterpunkten(kopf: str, aktiv: str, sprache: str, vor: str) -> str:
 
 def seite(titel: str, inhalt: str, tiefe: int, beschreibung: str = '', sprache: str = 'de', umschalter: bool = False, skripte: tuple[str, ...] = (), pfad: str = '', ansicht: str = '') -> str:
     """Seitenrahmen. Mit umschalter=True gibt es die Seite in allen SPRACHEN; pfad ist ihr Ordner (leer: die Übersicht).
-    ansicht: Unterpunkt des Katalogs in der Kopfzeile („pakete“ oder „universum“), leer ohne sie."""
+    ansicht: Unterpunkt des Katalogs in der Kopfzeile („pakete“, auch für alles darunter, oder „universum“), leer für Seiten daneben."""
     vor = '../' * tiefe
     t = TEXTE[sprache]
-    kopf = kopf_fuss('kopf', sprache, vor, pfad=pfad)
-    if ansicht:
-        kopf = mit_unterpunkten(kopf, ansicht, sprache, vor)
+    kopf = mit_unterpunkten(kopf_fuss('kopf', sprache, vor, pfad=pfad), ansicht, sprache, vor, hier=umschalter)
     alternativ = ''
     if umschalter:
         alternativ = ''.join(f'\n  <link rel="alternate" hreflang="{s}" href="{vor}{o}{pfad}index.html">' for s, o in SPRACHEN.items())
@@ -1482,7 +1482,9 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               f'    <div class="paketkopf" data-paket="{e(p["id"])}" data-versionen="{e(versionen_daten(p))}">\n'
               f'      {symbol(p, "gross")}\n'
               f'      <div class="titel"><h1>{e(p["name"])}</h1>\n'
-              f'        <button type="button" class="knopf primaer installieren" data-installieren="{e(p["id"])}@{e(v["version"])}">In meinem Ablago installieren</button>\n'
+              f'        <div class="wege">'
+              + (f'<a class="knopf" href="../../universum/#verbindungen/{e(p["id"])}">Im Ablago-Universum zeigen</a>' if typen else '')
+              + f'<button type="button" class="knopf primaer installieren" data-installieren="{e(p["id"])}@{e(v["version"])}">In meinem Ablago installieren</button></div>\n'
               f'        <p class="kurztext">{e(p["beschreibung"])}</p>\n'
               f'        <p class="leise klein">Version {e(v["version"])} · von {autor_link(p, "../../")}'
               + (f' · gemacht für {e(laender_text(p))}' if p.get('laender') else '')
@@ -1492,7 +1494,7 @@ def detail(p: dict, pakete: list, bilder: dict | None = None) -> str:
               + f'        <p class="chips">{kats}</p></div>\n'
               f'    </div>\n'
               f'    <div id="dms-passt" class="dms-passt"></div>\n    ' + (sprach_hinweis(p) + '\n    ' if sprach_hinweis(p) else '') + (fluss_html(p, m, pakete) + macht_html(m) if vorhanden else '') + bilder_html(p, bilder or {}) + anleitung + '\n    '.join(teile) + passt_html + '\n')
-    return seite(f'{p["name"]} – Ablago-Pakete', inhalt, 2, p['beschreibung'])
+    return seite(f'{p["name"]} – Ablago-Pakete', inhalt, 2, p['beschreibung'], ansicht='pakete')
 
 
 def plaketten_liste(p: dict) -> list[tuple[str, str, bool]]:
@@ -1546,7 +1548,7 @@ def autorseite(name: str, github: str, liste: list) -> str:
               f'    <h1>Pakete von {e(name)}</h1>\n'
               f'    <p class="leise">{mehrzahl(len(liste), "Paket", "Pakete")} · <a class="gh" href="https://github.com/{e(github)}">GitHub-Profil @{e(github)} ↗</a></p>\n'
               f'    <div class="kacheln">\n{kacheln}\n    </div>\n')
-    return seite(f'Pakete von {name} – Ablago-Pakete', inhalt, 2, f'Alle Ablago-Pakete von {name}')
+    return seite(f'Pakete von {name} – Ablago-Pakete', inhalt, 2, f'Alle Ablago-Pakete von {name}', ansicht='pakete')
 
 
 
@@ -1624,10 +1626,10 @@ a.kachel:hover, a.kachel:focus-visible { border-color: var(--a); }
 .paketkopf .kurztext { font-size: 1.08rem; margin: 4px 0; }
 .paketkopf .titel { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name knopf' 'text text' 'meta meta'; align-items: center; column-gap: 16px; }
 .paketkopf h1 { grid-area: name; }
-.paketkopf .installieren { grid-area: knopf; }
+.paketkopf .wege { grid-area: knopf; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .paketkopf .kurztext { grid-area: text; }
 .paketkopf .titel > .leise { grid-area: meta; }
-.paketkopf .installieren { flex: none; white-space: nowrap; padding: 7px 14px; font-size: .95rem; }
+.paketkopf .wege .knopf { flex: none; white-space: nowrap; padding: 7px 14px; font-size: .95rem; }
 .paketkopf h1 { font-size: 1.6rem; }
 p.klein { font-size: .9rem; margin: 2px 0; }
 a.gh { color: var(--leise); font-size: .9em; text-decoration: none; }
@@ -1762,7 +1764,7 @@ a.mini { display: flex; gap: 10px; align-items: flex-start; background: var(--fl
 a.mini:hover, a.mini:focus-visible { border-color: var(--a); }
 .kurzfassung { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .symbol.klein { width: 32px; height: 32px; font-size: 1rem; border-radius: 8px; flex: none; }
-@media (max-width: 640px) { .paketkopf { gap: 12px; } .paketkopf .titel { grid-template-columns: 1fr; grid-template-areas: 'name' 'text' 'meta' 'knopf'; } .paketkopf .installieren { width: 100%; margin-top: 12px; } .paketkopf .symbol.gross { width: 48px; height: 48px; font-size: 1.4rem; } .spalten { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .paketkopf { gap: 12px; } .paketkopf .titel { grid-template-columns: 1fr; grid-template-areas: 'name' 'text' 'meta' 'knopf'; } .paketkopf .wege { flex-direction: column-reverse; margin-top: 12px; } .paketkopf .wege .knopf { text-align: center; } .paketkopf .symbol.gross { width: 48px; height: 48px; font-size: 1.4rem; } .spalten { grid-template-columns: 1fr; } }
 .knoepfe { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 .knopf { display: inline-block; font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); text-decoration: none; cursor: pointer; }
 .knopf.primaer { background: var(--a); border-color: var(--a); color: var(--auf-a); }

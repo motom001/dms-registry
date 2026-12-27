@@ -137,7 +137,12 @@ class Universum(unittest.TestCase):
             self.assertIn('<noscript>', h)
             katalog = h[h.index('<li class="ar-ober">'):h.index('</header>')]
             self.assertRegex(katalog, r'^<li class="ar-ober"><a [^>]*>(Katalog|Catalog)</a><ul class="ar-unter"')
-        self.assertNotIn('ar-unter', w.seite('Titel', '', 2))
+
+    def test_unterpunkte_auf_jeder_seite(self):
+        daneben = w.seite('Titel', '', 2)
+        self.assertIn('<a href="../../universum/index.html">Ablago-Universum</a>', daneben)
+        self.assertIn('<a href="../../index.html">Alle Pakete</a>', daneben)
+        self.assertIn('<a href="../../index.html" aria-current="true">Alle Pakete</a>', w.seite('Paket', '', 2, ansicht='pakete'))
 
     def test_ohne_gebaute_oberflaeche_bricht_der_bau_ab(self):
         with unittest.mock.patch.object(self.u, 'GEBAUT', Path('/gibt/es/nicht')), self.assertRaises(SystemExit):
@@ -194,7 +199,7 @@ class KopfUndFuss(unittest.TestCase):
         for sprache, impressum in (('de', 'ablago.app/impressum.html'), ('en', 'ablago.app/en/legal-notice.html')):
             h = w.seite('Titel', '', 2, sprache=sprache)
             self.assertNotIn('{{', h)
-            self.assertIn(f'<header class="ar-kopf ar-fest" lang="{sprache}">', h)
+            self.assertIn(f'<header class="ar-kopf ar-mit-unter ar-fest" lang="{sprache}">', h)
             self.assertIn(impressum, h)
             self.assertIn('href="../../zusammenhaenge/"', h)
 
@@ -221,6 +226,10 @@ class WasMitkommt(unittest.TestCase):
 
     def seite(self, pid):
         return w.detail(self.nach_id[pid], self.pakete)
+
+    def test_paket_mit_mappentypen_fuehrt_ins_universum(self):
+        self.assertIn('href="../../universum/#verbindungen/haushalt">Im Ablago-Universum zeigen</a>', self.seite('haushalt'))
+        self.assertNotIn('#verbindungen/', self.seite('trennblatt'))
 
     def test_feldzeile_im_neuen_stil(self):
         index = w.alle_typen(self.pakete)
@@ -488,7 +497,7 @@ class WerMachtDas(unittest.TestCase):
     def test_interne_links_treffen(self):
         import posixpath
         from urllib.parse import unquote
-        da = set(self.seiten) | {'index.html', 'en/index.html', 'zusammenhaenge/index.html', 'sammeldatei.html'} | {f'paket/{p["id"]}/index.html' for p in self.pakete}
+        da = set(self.seiten) | {'index.html', 'en/index.html', 'zusammenhaenge/index.html', 'sammeldatei.html', 'universum/index.html', 'en/universum/index.html'} | {f'paket/{p["id"]}/index.html' for p in self.pakete}
         for pfad, h in self.seiten.items():
             for ziel in re.findall(r'<a [^>]*href="([^"#?:]+)"', h):
                 ziel = unquote(posixpath.normpath(posixpath.join(posixpath.dirname(pfad), ziel)) + ('/index.html' if ziel.endswith('/') else ''))

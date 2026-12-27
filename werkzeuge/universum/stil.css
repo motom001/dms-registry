@@ -892,6 +892,10 @@ aside li small {
   width: 13px;
   height: 13px;
 }
+/* Am schmalen Rand zählt der Platz: Das Paket der eigenen Karten steht schon links und in der Überschrift */
+.eng .karte.eigen.ring1 .chip {
+  display: none;
+}
 .eng .karte.karte .hk {
   min-width: 0;
 }

@@ -98,8 +98,11 @@ const zeige = a => {
   if (location.hash.slice(1) === a) route();
   else location.hash = a;
 };
+/* #verbindungen oder #beispiel, dahinter auf Wunsch ein Paket: So führt der Knopf auf der Paketseite direkt dorthin */
 function route() {
-  const a = location.hash === '#beispiel' ? 'beispiel' : 'verbindungen';
+  const [wo, paket] = location.hash.slice(1).split('/'),
+    a = wo === 'beispiel' ? wo : 'verbindungen';
+  if (MIT_TYPEN.includes(paket)) Object.assign(stand, { paket, typ: '', n: 0, reg: 0, liste: false });
   ende();
   if (a === 'beispiel') {
     stand.liste = false;
