@@ -41,7 +41,8 @@ NUR_DE = (
 class Kennenlernen(unittest.TestCase):
     def setUp(self):
         self.d = copy.deepcopy(PRIVAT)
-        self.miete = self.d['seiten'][1]['fragen'][0]['antworten'][0]
+        self.wohnen = next(s for s in self.d['seiten'] if s['schluessel'] == 'wohnen')
+        self.miete = self.wohnen['fragen'][0]['antworten'][0]
 
     def fehler(self, ab=(0, 357, 0), laender=('DE',)):
         return '\n'.join(kennenlernen.pruefe(self.d, ab, 10, laender))
@@ -90,7 +91,7 @@ class Kennenlernen(unittest.TestCase):
     def test_schema(self):
         for aendern in ({'farbe': 'rot'}, {'bild': 'rakete'}, {'folgt': [{'paket': 'haus', 'fehlt': 'x'}]}, {'beschriftungen': {'de': {'text': 'x'}}}):
             d = copy.deepcopy(self.d)
-            d['seiten'][1]['fragen'][0]['antworten'][0].update(aendern)
+            d['seiten'][2]['fragen'][0]['antworten'][0].update(aendern)
             self.assertTrue(list(pruefen.inhalt_validator('kennenlernen').iter_errors(d)), aendern)
 
     def test_folgen_gegen_die_pakete(self):
@@ -107,10 +108,10 @@ class Kennenlernen(unittest.TestCase):
             self.assertIn(erwartet, f)
 
     def test_bedingungen_und_schluessel(self):
-        self.d['seiten'][1]['wenn'] = {'frage': 'nerv', 'eine_von': ['steuer']}
-        self.d['seiten'][2]['wenn'] = {'frage': 'wohnen', 'ab': 2}
-        self.d['seiten'][3]['schluessel'] = 'leute'
-        self.d['seiten'][3]['andere'] = {'titel': 'Und {person}?'}
+        self.d['seiten'][2]['wenn'] = {'frage': 'nerv', 'eine_von': ['steuer']}
+        self.d['seiten'][3]['wenn'] = {'frage': 'wohnen', 'ab': 2}
+        self.d['seiten'][4]['schluessel'] = 'leute'
+        self.d['seiten'][4]['andere'] = {'titel': 'Und {person}?'}
         f = self.fehler()
         for erwartet in ('„nerv“ ist keine frühere Frage', '„ab“ passt nicht', 'Seite „leute“', 'nur mit teil: ich'):
             self.assertIn(erwartet, f)

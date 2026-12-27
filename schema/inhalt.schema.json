@@ -33,6 +33,7 @@
         { "type": ["string", "number", "boolean"] },
         { "type": "object", "required": ["person"], "additionalProperties": false, "properties": { "person": { "type": "string" } } },
         { "type": "object", "required": ["personen"], "additionalProperties": false, "properties": { "personen": { "type": "string" } } },
+        { "type": "object", "required": ["konto"], "additionalProperties": false, "properties": { "konto": { "type": "string", "description": "dms #2629 (ab 0.359.0): der Benutzer dieses Menschen, für Felder mit ziel dms:benutzer" } } },
         { "type": "object", "required": ["vorgabe"], "additionalProperties": false, "properties": { "vorgabe": { "$ref": "#/$defs/typverweis" } } },
         { "type": "object", "required": ["mappe"], "additionalProperties": false, "properties": { "mappe": { "$ref": "#/$defs/kl_mappe", "unevaluatedProperties": false } } }
       ]
@@ -122,6 +123,9 @@
               "extra": { "$ref": "#/$defs/kl_kurz", "description": "zeilen: weitere Wahl statt eines Menschen, z. B. „Läuft über die Miete“" },
               "weitere": { "$ref": "#/$defs/kl_kurz", "description": "zeilen: Name des Knopfs für einen weiteren, z. B. „Weiteren Zähler hinzufügen“" },
               "nachsehen": { "type": "boolean", "description": "eingabe, datum: Dafür muss man oft aufstehen, deshalb steht „Weiß ich gerade nicht“ am Feld" },
+              "ich": { "enum": ["vorname", "nachname"], "description": "eingabe: Hier bestätigt die Person ihren eigenen Namen; vorbelegt mit dem ihres Kontos" },
+              "neben": { "type": "boolean", "description": "eingabe: steht in einer Zeile mit dem Feld davor" },
+              "schmal": { "type": "boolean", "description": "eingabe: nur so breit wie eine Hausnummer" },
               "wenn": { "$ref": "#/$defs/kl_wenn" },
               "folgt": { "$ref": "#/$defs/kl_folgt" },
               "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" },

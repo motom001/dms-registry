@@ -1,9 +1,10 @@
 # Kennenlernen zu Hause
 
-Beim ersten Besuch stellt sich Ablago vor und fragt sieben Dinge, die im Alltag eines Haushalts in Deutschland zählen. Das dauert etwa drei Minuten. Danach schlägt es vor, was es schon vorbereiten kann.
+Beim ersten Besuch stellt sich Ablago vor und fragt acht Dinge, die im Alltag eines Haushalts in Deutschland zählen. Das dauert etwa drei Minuten. Danach schlägt es vor, was es schon vorbereiten kann.
 
 ## Was gefragt wird
 
+- Wie heißt du, und wo wohnst du?
 - Wer gehört zu deinem Haushalt?
 - Wie wohnt ihr?
 - Womit seid ihr unterwegs?

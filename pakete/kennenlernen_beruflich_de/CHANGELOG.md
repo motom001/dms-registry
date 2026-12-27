@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.0
+
+- **Dein Name zuerst** (dms #2625): Am Anfang bestätigst du deinen Namen und wählst deine Anrede. So erkennt Ablago Post, die an dich persönlich geht. Braucht Ablago 0.359.0.
+
 ## 1.1.1
 
 - **Zugesagte Erinnerungen kommen auch** (dms-registry #452): HU, Wartungen und Kündigungsfristen sind in den vorgeschlagenen Paketen vorausgewählt.

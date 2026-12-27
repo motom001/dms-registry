@@ -22,6 +22,25 @@ dank:
       text: That is enough for me to start. No more is needed today.
 
 seiten:
+  - schluessel: ich
+    teil: alle
+    titel: Wie heißt du?
+    wozu: "So, wie es auf Briefen steht: Daran erkenne ich Post, die an dich persönlich geht."
+    beschriftungen: { en: { titel: "What is your name?", wozu: "The way it is written on letters: that is how I recognise mail that is addressed to you personally." } }
+    fragen:
+      - schluessel: anrede
+        art: auswahl
+        dicht: true
+        still: true
+        text: Anrede
+        beschriftungen: { en: { text: Form of address } }
+        antworten:
+          - { schluessel: frau, text: Frau, beschriftungen: { en: { text: Ms } }, folgt: [{ mappe: { typ: "basis:person", kennung: person, gleich: [vorname, nachname], name: "{vorname} {nachname}", werte: { vorname: "{vorname}", nachname: "{nachname}", anrede: Frau } } }] }
+          - { schluessel: herr, text: Herr, beschriftungen: { en: { text: Mr } }, folgt: [{ mappe: { typ: "basis:person", kennung: person, gleich: [vorname, nachname], name: "{vorname} {nachname}", werte: { vorname: "{vorname}", nachname: "{nachname}", anrede: Herr } } }] }
+          - { schluessel: divers, text: divers/keine, beschriftungen: { en: { text: diverse/none } }, folgt: [{ mappe: { typ: "basis:person", kennung: person, gleich: [vorname, nachname], name: "{vorname} {nachname}", werte: { vorname: "{vorname}", nachname: "{nachname}", anrede: divers/keine } } }] }
+      - { schluessel: mein_vorname, art: eingabe, still: true, ich: vorname, text: Vorname, beschriftungen: { en: { text: First name } } }
+      - { schluessel: mein_nachname, art: eingabe, still: true, ich: nachname, neben: true, text: Nachname, beschriftungen: { en: { text: Last name } }, folgt: [{ mappe: { typ: "basis:person", kennung: person, gleich: [vorname, nachname], name: "{vorname} {nachname}", werte: { vorname: "{vorname}", nachname: "{nachname}" } } }] }
+
   - schluessel: branche
     teil: alle
     titel: "Was macht ihr?"

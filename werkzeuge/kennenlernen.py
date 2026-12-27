@@ -20,14 +20,14 @@ VERGEBEN = {'wert', 'person', 'name', 'vorname', 'nachname', 'nr', 'jahr', 'zeil
 IN_ZEILEN = {'zeile': 'auswahl', 'wer': 'personen', 'anbieter': 'eingabe', 'nummer': 'eingabe'}
 # Angaben, die nur eine Art von Frage kennt.
 EIGENE = {
-    'auswahl': {'antworten', 'aus', 'mehrere', 'dicht'}, 'datum': {'genau', 'nachsehen'}, 'eingabe': {'nachsehen'}, 'liste': {'plus'}, 'personen': {'mehrere', 'wen'},
+    'auswahl': {'antworten', 'aus', 'mehrere', 'dicht'}, 'datum': {'genau', 'nachsehen'}, 'eingabe': {'nachsehen', 'ich', 'neben', 'schmal'}, 'liste': {'plus'}, 'personen': {'mehrere', 'wen'},
     'zeilen': {'aus', 'wen', 'nummer', 'extra', 'weitere'},
 }
 PERSON = 'basis:person'
 # Texte eines Eintrags mit den Platzhaltern, die dort etwas bedeuten; bei Folgen kommen alle Fragen dazu.
 IM_TITEL = {'name'}
 MIT_PERSON = {'name', 'person'}
-KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt'}
+KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt', 'ich'}
 
 
 @lru_cache(maxsize=None)
@@ -206,6 +206,8 @@ class Pruefung:
                 return
         elif was != 'person' and (self.in_zeile.get(was) or (self.fragen.get(was) or (0, {'art': ''}))[1]['art']) != 'personen':
             self.melde(wo, f'„{k}“: „{was}“ ist keine Frage nach Personen')
+        if art == 'konto':
+            ziel = 'dms:benutzer'
         if art == 'personen' and not f.get('mehrfach'):
             self.melde(wo, f'„{k}“ nimmt nur eine Mappe – bitte person statt personen')
         if ziel not in ziele(f, typ.partition(':')[0]):
