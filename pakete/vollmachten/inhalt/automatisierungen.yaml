@@ -1,7 +1,8 @@
-# Mitgelieferte Automatisierungen (Ablago #712). Nach der Installation aus.
+# Mitgelieferte Automatisierungen (Ablago #712). Beim Installieren vorausgewählt (#452).
 - schluessel: vollmacht_laeuft_ab
   name: Vollmacht läuft ab
   beschreibung: 30 Tage bevor eine befristete Vollmacht endet.
+  eingeschaltet: true
   wenn: { art: datum, typ: vollmacht, feld: gueltig_bis, vorlauf: 30, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Vollmacht gültig bis {datum}: {titel}" }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.1.1
+
+- **Erinnerungen sind vorausgewählt** (dms-registry #452): HU, Nachprüfung und Rückruf. Wer das Paket schon hat, behält seine Einstellung.
+
 ## 3.1.0
 
 - **Auch für Österreich** (dms-registry #442): Der Länderteil „Fahrzeuge Österreich“ bringt Begriffe und Fristen mit; mit Ablago ab 0.357.0 kommt er in Österreich von selbst dazu. „Nachprüfung bis“ nennt die Frist jetzt als deutsche. Die Suche kennt auch „Zulassungsschein“.

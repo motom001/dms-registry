@@ -558,8 +558,7 @@ themen:
           - schluessel: auto_wer
             art: personen
             text: Wer kümmert sich um Termine und Post dazu?
-            voll: "Zuständig: {wert}"
-            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?" } }
             folgt: [{ wenn: { frage: auto_wer, andere: true }, notiz: "{auto_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{auto_name}: {wert} looks after it" } } }]
       - schluessel: motorrad
         teil: alle
@@ -593,8 +592,7 @@ themen:
           - schluessel: motorrad_wer
             art: personen
             text: Wer kümmert sich um Termine und Post dazu?
-            voll: "Zuständig: {wert}"
-            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?" } }
             folgt: [{ wenn: { frage: motorrad_wer, andere: true }, notiz: "{motorrad_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{motorrad_name}: {wert} looks after it" } } }]
       - schluessel: wohnmobil
         teil: alle
@@ -628,8 +626,7 @@ themen:
           - schluessel: wohnmobil_wer
             art: personen
             text: Wer kümmert sich um Termine und Post dazu?
-            voll: "Zuständig: {wert}"
-            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?" } }
             folgt: [{ wenn: { frage: wohnmobil_wer, andere: true }, notiz: "{wohnmobil_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{wohnmobil_name}: {wert} looks after it" } } }]
       - schluessel: anhaenger
         teil: alle
@@ -654,8 +651,7 @@ themen:
           - schluessel: anhaenger_wer
             art: personen
             text: Wer kümmert sich um Termine und Post dazu?
-            voll: "Zuständig: {wert}"
-            beschriftungen: { en: { text: "Who looks after appointments and mail for it?", voll: "Responsible: {wert}" } }
+            beschriftungen: { en: { text: "Who looks after appointments and mail for it?" } }
             folgt: [{ wenn: { frage: anhaenger_wer, andere: true }, notiz: "{anhaenger_name}: {wert} kümmert sich", beschriftungen: { en: { notiz: "{anhaenger_name}: {wert} looks after it" } } }]
       - schluessel: rad
         teil: alle
@@ -1207,10 +1203,10 @@ themen:
             art: auswahl
             mehrere: true
             antworten:
-              - { schluessel: zahn, text: "Zahnarzt, wegen Bonusheft", beschriftungen: { en: { text: "Dentist, for the bonus booklet" } }, folgt: [{ naechstes: Termin beim Zahnarzt eintragen, beschriftungen: { en: { naechstes: Enter the dentist appointment } } }] }
-              - { schluessel: impfen, text: Impfungen auffrischen, beschriftungen: { en: { text: Vaccination boosters } }, folgt: [{ naechstes: Impfpass ansehen und nächste Auffrischung eintragen, beschriftungen: { en: { naechstes: Look at the vaccination record and enter the next booster } } }] }
-              - { schluessel: vorsorge, text: Vorsorge beim Arzt, beschriftungen: { en: { text: Check-up at the doctor } }, folgt: [{ naechstes: Nächste Vorsorgeuntersuchung eintragen, beschriftungen: { en: { naechstes: Enter the next check-up } } }] }
-              - { schluessel: rezepte, text: Neue Rezepte, beschriftungen: { en: { text: New prescriptions } }, folgt: [{ naechstes: Erinnerung für neue Rezepte einrichten, beschriftungen: { en: { naechstes: Set a reminder for new prescriptions } } }] }
+              - { schluessel: zahn, text: "Zahnarzt, wegen Bonusheft", beschriftungen: { en: { text: "Dentist, for the bonus booklet" } }, folgt: [{ paket: gesundheit }, { naechstes: Termin beim Zahnarzt eintragen, beschriftungen: { en: { naechstes: Enter the dentist appointment } } }] }
+              - { schluessel: impfen, text: Impfungen auffrischen, beschriftungen: { en: { text: Vaccination boosters } }, folgt: [{ paket: gesundheit }, { naechstes: Impfpass ansehen und nächste Auffrischung eintragen, beschriftungen: { en: { naechstes: Look at the vaccination record and enter the next booster } } }] }
+              - { schluessel: vorsorge, text: Vorsorge beim Arzt, beschriftungen: { en: { text: Check-up at the doctor } }, folgt: [{ paket: gesundheit }, { naechstes: Nächste Vorsorgeuntersuchung eintragen, beschriftungen: { en: { naechstes: Enter the next check-up } } }] }
+              - { schluessel: rezepte, text: Neue Rezepte, beschriftungen: { en: { text: New prescriptions } }, folgt: [{ paket: gesundheit }, { naechstes: Erinnerung für neue Rezepte einrichten, beschriftungen: { en: { naechstes: Set a reminder for new prescriptions } } }] }
               - { schluessel: nichts, text: An nichts davon, sagt: Alles klar., allein: true, beschriftungen: { en: { text: None of these, sagt: All right. } } }
 
   - schluessel: t_vorsorge

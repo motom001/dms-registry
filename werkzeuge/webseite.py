@@ -1002,7 +1002,7 @@ def auto_block(autos: list, pid: str, index: dict) -> str:
         zeilen.append(f'<li><strong>{e(str(a.get("name", "")))}</strong>{text}<p class="ablauf"><span class="leise">Wenn</span> {e(wenn)} '
                       f'<span aria-hidden="true">→</span><span class="unsichtbar">, dann:</span> {e(dann)}</p>'
                       f'<p class="leise klein">{e(ablauf[:1].upper() + ablauf[1:])}</p></li>')
-    return ('<h3>Automatisierungen</h3><p class="leise klein">Nach der Installation aus – beim Installieren fragt Ablago, welche gleich '
+    return ('<h3>Automatisierungen</h3><p class="leise klein">Beim Installieren fragt Ablago, welche gleich '
             'eingeschaltet werden. Vorlaufzeit, Empfänger und Text stellst du selbst ein.</p><ul class="autos">' + ''.join(zeilen) + '</ul>')
 
 

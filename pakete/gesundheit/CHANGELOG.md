@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.5
+
+- **Erinnerungen sind vorausgewählt** (dms-registry #452): Impfung auffrischen, nächster Termin, Verordnung und Therapie. Wer das Paket schon hat, behält seine Einstellung.
+
 ## 1.6.4
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Krankschreibung, Medikationsplan, Behandlungsplan und Impfbescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.0.1
+
+- **Erinnerungen sind vorausgewählt** (dms-registry #452): Ausweis läuft ab, Einspruch, Begründung, Antragsfrist und Nachfragen beim Antrag. Wer das Paket schon hat, behält seine Einstellung.
+
 ## 2.0.0
 
 - **Für jedes Land** (dms-registry #427): Hier steht nur noch, was überall gilt. Was es nur in Deutschland gibt – Kindergeld, BAföG, Kfz-Steuer, Steuer-ID, die deutschen Standardbriefe und Fristen –, bringt der neue Länderteil „Ämter & Papiere Deutschland“ mit. Er kommt bei diesem Update von selbst dazu; deine Mappen, Auswahlwerte und Erkennungswörter bleiben. Für Österreich gibt es „Ämter & Papiere Österreich“.

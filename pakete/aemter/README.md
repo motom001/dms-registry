@@ -32,7 +32,7 @@ Antrag, Bescheid, Änderungsbescheid und Widerspruch zeigen aufeinander. Am Besc
 
 **Ansichten:** *Ämter & Papiere* mit allem, darunter je Typ eine Ansicht. Die Fristen „Einspruch läuft“ und „Ausweis läuft bald ab“ kommen später unter *Fristen*.
 
-**Automatisierungen** (nach der Installation aus, einschalten unter Werkbank → Automatisierungen): Einspruchsfrist beim Bescheid, Begründung zum Widerspruch, Ausweis läuft bald ab, Antragsfrist läuft ab, beim Antrag nachfragen.
+**Automatisierungen** (beim Installieren vorausgewählt, änderbar unter Werkbank → Automatisierungen): Einspruchsfrist beim Bescheid, Begründung zum Widerspruch, Ausweis läuft bald ab, Antragsfrist läuft ab, beim Antrag nachfragen.
 
 **Rundgang und Tipps:** Der Rundgang **Ausweis ablegen** zeigt an einem leeren Formular, wo Art, Person, *Gültig bis* und der Ort des Originals hingehören und wohin Briefe dazu kommen. Zwei Tipps führen zu *Widerspruchsfrist* und *Betrifft* am Bescheid – auf Deutsch und Englisch.
 
@@ -60,7 +60,7 @@ Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentyp
 
 1. Die Ämter, mit denen du zu tun hast (etwa das Finanzamt), als **Organisation** anlegen.
 2. Bescheide aus der Post ablegen und unter *Betrifft* zuordnen; *Widerspruchsfrist* aus dem Bescheid übernehmen.
-3. Unter Werkbank → Automatisierungen die Erinnerungen einschalten, die du brauchst.
+3. Unter Werkbank → Automatisierungen die Erinnerungen ausschalten, die du nicht brauchst.
 
 ## Pflege
 

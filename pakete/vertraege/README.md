@@ -54,7 +54,7 @@ Am Vertrag öffnet **Mappe → Vorlage hinzufügen** die Vorlagen der gewählten
 
 ## Erinnerung
 
-Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist nach der Installation aus. Eingeschaltet bekommt *Zuständig* (sonst, wer den Vertrag angelegt hat) 30 Tage vor *Kündigen bis* eine Aufgabe – bei Abwesenheit die Vertretung. Die Aufgabe erledigt sich selbst, wenn *Kündigen bis* sich ändert oder leer wird, z. B. weil du *Gekündigt am* eingetragen hast.
+Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist beim Installieren vorausgewählt. Damit bekommt *Zuständig* (sonst, wer den Vertrag angelegt hat) 30 Tage vor *Kündigen bis* eine Aufgabe – bei Abwesenheit die Vertretung. Die Aufgabe erledigt sich selbst, wenn *Kündigen bis* sich ändert oder leer wird, z. B. weil du *Gekündigt am* eingetragen hast.
 
 ## Einstellungen
 

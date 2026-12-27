@@ -1,8 +1,9 @@
-# Mitgelieferte Automatisierungen (Ablago #712, dms-registry #108/#113). Nach der Installation aus –
-# beim Installieren fragt Ablago, welche gleich eingeschaltet werden. Vorlaufzeit, Empfänger und Text stellt man selbst ein.
+# Mitgelieferte Automatisierungen (Ablago #712, dms-registry #108/#113). Beim Installieren fragt Ablago,
+# welche gleich eingeschaltet werden; Erinnerungen sind vorausgewählt (#452). Vorlaufzeit, Empfänger und Text stellt man selbst ein.
 - schluessel: hu_bald
   name: HU wird bald fällig
   beschreibung: Einen Monat vor der Hauptuntersuchung bekommt der Verantwortliche eine Frist – ist niemand eingetragen, wer das Fahrzeug angelegt hat.
+  eingeschaltet: true
   wenn: { art: datum, typ: fahrzeug, feld: hu_faellig, vorlauf: 1, einheit: monate, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: feld, feld: verantwortlich, sonst: ersteller }], text: "Für das Fahrzeug {kennzeichen} ({bezeichnung}) wird bald die HU fällig: {datum}." }
@@ -10,6 +11,7 @@
 - schluessel: nachpruefung
   name: Nachprüfung der HU
   beschreibung: Eine Woche vor dem Termin für die Nachprüfung nach erheblichen oder gefährlichen Mängeln.
+  eingeschaltet: true
   wenn: { art: datum, typ: hauptuntersuchung, feld: nachpruefung_bis, vorlauf: 7, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Nachprüfung der HU bis {datum}: {titel}" }
@@ -45,6 +47,7 @@
 - schluessel: rueckruf_frist
   name: Rückruf durchführen
   beschreibung: 14 Tage vor „Durchführen bis“ eines Rückrufs, der noch nicht durchgeführt ist.
+  eingeschaltet: true
   wenn: { art: datum, typ: rueckruf, feld: durchfuehren_bis, vorlauf: 14, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Rückruf bis {datum} durchführen lassen: {titel}" }

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.12.2
+
+- **Die Erinnerung an die Wartung ist vorausgewählt** (dms-registry #452). Wer das Paket schon hat, behält seine Einstellung.
+
 ## 1.12.1
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Grundbuch, Energieausweis, Flurkarte und Abnahmeprotokoll, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.

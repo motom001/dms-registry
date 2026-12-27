@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.17.2
+
+- **Die Erinnerung „Vertrag rechtzeitig kündigen“ ist vorausgewählt** (dms-registry #452). Wer das Paket schon hat, behält seine Einstellung.
+
 ## 1.17.1
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Versicherungsschein, Rahmenvertrag und Kündigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.

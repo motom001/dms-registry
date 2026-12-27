@@ -32,7 +32,7 @@ Person ── Behandlungsfall (z. B. „Bandscheibenvorfall L5“)
 
 **Wiederkehrende Therapien:** Steht eine Therapie alle paar Monate wieder an, trag **Turnus (Monate)** und **Nächste fällig** ein (wie bei der Wartung im Paket Haus). Nach jeder Runde trägst du das nächste Datum neu ein. Die **Therapienummer** von der Rechnung hilft Ablago, spätere Rechnungen der Therapie zuzuordnen (*Gehört zu*).
 
-**Automatisierungen** (nach der Installation aus): Verordnung läuft ab, nächster Termin laut Pass, Impfung auffrischen, Therapie bald fällig.
+**Automatisierungen** (beim Installieren vorausgewählt): Verordnung läuft ab, nächster Termin laut Pass, Impfung auffrischen, Therapie bald fällig.
 
 **Im Notfall:** Organspende- und Notfallausweis erscheinen an der Mappe der Person auf der Seite **Im Notfall** (Menü **Mappe**), mit dem Ort des Originals – neben Verfügungen und Vollmachten, wenn diese Pakete installiert sind.
 
@@ -67,7 +67,7 @@ Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur Mappentyp
 1. **Berechtigungen einrichten** (siehe oben).
 2. Praxen und Kliniken als **Organisation** anlegen, Ärztinnen und Ärzte bei Bedarf als **Person**.
 3. Für eine Erkrankung einen Behandlungsfall anlegen und Arztbriefe, Befunde und Therapien darauf zeigen lassen.
-4. Unter Werkbank → Automatisierungen die Erinnerungen einschalten, die du brauchst.
+4. Unter Werkbank → Automatisierungen die Erinnerungen ausschalten, die du nicht brauchst.
 
 ## Pflege
 

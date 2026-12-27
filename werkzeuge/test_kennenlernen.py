@@ -4,6 +4,7 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -47,6 +48,12 @@ class Kennenlernen(unittest.TestCase):
         # „Kindergeld“ bringt nur der deutsche Teil von „Ämter & Papiere“ mit (Registry #427).
         for laender in ((), ('AT',), ('DE', 'AT')):
             self.assertIn('Option „Kindergeld“', self.fehler(laender=laender))
+
+    def test_zugesagte_erinnerungen_sind_an(self):
+        # Wer Termine nennt, verlässt sich darauf (#452): Auch die Pakete, die nur über einen Mappentyp folgen, zählen.
+        self.assertLessEqual({'fahrzeuge', 'vertraege', 'aemter', 'gesundheit'}, kennenlernen.genannte_pakete(PRIVAT))
+        with mock.patch.object(kennenlernen, 'stille_erinnerungen', lambda p: ['HU wird bald fällig'] if p == 'fahrzeuge' else []):
+            self.assertIn('fahrzeuge: die Erinnerung „HU wird bald fällig“ ist nicht vorausgewählt', self.fehler())
 
     def test_zu_altes_ablago(self):
         self.assertIn('erst ab 0.357.0', self.fehler((0, 356, 0)))

@@ -4,7 +4,7 @@ schema: 1
 id: kennenlernen_beruflich_de
 name: Kennenlernen im Betrieb
 herausgeber: app.ablago
-version: 1.1.0
+version: 1.1.1
 beschreibung: Ablago lernt euren Betrieb mit sieben kurzen Fragen und neun Themen zum Vertiefen kennen und bereitet danach passende Pakete, Mappen und eine Liste „Fehlt noch“ vor. Für Handwerk, Kreative, Handel, Gastronomie, Praxen, Vermietung und Vereine.
 autor:
   name: Thomas Meissner

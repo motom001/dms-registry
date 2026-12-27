@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.1.1
+
+- **Zugesagte Erinnerungen kommen auch** (dms-registry #452): HU, Kündigungsfristen, Ausweise und Impfungen sind in den vorgeschlagenen Paketen vorausgewählt. Wählst du bei Gesundheit eine Erinnerung, schlägt Ablago das Paket „Gesundheit“ mit vor.
+- **Kein „Zuständig“ mehr, das nicht in der Mappe steht** (dms-registry #457): Wer sich um ein Fahrzeug kümmert, merkt sich Ablago für „Als Nächstes“, die Vorschau der Mappe verspricht es nicht mehr.
+
 ## 1.1.0
 
 - **Fragen weitergeben** (dms-registry #440): Bei Fragen, die für sich stehen, kannst du mit „Mehr weiß …“ jemand anderen antworten lassen. Braucht Ablago 0.358.0.

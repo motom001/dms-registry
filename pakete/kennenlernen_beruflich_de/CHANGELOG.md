@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- **Zugesagte Erinnerungen kommen auch** (dms-registry #452): HU, Wartungen und Kündigungsfristen sind in den vorgeschlagenen Paketen vorausgewählt.
+
 ## 1.1.0
 
 - **Fragen weitergeben** (dms-registry #440): Bei Fragen, die für sich stehen, kannst du mit „Mehr weiß …“ jemand anderen antworten lassen. Braucht Ablago 0.358.0.

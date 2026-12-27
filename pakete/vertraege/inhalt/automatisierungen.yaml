@@ -4,6 +4,7 @@
 - schluessel: kuendigen_bis
   name: Vertrag rechtzeitig kündigen
   beschreibung: 30 Tage vor „Kündigen bis“ bekommt die zuständige Person eine Aufgabe – Zeit, zu entscheiden und die Kündigung abzuschicken.
+  eingeschaltet: true
   wenn: { art: datum, typ: vertrag, feld: kuendigen_bis, vorlauf: 30, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: feld, feld: zustaendig, sonst: ersteller }], text: "Kündigen bis {datum}: {titel} – sonst läuft er weiter." }

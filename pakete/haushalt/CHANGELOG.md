@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5.10.2
+
+- **Erinnerungen sind vorausgewählt** (dms-registry #452): Garantie, Hauptfälligkeit und arbeitsmedizinische Vorsorge. Wer das Paket schon hat, behält seine Einstellung.
+
 ## 5.10.1
 
 - **Mehr Dokumente richtig erkannt** (dms-registry #416): Kassenbon, Garantiekarte, Teilnahmebestätigung und Vorsorgebescheinigung, auch vom Handyfoto. „Woran man ihn erkennt“ nennt jetzt die Namen, die auf den Dokumenten stehen.

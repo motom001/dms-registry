@@ -54,6 +54,24 @@ def vorgaben(paket: str) -> dict:
     return {v['kennung']: v['typ'] if ':' in v['typ'] else f'{paket}:{v["typ"]}' for v in liste or []}
 
 
+@lru_cache(maxsize=None)
+def stille_erinnerungen(paket: str) -> list[str]:
+    """Erinnerungen an ein Datum, die ein Paket dieser Registry beim Einrichten nicht vorauswählt (#452)."""
+    datei = WURZEL / 'pakete' / paket / 'inhalt' / 'automatisierungen.yaml'
+    liste = yaml.safe_load(datei.read_text(encoding='utf-8')) if datei.exists() else []
+    return [a['name'] for a in liste or [] if a['wenn'].get('art') == 'datum' and a.get('eingeschaltet') is not True]
+
+
+def genannte_pakete(o) -> set[str]:
+    """Pakete, die aus den Antworten folgen: genannt oder über den Mappentyp einer Mappe."""
+    if isinstance(o, list):
+        return {p for x in o for p in genannte_pakete(x)}
+    if not isinstance(o, dict):
+        return set()
+    hier = {o['paket']} if isinstance(o.get('paket'), str) else {o['typ'].partition(':')[0]} if 'typ' in o and 'werte' in o else set()
+    return hier | genannte_pakete(list(o.values()))
+
+
 def ziele(feld: dict, paket: str) -> set[str]:
     """Mappentypen, auf die ein Verweisfeld zeigen darf, mit Paket davor."""
     alle = []
@@ -214,6 +232,10 @@ class Pruefung:
                 self.melde(t['schluessel'], f'kennt: die Frage „{t["kennt"]}“ gibt es nicht')
             for s in t['seiten']:
                 self.seite(s)
+        # Das Gespräch verspricht, an Termine zu erinnern (#452) – dann muss die Erinnerung auch an sein.
+        for p in sorted(genannte_pakete(d)):
+            for name in stille_erinnerungen(p):
+                self.melde(p, f'die Erinnerung „{name}“ ist nicht vorausgewählt – bitte im Paket eingeschaltet: true setzen')
         return self.fehler
 
     def platz(self, seite: dict) -> int:

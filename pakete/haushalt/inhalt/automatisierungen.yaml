@@ -1,23 +1,26 @@
-# Mitgelieferte Automatisierungen (Ablago #712, dms-registry #108/#113). Nach der Installation aus –
-# beim Installieren fragt Ablago, welche gleich eingeschaltet werden. Vorlaufzeit, Empfänger und Text stellt man selbst ein.
+# Mitgelieferte Automatisierungen (Ablago #712, dms-registry #108/#113). Beim Installieren fragt Ablago,
+# welche gleich eingeschaltet werden; Erinnerungen sind vorausgewählt (#452). Vorlaufzeit, Empfänger und Text stellt man selbst ein.
 # Ab 4.0.0 erinnert das Paket „Ämter & Papiere“ an „Gültig bis“ beim Ausweis.
 # Ab 3.0.0 erinnert das Paket Finanzen an die Einspruchsfrist beim Steuerbescheid.
 # Ab 2.0.0 erinnert das Paket Verträge an „Kündigen bis“; die Hauptfälligkeit einer Versicherung bleibt hier.
 - schluessel: versicherung_hauptfaelligkeit
   name: Hauptfälligkeit einer Versicherung
   beschreibung: Jedes Jahr 6 Wochen vor der Hauptfälligkeit – Zeit, den Beitrag und die Leistungen zu prüfen.
+  eingeschaltet: true
   wenn: { art: datum, typ: "vertraege:vertrag", feld: hauptfaelligkeit, vorlauf: 6, einheit: wochen, uhrzeit: "07:00", wiederholung: 12 }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Hauptfälligkeit am {datum}: {titel}" }
 - schluessel: garantie_endet
   name: Garantie endet bald
   beschreibung: 30 Tage vor dem Ende von Gewährleistung oder Garantie.
+  eingeschaltet: true
   wenn: { art: datum, typ: anschaffung, feld: garantie_bis, vorlauf: 30, einheit: tage, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Garantie bis {datum}: {titel}" }
 - schluessel: arbeitsmedizin_naechste
   name: Nächste arbeitsmedizinische Vorsorge
   beschreibung: 6 Wochen vor der nächsten Vorsorge – Zeit, einen Termin beim Betriebsarzt zu machen.
+  eingeschaltet: true
   wenn: { art: datum, typ: arbeitsmedizin, feld: naechste_vorsorge, vorlauf: 6, einheit: wochen, uhrzeit: "07:00" }
   dann:
     - { art: aufgabe, als: aufgabe, empfaenger: [{ art: ersteller }], text: "Nächste Vorsorge am {datum}: {titel}" }

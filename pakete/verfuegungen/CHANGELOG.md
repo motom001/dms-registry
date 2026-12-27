@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.5
+
+- **Die Erinnerung „Verfügung erneut prüfen“ ist vorausgewählt** (dms-registry #452). Wer das Paket schon hat, behält seine Einstellung.
+
 ## 1.1.4
 
 - **Gemacht für Deutschland** (dms-registry #423): Das Paket nennt jetzt sein Land. Ablago empfiehlt es in anderen Ländern nicht mehr und weist vor dem Installieren darauf hin. Am Inhalt ändert sich nichts.

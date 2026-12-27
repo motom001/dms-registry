@@ -18,7 +18,7 @@ Das Paket **Verfügungen** hält fest, was jemand für den Fall verfügt hat, da
 
 **Ansichten:** *Verfügungen* mit allen, darunter **Gesundheit und Betreuung** und **Für den Todesfall**.
 
-**Automatisierung** (nach der Installation aus): Verfügung erneut prüfen.
+**Automatisierung** (beim Installieren vorausgewählt): Verfügung erneut prüfen.
 
 **Im Notfall:** An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall**. Sie zeigt jede Verfügung der Person, die noch gilt – Art, Stand, Form, Hinterlegung, Register, wo das Original liegt und wer den Ort kennt –, und unter **Wen anrufen** die Personen, die den Ort kennen, mit Telefon und E-Mail. Aufgehobene oder ersetzte fehlen. Die Seite lässt sich auf ein Blatt drucken. Dazu stehen Links auf die Formulierungshilfen des Bundesjustizministeriums; Formulare liegen dem Paket nicht bei. Die Seite ist nicht das Notfallblatt der Werkbank (Schlüssel und Sicherung).
 
@@ -54,7 +54,7 @@ Dieses Paket enthält keinen Code und geht nicht ins Netz. Es legt nur einen Map
 
 1. Den Ort des Originals als **Ablageort** anlegen, etwa „Ordner Familie, Wohnzimmerschrank“.
 2. Für jede Verfügung eine Mappe anlegen, den Scan anhängen und eintragen, wer den Ort kennt.
-3. Unter Werkbank → Automatisierungen „Verfügung erneut prüfen“ einschalten.
+3. Unter Werkbank → Automatisierungen nachsehen, ob „Verfügung erneut prüfen“ eingeschaltet ist.
 
 ## Pflege
 

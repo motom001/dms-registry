@@ -14,7 +14,7 @@ Das Paket **Vollmachten** hält alle Vollmachten eines Haushalts an einem Ort fe
 
 **Ansichten:** *Vollmachten* mit allen, darunter **Gültige Vollmachten** (ohne „Widerrufen am“).
 
-**Automatisierung** (nach der Installation aus): Vollmacht läuft ab.
+**Automatisierung** (beim Installieren vorausgewählt): Vollmacht läuft ab.
 
 **Im Notfall:** An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall**. Sie zeigt die Vollmachten der Person, die im Ernstfall zählen – Vorsorge-, General-, Konto- und Postvollmacht, Vollmacht für Kranken- oder Pflegekasse und Schweigepflichtentbindung –, solange sie nicht widerrufen sind: wer bevollmächtigt ist, wie lange, Form, Vorsorgeregister und wo das Original liegt. Unter **Wen anrufen** stehen die Bevollmächtigten mit Telefon und E-Mail. Dazu ein Link auf das Formular des Bundesjustizministeriums; Formulare liegen dem Paket nicht bei.
 
