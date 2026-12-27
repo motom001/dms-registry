@@ -120,6 +120,8 @@
               "wen": { "enum": ["alle", "erwachsene"], "description": "personen, zeilen: auch Kinder oder nur Erwachsene (Vorgabe)" },
               "nummer": { "$ref": "#/$defs/kl_kurz", "description": "zeilen: Name des Felds für die Nummer" },
               "extra": { "$ref": "#/$defs/kl_kurz", "description": "zeilen: weitere Wahl statt eines Menschen, z. B. „Läuft über die Miete“" },
+              "weitere": { "$ref": "#/$defs/kl_kurz", "description": "zeilen: Name des Knopfs für einen weiteren, z. B. „Weiteren Zähler hinzufügen“" },
+              "nachsehen": { "type": "boolean", "description": "eingabe, datum: Dafür muss man oft aufstehen, deshalb steht „Weiß ich gerade nicht“ am Feld" },
               "wenn": { "$ref": "#/$defs/kl_wenn" },
               "folgt": { "$ref": "#/$defs/kl_folgt" },
               "beschriftungen": { "$ref": "#/$defs/kl_beschriftungen" },

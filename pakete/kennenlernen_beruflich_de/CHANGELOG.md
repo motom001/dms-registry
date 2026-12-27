@@ -4,6 +4,7 @@
 
 - **Fragen weitergeben** (dms-registry #440): Bei Fragen, die für sich stehen, kannst du mit „Mehr weiß …“ jemand anderen antworten lassen. Braucht Ablago 0.358.0.
 - **Wer darf was sehen?** (dms #2592): Wo es darum geht, führt ein Verweis zur Anleitung.
+- **Klarer und ohne Druck** (dms #2620): Knöpfe wie „Weiteren Anschluss hinzufügen“ sagen, was sie tun. Was du nicht weißt, etwa die HU, merkst du mit „Weiß ich gerade nicht“ vor.
 
 ## 1.0.0
 

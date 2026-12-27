@@ -443,6 +443,7 @@ themen:
               - { naechstes: Termin mit dem Schornsteinfeger eintragen, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { naechstes: Enter the appointment with the chimney sweep } } }
           - schluessel: feger
             art: eingabe
+            nachsehen: true
             kurz: Schornsteinfeger
             text: Welcher Schornsteinfeger ist zuständig?
             beispiel: z. B. Kaminkehrerei Ahorn
@@ -501,13 +502,14 @@ themen:
             art: zeilen
             aus: [zaehler]
             nummer: Zählernummer
+            weitere: Weiteren Zähler hinzufügen
             extra: Läuft über die Nebenkosten
-            beschriftungen: { en: { nummer: Meter number, extra: Part of the service charges } }
+            beschriftungen: { en: { nummer: Meter number, weitere: Add another meter, extra: Part of the service charges } }
             folgt:
               - wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, keine_von: [extra, jemand] }]
-                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
+                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", notiz: "Zählernummer {nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
               - wenn: [{ frage: zeile, eine_von: [wasser, waerme] }, { frage: wer, gefuellt: true }, { frage: wer, keine_von: [extra, jemand] }]
-                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
+                mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", notiz: "Zählernummer {nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
               - { wenn: [{ frage: zeile, eine_von: [strom] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:strom" } } } }
               - { wenn: [{ frage: zeile, eine_von: [gas] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:gas" } } } }
               - { wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, andere: false }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
@@ -543,7 +545,7 @@ themen:
         fragen:
           - { schluessel: auto_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. VW Golf, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. VW Golf, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
           - { schluessel: auto_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 123, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 123, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
-          - { schluessel: auto_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - { schluessel: auto_hu, art: datum, nachsehen: true, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
           - schluessel: auto_vers
             art: eingabe
             text: Versichert bei
@@ -578,7 +580,7 @@ themen:
         fragen:
           - { schluessel: motorrad_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Honda CB, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Honda CB, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
           - { schluessel: motorrad_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 7, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 7, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
-          - { schluessel: motorrad_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - { schluessel: motorrad_hu, art: datum, nachsehen: true, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
           - schluessel: motorrad_vers
             art: eingabe
             text: Versichert bei
@@ -613,7 +615,7 @@ themen:
         fragen:
           - { schluessel: wohnmobil_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Unser Bulli, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Unser Bulli, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
           - { schluessel: wohnmobil_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 88, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 88, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
-          - { schluessel: wohnmobil_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - { schluessel: wohnmobil_hu, art: datum, nachsehen: true, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
           - schluessel: wohnmobil_vers
             art: eingabe
             text: Versichert bei
@@ -648,7 +650,7 @@ themen:
         fragen:
           - { schluessel: anhaenger_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. Pkw-Anhänger, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. Pkw-Anhänger, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
           - { schluessel: anhaenger_kennzeichen, art: eingabe, text: Kennzeichen, beispiel: z. B. MU-ST 901, leer: "Kennzeichen: daran erkenne ich Steuer, Versicherung und Werkstatt", voll: "Post mit {wert} kommt hierher", beschriftungen: { en: { text: Registration number, beispiel: e.g. MU-ST 901, leer: "Registration number: tells me tax, insurance and garage mail", voll: "Mail with {wert} comes here" } } }
-          - { schluessel: anhaenger_hu, art: datum, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
+          - { schluessel: anhaenger_hu, art: datum, nachsehen: true, genau: monat, text: Nächste HU laut Plakette, leer: "HU: dann erinnere ich einen Monat vorher", voll: "HU {wert}: Erinnerung einen Monat vorher", beschriftungen: { en: { text: Next inspection according to the sticker, leer: "Inspection: then I remind you a month before", voll: "Inspection {wert}: reminder a month before" } } }
           - schluessel: anhaenger_wer
             art: personen
             text: Wer kümmert sich um Termine und Post dazu?
@@ -673,7 +675,7 @@ themen:
           werte: { gegenstand: "{rad_name}", seriennummer: "{rad_rahmen}", kaufdatum: "{rad_kauf}" }
         fragen:
           - { schluessel: rad_name, art: eingabe, text: "Wie nennt ihr es?", beispiel: z. B. E-Bike blau, leer: "Name: mehr brauche ich nicht zum Anlegen", voll: "Name: {wert}", beschriftungen: { en: { text: "What do you call it?", beispiel: e.g. blue e-bike, leer: "Name: that is all I need to create it", voll: "Name: {wert}" } } }
-          - { schluessel: rad_rahmen, art: eingabe, text: Rahmennummer, beispiel: z. B. AB123456, leer: "Rahmennummer: wichtig für Polizei und Versicherung", voll: "Rahmennummer {wert} ist notiert", beschriftungen: { en: { text: Frame number, beispiel: e.g. AB123456, leer: "Frame number: important for police and insurance", voll: "Frame number {wert} is noted" } } }
+          - { schluessel: rad_rahmen, art: eingabe, nachsehen: true, text: Rahmennummer, beispiel: z. B. AB123456, leer: "Rahmennummer: wichtig für Polizei und Versicherung", voll: "Rahmennummer {wert} ist notiert", beschriftungen: { en: { text: Frame number, beispiel: e.g. AB123456, leer: "Frame number: important for police and insurance", voll: "Frame number {wert} is noted" } } }
           - { schluessel: rad_kauf, art: datum, genau: monatsanfang, text: Gekauft im, leer: "Kaufdatum: dann denke ich an das Ende der Garantie", voll: "Gekauft {wert}: ich denke an die Garantie", beschriftungen: { en: { text: Bought in, leer: "Date of purchase: then I think of the end of the warranty", voll: "Bought {wert}: I think of the warranty" } } }
           - { schluessel: rad_wem, art: personen, mehrere: true, wen: alle, text: "Wem gehört es?", voll: "Gehört {wert}", beschriftungen: { en: { text: "Whose is it?", voll: "Belongs to {wert}" } }, folgt: [{ wenn: { frage: rad_wem, andere: true }, notiz: "{rad_name} gehört {wert}", beschriftungen: { en: { notiz: "{rad_name} belongs to {wert}" } } }] }
       - schluessel: frueher
@@ -821,6 +823,7 @@ themen:
               - { schluessel: uheft, text: U-Heft, beschriftungen: { en: { text: Check-up booklet } }, folgt: [{ mappe: { typ: "gesundheit:gesundheitspass", kennung: uheft, name: "U-Heft von {person}", werte: { art: U-Heft, person_verweis: { person: person } } } }] }
           - schluessel: kind_bis
             art: datum
+            nachsehen: true
             still: true
             text: Bis wann gilt der Ausweis?
             hinweis: Dann erinnere ich euch rechtzeitig vor den nächsten Ferien.
@@ -1029,7 +1032,8 @@ themen:
             art: zeilen
             aus: [p_haus, p_gesund, p_dinge, p_eigene]
             nummer: Versicherungsnummer
-            beschriftungen: { en: { nummer: Policy number } }
+            weitere: Weitere Versicherung hinzufügen
+            beschriftungen: { en: { nummer: Policy number, weitere: Add another insurance } }
             folgt:
               - wenn: { frage: wer, keine_von: [jemand] }
                 mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:versicherung" }, vertragsnummer: "{nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versicherung } } } } }
@@ -1127,9 +1131,9 @@ themen:
               - { schluessel: perso, text: "Personalausweis", beschriftungen: { en: { text: "ID card" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: personalausweis, gleich: [art, person_verweis], name: Mein Personalausweis, werte: { art: Personalausweis, person_verweis: { person: person }, ende: "{bis_perso}" } } }] }
               - { schluessel: pass, text: "Reisepass", beschriftungen: { en: { text: "Passport" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: reisepass, gleich: [art, person_verweis], name: Mein Reisepass, werte: { art: Reisepass, person_verweis: { person: person }, ende: "{bis_pass}" } } }] }
               - { schluessel: fuehrerschein, text: "Führerschein", beschriftungen: { en: { text: "Driving licence" } }, folgt: [{ mappe: { typ: "aemter:ausweis", kennung: fuehrerschein, gleich: [art, person_verweis], name: Mein Führerschein, werte: { art: Führerschein, person_verweis: { person: person }, ende: "{bis_fuehrerschein}" } } }] }
-          - { schluessel: bis_perso, art: datum, text: Personalausweis gültig bis, wenn: { frage: ausweise, eine_von: [perso] }, beschriftungen: { en: { text: ID card valid until } } }
-          - { schluessel: bis_pass, art: datum, text: Reisepass gültig bis, wenn: { frage: ausweise, eine_von: [pass] }, beschriftungen: { en: { text: Passport valid until } } }
-          - { schluessel: bis_fuehrerschein, art: datum, text: Führerschein gültig bis, wenn: { frage: ausweise, eine_von: [fuehrerschein] }, beschriftungen: { en: { text: Driving licence valid until } } }
+          - { schluessel: bis_perso, art: datum, nachsehen: true, text: Personalausweis gültig bis, wenn: { frage: ausweise, eine_von: [perso] }, beschriftungen: { en: { text: ID card valid until } } }
+          - { schluessel: bis_pass, art: datum, nachsehen: true, text: Reisepass gültig bis, wenn: { frage: ausweise, eine_von: [pass] }, beschriftungen: { en: { text: Passport valid until } } }
+          - { schluessel: bis_fuehrerschein, art: datum, nachsehen: true, text: Führerschein gültig bis, wenn: { frage: ausweise, eine_von: [fuehrerschein] }, beschriftungen: { en: { text: Driving licence valid until } } }
       - schluessel: suche
         teil: ich
         titel: Was suchst du immer wieder?
@@ -1339,5 +1343,5 @@ themen:
               - { schluessel: karte, text: "Kreditkarte", beschriftungen: { en: { text: "Credit card" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Kreditkarte – {konto_bank}", werte: { art: Kreditkarte } } }] }
               - { schluessel: kredit, text: "Kredit", beschriftungen: { en: { text: "Loan" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Kredit – {konto_bank}", werte: { art: Kredit } } }] }
               - { schluessel: bauspar, text: "Bausparvertrag", beschriftungen: { en: { text: "Building savings plan" } }, folgt: [{ mappe: { typ: "finanzen:konto", kennung: konto, name: "Bausparvertrag – {konto_bank}", werte: { art: Bausparvertrag } } }] }
-          - { schluessel: konto_iban, art: eingabe, text: IBAN, beispiel: z. B. DE00 0000 0000 …, leer: "IBAN: daran erkenne ich Auszüge und Lastschriften", voll: Auszüge mit dieser IBAN kommen hierher, beschriftungen: { en: { text: IBAN, beispiel: e.g. DE00 0000 0000 …, leer: "IBAN: tells me which statements and debits belong here", voll: Statements with this IBAN come here } } }
+          - { schluessel: konto_iban, art: eingabe, nachsehen: true, text: IBAN, beispiel: z. B. DE00 0000 0000 …, leer: "IBAN: daran erkenne ich Auszüge und Lastschriften", voll: Auszüge mit dieser IBAN kommen hierher, beschriftungen: { en: { text: IBAN, beispiel: e.g. DE00 0000 0000 …, leer: "IBAN: tells me which statements and debits belong here", voll: Statements with this IBAN come here } } }
           - { schluessel: konto_wem, art: personen, mehrere: true, wen: alle, text: "Wem gehört das Konto?", voll: "Gehört {wert}", beschriftungen: { en: { text: "Whose account is it?", voll: "Belongs to {wert}" } } }

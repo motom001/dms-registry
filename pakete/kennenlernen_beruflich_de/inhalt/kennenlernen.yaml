@@ -1699,6 +1699,7 @@ themen:
               en: {text: Registration number, beispiel: e.g. MU-TB 77, leer: 'Registration number: tells me tax, garage and fines', voll: 'Mail with {wert} comes here'}
           - schluessel: bus_hu
             art: datum
+            nachsehen: true
             genau: monat
             text: Nächste HU laut Plakette
             leer: 'HU: dann erinnere ich einen Monat vorher'
@@ -1868,8 +1869,9 @@ themen:
             art: zeilen
             aus: [anschluesse]
             extra: Läuft über die Miete
+            weitere: Weiteren Anschluss hinzufügen
             beschriftungen:
-              en: {extra: Included in the rent}
+              en: {extra: Included in the rent, weitere: Add another connection}
             folgt:
               - wenn:
                   - frage: zeile
@@ -2014,8 +2016,9 @@ themen:
             art: zeilen
             aus: [schutz]
             nummer: Versicherungsnummer
+            weitere: Weitere Versicherung hinzufügen
             beschriftungen:
-              en: {nummer: Policy number}
+              en: {nummer: Policy number, weitere: Add another insurance}
             folgt:
               - wenn:
                   - frage: wer

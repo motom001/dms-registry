@@ -20,8 +20,8 @@ VERGEBEN = {'wert', 'person', 'name', 'vorname', 'nachname', 'nr', 'jahr', 'zeil
 IN_ZEILEN = {'zeile': 'auswahl', 'wer': 'personen', 'anbieter': 'eingabe', 'nummer': 'eingabe'}
 # Angaben, die nur eine Art von Frage kennt.
 EIGENE = {
-    'auswahl': {'antworten', 'aus', 'mehrere', 'dicht'}, 'datum': {'genau'}, 'liste': {'plus'}, 'personen': {'mehrere', 'wen'},
-    'zeilen': {'aus', 'wen', 'nummer', 'extra'},
+    'auswahl': {'antworten', 'aus', 'mehrere', 'dicht'}, 'datum': {'genau', 'nachsehen'}, 'eingabe': {'nachsehen'}, 'liste': {'plus'}, 'personen': {'mehrere', 'wen'},
+    'zeilen': {'aus', 'wen', 'nummer', 'extra', 'weitere'},
 }
 PERSON = 'basis:person'
 # Texte eines Eintrags mit den Platzhaltern, die dort etwas bedeuten; bei Folgen kommen alle Fragen dazu.
