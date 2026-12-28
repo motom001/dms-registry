@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Alle Tests des Pakets: Modul bauen, künstliche Scans erzeugen (tests/scans.py) und das Modul mit einer Nachbildung
-# von Ablago laufen lassen – je Empfindlichkeit, Kanal und Stand der Post.
+# Alle Tests des Pakets: Modul bauen, künstliche Scans erzeugen (tests/scans.py) und das Modul im echten
+# Paket-Läufer laufen lassen – je Empfindlichkeit, Kanal und Stand der Post.
 #
 #   pakete/leerseiten/tests/pruefen.sh
 #

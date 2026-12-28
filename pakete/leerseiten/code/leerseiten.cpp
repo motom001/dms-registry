@@ -5,55 +5,44 @@
 // PUT /dokumente/{id}/leerseiten markieren (Schnittstelle dms:leerseiten). Das Paket markiert nur: Es löscht nichts und
 // ändert weder Datei noch Post – weggelassen werden die Seiten erst, wenn eine Person die Post in eine Mappe übernimmt.
 // Kein Netz, kein Dateisystem.
+#include <algorithm>
 #include <cctype>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <string>
 #include <vector>
 
-#include "json.h"
+#include "kit.h"
 #include "leerseite.h"
-
-#define DMS(name) __attribute__((import_module("dms"), import_name(#name)))
-extern "C" {
-DMS(api) int32_t dms_api(const char *json, int32_t len);
-DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
-DMS(antwort_lesen) int32_t dms_antwort_lesen(char *ziel, int32_t max);
-DMS(log) int32_t dms_log(int32_t stufe, const char *text, int32_t len);
-DMS(ergebnis) int32_t dms_ergebnis(const char *text, int32_t len);
-}
 
 namespace {
 
-enum Stufe { DEBUG = 0, INFO = 1, WARNUNG = 2, FEHLER = 3 };
 // Seiten holt das Paket mit 100 dpi: genug für Bleistift und Lochung, schnell auch bei langen Scans.
 const int DPI = 100;
 // Vorgabe „Nur Post aus diesen Kanälen“, wenn die Einstellung fehlt (dms #997).
 const char *const KANAELE_VORGABE[] = { "Scan", "Eingangsordner", "Hochgeladen" };
 
-void log(int stufe, const std::string &t) { dms_log(stufe, t.data(), (int32_t)t.size()); }
-void ergebnis(const std::string &t) { dms_ergebnis(t.data(), (int32_t)t.size()); }
+void ergebnis(const std::string &t) { kit_result(t.c_str()); }
 std::string zahl(long n) { return std::to_string(n); }
-
-std::string antwort() {
-  std::string a((size_t)dms_antwort_laenge(), '\0');
-  if (!a.empty()) dms_antwort_lesen(a.data(), (int32_t)a.size());
-  return a;
-}
 
 struct Antwort { int status; std::string body; };
 
-Antwort api(const std::string &methode, const std::string &pfad, const std::string &body = "") {
-  std::string q = "{\"methode\":" + jsonText(methode) + ",\"pfad\":" + jsonText(pfad) + (body.empty() ? "" : ",\"body\":" + body) + "}";
-  int s = dms_api(q.data(), (int32_t)q.size());
-  return {s, antwort()};
+// Feld eines Objekts als Text, leer wenn es fehlt.
+std::string feld(const kit_json *j, const char *k) { return kit_json_text(kit_json_get(j, k), ""); }
+
+Antwort api(const char *methode, const std::string &pfad, const std::string &body = "") {
+  const std::string q = std::string("{\"methode\":\"") + methode + "\",\"pfad\":\"" + pfad + "\"" + (body.empty() ? "" : ",\"body\":" + body) + "}";
+  const int s = basis_api(q.data(), q.size());
+  size_t n;
+  char *a = kit_answer(&n);
+  Antwort r{s, a ? std::string(a, n) : ""};
+  free(a);
+  return r;
 }
 
-Json lies(const Antwort &a) { return JsonLeser::lies(a.body.data(), a.body.size()); }
+const kit_json *lies(const Antwort &a) { return kit_json_read(a.body.data(), a.body.size()); }
 
-// Ids kommen von Ablago; trotzdem nur harmlose Zeichen in Pfade lassen.
+// Ids und Prüfsummen kommen von Ablago; trotzdem nur harmlose Zeichen in Pfade und Anfragen lassen.
 bool sichereId(const std::string &id) {
   if (id.empty() || id.size() > 64) return false;
   for (char c : id) if (!(isalnum((unsigned char)c) || c == '-')) return false;
@@ -61,9 +50,8 @@ bool sichereId(const std::string &id) {
 }
 
 // Auswahlwert als Text (einfach oder erster einer Liste), wie auswahlText in Ablago.
-std::string auswahl(const Json &j) {
-  if (j.art == Json::LISTE) return j.l.empty() ? "" : j.l[0].text();
-  return j.text();
+std::string auswahl(const kit_json *j) {
+  return kit_json_text(kit_json_kind_of(j) == KIT_JSON_LIST ? kit_json_first(j) : j, "");
 }
 
 // Einstellung „Nur Post aus diesen Kanälen“ → Kanal der Post (Feld kanal, siehe POST_KANAL in Ablago).
@@ -74,21 +62,21 @@ std::string kanalVon(const std::string &wahl) {
 }
 
 // Fehlt die Einstellung, gelten Scan, Eingangsordner und Hochgeladen; eine leere Liste heißt: alle Kanäle.
-bool kanalErlaubt(const Json &einst, const std::string &kanal) {
-  const Json &l = einst["kanaele"];
-  if (l.art != Json::LISTE) {
+bool kanalErlaubt(const kit_json *einst, const std::string &kanal) {
+  const kit_json *l = kit_json_get(einst, "kanaele");
+  if (kit_json_kind_of(l) != KIT_JSON_LIST) {
     for (const char *k : KANAELE_VORGABE) if (kanalVon(k) == kanal) return true;
     return false;
   }
-  if (l.l.empty()) return true;
-  for (const Json &e : l.l) if (kanalVon(e.text()) == kanal) return true;
+  if (!kit_json_first(l)) return true;
+  for (const kit_json *e = kit_json_first(l); e; e = kit_json_next(e)) if (kanalVon(kit_json_text(e, "")) == kanal) return true;
   return false;
 }
 
 // PGM (P5, 8 Bit) aus der Antwort von Ablago: Kopf „P5 Breite Höhe 255“, ein Leerzeichen, dann die Bildpunkte.
 bool pgm(const std::string &b, int &w, int &h, size_t &start) {
   size_t p = 0;
-  auto feld = [&](std::string &aus) {
+  auto wort = [&](std::string &aus) {
     while (p < b.size()) {
       if (b[p] == '#') { while (p < b.size() && b[p] != '\n') p++; continue; }
       if (!isspace((unsigned char)b[p])) break;
@@ -98,7 +86,7 @@ bool pgm(const std::string &b, int &w, int &h, size_t &start) {
     while (p < b.size() && !isspace((unsigned char)b[p]) && aus.size() < 12) aus += b[p++];
   };
   std::string a, bw, bh, mx;
-  feld(a); feld(bw); feld(bh); feld(mx);
+  wort(a); wort(bw); wort(bh); wort(mx);
   if (a != "P5" || mx != "255") return false;
   w = atoi(bw.c_str()); h = atoi(bh.c_str());
   if (w <= 0 || h <= 0 || w > 20000 || h > 20000) return false;
@@ -118,11 +106,11 @@ std::string seitenText(const std::vector<int> &l) {
   return s;
 }
 
-int verarbeite(const Json &e) {
-  if (e["art"].text() != "dokument.hochgeladen") return 0;
-  const Json &d = e["daten"];
-  const Json &einst = e["einstellungen"];
-  const std::string dok = d["dokument"].text(), mappe = d["mappe"].text(), mime = d["mime"].text();
+int verarbeite(const kit_json *e) {
+  if (feld(e, "art") != "dokument.hochgeladen") return 0;
+  const kit_json *d = kit_json_get(e, "daten");
+  const kit_json *einst = kit_json_get(e, "einstellungen");
+  const std::string dok = feld(d, "dokument"), mappe = feld(d, "mappe"), mime = feld(d, "mime");
   if (!sichereId(dok) || !sichereId(mappe)) return 0;
   const bool istPdf = mime == "application/pdf";
   if (!istPdf && mime != "image/jpeg" && mime != "image/png") { ergebnis("kein PDF und kein Bild"); return 0; }
@@ -130,83 +118,70 @@ int verarbeite(const Json &e) {
   // Nur neue, eingehende Post aus einem gewählten Kanal.
   Antwort m = api("GET", "/mappen/" + mappe);
   if (m.status == 404) { ergebnis("Mappe nicht lesbar"); return 0; }
-  if (m.status != 200) { log(FEHLER, "Mappe lesen: HTTP " + zahl(m.status)); return 1; }
-  Json md = lies(m);
-  const Json &mp = md["mappe"];
+  if (m.status != 200) return kit_fail(1, "Mappe lesen: HTTP %d", m.status);
+  const kit_json *md = lies(m);
+  const kit_json *mp = kit_json_get(md, "mappe");
   Antwort t = api("GET", "/typen");
-  if (t.status != 200) { log(FEHLER, "Mappentypen lesen: HTTP " + zahl(t.status)); return 1; }
+  if (t.status != 200) return kit_fail(1, "Mappentypen lesen: HTTP %d", t.status);
   bool istPost = false;
-  for (const Json &typ : lies(t).l) if (typ["id"].text() == mp["typId"].text() && typ["system"].text() == "post") istPost = true;
+  for (const kit_json *typ = kit_json_first(lies(t)); typ; typ = kit_json_next(typ))
+    if (feld(typ, "id") == feld(mp, "typId") && feld(typ, "system") == "post") istPost = true;
   if (!istPost) { ergebnis("keine Post"); return 0; }
-  const Json &w = mp["werte"];
-  if (auswahl(w["stand"]) != "Neu") { ergebnis("Post ist nicht mehr neu"); return 0; }
-  if (auswahl(w["richtung"]) == "Ausgehend") { ergebnis("ausgehende Post"); return 0; }
-  const std::string kanal = auswahl(w["kanal"]);
+  const kit_json *w = kit_json_get(mp, "werte");
+  if (auswahl(kit_json_get(w, "stand")) != "Neu") { ergebnis("Post ist nicht mehr neu"); return 0; }
+  if (auswahl(kit_json_get(w, "richtung")) == "Ausgehend") { ergebnis("ausgehende Post"); return 0; }
+  const std::string kanal = auswahl(kit_json_get(w, "kanal"));
   if (!kanalErlaubt(einst, kanal)) { ergebnis("Kanal „" + kanal + "“ nicht gewählt"); return 0; }
   std::string sha;
-  for (const Json &x : md["dokumente"].l) if (x["id"].text() == dok) sha = x["sha256"].text();
-  if (sha.empty()) { ergebnis("Dokument nicht mehr in der Post"); return 0; }
+  for (const kit_json *x = kit_json_first(kit_json_get(md, "dokumente")); x; x = kit_json_next(x)) if (feld(x, "id") == dok) sha = feld(x, "sha256");
+  if (!sichereId(sha)) { ergebnis("Dokument nicht mehr in der Post"); return 0; }
 
   int anzahl = 1;
   if (istPdf) {
     Antwort si = api("GET", "/dokumente/" + dok + "/seiten");
-    if (si.status != 200) { log(FEHLER, "Seiten lesen: HTTP " + zahl(si.status) + " " + si.body.substr(0, 200)); return si.status == 422 ? 0 : 1; }
-    anzahl = (int)lies(si)["anzahl"].zahl(0);
+    if (si.status != 200) {
+      kit_log(KIT_ERROR, "Seiten lesen: HTTP %d %.200s", si.status, si.body.c_str());
+      return si.status == 422 ? 0 : 1;
+    }
+    anzahl = (int)kit_json_number(kit_json_get(lies(si), "anzahl"), 0);
   }
-  const int maxSeiten = (int)std::max(1.0, std::min(400.0, einst["max_seiten"].zahl(100)));
+  const int maxSeiten = (int)std::max(1.0, std::min(400.0, kit_json_number(kit_json_get(einst, "max_seiten"), 100)));
   if (anzahl < 1) { ergebnis("keine Seiten"); return 0; }
   if (anzahl > maxSeiten) {
-    log(WARNUNG, "Dokument " + dok + " hat " + zahl(anzahl) + " Seiten – mehr als eingestellt (" + zahl(maxSeiten) + "), nicht geprüft");
+    kit_log(KIT_WARNING, "Dokument %s hat %d Seiten – mehr als eingestellt (%d), nicht geprüft", dok.c_str(), anzahl, maxSeiten);
     ergebnis(zahl(anzahl) + " Seiten – mehr als eingestellt, nicht geprüft");
     return 0;
   }
 
-  const std::string stufeText = auswahl(einst["empfindlichkeit"]);
+  const std::string stufeText = auswahl(kit_json_get(einst, "empfindlichkeit"));
   const ls_stufe stufe = ls_stufe_von(stufeText.empty() ? "vorsichtig" : stufeText.c_str());
   std::vector<int> leer;
   for (int nr = 1; nr <= anzahl; nr++) {
     Antwort bild = api("GET", "/dokumente/" + dok + "/seiten/" + zahl(nr) + "/scan?dpi=" + zahl(DPI));
-    if (bild.status != 200) { log(FEHLER, "Seite " + zahl(nr) + ": HTTP " + zahl(bild.status) + " " + bild.body.substr(0, 200)); return 3; }
+    if (bild.status != 200) return kit_fail(3, "Seite %d: HTTP %d %.200s", nr, bild.status, bild.body.c_str());
     int bw, bh; size_t start;
-    if (!pgm(bild.body, bw, bh, start)) { log(FEHLER, "Seite " + zahl(nr) + ": kein Graustufenbild"); return 3; }
+    if (!pgm(bild.body, bw, bh, start)) return kit_fail(3, "Seite %d: kein Graustufenbild", nr);
     const uint8_t *px = reinterpret_cast<const uint8_t *>(bild.body.data()) + start;
     ls_befund b;
     // Bilder (JPEG, PNG) kommen in Originalgröße – die Auflösung schätzt die Erkennung dann selbst.
     const int r = ls_pruefe(px, bw, bh, bw, istPdf ? DPI : 0, stufe, &b);
-    if (r < 0) { log(FEHLER, "Seite " + zahl(nr) + ": nicht genug Speicher"); return 3; }
-    char zeile[160];
-    snprintf(zeile, sizeof zeile, "Seite %d: %s (Tinte %.1f mm², größter Fleck %.1f mm, %d Flecken, %d Löcher, %d Rand, %d Staub, Papier %d)",
-             nr, r ? "leer" : "Inhalt", b.tinte_mm2, b.groesste_mm, b.flecken, b.loecher, b.rand, b.staub, b.papier);
-    log(DEBUG, zeile);
+    if (r < 0) return kit_fail(3, "Seite %d: nicht genug Speicher", nr);
+    kit_log(KIT_DEBUG, "Seite %d: %s (Tinte %.1f mm², größter Fleck %.1f mm, %d Flecken, %d Löcher, %d Rand, %d Staub, Papier %d)",
+            nr, r ? "leer" : "Inhalt", b.tinte_mm2, b.groesste_mm, b.flecken, b.loecher, b.rand, b.staub, b.papier);
     if (r == 1) leer.push_back(nr);
   }
 
   // Nur markieren, wenn es etwas zu markieren gibt – sonst bleibt die Post, wie sie ist.
   if (leer.empty()) { ergebnis("keine leere Seite (" + zahl(anzahl) + (anzahl == 1 ? " Seite)" : " Seiten)")); return 0; }
-  Antwort r = api("PUT", "/dokumente/" + dok + "/leerseiten", "{\"sha256\":" + jsonText(sha) + ",\"seiten\":[" + liste(leer) + "]}");
+  Antwort r = api("PUT", "/dokumente/" + dok + "/leerseiten", "{\"sha256\":\"" + sha + "\",\"seiten\":[" + liste(leer) + "]}");
   if (r.status == 409) { ergebnis("Datei hat sich inzwischen geändert – nicht markiert"); return 0; }
-  if (r.status != 200) { log(FEHLER, "Markieren: HTTP " + zahl(r.status) + " " + r.body.substr(0, 300)); return 4; }
+  if (r.status != 200) return kit_fail(4, "Markieren: HTTP %d %.300s", r.status, r.body.c_str());
   const std::string meldung = zahl((long)leer.size()) + " von " + zahl(anzahl) + " Seiten leer (" + seitenText(leer) + ")";
-  log(INFO, "Dokument " + dok + ": " + meldung);
+  kit_log(KIT_INFO, "Dokument %s: %s", dok.c_str(), meldung.c_str());
   ergebnis(meldung);
   return 0;
 }
 
-char *eingang = nullptr;
-
 }  // namespace
 
-extern "C" {
-
-__attribute__((export_name("dms_puffer"))) char *dms_puffer(int32_t n) {
-  free(eingang);
-  eingang = static_cast<char *>(malloc((size_t)n + 1));
-  if (eingang) eingang[n] = 0;
-  return eingang;
-}
-
-__attribute__((export_name("dms_ereignis"))) int32_t dms_ereignis(char *json, int32_t n) {
-  return verarbeite(JsonLeser::lies(json, (size_t)n));
-}
-
-}
+KIT_EVENT(json, n) { return verarbeite(kit_json_read(json, n)); }

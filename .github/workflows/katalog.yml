@@ -46,6 +46,10 @@ jobs:
           path: ~/.cache/dms-registry
           key: wasm-${{ hashFiles('werkzeuge/wasi-sdk.sh', 'pakete/*/code/bauen.sh') }}
           restore-keys: wasm-
+      # Für den Baukasten (werkzeuge/baukasten/)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       # Nur Versionen, die noch nicht im Katalog stehen: Veröffentlichte Archive ändern sich nie.
       - name: Pakete mit Code bauen
         run: python3 werkzeuge/bauen.py --unveroeffentlicht site

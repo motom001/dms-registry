@@ -8,6 +8,8 @@ Nur für Pakete mit Code (Ablago ab 0.88.0) – bei Paketen ohne Code löschst d
 
 Die Schnittstelle (Ablago-Paket-ABI 1) steht im Entwicklerhandbuch: [Pakete mit Code](https://help.ablago.app/entwickler/aktuell/pakete-code/). Beispiele: `pakete/hallo_post` (klein, C) und `pakete/texterkennung` (Tesseract, C++).
 
+JSON, Text, Protokoll und Ergebnis musst du nicht selbst schreiben: Dafür gibt es den [Baukasten](../../werkzeuge/baukasten/README.md), Beispiel `pakete/leerseiten`.
+
 Lokal bauen und prüfen:
 
 ```sh

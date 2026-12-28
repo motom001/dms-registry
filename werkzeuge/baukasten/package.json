@@ -1,0 +1,10 @@
+{
+  "name": "ablago-baukasten",
+  "private": true,
+  "description": "Baukasten in C für Pakete mit Code und der echte Paket-Läufer für ihre Tests, aus @basis-app/packages",
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@basis-app/packages": "0.14.1-next.202612280259"
+  }
+}

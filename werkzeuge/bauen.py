@@ -9,6 +9,7 @@ Baut den Code von Paketen zu WebAssembly – in der CI aus dem Quellcode, nie au
 
 Je Paket läuft code/bauen.sh im Paketordner mit
     WASI_SDK   Pfad des WASI-SDK (werkzeuge/wasi-sdk.sh lädt es, falls nicht gesetzt)
+    BASIS_KIT  Baukasten in C (werkzeuge/baukasten/; nur wenn code/bauen.sh ihn nennt, geholt mit npm ci)
     BAU        eigener Arbeitsordner außerhalb des Pakets (für Quellen von Bibliotheken, Zwischenstände)
 und muss code/modul.wasm erzeugen; Daten für das Modul legt es nach code/daten/. Beides entsteht nur beim Bau
 und gehört nicht ins Repository (.gitignore). Danach prüft das Werkzeug das Modul gegen die DMS-Paket-ABI.
@@ -22,19 +23,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wasm  # noqa: E402
 
 WURZEL = Path(__file__).resolve().parent.parent
+BAUKASTEN = WURZEL / 'werkzeuge' / 'baukasten'
 
 
 def mit_code() -> list[Path]:
     return [p for p in sorted((WURZEL / 'pakete').iterdir()) if p.is_dir() and (p / 'code' / 'bauen.sh').exists()]
 
 
+def nutzt_baukasten(ordner: Path) -> bool:
+    return 'BASIS_KIT' in (ordner / 'code' / 'bauen.sh').read_text(encoding='utf-8')
+
+
 def geaendert(ref: str) -> list[Path]:
-    r = subprocess.run(['git', 'diff', '--name-only', f'{ref}...HEAD', '--', 'pakete/', 'gemeinsam/', 'werkzeuge/bauen.py', 'werkzeuge/wasi-sdk.sh'],
+    r = subprocess.run(['git', 'diff', '--name-only', f'{ref}...HEAD', '--', 'pakete/', 'gemeinsam/', 'werkzeuge/bauen.py', 'werkzeuge/wasi-sdk.sh', 'werkzeuge/baukasten/'],
                        cwd=WURZEL, capture_output=True, text=True, check=True)
     namen = r.stdout.split()
-    if any(n.startswith('werkzeuge/') for n in namen):
+    if any(n in ('werkzeuge/bauen.py', 'werkzeuge/wasi-sdk.sh') for n in namen):
         return mit_code()
     betroffen = {n.split('/')[1] for n in namen if n.startswith('pakete/')}
+    if any(n.startswith('werkzeuge/baukasten/') for n in namen):
+        betroffen |= {p.name for p in mit_code() if nutzt_baukasten(p)}
     # Gemeinsamer Quellcode (gemeinsam/<ordner>/, z. B. der Mail-Zerleger, dms-registry #143): alle Pakete, deren
     # code/bauen.sh den Ordner einbindet.
     gemeinsam = {n.split('/')[1] for n in namen if n.startswith('gemeinsam/') and n.count('/') >= 2}
@@ -65,12 +73,22 @@ def sdk() -> str:
     return subprocess.run([str(WURZEL / 'werkzeuge' / 'wasi-sdk.sh')], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def baue(ordner: Path, wasi: str) -> list[str]:
+def baukasten() -> str:
+    if os.environ.get('BASIS_KIT'):
+        return os.environ['BASIS_KIT']
+    # Immer npm ci: Nach einer neuen Version in package-lock.json läge sonst noch der alte Baukasten da.
+    subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--silent'], cwd=BAUKASTEN, check=True)
+    return str(BAUKASTEN / 'node_modules' / '@basis-app' / 'packages' / 'kit')
+
+
+def baue(ordner: Path, wasi: str, kit: str | None) -> list[str]:
     bau = Path(os.environ.get('BAU_WURZEL', Path.home() / '.cache' / 'dms-registry' / 'bau')) / ordner.name
     bau.mkdir(parents=True, exist_ok=True)
     modul = ordner / 'code' / 'modul.wasm'
     modul.unlink(missing_ok=True)
     env = {**os.environ, 'WASI_SDK': wasi, 'BAU': str(bau)}
+    if kit:
+        env['BASIS_KIT'] = kit
     r = subprocess.run(['bash', 'code/bauen.sh'], cwd=ordner, env=env)
     if r.returncode != 0:
         return [f'code/bauen.sh endet mit {r.returncode}']
@@ -96,10 +114,11 @@ def main():
         print('Nichts zu bauen.')
         return
     wasi = sdk()
+    kit = baukasten() if any(nutzt_baukasten(p) for p in pakete) else None
     gesamt = 0
     for p in pakete:
         print(f'▸ {p.relative_to(WURZEL).as_posix()}', flush=True)
-        f = baue(p, wasi)
+        f = baue(p, wasi, kit)
         for x in f:
             print(f'  ✗ {x}')
         gesamt += len(f)

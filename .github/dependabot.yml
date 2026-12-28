@@ -16,6 +16,18 @@ updates:
       python:
         patterns: ["*"]
     commit-message: { prefix: "Werkzeuge" }
+  # Baukasten für Pakete mit Code und Paket-Läufer für ihre Tests, beides aus der Basis-App
+  - package-ecosystem: npm
+    directory: "/werkzeuge/baukasten"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Berlin }
+    cooldown:
+      default-days: 7
+      exclude: ["@basis-app/*"]
+    open-pull-requests-limit: 3
+    groups:
+      baukasten:
+        patterns: ["*"]
+    commit-message: { prefix: "chore" }
   # Leiste und Spalten des Ablago-Universums: Was sich in der Basis-App ändert, kommt so in den Katalog. Fremde Pakete warten
   # sieben Tage, die eigene Basis-App nicht.
   - package-ecosystem: npm

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.3
+
+- Innen aufgeräumt: Lesen und Schreiben von JSON kommt jetzt aus dem gemeinsamen Baukasten der Basis-App (basis-app #491). Erkennung und Einstellungen bleiben gleich.
+
 ## 1.0.2
 
 - README leichter lesbar: Versionshinweise und Issue-Nummern aus dem Text genommen, die Geschichte steht hier in den Änderungen. Richtiggestellt: Den Reiter „Ausprobieren“ hat Ablago, nur dieses Paket nutzt ihn noch nicht.
