@@ -80,10 +80,10 @@ Unter **Werkbank → Pakete → Leerseiten → Einstellungen**:
 | --- | --- |
 | [`code/leerseiten.cpp`](code/leerseiten.cpp) | das Modul (Ablago-Paket-ABI 1): Ereignis → Post und Kanal prüfen → Seiten über die API → Erkennung → `PUT /dokumente/{id}/leerseiten` |
 | [`gemeinsam/leerseite/leerseite.h`](../../gemeinsam/leerseite/leerseite.h) | die Erkennung leerer Seiten, ohne Bibliotheken – auch im Paket Trennblatt |
-| [`code/json.h`](code/json.h) | kleiner JSON-Leser (aus dem Paket Trennblatt) |
+| [`werkzeuge/baukasten/`](../../werkzeuge/baukasten/README.md) | JSON, Protokoll und Ergebnis aus dem gemeinsamen Baukasten der Basis-App |
 | [`code/bauen.sh`](code/bauen.sh) | Bau mit dem WASI-SDK |
 | [`tests/scans.py`](tests/scans.py) | künstliche Scans (immer dieselben Bytes, nur Standardbibliothek): leer, Lochung und Schatten, Bleistiftnotiz, Stempel, durchscheinende Schrift, Staub, Briefseiten |
-| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul in Node mit einer Nachbildung der Ablago-Importe und der API – je Empfindlichkeit, Kanal und Stand |
+| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul im echten Paket-Läufer, mit nachgebildeten Antworten der API – je Empfindlichkeit, Kanal und Stand |
 | [`tests/pruefen.sh`](tests/pruefen.sh), [`tests/ci.sh`](tests/ci.sh) | alles zusammen bzw. die Tests in der CI |
 
 ```sh
