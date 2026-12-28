@@ -26,7 +26,7 @@ nicht mehr auf Pages, holt das Skript es dafür vom Release.
 
 Braucht: pip install pyyaml jsonschema
 """
-import hashlib, io, json, sys, urllib.request, zipfile
+import hashlib, io, json, re, sys, urllib.request, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -140,6 +140,8 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         **({'darf': darf_angaben(m)} if isinstance(m.get('code'), dict) else {}),
         # Wo das Paket hilft (motom001/dms#2403): Ablago bietet es dort an, wo es fehlt, ohne sein Archiv zu laden.
         **({'bedarf': b} if (b := bedarf_von(m)) else {}),
+        # Fragen vor dem Installieren (motom001/dms#2646): Ablago plant damit, ohne das Archiv zu laden.
+        **({'fragen': f} if (f := fragen_von(ordner, m, daten)) is not None else {}),
         'archiv': release_url(pid, m['version']),
         'sha256': hashlib.sha256(daten).hexdigest(),
         'groesse': len(daten),
@@ -154,6 +156,58 @@ def eintrag(ordner: Path, m: dict, archivname: str, daten: bytes, veroeffentlich
         # Sprachpaket (motom001/dms#731): Ablago und die Katalog-Webseite zeigen „Maschinell übersetzt …“ bzw. „Geprüft von …“.
         **({'sprache': sprache_von(m)} if isinstance(m.get('sprache'), dict) else {}),
     }
+
+
+class Yaml12(yaml.SafeLoader):
+    """Liest YAML wie Ablago (YAML 1.2, Paket „yaml“ in JavaScript): „12:00“ bleibt Text statt 720, „ja/no/on“ sind
+    Text, ein Datum auch. Nur so stimmen die Angaben in `fragen` genau mit dem überein, was Ablago im Archiv liest."""
+
+
+Yaml12.yaml_implicit_resolvers = {}
+for tag_name, muster, anfang in (
+    ('bool', r'^(?:true|True|TRUE|false|False|FALSE)$', 'tTfF'),
+    ('null', r'^(?:~|null|Null|NULL|)$', ['~', 'n', 'N', '']),
+    ('int', r'^[-+]?[0-9]+$', '-+0123456789'),
+    ('float', r'^[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?$|^[-+]?[0-9]+[eE][-+]?[0-9]+$', '-+0123456789.'),
+):
+    Yaml12.add_implicit_resolver(f'tag:yaml.org,2002:{tag_name}', re.compile(muster), list(anfang))
+# YAML 1.1 liest „010“ als Oktalzahl und „1_000“ als 1000 – hier zählt die Schreibweise dezimal.
+Yaml12.add_constructor('tag:yaml.org,2002:int', lambda _, knoten: int(knoten.value))
+Yaml12.add_constructor('tag:yaml.org,2002:float', lambda _, knoten: float(knoten.value))
+
+
+def fragen_von(ordner: Path, m: dict, daten: bytes) -> dict | None:
+    """Was Ablago vor dem Installieren fragt und zeigt (motom001/dms#2646): Code-Angaben mit Einstellungen und Rechten,
+    Mappen-Aktionen, Automatisierungen, Felder der Mappentypen, Elternansichten und Beispiel-Dokumente. Ablago vergleicht
+    die Angaben beim Installieren mit dem Archiv. None: Ablago lädt zum Planen das Archiv (Regionspakete sind klein, und
+    die Einrichtung braucht ihre Regeln)."""
+    inhalt = m.get('inhalt') or {}
+    if inhalt.get('region'):
+        return None
+
+    def liste(art: str) -> list[dict]:
+        p = ordner / inhalt[art] if inhalt.get(art) else None
+        return (yaml.load(p.read_text(encoding='utf-8'), Yaml12) or []) if p and p.exists() else []
+
+    roh = yaml.load((ordner / 'manifest.yaml').read_text(encoding='utf-8'), Yaml12)
+    im_archiv = inhalt_von(daten)
+    felder = {t['schluessel']: [{'key': f['key'], 'label': f['label'], **({'berechnet': True} if f.get('berechnet') is True else {}),
+                                 **({'ziel': f['ziel']} if f.get('ziel') else {})} for f in t.get('felder') or []]
+              for t in liste('mappentypen')}
+    eltern = {s['schluessel']: s['eltern'] for s in liste('sichten') if s.get('eltern')}
+    dokumente = [d['datei'] for b in liste('beispiele') for d in b.get('dokumente') or []]
+    basis = str(Path(inhalt['beispiele']).parent) if inhalt.get('beispiele') else 'inhalt'
+    alles = {
+        'modul': 'code/modul.wasm' in im_archiv,
+        'code': roh.get('code'),
+        'mappenaktionen': roh.get('mappenaktionen'),
+        'automatisierungen': liste('automatisierungen'),
+        'felder': felder,
+        'eltern': eltern,
+        'beispieldokumente': {'anzahl': len(dokumente), 'bytes': sum(len(im_archiv.get(f'{basis}/{d}', b'')) for d in dokumente)}
+        if dokumente else None,
+    }
+    return {k: w for k, w in alles.items() if w}
 
 
 def paket_stufe(m: dict) -> str:
@@ -350,6 +404,11 @@ def baue(ausgabe: Path, probe: bool) -> list[str]:
         if p['versionen'][0]['version'] == version:
             p.update({'name': m['name'], 'beschreibung': m['beschreibung'], 'autor': m['autor'], 'lizenz': m['lizenz'], 'aktuell': version})
             manifeste[pid] = m
+    # Fragen (motom001/dms#2646) nur an der neuesten Version: Sie wird installiert, und der Katalog bleibt klein. Für eine
+    # ältere Version lädt Ablago zum Planen das Archiv.
+    for p in pakete.values():
+        for v in p['versionen'][1:]:
+            v.pop('fragen', None)
     fehler += herausgeber_und_umzug(pakete, manifeste)
     # Kategorien (#84) und Symbol (#98): aus dem Manifest der neuesten Version, sonst aus werkzeuge/kategorien.yaml
     # (Übergang, bis die Pakete die Felder mit ihrer nächsten Version mitbringen). Das DMS ignoriert die Felder.

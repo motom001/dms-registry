@@ -78,6 +78,49 @@ class EmpfohlenOhneFestesNetz(unittest.TestCase):
         self.assertEqual(mit_netz, [])
 
 
+class Fragen(unittest.TestCase):
+    """Fragen vor dem Installieren aus dem Katalog (motom001/dms#2646)."""
+
+    @staticmethod
+    def angaben(pid: str, modul=False):
+        ordner = katalog.WURZEL / 'pakete' / pid
+        m = yaml.safe_load((ordner / 'manifest.yaml').read_text(encoding='utf-8'))
+        inhalt = {'manifest.yaml': b'', **({'code/modul.wasm': b'x'} if modul else {})}
+        return m, katalog.fragen_von(ordner, m, katalog.archiv(inhalt))
+
+    def test_paket_mit_code(self):
+        m, f = self.angaben('kalender_caldav', modul=True)
+        self.assertTrue(f['modul'])
+        self.assertEqual(f['code'], m['code'])
+        self.assertTrue(f['automatisierungen'])
+
+    def test_ohne_modul(self):
+        self.assertNotIn('modul', self.angaben('kalender_caldav')[1])
+
+    def test_felder_und_elternansichten(self):
+        _, f = self.angaben('vertraege')
+        self.assertIn({'key', 'label'}, [set(x) for liste in f['felder'].values() for x in liste])
+        self.assertTrue(any(x.get('berechnet') for liste in f['felder'].values() for x in liste))
+
+    def test_nichts_zu_fragen_ist_nicht_dasselbe_wie_ohne_angabe(self):
+        self.assertEqual(self.angaben('sprache_tr')[1], {})
+        self.assertIsNone(self.angaben('region_de')[1])
+
+    def test_liest_yaml_wie_ablago(self):
+        roh = '[12:00, 07:00, ja, no, on, 2026-01-02, 010, 1.5, true, ~, 1_000, "5"]'
+        self.assertEqual(yaml.load(roh, katalog.Yaml12), ['12:00', '07:00', 'ja', 'no', 'on', '2026-01-02', 10, 1.5, True, None, '1_000', '5'])
+
+    def test_alle_offiziellen_pakete_passen_zum_schema(self):
+        import json
+        from jsonschema import Draft202012Validator
+        schema = json.loads((katalog.WURZEL / 'schema/katalog.schema.json').read_text(encoding='utf-8'))
+        pruefer = Draft202012Validator(schema['$defs']['paketversion']['properties']['fragen'])
+        for d in (katalog.WURZEL / 'pakete').iterdir():
+            if (d / 'manifest.yaml').exists() and (f := self.angaben(d.name)[1]) is not None:
+                self.assertEqual(list(pruefer.iter_errors(f)), [], d.name)
+                json.dumps(f)  # kein Datum und nichts anderes, das JSON nicht kennt
+
+
 if __name__ == '__main__':
     unittest.main()
 

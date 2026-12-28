@@ -73,6 +73,8 @@ Ablago legt bei der Einrichtung fest, welche Pakete es installieren und aktualis
 
 Damit Ablago die Pakete im Einrichtungsassistenten einordnen kann, ohne jedes Archiv zu laden, schreibt der Katalog zu jeder Version mit Code unter `darf` die festen Ziele (`code.netz`), die Dienst-Adressen, die Schnittstellen und den Herausgeber aus dem Manifest (motom001/dms#2022). Beim Installieren vergleicht Ablago sie mit dem Manifest im Archiv und bricht ab, wenn sie abweichen.
 
+Auch die Fragen vor dem Installieren kommen aus dem Katalog (motom001/dms#2646): Die neueste Version jedes Pakets trägt unter `fragen` den Abschnitt `code`, Mappen-Aktionen, Automatisierungen und die Namen der Felder. Ablago zeigt damit Rechte und Einstellungen, lädt das Archiv erst nach „Installieren“ und bricht ab, wenn es anders lautet. Eintragen musst du dafür nichts.
+
 Die Prüfung lehnt Widersprüche ab: Quellcode unter `code/` ohne Abschnitt `code` im Manifest, und ein Modul, das `dms.netz…` aufruft, ohne dass `code.netz` oder eine Dienst-Adresse ein Ziel nennt. Ein Update, das neu ins Netz geht, hebt das Paket in die Stufe „mit Internet“ – Ablago installiert es nur, wenn das erlaubt ist. Das gehört in den CHANGELOG.
 
 ## Dienste im Internet: Anbieter und Kosten { #dienste }

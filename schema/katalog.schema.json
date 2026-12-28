@@ -69,6 +69,34 @@
           "type": "object", "additionalProperties": false, "required": ["paket"],
           "properties": { "paket": { "$ref": "#/$defs/id" }, "gruppe": { "type": "string", "minLength": 1, "maxLength": 40 } }
         },
+        "fragen": {
+          "description": "Optional (motom001/dms#2646): was Ablago vor dem Installieren fragt und zeigt, aus Manifest und Inhalten – nur an der neuesten Version, nicht bei Regionspaketen. Ablago plant die Installation damit, ohne das Archiv zu laden, und bricht sie ab, wenn das Archiv anders lautet. Ein leeres Objekt heißt: nichts zu fragen. Ältere Ablago-Versionen übergehen das Feld.",
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "modul": { "const": true, "description": "Das Archiv enthält code/modul.wasm – es läuft Code" },
+            "code": { "type": "object", "description": "Abschnitt code des Manifests: Rechte, Ziele im Internet, Einstellungen, Aktionen" },
+            "mappenaktionen": { "type": "array", "minItems": 1, "items": { "type": "object" }, "description": "mappenaktionen aus dem Manifest" },
+            "automatisierungen": { "type": "array", "minItems": 1, "items": { "type": "object" }, "description": "inhalt.automatisierungen" },
+            "felder": {
+              "type": "object", "description": "Felder je Mappentyp – für Sätze wie „berechnet das Feld …“ und „Was mitkommt“",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["key", "label"],
+                  "properties": {
+                    "key": { "type": "string" }, "label": { "type": "string" }, "berechnet": { "const": true },
+                    "ziel": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
+                  }
+                }
+              }
+            },
+            "eltern": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Je Ansicht die Elternansicht – Namen gelten nur auf der obersten Ebene als vergeben" },
+            "beispieldokumente": {
+              "type": "object", "additionalProperties": false, "required": ["anzahl", "bytes"],
+              "properties": { "anzahl": { "type": "integer", "minimum": 1 }, "bytes": { "type": "integer", "minimum": 0 } }
+            }
+          }
+        },
         "bedarf": {
           "description": "Optional (motom001/dms#2403): wo das Paket hilft, aus dem Manifest abgeleitet. Ablago bietet es dort an, wo es fehlt, ohne das Archiv zu laden. Ältere Ablago-Versionen übergehen das Feld.",
           "type": "object", "additionalProperties": false, "minProperties": 1,

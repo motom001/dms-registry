@@ -73,6 +73,8 @@ During setup, Ablago decides which packages it may install and update (motom001/
 
 So that Ablago can sort the packages in the setup assistant without downloading every archive, the catalog lists for every version with code, under `darf`, the fixed targets (`code.netz`), the service addresses, the interfaces and the publisher from the manifest (motom001/dms#2022). When installing, Ablago compares them with the manifest in the archive and stops if they differ.
 
+The questions before installing come from the catalog as well (motom001/dms#2646): the latest version of every package lists its `code` section, folder actions, automations and field names under `fragen`. Ablago uses them to show permissions and settings, downloads the archive only after “Install” and stops if it differs. You do not have to enter anything for this.
+
 The check rejects contradictions: source code under `code/` without a `code` section in the manifest, and a module that calls `dms.netz…` while neither `code.netz` nor a service address names a target. An update that newly goes online moves the package to “with internet” – Ablago only installs it if that is allowed. Say so in the CHANGELOG.
 
 ## Services on the internet: provider and costs { #dienste }
