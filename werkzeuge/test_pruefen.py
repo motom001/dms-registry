@@ -2,9 +2,10 @@
 
     python3 -m unittest werkzeuge/test_pruefen.py
 """
+import io
 import json
 import re
-import shutil, sys, tempfile, unittest
+import shutil, sys, tempfile, unittest, zipfile
 from pathlib import Path
 
 import yaml
@@ -1167,10 +1168,14 @@ class BeispielDokumente(unittest.TestCase):
             (ziel / 'inhalt').mkdir()
             (ziel / 'inhalt' / 'beispiele.yaml').write_text(yaml.safe_dump([{'typ': 'a', 'werte': {}, 'dokumente': [{'datei': 'beispiele/a.pdf'}, {'datei': 'beispiele/b.pdf'}]}, {'typ': 'a', 'werte': {}}]), encoding='utf-8')
             m = {'id': 'probe', 'version': '1.0.0', 'dms': '>=0.223.0', 'inhalt': {'beispiele': 'inhalt/beispiele.yaml'}}
-            e = katalog.eintrag(ziel, m, 'probe-1.0.0.zip', b'x', '2026-11-08T00:00:00Z')
+            (ziel / 'manifest.yaml').write_text(yaml.safe_dump(m), encoding='utf-8')
+            archiv = io.BytesIO()
+            with zipfile.ZipFile(archiv, 'w') as z:
+                z.writestr('manifest.yaml', yaml.safe_dump(m))
+            e = katalog.eintrag(ziel, m, 'probe-1.0.0.zip', archiv.getvalue(), '2026-11-08T00:00:00Z')
             self.assertEqual((e['inhalt']['beispiele'], e['inhalt']['beispieldokumente']), (2, 2))
             (ziel / 'inhalt' / 'beispiele.yaml').write_text(yaml.safe_dump([{'typ': 'a', 'werte': {}}]), encoding='utf-8')
-            self.assertNotIn('beispieldokumente', katalog.eintrag(ziel, m, 'probe-1.0.0.zip', b'x', '2026-11-08T00:00:00Z')['inhalt'])
+            self.assertNotIn('beispieldokumente', katalog.eintrag(ziel, m, 'probe-1.0.0.zip', archiv.getvalue(), '2026-11-08T00:00:00Z')['inhalt'])
 
 
 class Umbau(unittest.TestCase):
