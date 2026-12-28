@@ -32,13 +32,7 @@
   bedingungen:
     - { feld: gekuendigt_am, operator: nichtLeer }
     - { feld: ende, operator: groesser, wert: { art: heute, versatz: -1, einheit: tage } }
-- schluessel: vertragsarten
-  name: Vertragsarten
-  beschreibung: Arten von Verträgen mit üblichen Fristen und Vorlagen
-  beschriftungen: { en: { name: "Contract types", beschreibung: "Types of contracts with usual periods and templates" } }
-  eltern: vertraege
-  symbol: tags
-  typen: [vertragsart]
+# Neue Mappen aus diesen Ansichten beginnen mit der Vertragsart Versicherung (dms-registry #461, DMS #2651).
 - schluessel: versicherungen
   name: Versicherungen
   beschreibung: Verträge der Art Versicherung
@@ -48,6 +42,7 @@
   typen: [vertrag]
   bedingungen:
     - { feld: versicherung_art, operator: nichtLeer }
+  vorbelegung: { art: { vorgabe: versicherung } }
 - schluessel: sachversicherungen
   name: Sachversicherungen
   beschriftungen: { en: { name: "Property insurance" } }
@@ -55,7 +50,8 @@
   symbol: shield-check
   typen: [vertrag]
   bedingungen:
-    - { feld: versicherung_art, operator: einerVon, wert: [Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz] }
+    - { feld: versicherung_art, operator: einerVon, wert: [Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz, Betriebshaftpflicht] }
+  vorbelegung: { art: { vorgabe: versicherung } }
 - schluessel: personenversicherungen
   name: Personenversicherungen
   beschriftungen: { en: { name: "Personal insurance" } }
@@ -64,3 +60,14 @@
   typen: [vertrag]
   bedingungen:
     - { feld: versicherung_art, operator: einerVon, wert: [Berufsunfähigkeit, Leben, Krankenversicherung, Pflegeversicherung, Kranken-Zusatz, Reise, Unfall] }
+  vorbelegung: { art: { vorgabe: versicherung } }
+# Ab 1.19.0 (dms-registry #461): „Sonstige“ stand bis dahin nur in „Versicherungen“.
+- schluessel: weitere_versicherungen
+  name: Weitere Versicherungen
+  beschriftungen: { en: { name: "Other insurance" } }
+  eltern: versicherungen
+  symbol: umbrella
+  typen: [vertrag]
+  bedingungen:
+    - { feld: versicherung_art, operator: einerVon, wert: [Sonstige] }
+  vorbelegung: { art: { vorgabe: versicherung } }

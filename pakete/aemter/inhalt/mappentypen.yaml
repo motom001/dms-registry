@@ -111,6 +111,7 @@
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [art, von, bescheid_vom, betrag, einspruch_bis, status]
+  sortierung: [{ spalte: bescheid_vom, absteigend: true }]
 
 - schluessel: widerspruch
   name: Widerspruch

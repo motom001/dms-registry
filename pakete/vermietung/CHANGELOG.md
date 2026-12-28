@@ -1,5 +1,10 @@
 # Änderungen
 
+## 3.3.0
+
+- **Neuer Mietvertrag mit einem Klick** (dms-registry #461): Legst du in „Mietverträge“ einen Vertrag an, ist die Vertragsart „Miete“ schon gewählt.
+- **Neueste Nebenkostenabrechnungen zuerst.** Eine eigene Sortierung bleibt.
+
 ## 3.2.0
 
 - **Ein Register für alle Verknüpfungen** (dms-registry #460): Die Wohnung hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Mietverträge“ und „Ausgaben“ entfallen.

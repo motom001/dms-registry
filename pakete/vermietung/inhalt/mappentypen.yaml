@@ -66,3 +66,4 @@
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
   trefferliste: [mietobjekt, jahr, versenden_bis, versendet_am, ergebnis]
+  sortierung: [{ spalte: jahr, absteigend: true }]

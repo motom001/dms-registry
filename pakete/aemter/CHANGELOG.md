@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.1.0
+
+- **Neueste Bescheide zuerst** (dms-registry #461): Die Liste ist nach dem Datum des Bescheids sortiert. Eine eigene Sortierung bleibt. Wirkt ab Ablago 0.359.0.
+
 ## 2.0.1
 
 - **Erinnerungen sind vorausgewählt** (dms-registry #452): Ausweis läuft ab, Einspruch, Begründung, Antragsfrist und Nachfragen beim Antrag. Wer das Paket schon hat, behält seine Einstellung.

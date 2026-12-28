@@ -278,6 +278,21 @@
         "schreibschutz": { "enum": ["verwaltung"], "description": "DMS #995: Nur mit Verwaltungsrecht änderbar, z. B. das Merkmal „eigene Organisation“" },
         "merkmal": { "enum": ["eigeneOrganisation"], "description": "DMS #995: Dieses Ja/Nein-Feld ist das Merkmal „eigene Organisation“; der Kern liest es" },
         "anzeigen": { "$ref": "#/$defs/anzeigeregel" },
+        "gegenseite": { "$ref": "#/$defs/schluessel", "description": "Nur am Verweisfeld mit dem Aussteller (DMS #2654, ab 0.359.0): Kennung des Verweisfelds mit dem Empfänger. Danach gibt es {gegenseite} im Titel und _gegenseite in der Trefferliste." },
+        "abweichungen": {
+          "description": "Feld je nach Mappe anders (DMS #2655, ab 0.359.0): Trifft wenn zu, gelten anderer Name, anderer Hilfetext, Platz oben, Pflicht oder „nicht zeigen“.",
+          "type": "array", "minItems": 1, "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["wenn"], "minProperties": 2,
+            "properties": {
+              "wenn": { "$ref": "#/$defs/anzeigeregel" },
+              "label": { "type": "string", "minLength": 1 }, "hilfe": { "type": "string" },
+              "oben": { "type": "integer", "minimum": 1, "maximum": 9 },
+              "pflicht": { "const": true }, "verbergen": { "const": true },
+              "beschriftungen": { "$ref": "#/$defs/beschriftungen_feld" }
+            }
+          }
+        },
         "vorbelegen": {
           "description": "Nur bei typ referenz (DMS #1037): beim Auswählen Werte aus der verwiesenen Mappe in leere Felder dieser Mappe vorschlagen",
           "type": "array", "minItems": 1, "maxItems": 30,
@@ -361,6 +376,14 @@
         "felder": { "type": "array", "items": { "$ref": "#/$defs/feld" } },
         "register": { "type": "array", "items": { "$ref": "#/$defs/register" }, "minItems": 1 },
         "trefferliste": { "type": "array", "items": { "type": "string" } },
+        "sortierung": {
+          "description": "Sortierung der Trefferliste (DMS #2649): höchstens zwei Spalten, die zweite gilt bei gleichen Werten. Ältere Ablago übergehen sie.",
+          "type": "array", "minItems": 1, "maxItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["spalte"],
+            "properties": { "spalte": { "type": "string", "pattern": "^_?[a-z][A-Za-z0-9_]{0,59}$" }, "absteigend": { "type": "boolean" } }
+          }
+        },
         "mehrzahl": { "$ref": "#/$defs/mehrzahl" },
         "beschriftungen": { "$ref": "#/$defs/beschriftungen_typ" },
         "gehoertZu": { "$ref": "#/$defs/schluessel", "description": "DMS #1031: Mappen dieses Typs gehören immer zu einer anderen Mappe – Kennung des Verweisfelds (Pflicht), nicht in Ansichten und Suche" },
@@ -415,6 +438,7 @@
         "fremde_typen": { "type": "array", "description": "Mappentypen, die das Paket nicht mitbringt (DMS #656, ab 0.178.0): Ablago ordnet sie über die Kennung zu, sonst wird die Ansicht übersprungen.", "items": { "type": "object", "required": ["kennung"], "additionalProperties": false, "properties": { "kennung": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,59}$" }, "name": { "type": "string" } } } },
         "bedingungen": { "type": "array", "items": { "type": "object", "required": ["feld", "operator"], "properties": { "feld": { "type": "string" }, "operator": { "type": "string" }, "wert": {} } } },
         "trefferliste": { "type": "string" },
+        "vorbelegung": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/schluessel" }, "description": "Werte, mit denen eine in der Ansicht angelegte Mappe beginnt (DMS #2651): Feld → Wert wie in einem Beispiel, Verweise als { vorgabe: kennung }. Ältere Ablago übergehen sie." },
         "beschriftungen": { "$ref": "#/$defs/beschriftungen_name" },
         "symbol": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Symbol der Ansicht (DMS #428): ein Lucide-Name aus der festen Liste in shared/src/ansichtsymbole.ts des DMS, z. B. house, car, euro, mail. Unbekannte Namen zeigt Ablago ohne Symbol." }
       }

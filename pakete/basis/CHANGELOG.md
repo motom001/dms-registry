@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.17.0
+
+- **Personen nach Nachname** (dms-registry #461): Die Liste beginnt mit dem Nachnamen, bei gleichem Namen mit dem Vornamen. Eine eigene Sortierung bleibt.
+
 ## 1.16.0
 
 - **Ein Register für alle Verknüpfungen** (dms-registry #460): Organisation, Niederlassung und Ablageort haben jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Niederlassungen“, „Ansprechpartner“, „Enthält“ und „Liegt hier“ entfallen.

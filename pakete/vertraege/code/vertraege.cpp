@@ -5,8 +5,13 @@
 // prüfen“, DMS #1082) und paket.einstellungen_geaendert (alle Verträge – der Status hängt am Datum). Was das Paket selbst ändert, meldet Ablago ihm nicht zurück.
 // Geschrieben wird mit „stand“: Hat ein Mensch dasselbe Feld inzwischen geändert, gewinnt der Mensch (409, nichts
 // überschrieben). Die Berechnung steht in berechnung.h.
+// Dazu ein Hinweis an Verträgen mit demselben Titel (dms-registry #461): Seit die Bezeichnung leer bleiben darf, lassen
+// sich zwei Verträge derselben Art beim selben Anbieter sonst nicht unterscheiden.
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -19,6 +24,8 @@ DMS(api) int32_t dms_api(const char *json, int32_t len);
 DMS(antwort_laenge) int32_t dms_antwort_laenge(void);
 DMS(antwort_lesen) int32_t dms_antwort_lesen(char *ziel, int32_t max);
 DMS(log) int32_t dms_log(int32_t stufe, const char *text, int32_t len);
+DMS(speicher_lesen) int32_t dms_speicher_lesen(const char *k, int32_t kl);
+DMS(speicher_schreiben) int32_t dms_speicher_schreiben(const char *k, int32_t kl, const char *w, int32_t wl);
 DMS(ergebnis) int32_t dms_ergebnis(const char *text, int32_t len);
 }
 
@@ -29,6 +36,9 @@ const char *TYP_SCHLUESSEL = "vertraege:vertrag";  // Kennung in Ablago ab 0.229
 const int SEITE = 100;                             // Mappen je Abruf
 const int HOECHSTENS = 5000;                       // Verträge je Durchgang (danach morgen weiter)
 const char *BERECHNET[] = {"status", "kuendigen_bis", "fruehestes_ende", "naechste_verlaengerung", "ende", "laufzeit_monate", "pro_monat"};
+const char *GLEICHER_TITEL = "gleicher_titel";  // Schlüssel des Hinweises und Eintrag im Speicher des Pakets
+const char *GLEICHER_TITEL_TEXT = "Es gibt noch einen Vertrag mit demselben Titel. Mit einer Bezeichnung unterscheidest du beide.";
+const size_t MERKEN = 1000;  // so viele Verträge mit Hinweis merkt sich das Paket (rund 40 KB)
 
 char *eingang = nullptr;
 
@@ -128,6 +138,44 @@ int rechne_mappe(const std::string &id, const Json &m, const vertrag::Datum &heu
   return 0;
 }
 
+// Verträge, an denen der Hinweis „derselbe Titel“ steht – damit er wieder verschwindet, ohne jeden Vertrag anzufassen.
+std::set<std::string> gemerkt() {
+  std::set<std::string> ids;
+  if (dms_speicher_lesen(GLEICHER_TITEL, (int32_t)strlen(GLEICHER_TITEL)) < 0) return ids;
+  std::string t((size_t)dms_antwort_laenge(), '\0');
+  if (!t.empty()) dms_antwort_lesen(t.data(), (int32_t)t.size());
+  for (const Json &x : JsonLeser::lies(t.data(), t.size()).l) ids.insert(x.text());
+  return ids;
+}
+void merke(const std::set<std::string> &ids) {
+  Json l; l.art = Json::LISTE;
+  for (const std::string &x : ids) { Json j; j.art = Json::TEXT; j.t = x; l.l.push_back(j); }
+  const std::string t = jsonSchreib(l);
+  if (dms_speicher_schreiben(GLEICHER_TITEL, (int32_t)strlen(GLEICHER_TITEL), t.data(), (int32_t)t.size()) < 0) log(WARNUNG, "Speicher des Pakets voll – Hinweis nicht gemerkt");
+}
+
+// Hinweise setzen und wegnehmen. je: Titel → Verträge mit diesem Titel.
+void gleiche_titel(const std::map<std::string, std::vector<std::string>> &je) {
+  const std::set<std::string> vorher = gemerkt();
+  std::set<std::string> nachher;
+  for (const auto &x : je) {
+    if (x.first.empty() || x.second.size() < 2) continue;
+    for (const std::string &id : x.second) {
+      if (vorher.count(id)) { nachher.insert(id); continue; }
+      if (nachher.size() >= MERKEN) continue;
+      Antwort a = api("PUT", "/mappen/" + id + "/hinweise/" + GLEICHER_TITEL, "{\"text\":" + jsonText(GLEICHER_TITEL_TEXT) + "}");
+      if (a.status >= 200 && a.status < 300) nachher.insert(id);
+      else if (a.status != 404) log(WARNUNG, "Vertrag " + id + ": Hinweis HTTP " + std::to_string(a.status));
+    }
+  }
+  for (const std::string &id : vorher) {
+    if (nachher.count(id)) continue;
+    Antwort a = api("DELETE", "/mappen/" + id + "/hinweise/" + GLEICHER_TITEL);
+    if (a.status >= 500) nachher.insert(id);  // beim nächsten Mal wieder versuchen
+  }
+  if (nachher != vorher) merke(nachher);
+}
+
 vertrag::Datum heute_aus(const Json &e) {
   std::string s = e["daten"]["datum"].text();
   if (s.empty()) s = e["erstellt"].text();
@@ -143,6 +191,34 @@ std::string typ_id(const Json &e) {
   for (const Json &x : liste.l)
     if (x["schluessel"].text() == TYP_SCHLUESSEL) return x["id"].text();
   return "";
+}
+
+// Alle Verträge in Seiten; f(id, Mappe). false = Lesen fehlgeschlagen.
+template <typename F> bool jeder(const std::string &typ, F f) {
+  for (int von = 0; von < HOECHSTENS; von += SEITE) {
+    Antwort s = api("GET", "/mappen?sicht=typ:" + typ + "&von=" + std::to_string(von) + "&anzahl=" + std::to_string(SEITE));
+    if (s.status != 200) { log(FEHLER, "Verträge lesen: HTTP " + std::to_string(s.status)); return false; }
+    const Json &liste = s.json["mappen"];
+    for (const Json &m : liste.l) f(m["id"].text(), m);
+    if ((int)liste.l.size() < SEITE) break;
+  }
+  return true;
+}
+
+// Kann diese Änderung den Titel ändern? Der Titel besteht aus Vertragsart, Bezeichnung, Betrifft und der Gegenseite.
+bool titel_betroffen(const Json &e) {
+  const Json &felder = e["daten"]["felder"];
+  if (felder.art != Json::LISTE || felder.l.empty()) return true;
+  for (const Json &f : felder.l)
+    for (const char *k : {"art", "bezeichnung", "betrifft", "von", "an"}) if (f.text() == k) return true;
+  return false;
+}
+void titel_nach_aenderung(const Json &e) {
+  if (!titel_betroffen(e)) return;
+  const std::string typ = typ_id(e);
+  if (typ.empty()) return;
+  std::map<std::string, std::vector<std::string>> je;
+  if (jeder(typ, [&](const std::string &id, const Json &m) { je[m["titel"].text()].push_back(id); })) gleiche_titel(je);
 }
 
 int eine(const Json &e) {
@@ -164,6 +240,7 @@ int eine(const Json &e) {
   if (m.status != 200) { log(FEHLER, "Vertrag lesen: HTTP " + std::to_string(m.status)); return 2; }
   int r = rechne_mappe(id, mappe_aus(m.json), heute_aus(e));
   if (r == 2) return 2;
+  titel_nach_aenderung(e);
   ergebnis(r == 0 ? "Vertrag neu berechnet" : "Vertrag unverändert");
   return 0;
 }
@@ -173,18 +250,16 @@ int alle(const Json &e) {
   if (typ.empty()) { ergebnis("Mappentyp Vertrag nicht gefunden – nichts zu tun"); return 0; }
   const vertrag::Datum heute = heute_aus(e);
   int geaendert = 0, gesehen = 0, fehler = 0;
-  for (int von = 0; von < HOECHSTENS; von += SEITE) {
-    Antwort s = api("GET", "/mappen?sicht=typ:" + typ + "&von=" + std::to_string(von) + "&anzahl=" + std::to_string(SEITE));
-    if (s.status != 200) { log(FEHLER, "Verträge lesen: HTTP " + std::to_string(s.status)); return 2; }
-    const Json &liste = s.json["mappen"];
-    for (const Json &m : liste.l) {
-      gesehen++;
-      int r = rechne_mappe(m["id"].text(), m, heute);
-      geaendert += r == 0;
-      fehler += r == 2;
-    }
-    if ((int)liste.l.size() < SEITE) break;
-  }
+  std::map<std::string, std::vector<std::string>> je;
+  if (!jeder(typ, [&](const std::string &id, const Json &m) {
+        gesehen++;
+        int r = rechne_mappe(id, m, heute);
+        geaendert += r == 0;
+        fehler += r == 2;
+        je[m["titel"].text()].push_back(id);
+      }))
+    return 2;
+  gleiche_titel(je);
   ergebnis(std::to_string(gesehen) + (gesehen == 1 ? " Vertrag" : " Verträge") + " geprüft, " + std::to_string(geaendert) + " neu berechnet" +
            (fehler ? ", " + std::to_string(fehler) + " nicht gespeichert" : ""));
   return fehler && !geaendert ? 2 : 0;

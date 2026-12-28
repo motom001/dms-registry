@@ -8,23 +8,31 @@ Ein Mappentyp für **alle Verträge** – Strom, Internet, Handy, Streaming, Mit
 
 | Mappentyp | wofür | wichtige Felder |
 | --- | --- | --- |
-| Vertrag | jeder Vertrag mit Laufzeit oder Kündigungsfrist | Bezeichnung, Anbieter, Vertragsart, Zuständig, **Kündigen bis**, **Status** |
+| Vertrag | jeder Vertrag mit Laufzeit oder Kündigungsfrist | Vertragsart, Anbieter, Bezeichnung, Zuständig, **Kündigen bis**, **Status** |
 | Vertragsart | Art eines Vertrags mit üblichen Fristen und Vorlagen | Name, Für (privat/beruflich/beides), übliche Mindestlaufzeit, Verlängerung, Kündigungsfrist, Kündigung zum |
 
 ### Vertrag
 
 | Teil | Felder |
 | --- | --- |
-| oben | Bezeichnung (Pflicht), **Anbieter** (`von`), **Vertragsart**, **Zuständig**, *Kündigen bis*, *Status* |
+| oben | **Vertragsart**, **Anbieter** (`von`), Bezeichnung (nur nötig, wenn du mehrere derselben Art hast), **Zuständig**, *Kündigen bis*, *Status* |
 | Vertragsparteien | **Kunde** (`an`, leer heißt: wir; auch mehrere), Vertragsnummer (Anbieter) |
 | Laufzeit und Kündigung | Beginn, Mindestlaufzeit, Danach (verlängert sich um … / läuft unbefristet weiter / endet), Verlängert sich um, Vertragsende, Kündigungsfrist, Kündigung zum (Laufzeitende, Monats-, Quartals-, Jahresende, jederzeit), Gekündigt am, Kündigung bestätigt am, *Frühestens zu Ende am*, *Nächste Verlängerung*, *Endet am*, *Laufzeit in Monaten* |
 | Kosten | Betrag, Zahlweise, *Pro Monat*, Abbuchung von Konto (Konto aus dem Paket Finanzen, wenn installiert), Mandatsreferenz |
 | Weiteres | **Betrifft** (Fahrzeug, Wohnung, Immobilie oder Anschaffung – sobald das Paket dazu installiert ist), Gehört zu (übergeordneter Vertrag, z. B. Familientarif), Verbleib Original, Bemerkungen |
 | Abschluss | nur, wenn Anbieter oder Kunde eine **eigene Organisation** ist (Basis): von uns / von der Gegenseite unterschrieben am, interne Nummer, Ansprechpartner |
-| Miete | nur bei Vertragsart Miete: Mietart, Kaltmiete, Vorauszahlung, Sonstiges, nächste Mieterhöhung, Kaution, Kautionskonto, Kaution zurück am |
+| Miete | nur bei Vertragsart Miete: Mietart, Kaltmiete, Vorauszahlung, Sonstiges, nächste Mieterhöhung, Kaution, Kaution angelegt bei (ein Konto aus Finanzen oder die Bank), Kaution zurück am |
 | Versicherung | nur bei Vertragsart Versicherung: Versicherung (Haftpflicht, Hausrat …), versicherte Personen, Selbstbeteiligung, Hauptfälligkeit |
 
 *Kursiv* = berechnet: Diese Felder schreibt nur das Paket, in Ablago sind sie nur lesbar. Register: *Vertrag*, *Dokumente*, *Verknüpfungen* (z. B. Rechnungen zum Vertrag aus dem Paket Rechnungen), *Historie*.
+
+### Titel
+
+Der Titel entsteht aus Vertragsart, Bezeichnung, dem, was der Vertrag betrifft, und der anderen Seite, z. B. „Miete – Wohnung 2. OG links – Muster Hausverwaltung“. Vermietest du selbst, steht dort der Mieter. Heißen zwei Verträge gleich, zeigt Ablago an beiden einen Hinweis; mit einer Bezeichnung unterscheidest du sie.
+
+### Mietverträge
+
+Bei der Vertragsart **Miete** stehen oben **Vermieter**, **Mieter** (auch mehrere) und **Wohnung** mit diesen Namen. Ist der Vermieter eine eigene Organisation oder betrifft der Vertrag eine Wohnung aus dem Paket Vermietung, bist du der Vermieter: Das Konto heißt dann „Miete geht auf“, und die Mandatsreferenz entfällt.
 
 ## So rechnet das Paket
 
@@ -40,7 +48,7 @@ Beispiele für den Status: „läuft – kündigen bis 14.02.2028, Ende dann 14.
 
 ## Ansichten
 
-*Verträge* mit Symbol, darunter *Vertragsarten* und *Versicherungen* (Verträge mit ausgefüllter Versicherung) mit *Sachversicherungen* (Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz) und *Personenversicherungen* (Berufsunfähigkeit, Leben, Kranken- und Pflegeversicherung, Kranken-Zusatz, Reise, Unfall).
+*Verträge* mit Symbol, darunter *Versicherungen* (Verträge mit ausgefüllter Versicherung) mit *Sachversicherungen* (Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz, Betriebshaftpflicht), *Personenversicherungen* (Berufsunfähigkeit, Leben, Kranken- und Pflegeversicherung, Kranken-Zusatz, Reise, Unfall) und *Weitere Versicherungen* (Sonstige). Ein neuer Vertrag aus diesen Ansichten beginnt mit der Vertragsart Versicherung.
 
 *Kündigen bald* und *Gekündigt* stehen oben unter *Fristen → Verträge* (Ordner *Fristen* aus dem Paket Basis). In bestehenden Ablagen bleiben sie nach einem Update, wo sie waren; verschieben kannst du sie unter **Werkbank → Ansichten** mit *Liegt unter*.
 
@@ -50,7 +58,7 @@ Mitgeliefert (als Vorgaben, sie bleiben nach der Installation und du kannst sie 
 
 ## Kündigen mit Vorlage
 
-Am Vertrag öffnet **Mappe → Vorlage hinzufügen** die Vorlagen der gewählten Vertragsart. Jede mitgelieferte Vertragsart hat die Vorlage **Kündigung**: Ablago setzt Anschrift des Anbieters, Bezeichnung, Vertragsnummer, Kundennummer und das berechnete Datum *Frühestens zu Ende am* ein und legt das PDF in den Vertrag. Fehlt eine Angabe, steht im Brief die Beschriftung in eckigen Klammern, z. B. „[Vertragsnummer]“. Wenn du die Kündigung abgeschickt hast, trag *Gekündigt am* ein – dann rechnet das Paket das Ende. Weitere Briefe hängst du als Markdown-Datei ins Register *Vorlagen* einer Vertragsart; über **Mappe → Brief aus Vorlage …** findest du auch Vorlagen anderer Pakete (z. B. den Pkw-Kaufvertrag aus Fahrzeuge). Die Vorlage ist ein Muster ohne Gewähr, keine Rechtsberatung.
+Am Vertrag öffnet **Mappe → Vorlage hinzufügen** die Vorlagen der gewählten Vertragsart. Jede mitgelieferte Vertragsart hat die Vorlage **Kündigung**: Ablago setzt Anschrift des Anbieters, Titel des Vertrags, Vertragsnummer, Kundennummer und das berechnete Datum *Frühestens zu Ende am* ein und legt das PDF in den Vertrag. Fehlt eine Angabe, steht im Brief die Beschriftung in eckigen Klammern, z. B. „[Vertragsnummer]“. Wenn du die Kündigung abgeschickt hast, trag *Gekündigt am* ein – dann rechnet das Paket das Ende. Weitere Briefe hängst du als Markdown-Datei ins Register *Vorlagen* einer Vertragsart; über **Mappe → Brief aus Vorlage …** findest du auch Vorlagen anderer Pakete (z. B. den Pkw-Kaufvertrag aus Fahrzeuge). Die Vorlage ist ein Muster ohne Gewähr, keine Rechtsberatung.
 
 ## Erinnerung
 
@@ -70,6 +78,7 @@ Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist be
 ## Rechte und Netzwerkzugriff
 
 - **Mappen lesen:** Vertrag, Vertragsart · **Mappen anlegen und ändern:** Vertrag – das Paket schreibt nur die berechneten Felder.
+- **Hinweise an Mappen setzen** (dms:hinweise) – nur an Verträgen mit demselben Titel.
 - Keine Dokumente, **kein Zugriff auf Netzwerk und Internet**.
 - Reagiert auf: `mappe.angelegt`, `mappe.geaendert` (Verträge), `zeitplan.ausgefuehrt` (Automatisierung „Verträge täglich prüfen“), `paket.einstellungen_geaendert`.
 

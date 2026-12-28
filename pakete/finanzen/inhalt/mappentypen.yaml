@@ -83,6 +83,7 @@
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [konto, art, nummer, beginn, ende]
+  sortierung: [{ spalte: ende, absteigend: true }, { spalte: beginn, absteigend: true }]
 
 - schluessel: freistellungsauftrag
   name: Freistellungsauftrag

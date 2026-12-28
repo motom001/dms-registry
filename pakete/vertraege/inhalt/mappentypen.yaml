@@ -57,25 +57,11 @@
   mehrzahl: Verträge
   beschreibung: Jeder Vertrag mit Laufzeit oder Kündigungsfrist – Strom, Gas, Internet, Handy, Streaming, Zeitschrift, Mitgliedschaft, Miete, Versicherung, im Betrieb auch Leasing, Wartung oder Rahmenvertrag.
   beschriftungen: { en: { erkennbarAn: "Contract, insurance policy, framework contract, addendum, price change, cancellation or special cancellation: contract number, start or term or notice, tariff or premium", name: "Contract", mehrzahl: "Contracts", beschreibung: "Any contract with a term or notice period – electricity, gas, internet, mobile, streaming, magazine, membership, rent, insurance, and in a business also leasing, maintenance or framework contracts." } }
-  titelVorlage: "{art} – {bezeichnung} – {von|kurz:25}"
+  # Ab 1.19.0 (dms-registry #461): Art, Bezeichnung, wofür und die Gegenseite – leere Teile fallen mit ihrem Strich weg.
+  titelVorlage: "{art} – {bezeichnung} – {betrifft|kurz:30} – {gegenseite|kurz:25}"
   erkennbarAn: "Vertrag, Versicherungsschein, Versicherungspolice, Rahmenvertrag, Nachtrag, Preisanpassung, Kündigung oder Sonderkündigung: Vertragsnummer, Beginn oder Laufzeit oder Kündigung, Tarif oder Beitrag"
   felder:
     # Oben – das Wichtigste auf einen Blick
-    - key: bezeichnung
-      label: Bezeichnung
-      beschriftungen: { en: { label: "Name", hilfe: "So that you recognise it, e.g. “Mobile Jonas” or “Electricity flat”" } }
-      typ: text
-      pflicht: true
-      maxLen: 120
-      hilfe: Damit du ihn wiedererkennst, z. B. „Handyvertrag Jonas“ oder „Strom Wohnung“
-    - key: von
-      label: Anbieter
-      beschriftungen: { en: { label: "Provider", hilfe: "Who provides the service: provider, landlord, insurer, seller" } }
-      typ: referenz
-      ziel: ["basis:organisation", "basis:person"]
-      verweisart: bezug
-      hilfe: Wer die Leistung erbringt – Anbieter, Vermieter, Versicherer, Verkäufer
-      erkennung: { art: verweis }
     - key: art
       label: Vertragsart
       beschriftungen: { en: { label: "Contract type", hilfe: "Suggests typical terms and notice periods – you can change them" } }
@@ -90,6 +76,32 @@
         - { von: verlaengerung_um, nach: verlaengerung_um }
         - { von: kuendigungsfrist, nach: kuendigungsfrist }
         - { von: kuendigung_zum, nach: kuendigung_zum }
+      abweichungen:
+        - { wenn: { bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }] }, oben: 1 }
+    - key: von
+      label: Anbieter
+      beschriftungen: { en: { label: "Provider", hilfe: "Who provides the service: provider, landlord, insurer, seller" } }
+      typ: referenz
+      ziel: ["basis:organisation", "basis:person"]
+      verweisart: bezug
+      hilfe: Wer die Leistung erbringt – Anbieter, Vermieter, Versicherer, Verkäufer
+      erkennung: { art: verweis }
+      # Sind wir selbst der Anbieter (Vermieter), nennt der Titel die andere Seite (DMS #2654).
+      gegenseite: an
+      # Bei Miete stehen Vermieter, Mieter und Wohnung mit diesen Namen oben (dms-registry #461, DMS #2655).
+      abweichungen:
+        - wenn: { bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }] }
+          label: Vermieter
+          hilfe: Wem die Wohnung gehört – auch du selbst, wenn du vermietest
+          oben: 2
+          beschriftungen: { en: { label: "Landlord", hilfe: "Who owns the flat – also you, if you are the one letting it" } }
+    - key: bezeichnung
+      label: Bezeichnung
+      beschriftungen: { en: { label: "Name", hilfe: "Only needed if you have several of the same type, e.g. “Mobile Jonas” – otherwise the title is made of type, flat and other party" } }
+      typ: text
+      pflicht: false
+      maxLen: 120
+      hilfe: Nur nötig, wenn du mehrere derselben Art hast, z. B. „Handyvertrag Jonas“ – sonst entsteht der Titel aus Art, Wohnung und Gegenseite
     - key: zustaendig
       label: Zuständig
       beschriftungen: { en: { label: "Responsible", hilfe: "Who takes care of it and gets the reminder before the cancellation deadline" } }
@@ -98,17 +110,17 @@
       hilfe: Wer sich kümmert und vor „Kündigen bis“ erinnert wird – leer heißt, wer den Vertrag angelegt hat
     - key: kuendigen_bis
       label: Kündigen bis
-      beschriftungen: { en: { label: "Cancel by", hilfe: "Last day your cancellation must arrive to end the contract at the earliest date – calculated from your details, without guarantee" } }
+      beschriftungen: { en: { label: "Cancel by", hilfe: "Last day the cancellation must arrive to end the contract at the earliest date – calculated from the details, without guarantee" } }
       typ: datum
       berechnet: true
-      hilfe: Letzter Tag, an dem deine Kündigung ankommen muss, damit der Vertrag frühestmöglich endet – berechnet aus deinen Angaben, ohne Gewähr
+      hilfe: Letzter Tag, an dem die Kündigung ankommen muss, damit der Vertrag frühestmöglich endet – berechnet aus den Angaben, ohne Gewähr
     - key: status
       label: Status
       beschriftungen: { en: { label: "Status" } }
       typ: text
       maxLen: 200
       berechnet: true
-      hilfe: z. B. „läuft – kündigen bis 31.03.2027, Ende dann 30.06.2027“ – berechnet aus deinen Angaben, ohne Gewähr
+      hilfe: z. B. „läuft – kündigen bis 31.03.2027, Ende dann 30.06.2027“ – berechnet aus den Angaben, ohne Gewähr
     # Vertragsparteien (eingeklappt)
     - key: an
       label: Kunde
@@ -119,6 +131,12 @@
       mehrfach: true
       verweisart: bezug
       hilfe: "Wer auf unserer Seite Vertragspartner ist – leer heißt: wir (der Haushalt). Im Betrieb die eigene Organisation."
+      abweichungen:
+        - wenn: { bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }] }
+          label: Mieter
+          hilfe: Alle, die den Mietvertrag unterschrieben haben
+          oben: 3
+          beschriftungen: { en: { label: "Tenants", hilfe: "Everyone who signed the tenancy agreement" } }
     - key: vertragsnummer
       label: Vertragsnummer (Anbieter)
       beschriftungen: { en: { label: "Contract number (provider)" } }
@@ -126,6 +144,8 @@
       maxLen: 60
       wiederfinden: true
       erkennung: { art: nummer, hinweis: "Steht meist oben rechts, z. B. „Vertragsnummer 4711-0815“", woerter: { vor: [Vertragsnummer, Vertrags-Nr., Versicherungsnummer, Versicherungsschein-Nr., Versicherungsschein Nr., Versicherungsscheinnummer, Policennummer, Police-Nr., Garantienummer, Vereinbarung Nr., Rahmenvereinbarung Nr., Dauernutzungsvertrag Nr.] } }
+      abweichungen:
+        - { wenn: { bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }] }, label: Vertragsnummer, beschriftungen: { en: { label: "Contract number" } } }
     # Laufzeit und Kündigung (eingeklappt)
     - key: beginn
       label: Beginn
@@ -172,9 +192,9 @@
       optionen: [Laufzeitende, Monatsende, Quartalsende, Jahresende, jederzeit]
     - key: gekuendigt_am
       label: Gekündigt am
-      beschriftungen: { en: { label: "Cancelled on", hilfe: "The day your cancellation arrived – from then on the reminder no longer comes" } }
+      beschriftungen: { en: { label: "Cancelled on", hilfe: "The day the cancellation arrived – from then on the reminder no longer comes" } }
       typ: datum
-      hilfe: Der Tag, an dem deine Kündigung angekommen ist – ab dann kommt keine Erinnerung mehr
+      hilfe: Der Tag, an dem die Kündigung angekommen ist – ab dann kommt keine Erinnerung mehr
     - key: kuendigung_bestaetigt_am
       label: Kündigung bestätigt am
       beschriftungen: { en: { label: "Cancellation confirmed on" } }
@@ -220,8 +240,37 @@
       berechnet: true
     # #212: Abbuchung vom Konto – Konto aus dem Paket Finanzen, wenn es installiert ist (ohne Abhängigkeit, DMS #1036).
     # Am Konto steht der Vertrag dann unter „Verknüpfungen“ – hilft beim Kontowechsel.
-    - { key: abbuchung_konto, label: Abbuchung von Konto, typ: referenz, zielOptional: ["finanzen:konto"], verweisart: bezug, hilfe: Von welchem Konto der Betrag abgebucht wird, beschriftungen: { en: { label: "Debited from account", hilfe: "Which account the amount is debited from" } } }
-    - { key: mandatsreferenz, label: Mandatsreferenz, typ: text, maxLen: 35, wiederfinden: true, erkennung: { art: nummer }, hilfe: Steht im SEPA-Lastschriftmandat und auf dem Kontoauszug, beschriftungen: { en: { label: "Mandate reference", hilfe: "Shown on the SEPA direct debit mandate and the bank statement" } } }
+    # Als Vermieter (eigene Organisation oder eine Wohnung aus Vermietung) ist es das Konto, auf dem die Miete eingeht;
+    # ein Lastschriftmandat gibt es dann nicht (dms-registry #461).
+    - key: abbuchung_konto
+      label: Abbuchung von Konto
+      beschriftungen: { en: { label: "Debited from account", hilfe: "Which account the amount is debited from" } }
+      typ: referenz
+      zielOptional: ["finanzen:konto"]
+      verweisart: bezug
+      hilfe: Von welchem Konto der Betrag abgebucht wird
+      abweichungen:
+        - wenn: { modus: alle, bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }, { art: eigeneOrganisation, feld: von }] }
+          label: Miete geht auf
+          hilfe: Auf welchem Konto die Miete eingeht
+          beschriftungen: { en: { label: "Rent goes to", hilfe: "Which account the rent is paid into" } }
+        - wenn: { modus: alle, bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }, { art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["vermietung:wohnung"] } } }] }
+          label: Miete geht auf
+          hilfe: Auf welchem Konto die Miete eingeht
+          beschriftungen: { en: { label: "Rent goes to", hilfe: "Which account the rent is paid into" } }
+    - key: mandatsreferenz
+      label: Mandatsreferenz
+      beschriftungen: { en: { label: "Mandate reference", hilfe: "Shown on the SEPA direct debit mandate and the bank statement" } }
+      typ: text
+      maxLen: 35
+      wiederfinden: true
+      erkennung: { art: nummer }
+      hilfe: Steht im SEPA-Lastschriftmandat und auf dem Kontoauszug
+      abweichungen:
+        - wenn: { modus: alle, bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }, { art: eigeneOrganisation, feld: von }] }
+          verbergen: true
+        - wenn: { modus: alle, bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }, { art: feld, bedingung: { feld: betrifft, op: zeigtAufTyp, wert: { art: fest, wert: ["vermietung:wohnung"] } } }] }
+          verbergen: true
     # Ab 1.1.0 (dms-registry #163): wofür der Vertrag ist – die Kfz-Versicherung fürs Auto, der Mietvertrag für die
     # Wohnung. Ziele aus Paketen, die selbst von Verträge abhängen (zielOptional, DMS #1036); gleiche Kennung wie bei Rechnungen.
     - key: betrifft
@@ -233,6 +282,12 @@
       gleicherTyp: true
       verweisart: bezug
       hilfe: Wofür der Vertrag ist – Fahrzeug, Wohnung, Immobilie oder Anschaffung
+      abweichungen:
+        - wenn: { bedingungen: [{ art: vorgabe, feld: art, vorgabe: [miete] }] }
+          label: Wohnung
+          hilfe: Die vermietete Wohnung oder Immobilie
+          oben: 4
+          beschriftungen: { en: { label: "Flat", hilfe: "The flat or property that is let" } }
     - key: uebergeordnet
       label: Gehört zu
       beschriftungen: { en: { label: "Belongs to", hilfe: "Parent contract, e.g. the family plan for an extra SIM or the framework agreement, or a project" } }
@@ -283,9 +338,18 @@
     - { key: sonstiges, label: Sonstiges, typ: betrag, hilfe: z. B. Stellplatz, beschriftungen: { en: { label: "Other", hilfe: "e.g. parking space" } } }
     - { key: mieterhoehung_ab, label: Nächste Mieterhöhung ab, typ: datum, beschriftungen: { en: { label: "Next rent increase from" } } }
     - { key: kaution, label: Kaution, typ: betrag, erkennung: { art: betrag, woerter: { vor: [Kaution, Mietkaution, Mietsicherheit] } }, beschriftungen: { en: { label: "Deposit" } } }
-    - { key: kaution_konto, label: Kaution angelegt bei, typ: referenz, ziel: "basis:organisation", verweisart: bezug, hilfe: Bank des Kautionskontos, beschriftungen: { en: { label: "Deposit held at", hilfe: "Bank of the deposit account" } } }
-    # Registry #114: das Kautionskonto selbst, wenn Finanzen installiert ist (ohne Abhängigkeit, DMS #1036; bis 1.5.0 aus Haushalt)
-    - { key: kautionskonto, label: Kautionskonto, typ: referenz, zielOptional: ["finanzen:konto"], verweisart: bezug, hilfe: "Das Konto, auf dem die Kaution liegt", beschriftungen: { en: { label: "Deposit account", hilfe: "The account that holds the deposit" } } }
+    # Ein Feld für beides (dms-registry #461): das Konto aus Finanzen, wenn es angelegt ist, sonst die Bank.
+    - { key: kaution_konto, label: Kaution angelegt bei, typ: referenz, ziel: "basis:organisation", zielOptional: ["finanzen:konto"], verweisart: bezug, hilfe: "Das Konto, auf dem die Kaution liegt, oder die Bank", beschriftungen: { en: { label: "Deposit held at", hilfe: "The account that holds the deposit, or the bank" } } }
+    # Bis 1.18.0 ein eigenes Feld (Registry #114). Vorhandene Einträge bleiben, wo sie sind; leer ist es nicht zu sehen.
+    - key: kautionskonto
+      label: Kautionskonto
+      beschriftungen: { en: { label: "Deposit account", hilfe: "The account that holds the deposit" } }
+      typ: referenz
+      zielOptional: ["finanzen:konto"]
+      verweisart: bezug
+      hilfe: Das Konto, auf dem die Kaution liegt
+      abweichungen:
+        - { wenn: { bedingungen: [{ art: feld, bedingung: { feld: kautionskonto, op: leer } }] }, verbergen: true }
     - { key: kaution_zurueck_am, label: Kaution zurück am, typ: datum, beschriftungen: { en: { label: "Deposit returned on" } } }
     # Versicherung – nur bei Vertragsart Versicherung
     - key: versicherung_art
@@ -302,7 +366,7 @@
       name: Vertrag
       beschriftungen: { en: { name: "Contract" } }
       art: felder
-      felder: [bezeichnung, von, art, zustaendig, kuendigen_bis, status,
+      felder: [art, von, bezeichnung, zustaendig, kuendigen_bis, status,
                an, vertragsnummer,
                beginn, mindestlaufzeit, verlaengerung, verlaengerung_um, vertragsende, kuendigungsfrist, kuendigung_zum,
                gekuendigt_am, kuendigung_bestaetigt_am, fruehestes_ende, naechste_verlaengerung, ende, laufzeit_monate,
@@ -333,5 +397,5 @@
     # Rechnungen zum Vertrag (Paket Rechnungen), Zusatzkarten, Schreiben – alles, was hierher verweist.
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
-  trefferliste: [bezeichnung, von, art, kuendigen_bis, pro_monat, status]
+  trefferliste: [_titel, _gegenseite, art, kuendigen_bis, pro_monat, status]
 

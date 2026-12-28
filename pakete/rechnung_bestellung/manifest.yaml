@@ -6,7 +6,7 @@ schema: 1
 id: rechnung_bestellung
 name: Rechnungen und Bestellungen
 herausgeber: app.ablago
-version: 1.16.0
+version: 1.17.0
 beschreibung: Rechnungen, Gutschriften, Angebote und Bestellungen – eingehend und ausgehend, mit Lieferscheinen, Positionen und Projekten. Zeigt, was offen, bezahlt oder überfällig ist, liest Positionen aus dem Dokument, teilt die Umsatzsteuer auf und meldet, wenn Summen nicht passen oder Pflichtangaben fehlen.
 autor:
   name: Thomas Meissner

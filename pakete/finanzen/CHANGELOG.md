@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.10.0
+
+- **Neueste Kontoauszüge zuerst** (dms-registry #461): Die Liste ist nach dem Ende des Zeitraums sortiert. Eine eigene Sortierung bleibt.
+
 ## 3.9.0
 
 - **Ein Register für alle Verknüpfungen** (dms-registry #460): Das Konto hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Kontoauszüge“ und „Was läuft über dieses Konto?“ entfallen.

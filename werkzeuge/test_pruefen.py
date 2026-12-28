@@ -3042,6 +3042,77 @@ class Etappe16(unittest.TestCase):
         self.assertEqual(pruefen.pruefe(WURZEL / 'pakete' / 'compliance', None), [])
 
 
+class GegenseiteUndAbweichungen(unittest.TestCase):
+    """Gegenseite, abweichende Felder, Sortierung und Vorbelegung einer Ansicht (#461; DMS #2654, #2655, #2649, #2651)."""
+
+    def typ(self, **mehr):
+        return {'schluessel': 'beleg', 'name': 'Beleg', 'beschreibung': 'x', 'titelVorlage': '{gegenseite|kurz:25} {nummer}',
+                'felder': [{'key': 'von', 'label': 'Von', 'typ': 'referenz', 'ziel': 'basis:person', 'gegenseite': 'an'},
+                           {'key': 'an', 'label': 'An', 'typ': 'referenz', 'ziel': 'basis:person'},
+                           {'key': 'nummer', 'label': 'Nummer', 'typ': 'text'}],
+                'register': [{'key': 'a', 'name': 'A', 'art': 'felder', 'felder': ['von', 'an', 'nummer']}], **mehr}
+
+    def etappe(self, t, dms='>=0.359.0'):
+        self.assertEqual(list(pruefen.inhalt_validator('mappentypen').iter_errors([t])), [])
+        return pruefen.pruefe_etappe15(WURZEL / 'pakete' / 'basis', {'id': 'test', 'dms': dms}, [t], [], [], {'basis'})
+
+    def test_gut(self):
+        t = self.typ(trefferliste=['_gegenseite'], sortierung=[{'spalte': 'nummer', 'absteigend': True}, {'spalte': '_erstellt'}])
+        t['felder'][2]['abweichungen'] = [{'wenn': {'bedingungen': [{'art': 'eigeneOrganisation', 'feld': 'von'}]}, 'label': 'Unsere Nummer', 'oben': 1,
+                                           'beschriftungen': {'en': {'label': 'Our number'}}}]
+        self.assertEqual(self.etappe(t), [])
+        self.assertEqual(pruefen.pruefe_gegenseite_und_sortierung(t), [])
+
+    def test_mindestversion(self):
+        self.assertTrue(any('gegenseite' in x and '0.359.0' in x for x in self.etappe(self.typ(), '>=0.358.0')))
+
+    def test_gegenseite_nur_auf_verweis(self):
+        t = self.typ()
+        t['felder'][0]['gegenseite'] = 'nummer'
+        self.assertTrue(any('gegenseite nennt das Verweisfeld' in x for x in self.etappe(t)))
+
+    def test_titel_und_liste_brauchen_die_angabe(self):
+        t = self.typ(trefferliste=['_gegenseite'])
+        del t['felder'][0]['gegenseite']
+        self.assertEqual(len(pruefen.pruefe_gegenseite_und_sortierung(t)), 2)
+
+    def test_abweichung(self):
+        t = self.typ()
+        t['felder'][2]['abweichungen'] = [{'wenn': {'bedingungen': [{'art': 'eigeneOrganisation', 'feld': 'weg'}]}, 'label': 'Anders'}]
+        f = self.etappe(t)
+        self.assertTrue(any('nennt „weg“' in x for x in f), f)
+        self.assertTrue(any('label fehlt auf Englisch' in x for x in f), f)
+        t['felder'][2]['abweichungen'] = [{'wenn': {'bedingungen': []}}]
+        self.assertTrue(list(pruefen.inhalt_validator('mappentypen').iter_errors([t])), 'ohne Wirkung')
+
+    def test_sortierung(self):
+        for k in ('von', 'weg', '_gegenseite'):
+            self.assertEqual(len(pruefen.pruefe_gegenseite_und_sortierung(self.typ(sortierung=[{'spalte': k}]))), 1, k)
+
+    def test_vertrag_behaelt_seine_felder(self):
+        """Vorhandene Verträge behalten beim Update auf 1.19.0 alle Werte: kein Feld aus 1.18.0 fehlt, keins wechselt die Art."""
+        typen = yaml.safe_load((WURZEL / 'pakete' / 'vertraege' / 'inhalt' / 'mappentypen.yaml').read_text('utf-8'))
+        felder = {f['key']: f['typ'] for t in typen if t['schluessel'] == 'vertrag' for f in t['felder']}
+        frueher = {
+            'text': 'bezeichnung status vertragsnummer mandatsreferenz interne_nummer', 'langtext': 'notiz', 'zahl': 'laufzeit_monate',
+            'referenz': 'von art zustaendig an abbuchung_konto betrifft uebergeordnet verbleib_original ansprechpartner kaution_konto kautionskonto versicherte_personen',
+            'datum': 'kuendigen_bis beginn vertragsende gekuendigt_am kuendigung_bestaetigt_am fruehestes_ende naechste_verlaengerung ende '
+                     'unterschrieben_wir_am unterschrieben_gegenseite_am mieterhoehung_ab kaution_zurueck_am hauptfaelligkeit',
+            'zeitraum': 'mindestlaufzeit verlaengerung_um kuendigungsfrist', 'auswahl': 'verlaengerung kuendigung_zum zahlweise mietart versicherung_art',
+            'betrag': 'betrag pro_monat kaltmiete vorauszahlung sonstiges kaution selbstbeteiligung'}
+        for art, namen in frueher.items():
+            for k in namen.split():
+                self.assertEqual(felder.get(k), art, k)
+        self.assertEqual(set(felder), {k for n in frueher.values() for k in n.split()})
+
+    def test_vorbelegung(self):
+        typen = {'beleg': self.typ()}
+        pr = lambda k: pruefen.pruefe_vorbelegung({'schluessel': 's', 'typen': ['beleg'], 'vorbelegung': {k: 'x'}}, typen)  # noqa: E731
+        self.assertEqual(pr('nummer'), [])
+        self.assertTrue(pr('weg'))
+        self.assertEqual(pruefen.pruefe_vorbelegung({'schluessel': 's', 'typen': ['a:b'], 'vorbelegung': {'weg': 1}}, typen), [])
+
+
 class SichtBedingungen(unittest.TestCase):
     """Bedingungen von Ansichten passen zum Feld (#407)."""
     TYPEN = {'befund': {'felder': [{'key': 'wichtig', 'typ': 'janein'}, {'key': 'status', 'typ': 'auswahl'}]}}

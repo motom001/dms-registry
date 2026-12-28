@@ -1,8 +1,8 @@
-# Kündigung: {bezeichnung}
+# Kündigung: {titel}
 
 Sehr geehrte Damen und Herren,
 
-hiermit kündige ich den Vertrag **{bezeichnung}** fristgerecht zum nächstmöglichen Termin. Nach meiner Rechnung ist das der {fruehestes_ende}.
+hiermit kündige ich den unten genannten Vertrag fristgerecht zum nächstmöglichen Termin. Nach meiner Rechnung ist das der {fruehestes_ende}.
 
 Vertragsnummer: {vertragsnummer}
 Kundennummer: {von.kundennummer}

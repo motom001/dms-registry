@@ -345,6 +345,7 @@
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
   trefferliste: [nachname, vorname, beziehung, organisation, telefon]
+  sortierung: [{ spalte: nachname }, { spalte: vorname }]
 
 # Mappentyp Ablageort (ab 1.6.0, DMS #883): wo das Papier liegt – verschachtelt, der Titel zeigt den ganzen Pfad.
 # Früher legte ihn das DMS selbst an (Kennung ablageort); Basis übernimmt diesen dann mit gleicher Id (DMS ab 0.212.0).

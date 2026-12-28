@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.17.0
+
+- **Die andere Seite im Titel** (dms-registry #461): Rechnungen, Bestellungen und Lieferscheine nennen im Titel und in der Liste, mit wem du es zu tun hast. Bei eigenen Rechnungen ist das der Kunde, nicht mehr du selbst.
+- **Neueste zuerst:** Die Listen sind nach Datum sortiert. Eine eigene Sortierung bleibt.
+
 ## 1.16.0
 
 - **Ein Register für alle Verknüpfungen** (dms-registry #460): Das Projekt hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Angebote und Bestellungen“ und „Rechnungen“ entfallen.

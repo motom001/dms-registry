@@ -2482,6 +2482,43 @@ def pruefe_sichtsymbole(sichten: list) -> list[str]:
             for v in sichten if isinstance(v, dict) and isinstance(v.get('symbol'), str) and v['symbol'] not in erlaubt]
 
 
+# Spalten der Trefferliste, nach denen Ablago ohne eigenes Feld sortiert (DMS #2649).
+SORTIERSPALTEN = {'_titel', '_erstellt', '_geaendert', '_erstelltVon', '_geaendertVon'}
+OHNE_SORTIERUNG = {'referenz', 'langtext', 'formatiert', 'passwort', 'tabelle'}
+
+
+def pruefe_gegenseite_und_sortierung(t: dict) -> list[str]:
+    """{gegenseite} und _gegenseite nur mit der Angabe am Feld (DMS #2654); sortierung nach Spalten, die Ablago sortieren kann (DMS #2649)."""
+    s = t.get('schluessel')
+    felder = {f.get('key'): f for f in t.get('felder') or [] if isinstance(f, dict)}
+    fehler = []
+    if not any(f.get('gegenseite') for f in felder.values()):
+        if 'gegenseite' not in felder and re.search(r'\{gegenseite[|}]', str(t.get('titelVorlage', ''))):
+            fehler.append(f'mappentypen/{s}: titelVorlage nennt {{gegenseite}} – dafür braucht ein Verweisfeld die Angabe gegenseite')
+        if '_gegenseite' in (t.get('trefferliste') or []):
+            fehler.append(f'mappentypen/{s}: Trefferliste nennt _gegenseite – dafür braucht ein Verweisfeld die Angabe gegenseite')
+    for x in t.get('sortierung') or []:
+        k = x.get('spalte') if isinstance(x, dict) else None
+        if k in SORTIERSPALTEN or (k in felder and felder[k].get('typ') not in OHNE_SORTIERUNG):
+            continue
+        fehler.append(f'mappentypen/{s}: sortierung nach „{k}“ geht nicht – ein Feld (kein Verweis, langer Text, Passwort, keine Tabelle) oder {", ".join(sorted(SORTIERSPALTEN))}')
+    return fehler
+
+
+def pruefe_vorbelegung(s: dict, typen: dict) -> list[str]:
+    """vorbelegung einer Ansicht (DMS #2651): Felder eigener Mappentypen gibt es und dürfen vorbelegt werden."""
+    fehler = []
+    eigene = [typen[t] for t in s.get('typen') or [] if t in typen]
+    for k in s.get('vorbelegung') or {}:
+        for t in eigene:
+            f = next((x for x in t.get('felder') or [] if isinstance(x, dict) and x.get('key') == k), None)
+            if f is None:
+                fehler.append(f'sichten/{s.get("schluessel")}: vorbelegung nennt „{k}“ – das Feld gibt es in „{t.get("schluessel")}“ nicht')
+            elif f.get('berechnet') or f.get('typ') in ('passwort', 'tabelle', 'zusammengesetzt'):
+                fehler.append(f'sichten/{s.get("schluessel")}: vorbelegung „{k}“ – berechnete Felder, Passwörter und Tabellen gehen nicht')
+    return fehler
+
+
 def pruefe_beschriftungen(typen: list, sichten: list) -> list[str]:
     """Schlüssel unter optionen gibt es im Feld (fester Wert); optionen nur bei Auswahlfeldern; Deutsch nur für optionen."""
     fehler: list[str] = []
@@ -2814,6 +2851,8 @@ DMS_ANGEBOTE_AB = (0, 339, 0)         # #1724 code.angebote (Angebote beim Ausf�
 DMS_BENUTZEREINSTELLUNGEN_AB = (0, 355, 0)  # #2163–#2166 code.benutzereinstellungen, kalender.abgleich, kalender.aufraeumen
 AKTION_RECHTE = ('lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben')
 KERN_DIALOGE = ('dms:vorlage', 'dms:belege-zip')
+DMS_GEGENSEITE_AB = (0, 359, 0)          # dms#2654 gegenseite am Verweisfeld, {gegenseite} im Titel, Spalte _gegenseite
+DMS_ABWEICHUNGEN_AB = (0, 359, 0)        # dms#2655 abweichungen am Feld
 DMS_BELEGE_ZIP_AB = (0, 355, 0)         # dms#2005 dialog dms:belege-zip und mappenaktionen[].beschriftungen
 FELDART_AB = {'zeitraum': DMS_FELDARTEN_AB, 'prozent': DMS_FELDARTEN_AB, 'tabelle': DMS_TABELLE_AB,
               'zusammengesetzt': DMS_ZUSAMMENGESETZT_AB}
@@ -3028,6 +3067,27 @@ def pruefe_etappe15(ordner: Path, m: dict, typen: list, vorgaben: list, beispiel
             for z in f.get('zielOptional') or []:
                 if isinstance(z, str) and (':' not in z or z.split(':', 1)[0] in (pid, 'dms')):
                     fehler.append(f'{wo}: zielOptional „{z}“ – nur Typen anderer Pakete (paket:typ); eigene und abhängige gehören in ziel')
+            if f.get('gegenseite') is not None:
+                braucht(DMS_GEGENSEITE_AB, 'gegenseite')
+                ziel_f = felder.get(f['gegenseite'])
+                if art != 'referenz' or f['gegenseite'] == k or ziel_f is None or ziel_f.get('typ') != 'referenz':
+                    fehler.append(f'{wo}: gegenseite nennt das Verweisfeld mit dem Empfänger und steht am Verweisfeld mit dem Aussteller (DMS #2654)')
+                if [x for x, g in felder.items() if x != k and g.get('gegenseite')]:
+                    fehler.append(f'{wo}: gegenseite steht je Mappentyp an höchstens einem Feld (DMS #2654)')
+                if 'gegenseite' in felder:
+                    fehler.append(f'mappentypen/{s}: ein Feld mit der Kennung gegenseite geht nicht neben der Angabe gegenseite (DMS #2654)')
+            for i, a in enumerate(f.get('abweichungen') or []):
+                braucht(DMS_ABWEICHUNGEN_AB, 'abweichungen')
+                if not isinstance(a, dict):
+                    continue
+                wo_a = f'{wo}/abweichungen[{i + 1}]'
+                if not (a.get('wenn') or {}).get('bedingungen'):
+                    fehler.append(f'{wo_a}: wenn braucht mindestens eine Bedingung (DMS #2655)')
+                bedingungen(a.get('wenn'), felder, wo_a)
+                en = (a.get('beschriftungen') or {}).get('en') or {}
+                for x in ('label', 'hilfe'):
+                    if a.get(x) and not en.get(x):
+                        fehler.append(f'{wo_a}: {x} fehlt auf Englisch (beschriftungen.en.{x})')
             if f.get('gleicherTyp') and not (f.get('mehrfach') and (isinstance(f.get('ziel'), list) or f.get('zielOptional'))):
                 fehler.append(f'{wo}: gleicherTyp nur mit mehrfach: true und mehreren Zielen')
             if f.get('merkmal'):
@@ -3587,6 +3647,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
         for k in t.get('trefferliste', []) or []:
             if k not in felder and not k.startswith('_'):
                 fehler.append(f'mappentypen/{s}: Trefferliste nennt unbekanntes Feld „{k}“')
+        fehler += pruefe_gegenseite_und_sortierung(t)
 
     fehler += pruefe_erkennung(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))
     fehler += pruefe_zeitraum(geladen.get('mappentypen', []) or [], str(m.get('dms', '')))
@@ -3603,6 +3664,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
         if not isinstance(s, dict):
             continue
         fehler += pruefe_sicht_bedingungen(s, typen_nach)
+        fehler += pruefe_vorbelegung(s, typen_nach)
         fehler += pruefe_sicht_eltern(s, sichten, abh, ordner, str(m.get('dms', '')))
         for t in s.get('typen', []) or []:
             if t == ALLE_TYPEN:

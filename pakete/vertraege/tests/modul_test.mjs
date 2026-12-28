@@ -11,8 +11,8 @@ const modul = new WebAssembly.Module(readFileSync(join(hier, '..', 'code', 'modu
 const M = (n) => ({ anzahl: n, einheit: 'monate' });
 
 /** Ein Aufruf wie im Paket-Läufer: frischer Speicher, Ereignis rein, Ergebnis und API-Aufrufe raus. */
-function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = false, einstellungen = { aktiv: true }, erstellt = '2026-11-10T06:00:00.000Z' }) {
-  const aufrufe = [], geschrieben = {}, protokoll = [];
+function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = false, einstellungen = { aktiv: true }, speicher = {}, titel = {}, erstellt = '2026-11-10T06:00:00.000Z' }) {
+  const aufrufe = [], geschrieben = {}, hinweise = {}, protokoll = [];
   let antwort = new Uint8Array(0), ergebnis = '';
   const memory = new WebAssembly.Memory({ initial: 32, maximum: 4096 });
   const u8 = () => new Uint8Array(memory.buffer);
@@ -34,8 +34,14 @@ function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = fal
     }
     m = /^\/mappen\?sicht=typ:t-vertrag&von=(\d+)&anzahl=(\d+)$/.exec(q.pfad);
     if (m && q.methode === 'GET') {
-      const alle = Object.entries(mappen).map(([id, werte]) => ({ id, typId: 't-vertrag', geaendert: '2026-11-09T10:00:00.000Z', werte }));
+      const alle = Object.entries(mappen).map(([id, werte]) => ({ id, typId: 't-vertrag', titel: titel[id] ?? id, geaendert: '2026-11-09T10:00:00.000Z', werte }));
       return json(200, { mappen: alle.slice(Number(m[1]), Number(m[1]) + Number(m[2])), gesamt: alle.length });
+    }
+    m = /^\/mappen\/([^/?]+)\/hinweise\/gleicher_titel$/.exec(q.pfad);
+    if (m && !mappen[m[1]]) return json(404, { fehler: 'nicht da' });
+    if (m && ['PUT', 'DELETE'].includes(q.methode)) {
+      hinweise[m[1]] = q.methode === 'PUT' ? q.body.text : null;
+      return json(200, { ok: true });
     }
     return json(404, { fehler: `unbekannt: ${q.methode} ${q.pfad}` });
   };
@@ -43,6 +49,8 @@ function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = fal
     api: (p, l) => api(JSON.parse(text(p, l))),
     antwort_laenge: () => antwort.length,
     antwort_lesen: (p, max) => { const n = Math.min(max, antwort.length); u8().set(antwort.subarray(0, n), p); return n; },
+    speicher_lesen: (p, l) => { const w = speicher[text(p, l)]; if (w === undefined) return -1; antwort = new TextEncoder().encode(w); return antwort.length; },
+    speicher_schreiben: (p, l, w, wl) => { speicher[text(p, l)] = text(w, wl); return 0; },
     ergebnis: (p, l) => { ergebnis = text(p, l); return 0; },
     log: (s, p, l) => { protokoll.push(`${s} ${text(p, l)}`); return 0; },
   };
@@ -54,7 +62,7 @@ function lauf({ art = 'mappe.geaendert', daten = {}, mappen = {}, konflikt = fal
   const p = inst.exports.dms_puffer(e.length);
   u8().set(e, p);
   const code = inst.exports.dms_ereignis(p, e.length);
-  return { code, ergebnis, protokoll, aufrufe, geschrieben };
+  return { code, ergebnis, protokoll, aufrufe, geschrieben, hinweise, speicher };
 }
 
 let fehler = 0;
@@ -106,6 +114,21 @@ pruefe('Ausgeschaltet: nichts', r.code === 0 && !r.aufrufe.length, r);
 
 r = lauf({ daten: { mappe: 'v1', typ: 't-vertrag' }, mappen: { v1: { bezeichnung: 'Ohne alles', mindestlaufzeit: 'kaputt', beginn: '31.12.2026' } } });
 pruefe('Kaputte Werte: kein Absturz', r.code === 0, r);
+
+// Derselbe Titel (dms-registry #461): Hinweis an allen Verträgen, die so heißen; er geht, sobald sie sich unterscheiden.
+const drei = { v1: fertig, v2: fertig, v3: fertig };
+const gleich = { v1: 'Miete – Wohnung 1 – Muster GmbH', v2: 'Miete – Wohnung 1 – Muster GmbH', v3: 'Strom – Stadtwerke' };
+r = lauf({ art: 'mappe.angelegt', daten: { mappe: 'v2', typ: 't-vertrag' }, mappen: drei, titel: gleich });
+pruefe('Derselbe Titel: Hinweis an beiden, nicht am dritten', r.code === 0 && Object.keys(r.hinweise).sort().join() === 'v1,v2'
+  && r.hinweise.v1.includes('Bezeichnung') && r.speicher.gleicher_titel === '["v1","v2"]', r);
+r = lauf({ daten: { mappe: 'v2', typ: 't-vertrag', felder: ['bezeichnung'] }, mappen: drei, titel: gleich, speicher: { gleicher_titel: '["v1","v2"]' } });
+pruefe('Derselbe Titel: nicht noch einmal setzen', r.code === 0 && !Object.keys(r.hinweise).length, r);
+r = lauf({ daten: { mappe: 'v2', typ: 't-vertrag', felder: ['bezeichnung'] }, mappen: drei, titel: { ...gleich, v2: 'Miete – Stellplatz – Muster GmbH' }, speicher: { gleicher_titel: '["v1","v2"]' } });
+pruefe('Titel wieder verschieden: Hinweise weg', r.hinweise.v1 === null && r.hinweise.v2 === null && r.speicher.gleicher_titel === '[]', r);
+r = lauf({ daten: { mappe: 'v2', typ: 't-vertrag', felder: ['notiz'] }, mappen: drei, titel: gleich });
+pruefe('Feld ohne Einfluss auf den Titel: keine Liste lesen', r.code === 0 && !r.aufrufe.some((a) => a.startsWith('GET /mappen?')), r);
+r = lauf({ art: 'zeitplan.ausgefuehrt', daten: { datum: '2026-11-10' }, mappen: { v1: fertig }, titel: gleich, speicher: { gleicher_titel: '["v1","v2"]' } });
+pruefe('Täglich: der andere ist gelöscht – Hinweis weg', r.hinweise.v1 === null && r.speicher.gleicher_titel === '[]', r);
 
 if (fehler) { console.log(`${fehler} Fehler`); process.exit(1); }
 console.log('alle Prüfungen bestanden');

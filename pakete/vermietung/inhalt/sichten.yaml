@@ -29,6 +29,8 @@
   typen: ["vertraege:vertrag"]
   bedingungen:
     - { feld: betrifft, operator: zeigtAufTyp, wert: ["vermietung:wohnung"] }
+  # Ein neuer Vertrag aus dieser Ansicht ist ein Mietvertrag (dms-registry #461, DMS #2651).
+  vorbelegung: { art: { vorgabe: "vertraege:miete" } }
 - { schluessel: nebenkosten, name: Nebenkostenabrechnungen, symbol: calculator, eltern: vermietung, typen: [nebenkostenabrechnung], beschriftungen: { en: { name: "Service charge statements" } }  }
 - schluessel: ausgaben
   name: Ausgaben

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.19.0
+
+- **Mietverträge für beide Seiten** (dms-registry #461): Bei der Vertragsart „Miete“ stehen Vermieter, Mieter und Wohnung mit diesen Namen oben. Vermietest du selbst, heißt das Konto „Miete geht auf“, und die Mandatsreferenz entfällt.
+- **Bezeichnung ist keine Pflicht mehr:** Der Titel entsteht aus Vertragsart, Wohnung oder anderem Gegenstand und der anderen Seite. Heißen zwei Verträge gleich, steht an beiden ein Hinweis.
+- **Ein Feld für die Kaution:** „Kaution angelegt bei“ nimmt ein Konto oder eine Bank. Ein schon eingetragenes Kautionskonto bleibt stehen.
+- **Keine Versicherung fehlt mehr:** „Sonstige“ steht unter „Weitere Versicherungen“, die Betriebshaftpflicht unter „Sachversicherungen“. Neue Verträge aus diesen Ansichten beginnen mit der Vertragsart „Versicherung“.
+- Die Vorlage „Kündigung“ nennt den Titel des Vertrags statt der Bezeichnung.
+- Vorhandene Verträge behalten alle Werte und Verknüpfungen. Braucht Ablago 0.359.0.
+
 ## 1.18.0
 
 - **Ein Register für alle Verknüpfungen** (dms-registry #460): Die Vertragsart hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Verträge“ entfällt.
