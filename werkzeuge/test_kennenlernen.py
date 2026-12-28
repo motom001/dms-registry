@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests für werkzeuge/kennenlernen.py: python3 -m unittest werkzeuge/test_kennenlernen.py (Registry #436)."""
 import copy
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -17,7 +18,24 @@ def lies(paket):
     return yaml.safe_load((kennenlernen.WURZEL / 'pakete' / paket / 'inhalt/kennenlernen.yaml').read_text(encoding='utf-8'))
 
 
+def manifest(paket: str) -> dict:
+    return yaml.safe_load((kennenlernen.WURZEL / 'pakete' / paket / 'manifest.yaml').read_text(encoding='utf-8'))
+
+
+def texte(o) -> list[str]:
+    if isinstance(o, dict):
+        return [t for k, v in o.items() if k != 'werte' for t in texte(v)]
+    return [t for x in o for t in texte(x)] if isinstance(o, list) else [o] if isinstance(o, str) else []
+
+
 PRIVAT, BERUFLICH = lies('kennenlernen_privat_de'), lies('kennenlernen_beruflich_de')
+JEDES_LAND = lies('kennenlernen_privat_welt'), lies('kennenlernen_beruflich_welt')
+# Ämter, Steuern, Formulare und Rechtsformen, die es nur in Deutschland oder dort unter diesem Namen gibt.
+NUR_DE = (
+    r'\bHU\b|Plakette|MU-|\bDE\d|Deutsch|German|Grundsteuer|Hausgeld|Bezüge|Verbeamtet|Feuerstätten|Kindergeld|Familienkasse|U-Heft|Rundfunkbeitrag|'
+    r'Pflegezusatz|Bonusheft|Betreuungsverf|Steuer-ID|Rentenversicherungsnummer|Riester|Rürup|Finanzamt|Handwerkskarte|Gewerbeanmeldung|'
+    r'Berufsgenossen|Arbeitsagentur|Vereinsregister|Handelsregister|\bGbR\b|\bOHG\b|\bUG\b|Verfahrensdoku'
+)
 
 
 class Kennenlernen(unittest.TestCase):
@@ -32,6 +50,17 @@ class Kennenlernen(unittest.TestCase):
         for self.d in (PRIVAT, BERUFLICH):
             self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
             self.assertEqual(self.fehler(), '')
+
+    def test_jedes_land_ohne_regeln_eines_landes(self):
+        for self.d, de in zip(JEDES_LAND, (PRIVAT, BERUFLICH), strict=True):
+            self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
+            self.assertEqual(self.fehler(laender=()), '')
+            # `werte` sind Auswahlwerte der Pakete, keine Texte der Fragen.
+            self.assertEqual([t for t in texte(self.d) if re.search(NUR_DE, t)], [])
+            for teil in ('seiten', 'themen'):
+                self.assertEqual([s['schluessel'] for s in self.d[teil]], [s['schluessel'] for s in de[teil]])
+            nur_de = {p for p in kennenlernen.genannte_pakete(self.d) if manifest(p).get('laender') == ['DE']}
+            self.assertEqual(nur_de, set())
 
     def test_betrieb_je_branche_genau_eine_auswahl(self):
         seiten = {s['schluessel']: s for s in BERUFLICH['seiten']}
