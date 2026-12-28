@@ -438,6 +438,7 @@
         "fremde_typen": { "type": "array", "description": "Mappentypen, die das Paket nicht mitbringt (DMS #656, ab 0.178.0): Ablago ordnet sie über die Kennung zu, sonst wird die Ansicht übersprungen.", "items": { "type": "object", "required": ["kennung"], "additionalProperties": false, "properties": { "kennung": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,59}$" }, "name": { "type": "string" } } } },
         "bedingungen": { "type": "array", "items": { "type": "object", "required": ["feld", "operator"], "properties": { "feld": { "type": "string" }, "operator": { "type": "string" }, "wert": {} } } },
         "trefferliste": { "type": "string" },
+        "je_feld": { "$ref": "#/$defs/schluessel", "description": "Dynamische Ansicht (DMS #2652, ab 0.359.0): Kennung eines Auswahl- oder Verweisfelds; der Baum zeigt je Wert mit Mappen einen Eintrag. Braucht genau einen Mappentyp." },
         "vorbelegung": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/schluessel" }, "description": "Werte, mit denen eine in der Ansicht angelegte Mappe beginnt (DMS #2651): Feld → Wert wie in einem Beispiel, Verweise als { vorgabe: kennung }. Ältere Ablago übergehen sie." },
         "beschriftungen": { "$ref": "#/$defs/beschriftungen_name" },
         "symbol": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Symbol der Ansicht (DMS #428): ein Lucide-Name aus der festen Liste in shared/src/ansichtsymbole.ts des DMS, z. B. house, car, euro, mail. Unbekannte Namen zeigt Ablago ohne Symbol." }

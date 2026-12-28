@@ -32,6 +32,16 @@
   bedingungen:
     - { feld: gekuendigt_am, operator: nichtLeer }
     - { feld: ende, operator: groesser, wert: { art: heute, versatz: -1, einheit: tage } }
+# Ab 1.19.0 (dms-registry #461, DMS #2652): je Vertragsart, die Verträge hat, ein Eintrag. Dieselbe Kennung wie die frühere
+# Liste der Vertragsarten – so ersetzt ein Update sie, solange die Verwaltung sie nicht geändert hat.
+- schluessel: vertragsarten
+  name: Verträge je Art
+  beschreibung: Je Vertragsart ein Eintrag mit ihren Verträgen
+  beschriftungen: { en: { name: "Contracts by type", beschreibung: "One entry per contract type with its contracts" } }
+  eltern: vertraege
+  symbol: tags
+  typen: [vertrag]
+  je_feld: art
 # Neue Mappen aus diesen Ansichten beginnen mit der Vertragsart Versicherung (dms-registry #461, DMS #2651).
 - schluessel: versicherungen
   name: Versicherungen

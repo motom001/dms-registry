@@ -48,7 +48,7 @@ Beispiele für den Status: „läuft – kündigen bis 14.02.2028, Ende dann 14.
 
 ## Ansichten
 
-*Verträge* mit Symbol, darunter *Versicherungen* (Verträge mit ausgefüllter Versicherung) mit *Sachversicherungen* (Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz, Betriebshaftpflicht), *Personenversicherungen* (Berufsunfähigkeit, Leben, Kranken- und Pflegeversicherung, Kranken-Zusatz, Reise, Unfall) und *Weitere Versicherungen* (Sonstige). Ein neuer Vertrag aus diesen Ansichten beginnt mit der Vertragsart Versicherung.
+*Verträge* mit Symbol, darunter *Verträge je Art* (je Vertragsart, zu der es Verträge gibt, ein Eintrag) und *Versicherungen* (Verträge mit ausgefüllter Versicherung) mit *Sachversicherungen* (Haftpflicht, Hausrat, Wohngebäude, Kfz, Rechtsschutz, Betriebshaftpflicht), *Personenversicherungen* (Berufsunfähigkeit, Leben, Kranken- und Pflegeversicherung, Kranken-Zusatz, Reise, Unfall) und *Weitere Versicherungen* (Sonstige). Ein neuer Vertrag aus diesen Ansichten beginnt mit der Vertragsart Versicherung.
 
 *Kündigen bald* und *Gekündigt* stehen oben unter *Fristen → Verträge* (Ordner *Fristen* aus dem Paket Basis). In bestehenden Ablagen bleiben sie nach einem Update, wo sie waren; verschieben kannst du sie unter **Werkbank → Ansichten** mit *Liegt unter*.
 

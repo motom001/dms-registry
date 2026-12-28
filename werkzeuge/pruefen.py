@@ -2505,6 +2505,26 @@ def pruefe_gegenseite_und_sortierung(t: dict) -> list[str]:
     return fehler
 
 
+def pruefe_je_feld(s: dict, typen: dict, dms: str) -> list[str]:
+    """Dynamische Ansicht (DMS #2652): je_feld nennt ein Auswahl- oder Verweisfeld des einen Mappentyps."""
+    k = s.get('je_feld')
+    if k is None:
+        return []
+    wo = f'sichten/{s.get("schluessel")}: je_feld'
+    fehler = []
+    ab = dms_untergrenze(dms)
+    if ab is None or ab < DMS_JE_FELD_AB:
+        fehler.append(f'{wo} kennt Ablago erst ab 0.359.0 – bitte dms: ">=0.359.0" angeben')
+    liste = s.get('typen') or []
+    if len(liste) != 1 or liste[0] == ALLE_TYPEN:
+        return fehler + [f'{wo} braucht genau einen Mappentyp']
+    if liste[0] in typen:  # Typen anderer Pakete prüft Ablago
+        f = next((x for x in typen[liste[0]].get('felder') or [] if isinstance(x, dict) and x.get('key') == k), None)
+        if f is None or f.get('typ') not in ('auswahl', 'referenz'):
+            fehler.append(f'{wo} „{k}“ – das ist kein Auswahl- oder Verweisfeld in „{liste[0]}“')
+    return fehler
+
+
 def pruefe_vorbelegung(s: dict, typen: dict) -> list[str]:
     """vorbelegung einer Ansicht (DMS #2651): Felder eigener Mappentypen gibt es und dürfen vorbelegt werden."""
     fehler = []
@@ -2853,6 +2873,7 @@ AKTION_RECHTE = ('lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', '
 KERN_DIALOGE = ('dms:vorlage', 'dms:belege-zip')
 DMS_GEGENSEITE_AB = (0, 359, 0)          # dms#2654 gegenseite am Verweisfeld, {gegenseite} im Titel, Spalte _gegenseite
 DMS_ABWEICHUNGEN_AB = (0, 359, 0)        # dms#2655 abweichungen am Feld
+DMS_JE_FELD_AB = (0, 359, 0)             # dms#2652 je_feld an der Ansicht
 DMS_BELEGE_ZIP_AB = (0, 355, 0)         # dms#2005 dialog dms:belege-zip und mappenaktionen[].beschriftungen
 FELDART_AB = {'zeitraum': DMS_FELDARTEN_AB, 'prozent': DMS_FELDARTEN_AB, 'tabelle': DMS_TABELLE_AB,
               'zusammengesetzt': DMS_ZUSAMMENGESETZT_AB}
@@ -3665,6 +3686,7 @@ def pruefe(ordner: Path, basis: str | None) -> list[str]:
             continue
         fehler += pruefe_sicht_bedingungen(s, typen_nach)
         fehler += pruefe_vorbelegung(s, typen_nach)
+        fehler += pruefe_je_feld(s, typen_nach, str(m.get('dms', '')))
         fehler += pruefe_sicht_eltern(s, sichten, abh, ordner, str(m.get('dms', '')))
         for t in s.get('typen', []) or []:
             if t == ALLE_TYPEN:

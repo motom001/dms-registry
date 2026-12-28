@@ -18,7 +18,7 @@ symbol: file-signature
 # 0.245.0: Aktionen im Menü „Mappe“ (DMS #1039); 0.245.3: Bedingungen auf zielOptional-Ziele (DMS #1122) –
 # 0.245.1/0.245.2 lehnten Pakete mit Bedingungen ab; 0.248.0 wie die Pakete, die von Verträge abhängen
 # 0.359.0: Updates entfernen weggefallene Verknüpfungsregister (Ablago #2669), Gegenseite im Titel (#2654), andere
-# Feldnamen je Vertragsart (#2655)
+# Feldnamen je Vertragsart (#2655), Ansicht je Vertragsart (#2652)
 dms: ">=0.359.0"
 # „So nutzt du es“ (dms-registry #164)
 kurzanleitung:

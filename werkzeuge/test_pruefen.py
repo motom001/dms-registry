@@ -3089,6 +3089,15 @@ class GegenseiteUndAbweichungen(unittest.TestCase):
         for k in ('von', 'weg', '_gegenseite'):
             self.assertEqual(len(pruefen.pruefe_gegenseite_und_sortierung(self.typ(sortierung=[{'spalte': k}]))), 1, k)
 
+    def test_je_feld(self):
+        typen = {'beleg': self.typ()}
+        pr = lambda k, t=('beleg',), dms='>=0.359.0': pruefen.pruefe_je_feld({'schluessel': 's', 'typen': list(t), 'je_feld': k}, typen, dms)  # noqa: E731
+        self.assertEqual(pr('von'), [])
+        self.assertTrue(pr('nummer'))
+        self.assertTrue(pr('weg'))
+        self.assertTrue(pr('von', ('beleg', 'a:b')))
+        self.assertIn('0.359.0', pr('von', dms='>=0.358.0')[0])
+
     def test_vertrag_behaelt_seine_felder(self):
         """Vorhandene Verträge behalten beim Update auf 1.19.0 alle Werte: kein Feld aus 1.18.0 fehlt, keins wechselt die Art."""
         typen = yaml.safe_load((WURZEL / 'pakete' / 'vertraege' / 'inhalt' / 'mappentypen.yaml').read_text('utf-8'))

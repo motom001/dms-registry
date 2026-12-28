@@ -1,5 +1,5 @@
 # Was nach der Installation in Ablago vorhanden sein muss.
 mappentypen: [vertrag, vertragsart]
-sichten: [vertraege, kuendigen_bald, gekuendigt, versicherungen, sachversicherungen, personenversicherungen, weitere_versicherungen, fristen_vertraege]
+sichten: [vertraege, kuendigen_bald, gekuendigt, vertragsarten, versicherungen, sachversicherungen, personenversicherungen, weitere_versicherungen, fristen_vertraege]
 automatisierungen: 2
 vorgaben: 11
