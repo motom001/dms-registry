@@ -1,3 +1,4 @@
-# Was nach der Installation in Ablago vorhanden sein muss: keine Mappentypen, keine Ansichten.
+# Was nach der Installation in Ablago vorhanden sein muss: keine Mappentypen, keine Ansichten, eine Automatisierungsvorlage.
 mappentypen: []
 sichten: []
+ablaufvorlagen: 1

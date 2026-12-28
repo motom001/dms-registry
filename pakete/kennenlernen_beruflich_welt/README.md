@@ -26,7 +26,7 @@ Danach gibt es neun Themen, in beliebiger Reihenfolge und auch an einem anderen 
 Ablago zeigt eine Liste zum Abwählen, zum Beispiel:
 
 - **Mappen** wie „Holzhandel Ahorn“, „Montagebus“ oder „Prüfung Feuerlöscher“, mit den Terminen dazu.
-- **Fehlt noch:** Unterlagen, die es zu euren Antworten vermutlich gibt, etwa Gesellschaftsvertrag oder Satzung.
+- **Fehlt noch:** Unterlagen, die es zu euren Antworten vermutlich gibt, etwa Gesellschaftsvertrag oder Satzung. Nach dem Einrichten steht je Mappe unter „Zu erledigen“, was dort noch fehlt, bei der Person, die sich kümmert.
 - **Als Nächstes:** etwa das Postfach verbinden oder die offenen Rechnungen zusammentragen.
 - Passende **Pakete** wie „Rechnungen und Bestellungen“ oder „Finanzen“. Was ein Paket darf, bestätigt ihr wie immer selbst.
 

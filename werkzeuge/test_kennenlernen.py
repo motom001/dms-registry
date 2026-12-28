@@ -128,7 +128,7 @@ class Kennenlernen(unittest.TestCase):
 
     def test_pakete_bringen_die_vorlage_mit(self):
         # Den Schlüssel kennt Ablago fest; ohne ihn bliebe alles auf der Startseite.
-        for paket in ('kennenlernen_privat_de', 'kennenlernen_beruflich_de'):
+        for paket in (f'kennenlernen_{p}_{wo}' for p in ('privat', 'beruflich') for wo in ('de', 'welt')):
             liste = yaml.safe_load((kennenlernen.WURZEL / 'pakete' / paket / 'inhalt/ablaufvorlagen.yaml').read_text(encoding='utf-8'))
             self.assertEqual([v['schluessel'] for v in liste], ['vervollstaendigen'])
 
