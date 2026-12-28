@@ -1,11 +1,12 @@
 # Kennenlernen im Betrieb (jedes Land)
 
-Beim ersten Besuch stellt sich Ablago vor und fragt sieben Dinge, die in einem kleinen Betrieb, einer Praxis oder einem Verein zählen. Danach schlägt es vor, was es schon vorbereiten kann.
+Beim ersten Besuch stellt sich Ablago vor und fragt acht Dinge, die in einem kleinen Betrieb, einer Praxis oder einem Verein zählen. Danach schlägt es vor, was es schon vorbereiten kann.
 
 Für jedes Land, das noch keine eigenen Fragen hat: Ämter, Steuern und Begriffe eines einzelnen Landes kommen nicht vor. Gibt es Fragen für dein Land, etwa „Kennenlernen im Betrieb“ für Deutschland, nimmt Ablago die.
 
 ## Was gefragt wird
 
+- Wie heißt du?
 - Was macht ihr? (Handwerk, Kreatives und Beratung, Handel, Gastronomie, Gesundheit, Vermietung, Verein oder etwas anderes)
 - Wie ist der Betrieb aufgestellt?
 - Wer arbeitet mit, und welche Bereiche gibt es?
