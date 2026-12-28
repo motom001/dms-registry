@@ -8,7 +8,7 @@
     "build": "node bauen.mjs"
   },
   "dependencies": {
-    "@basis-app/ui": "0.10.0",
+    "@basis-app/ui": "0.11.0",
     "preact": "11.3.0"
   },
   "devDependencies": {
