@@ -5,4 +5,4 @@
   ziel: mappe.register:belege
 - schluessel: kontoauszug
   typ: konto
-  ziel: mappe.register:kontoauszuege
+  ziel: mappe.register:verknuepfungen

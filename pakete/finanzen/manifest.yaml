@@ -6,7 +6,7 @@ schema: 1
 id: finanzen
 name: Finanzen
 herausgeber: app.ablago
-version: 3.8.3
+version: 3.9.0
 beschreibung: Konten, Kontoauszüge samt Jahresbelegen der Bank (Entgeltaufstellung, Steuerbescheinigung), Freistellungsaufträge, Steuerjahre und Steuernachweise (Lohnsteuerbescheinigung, Beitragsbescheinigung, Spendenquittung …) an einem Ort – privat wie im Betrieb. Ablago legt die Unterlagen ab, es bucht nicht.
 autor:
   name: Thomas Meissner
@@ -17,18 +17,19 @@ symbol: wallet
 kurzanleitung:
   de:
     - Lege deine Bank einmal als Organisation an und dann je Konto eine Mappe – mit Inhaber, Art und IBAN.
-    - Kontoauszüge legst du am Konto ab; unter „Was läuft über dieses Konto?“ siehst du Verträge, Rechnungen und Auszüge dazu.
+    - Kontoauszüge legst du am Konto ab; unter „Verknüpfungen“ siehst du dort Verträge, Rechnungen und Auszüge dazu.
     - Im Steuerjahr findest du unter „Belege“ alles, was du diesem Jahr zugeordnet hast – auch den Steuerbescheid, wenn du ihn als Bescheid (Paket „Ämter & Papiere“) mit „Betrifft“ = Steuerjahr ablegst.
     - Bei „beruflich genutzt“ hat das Steuerjahr dazu Umsatzsteuer, Gewerbesteuer und Jahresabschluss.
   en:
     - Create your bank once as an organisation, then one folder per account – with holder, type and IBAN.
-    - File bank statements with the account; “What runs through this account?” shows the contracts, invoices and statements for it.
+    - File bank statements with the account; there, “Links” shows the contracts, invoices and statements for it.
     - In a tax year, “Receipts” shows everything you assigned to that year – also the tax assessment if you file it as a notice (package “Authorities & papers”) concerning that tax year.
     - With “used for business”, the tax year also has VAT, trade tax and the annual accounts.
 # 0.285.0: Rundgänge und Tipps (dms-registry #132); darin enthalten Anzeige-Bedingungen mit Merkmal (beruflich) und frist.
 # 0.293.2: Texte der Rundgänge und Tipps in texte/<sprache>/entdecken.json (Ablago #1307)
 # 0.355.0: Aktion „Für die Steuer herunterladen“ (dialog dms:belege-zip, beschriftungen an Mappenaktionen, dms#2005)
-dms: ">=0.355.0"
+# 0.359.0: Updates entfernen weggefallene Verknüpfungsregister (Ablago #2669)
+dms: ">=0.359.0"
 abhaengigkeiten:
   basis: ">=1.7.0"
 inhalt:

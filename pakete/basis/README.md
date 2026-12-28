@@ -18,8 +18,7 @@ Das Basis-Paket bringt die Mappentypen **Organisation**, **Niederlassung**, **Pe
 | Stammdaten | **Name** (Pflicht, eindeutig), Kürzel, **Art** (Mehrfachauswahl: Lieferant, Kunde, Bank, Versicherung, Behörde, Arbeitgeber, Arzt/Praxis, Handwerker, Vermieter, Verein, Versorger, Sonstige), **Eigene Organisation** (ab 1.7.0), **Kundennummer**, IBAN, Umsatzsteuer-Id, **Steuernummer**, **Gläubiger-Id**, Beschreibung; Abschnitt **Datenschutz** nur bei einer eigenen Organisation: Verantwortlicher, Datenschutzbeauftragter |
 | Kontakt | Telefon, Fax, E-Mail (wird auf die Form geprüft), Internetseite |
 | Anschrift | Straße, Hausnummer, PLZ, Ort, Land (Vorgabe: Deutschland) |
-| Niederlassungen | alle Niederlassungen dieser Organisation |
-| Ansprechpartner | alle Personen, die hier arbeiten bzw. Ansprechpartner sind |
+| Verknüpfungen | Niederlassungen, Ansprechpartner und alles andere, was auf die Organisation zeigt; Neues legst du dort an |
 
 Dazu *Dokumente* und *Historie*. Die **Kundennummer** ist *deine* Nummer bei der Organisation – Kunden-, Mitglieds-, Versicherten- oder Patientennummer. Sie steht so auf Briefen und Rechnungen und hilft beim Zuordnen. Ebenso helfen **Steuernummer** (auf Rechnungen kleiner Betriebe) und **Gläubiger-Id** (auf Lastschriften, z. B. DE98ZZZ09999999999): Steht eine davon im Brief, erkennt Ablago den Absender sicher. Die Mandatsreferenz einer Lastschrift gehört dagegen an den Vertrag.
 
@@ -29,7 +28,7 @@ Dazu *Dokumente* und *Historie*. Die **Kundennummer** ist *deine* Nummer bei der
 
 ### Niederlassung
 
-Eine Bank mit mehreren Filialen, eine Arztpraxis mit zwei Praxen, eine Behörde mit Außenstellen: Die Organisation gibt es **einmal**, ihre Niederlassungen hängen an ihr (Verweis *Organisation*, Pflicht). Der Titel zeigt beides, z. B. „Sparkasse Musterstadt – Filiale Marktplatz“. Art: Filiale, Zweigstelle, Geschäftsstelle, Praxis, Außenstelle, Werk/Lager, Büro, Sonstige. Register *Allgemein*, *Kontakt*, *Anschrift*, *Ansprechpartner*, *Verknüpfungen*, *Dokumente*, *Historie*. Andere Pakete (z. B. Haushalt) verweisen weiter auf die Organisation.
+Eine Bank mit mehreren Filialen, eine Arztpraxis mit zwei Praxen, eine Behörde mit Außenstellen: Die Organisation gibt es **einmal**, ihre Niederlassungen hängen an ihr (Verweis *Organisation*, Pflicht). Der Titel zeigt beides, z. B. „Sparkasse Musterstadt – Filiale Marktplatz“. Art: Filiale, Zweigstelle, Geschäftsstelle, Praxis, Außenstelle, Werk/Lager, Büro, Sonstige. Register *Allgemein*, *Kontakt*, *Anschrift*, *Verknüpfungen* (auch die Ansprechpartner), *Dokumente*, *Historie*. Andere Pakete (z. B. Haushalt) verweisen weiter auf die Organisation.
 
 ### Person
 
@@ -37,7 +36,7 @@ Eine **Person** ist ein Kontakt – Ansprechpartnerin bei der Bank, Hausarzt, Ve
 
 ### Ablageort
 
-Ein **Ablageort** hält fest, wo das Papier zu einem eingescannten Dokument liegt – oder dass es vernichtet ist. Ablageorte liegen ineinander: Der Titel zeigt den ganzen Pfad, z. B. „zu Hause › Arbeitszimmer Schrank › roter Ordner“. Zieht der Schrank um, änderst du nur *Liegt in* am Schrank; Ablago zieht die Titel darunter nach. Register *Allgemein* (Name, Liegt in, Nummern an diesem Ort, Beschreibung), *Enthält* (die Orte darin), *Liegt hier* (alle Mappen, die auf diesen Ort verweisen) und *Fotos*.
+Ein **Ablageort** hält fest, wo das Papier zu einem eingescannten Dokument liegt – oder dass es vernichtet ist. Ablageorte liegen ineinander: Der Titel zeigt den ganzen Pfad, z. B. „zu Hause › Arbeitszimmer Schrank › roter Ordner“. Zieht der Schrank um, änderst du nur *Liegt in* am Schrank; Ablago zieht die Titel darunter nach. Register *Allgemein* (Name, Liegt in, Nummern an diesem Ort, Beschreibung), *Verknüpfungen* (die Orte darin und alle Mappen, die hier liegen) und *Fotos*.
 
 **Nummern an diesem Ort:** Klebst du Archivnummern auf deine Originale, trag am Ablageort ein, welche Nummern darin liegen: einen ganzen Nummernkreis oder einen Bereich, z. B. *A-000100* bis *A-000180* im roten Ordner. Bekommt ein Dokument eine Nummer daraus, schlägt Ablago diesen Ort als *Verbleib Originaldokumente* vor. Zwei Orte können nicht dieselbe Nummer haben – überschneiden sich Bereiche, sagt Ablago beim Speichern, mit welchem Ort.
 
@@ -53,7 +52,7 @@ Andere Pakete (Haushalt, Haus, Vermietung, Fahrzeuge) verweisen im Feld *Verblei
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.357.0
+- Ablago ab Version 0.359.0
 - keine weiteren Pakete
 
 ## Rechte und Netz
@@ -66,8 +65,9 @@ Dieses Paket enthält keinen Code. Es legt nur Mappentypen, Sichten und gleichbe
 2. Unter **Ablage → Personen** die Menschen, mit denen du zu tun hast – mit Organisation und Niederlassung, wo sie arbeiten.
 3. Unter **Ablage → Ablageorte** legst du die Orte für dein Papier an – oben „zu Hause“, darin der Schrank, darin der Ordner.
 4. **Update von 1.0.0:** ergänzt nur – Niederlassung und Person kommen dazu, die Organisation bekommt die Register *Niederlassungen* und *Ansprechpartner*; vorhandene Organisationen bleiben, wie sie sind.
-5. **Update auf 1.6.0:** Ein vorhandener Ablageort aus Ablago wird übernommen, nicht neu angelegt.
-6. Bei bestehenden Typen (z. B. „Vertragspartner“) ändert das Paket nichts. Wer umsteigen will, verweist in seinen Typen künftig auf „Organisation“.
+5. **Update auf 1.16.0:** Statt *Niederlassungen*, *Ansprechpartner*, *Enthält* und *Liegt hier* gibt es ein Register *Verknüpfungen*. Alte Register, die du geändert hast, bleiben.
+6. **Update auf 1.6.0:** Ein vorhandener Ablageort aus Ablago wird übernommen, nicht neu angelegt.
+7. Bei bestehenden Typen (z. B. „Vertragspartner“) ändert das Paket nichts. Wer umsteigen will, verweist in seinen Typen künftig auf „Organisation“.
 
 ## Pflege
 

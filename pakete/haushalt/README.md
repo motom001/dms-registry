@@ -9,7 +9,7 @@ Das Paket **Haushalt** bringt die typischen Unterlagen eines Haushalts fertig mi
 | Arbeitsverhältnis | Anstellung, Minijob, Ausbildung | Arbeitgeber, Person, Tätigkeit, Beginn, Ende, Steuerjahre | – |
 | Arbeitsmedizinische Vorsorge | Vorsorgebescheinigung nach ArbMedVV, eine Mappe je Anlass (Befunde gehören ins Paket **Gesundheit**) | Person, Arbeitsverhältnis, Datum, Ärztin/Arzt, Anlass, Art (Pflicht-, Angebots-, Wunschvorsorge) | **Nächste Vorsorge** (6 Wochen vorher; leer = keine weitere nötig) |
 | Vorsorge | Rente, Riester, Rürup … (Bausparverträge sind Konten im Paket Finanzen) | Art, Anbieter, Vertragsnummer, Person, Beginn | – |
-| Anschaffung | Geräte und Möbel | Gegenstand, Händler, Kaufdatum, Preis, Seriennummer, Steuerjahr; Register *Rechnungen* (Kassenbon und Rechnung aus dem Paket Rechnungen und Bestellungen) | **Garantie bis** (30 Tage vorher) |
+| Anschaffung | Geräte und Möbel | Gegenstand, Händler, Kaufdatum, Preis, Seriennummer, Steuerjahr; unter *Verknüpfungen* ihre Rechnungen (Kassenbon und Rechnung aus dem Paket Rechnungen und Bestellungen) | **Garantie bis** (30 Tage vorher) |
 | Bildung | Schule, Ausbildung, Studium, Kurse | Person, Art, Einrichtung, von, bis, Abschluss, Steuerjahr | – |
 
 **Register:** jeder Typ hat *Allgemein* (die Felder), *Dokumente*, *Verknüpfungen* und *Historie*.
@@ -45,7 +45,7 @@ Verträge und Versicherungen (mit Sach- und Personenversicherungen) zeigt das Pa
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.293.2
+- Ablago ab Version 0.359.0
 - Pakete **Basis** ab 1.10.0, **Finanzen** ab 1.0.0, **Verträge** ab 1.1.0 und **Rechnungen und Bestellungen** ab 1.1.0 – werden bei der Installation aus dem Katalog mitinstalliert
 
 ## Rechte und Netz

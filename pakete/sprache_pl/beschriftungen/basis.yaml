@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Dane podstawowe" }
       kontakt: { name: "Kontakt" }
       anschrift: { name: "Adres" }
-      niederlassungen: { name: "Oddziały" }
-      ansprechpartner: { name: "Osoby kontaktowe" }
+      verknuepfungen: { name: "Powiązania" }
       dokumente: { name: "Dokumenty" }
       protokoll: { name: "Historia" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "Ogólne" }
       kontakt: { name: "Kontakt" }
       anschrift: { name: "Adres" }
-      ansprechpartner: { name: "Osoby kontaktowe" }
       verknuepfungen: { name: "Powiązania" }
       dokumente: { name: "Dokumenty" }
       historie: { name: "Historia" }

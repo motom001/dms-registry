@@ -1,5 +1,10 @@
 # Änderungen
 
+## 3.2.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Die Wohnung hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Mietverträge“ und „Ausgaben“ entfallen.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 3.1.1
 
 - **Erinnerungen sind vorausgewählt** (dms-registry #452): Mieterhöhung und Nebenkostenabrechnung. Wer das Paket schon hat, behält seine Einstellung.

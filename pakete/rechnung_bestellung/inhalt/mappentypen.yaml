@@ -219,8 +219,6 @@
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
     - { key: projekt, name: Projekt, art: felder, felder: [bezeichnung, status, betrifft, an, nummer, zustaendig, beginn, ende, budget, abnahme_am, gewaehrleistung_bis, notiz], beschriftungen: { en: { name: "Project" } } }
-    - { key: angebote, name: Angebote und Bestellungen, art: verknuepfungen, quellen: [{ typ: bestellung, feld: projekt }], beschriftungen: { en: { name: "Offers and orders" } } }
-    - { key: rechnungen, name: Rechnungen, art: verknuepfungen, quellen: [{ typ: rechnung, feld: projekt }], beschriftungen: { en: { name: "Invoices" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
@@ -303,6 +301,7 @@
   register:
     - { key: lieferschein, name: Lieferschein, art: felder, felder: [von, an, datum, lieferscheinnummer, bestellnummer, bestellung, betrifft, vollstaendig, rechnung, notiz], beschriftungen: { en: { name: "Delivery note" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [von, datum, lieferscheinnummer, vollstaendig, rechnung]
 

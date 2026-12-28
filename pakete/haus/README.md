@@ -10,7 +10,7 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 | Wartung | Heizung, Klimaanlage, Schornstein, Rauchmelder, Dach, Lüftung, Photovoltaik, Aufzug | Immobilie, Gegenstand, Gerät, Fachbetrieb, Wartungsvertrag, zuletzt am, Turnus (Monate), Notiz | **Nächste fällig** (30 Tage vorher) |
 | Zählerstand | eine Ablesung | Immobilie, Zählerart (Strom, Gas, Wasser, Wärme, Einspeisung), Zählernummer, abgelesen am, Stand, Einheit | – |
 
-**Register:** Die **Immobilie** zeigt unter *Wartungen* und *Zählerstände* alle Mappen, die auf sie verweisen; dazu *Dokumente*, *Verknüpfungen* und *Historie*. Wartung und Zählerstand gehören zu ihrer Immobilie.
+**Register:** Die **Immobilie** zeigt unter *Verknüpfungen* ihre Wartungen, Zählerstände und alles andere, was auf sie verweist; dazu *Dokumente* und *Historie*. Wartung und Zählerstand gehören zu ihrer Immobilie.
 
 **Verweise:**
 
@@ -29,7 +29,7 @@ Das Paket **Haus** bringt die Mappentypen **Immobilie**, **Wartung** und **Zähl
 
 ## Voraussetzungen
 
-- Ablago ab Version 0.243 (für das Paket Verträge; Ablageort aus dem Paket Basis ab 0.212)
+- Ablago ab Version 0.359.0
 - Pakete **Basis** ab 1.6.0 (Ablageort) und **Verträge** ab 1.1.0 – werden bei der Installation aus dem Katalog mitinstalliert
 
 ## Rechte und Netz

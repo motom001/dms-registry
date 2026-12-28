@@ -47,7 +47,8 @@
       abschnitte:
         - { vor: mindestlaufzeit, titel: Übliche Fristen – ohne Gewähr, beschriftungen: { en: { titel: "Usual periods – without guarantee" } } }
     - { key: vorlagen, name: Vorlagen, art: dokumente, beschriftungen: { en: { name: "Templates" } } }
-    - { key: vertraege, name: Verträge, art: verknuepfungen, quellen: [{ typ: vertrag, feld: art }], beschriftungen: { en: { name: "Contracts" } } }
+    # Alles, was auf diese Mappe zeigt (dms-registry #460).
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [name, nutzung, mindestlaufzeit, kuendigungsfrist]
 
@@ -218,7 +219,7 @@
       typ: betrag
       berechnet: true
     # #212: Abbuchung vom Konto – Konto aus dem Paket Finanzen, wenn es installiert ist (ohne Abhängigkeit, DMS #1036).
-    # Am Konto steht der Vertrag dann unter „Was läuft über dieses Konto?“ – hilft beim Kontowechsel.
+    # Am Konto steht der Vertrag dann unter „Verknüpfungen“ – hilft beim Kontowechsel.
     - { key: abbuchung_konto, label: Abbuchung von Konto, typ: referenz, zielOptional: ["finanzen:konto"], verweisart: bezug, hilfe: Von welchem Konto der Betrag abgebucht wird, beschriftungen: { en: { label: "Debited from account", hilfe: "Which account the amount is debited from" } } }
     - { key: mandatsreferenz, label: Mandatsreferenz, typ: text, maxLen: 35, wiederfinden: true, erkennung: { art: nummer }, hilfe: Steht im SEPA-Lastschriftmandat und auf dem Kontoauszug, beschriftungen: { en: { label: "Mandate reference", hilfe: "Shown on the SEPA direct debit mandate and the bank statement" } } }
     # Ab 1.1.0 (dms-registry #163): wofür der Vertrag ist – die Kfz-Versicherung fürs Auto, der Mietvertrag für die

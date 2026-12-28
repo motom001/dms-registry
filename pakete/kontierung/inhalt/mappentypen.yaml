@@ -18,8 +18,8 @@
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [name, kuerzel, uebergeordnet, leitung, notiz], beschriftungen: { en: { name: "General" } } }
-    - { key: untereinheiten, name: Untereinheiten, art: verknuepfungen, quellen: [{ typ: organisationseinheit, feld: uebergeordnet }], beschriftungen: { en: { name: "Sub-units" } } }
-    - { key: kostenstellen, name: Kostenstellen, art: verknuepfungen, quellen: [{ typ: kostenstelle, feld: organisationseinheit }], beschriftungen: { en: { name: "Cost centres" } } }
+    # Alles, was auf diese Mappe zeigt (dms-registry #460).
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [_titel, kuerzel, uebergeordnet, leitung]
 
@@ -40,7 +40,6 @@
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [nummer, name, verantwortlich, uebergeordnet, organisationseinheit, notiz], beschriftungen: { en: { name: "General" } } }
-    - { key: unterkostenstellen, name: Untergeordnete Kostenstellen, art: verknuepfungen, quellen: [{ typ: kostenstelle, feld: uebergeordnet }], beschriftungen: { en: { name: "Child cost centres" } } }
     # Alles, was auf die Kostenstelle zeigt – z. B. Rechnungen über „Kostenstelle“.
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }

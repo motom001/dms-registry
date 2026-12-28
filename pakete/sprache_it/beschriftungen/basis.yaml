@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Dati principali" }
       kontakt: { name: "Contatto" }
       anschrift: { name: "Indirizzo" }
-      niederlassungen: { name: "Sedi" }
-      ansprechpartner: { name: "Referenti" }
+      verknuepfungen: { name: "Collegamenti" }
       dokumente: { name: "Documenti" }
       protokoll: { name: "Cronologia" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "Generale" }
       kontakt: { name: "Contatto" }
       anschrift: { name: "Indirizzo" }
-      ansprechpartner: { name: "Referenti" }
       verknuepfungen: { name: "Collegamenti" }
       dokumente: { name: "Documenti" }
       historie: { name: "Cronologia" }

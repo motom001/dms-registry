@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Basisgegevens" }
       kontakt: { name: "Contact" }
       anschrift: { name: "Adres" }
-      niederlassungen: { name: "Vestigingen" }
-      ansprechpartner: { name: "Contactpersonen" }
+      verknuepfungen: { name: "Koppelingen" }
       dokumente: { name: "Documenten" }
       protokoll: { name: "Geschiedenis" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "Algemeen" }
       kontakt: { name: "Contact" }
       anschrift: { name: "Adres" }
-      ansprechpartner: { name: "Contactpersonen" }
       verknuepfungen: { name: "Koppelingen" }
       dokumente: { name: "Documenten" }
       historie: { name: "Geschiedenis" }

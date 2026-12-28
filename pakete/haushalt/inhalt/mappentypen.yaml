@@ -130,12 +130,6 @@
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: Wo der Kassenbon liegt – ohne ihn keine Garantie, beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the receipt is – no warranty without it" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [gegenstand, haendler, kaufdatum, preis, seriennummer, garantie_bis, standort, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } }  }
-    # Ab 2.0.0: Kassenbon und Rechnung sind Rechnungen (Paket Rechnungen) mit „Betrifft“ = diese Anschaffung.
-    - key: rechnungen
-      name: Rechnungen
-      beschriftungen: { en: { name: "Invoices" } }
-      art: verknuepfungen
-      quellen: [{ typ: "rechnung_bestellung:rechnung", feld: betrifft }]
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: protokoll, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }

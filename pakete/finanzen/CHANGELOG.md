@@ -1,5 +1,11 @@
 # Änderungen
 
+## 3.9.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Das Konto hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Kontoauszüge“ und „Was läuft über dieses Konto?“ entfallen.
+- Auch Kontoauszug, Freistellungsauftrag und Steuernachweis haben jetzt ein Register „Verknüpfungen“.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 3.8.3
 
 - **Österreich** (dms-registry #442): Der Länderteil „Finanzen Österreich“ bringt Lohnzettel, Steuerreporting und Fristen mit. Die Suche kennt jetzt auch „Spendenbestätigung“.

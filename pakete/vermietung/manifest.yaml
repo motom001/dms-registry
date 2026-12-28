@@ -3,7 +3,7 @@ schema: 1
 id: vermietung
 name: Vermietung
 herausgeber: app.ablago
-version: 3.1.1
+version: 3.2.0
 beschreibung: Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien – für Vermieter mit wenigen Wohnungen. Mietverträge und Ausgaben kommen aus den Paketen Verträge sowie Rechnungen und Bestellungen, mit Fristen für Abrechnung, Mieterhöhung und Kündigung.
 autor:
   name: Thomas Meissner
@@ -18,7 +18,8 @@ laender: [DE, AT]
 # 0.212.0: Ablageort aus dem Paket Basis (basis:ablageort, Ablago #883)
 # 0.243.0: Verträge 1.1.0 und Rechnungen 1.1.0 (Umbau, DMS #1041) – Mietvertrag und Ausgabe ziehen dorthin (dms-registry #163);
 # 0.248.0: Rechnungen und Bestellungen (dms-registry #208)
-dms: ">=0.341.0"
+# 0.359.0: Updates entfernen weggefallene Verknüpfungsregister (Ablago #2669)
+dms: ">=0.359.0"
 # „So nutzt du es“ (dms-registry #164)
 kurzanleitung:
   de:

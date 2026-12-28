@@ -14,7 +14,7 @@ Das Paket ist für die **berufliche Nutzung** gedacht: Ablago empfiehlt es nur, 
 | Sachkonto | Konto aus dem Kontenrahmen, nur zur Auswahl | Nummer, Bezeichnung, Kontenrahmen (SKR03, SKR04, Eigener) |
 | Steuerschlüssel | Umsatzsteuersatz für Rechnung und Positionen | Bezeichnung, Satz, Gültig ab, Gültig bis, Kennzeichen für die Buchhaltung |
 
-**Hierarchien:** Organisationseinheit und Kostenstelle zeigen über *Gehört zu* bzw. *Übergeordnete Kostenstelle* auf ihre übergeordnete Mappe. Darunter stehen die Register *Untereinheiten* bzw. *Untergeordnete Kostenstellen*; an der Organisationseinheit dazu ihre *Kostenstellen*.
+**Hierarchien:** Organisationseinheit und Kostenstelle zeigen über *Gehört zu* bzw. *Übergeordnete Kostenstelle* auf ihre übergeordnete Mappe. Was darunter liegt, steht im Register *Verknüpfungen*; an der Organisationseinheit auch ihre Kostenstellen.
 
 **Steuerschlüssel als Vorgaben:** Umsatzsteuer 19 % (gültig ab 1.1.2007), 7 % (ab 1.7.1983) und ohne Umsatzsteuer (0 %). Sie bleiben nach der Installation; ein Update überschreibt nichts, was du geändert hast. Das Kennzeichen eurer Buchhaltung trägst du selbst ein. Ändert sich ein Satz, trägst du beim alten *Gültig bis* ein und legst einen neuen an. Ohne Gewähr, keine Steuerberatung.
 
@@ -26,7 +26,7 @@ Das Paket [Rechnungen und Bestellungen](../rechnung_bestellung/) zeigt bei „be
 
 ## Voraussetzungen
 
-- Ablago ab 0.236.0 (Vorgaben)
+- Ablago ab 0.359.0
 - Paket **Basis** ab 1.7.0 (Personen für Leitung und Verantwortliche) – kommt bei der Installation aus dem Katalog mit
 
 ## Rechte und Netzwerkzugriff

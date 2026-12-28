@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Datos básicos" }
       kontakt: { name: "Contacto" }
       anschrift: { name: "Dirección" }
-      niederlassungen: { name: "Sucursales" }
-      ansprechpartner: { name: "Personas de contacto" }
+      verknuepfungen: { name: "Vínculos" }
       dokumente: { name: "Documentos" }
       protokoll: { name: "Historial" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "General" }
       kontakt: { name: "Contacto" }
       anschrift: { name: "Dirección" }
-      ansprechpartner: { name: "Personas de contacto" }
       verknuepfungen: { name: "Vínculos" }
       dokumente: { name: "Documentos" }
       historie: { name: "Historial" }

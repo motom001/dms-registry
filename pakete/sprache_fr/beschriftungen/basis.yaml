@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Données de base" }
       kontakt: { name: "Contact" }
       anschrift: { name: "Adresse" }
-      niederlassungen: { name: "Établissements" }
-      ansprechpartner: { name: "Interlocuteurs" }
+      verknuepfungen: { name: "Liens" }
       dokumente: { name: "Documents" }
       protokoll: { name: "Historique" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "Général" }
       kontakt: { name: "Contact" }
       anschrift: { name: "Adresse" }
-      ansprechpartner: { name: "Interlocuteurs" }
       verknuepfungen: { name: "Liens" }
       dokumente: { name: "Documents" }
       historie: { name: "Historique" }

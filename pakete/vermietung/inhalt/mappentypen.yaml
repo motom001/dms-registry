@@ -30,16 +30,6 @@
     - { key: notiz, label: Notiz, typ: langtext, hilfe: Ausstattung, Schlüssel, Besonderheiten, beschriftungen: { en: { label: "Note", hilfe: "Fittings" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [mietobjekt, bezeichnung, art, lage, wohnflaeche, zimmer, zaehler, notiz], beschriftungen: { en: { name: "General" } }  }
-    - key: mietvertraege
-      name: Mietverträge
-      beschriftungen: { en: { name: "Tenancy agreements" } }
-      art: verknuepfungen
-      quellen: [{ typ: "vertraege:vertrag", feld: betrifft }]
-    - key: ausgaben
-      name: Ausgaben
-      beschriftungen: { en: { name: "Expenses" } }
-      art: verknuepfungen
-      quellen: [{ typ: "rechnung_bestellung:rechnung", feld: betrifft }]
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }

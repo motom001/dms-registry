@@ -6,7 +6,7 @@ schema: 1
 id: kontierung
 name: Kontierung
 herausgeber: app.ablago
-version: 1.2.1
+version: 1.3.0
 beschreibung: Kostenstellen, Kostenträger, Sachkonten und Steuerschlüssel für den Betrieb – damit Rechnungen gleich richtig zugeordnet sind und die Buchhaltung weiß, wohin sie gehören.
 autor:
   name: Thomas Meissner
@@ -28,7 +28,8 @@ kurzanleitung:
     - On an invoice, choose cost centre, cost unit and account in the section “Account assignment” (Invoices and orders package).
     - Ablago does not post entries – the assignment stays on the invoice so you can find, approve and hand it to your accountants.
 # 0.236.0: Vorgaben (Steuerschlüssel, DMS #1038); darin enthalten mehrere Ziele (0.230.0) und Anzeige-Bedingungen (0.228.0).
-dms: ">=0.236.0"
+# 0.359.0: Updates entfernen weggefallene Verknüpfungsregister (Ablago #2669)
+dms: ">=0.359.0"
 abhaengigkeiten:
   basis: ">=1.7.0"
 inhalt:

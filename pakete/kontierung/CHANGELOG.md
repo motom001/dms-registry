@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Organisationseinheit und Kostenstelle haben jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Untereinheiten“, „Kostenstellen“ und „Untergeordnete Kostenstellen“ entfallen.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 1.2.1
 
 - **Hilfetexte vollständig:** Texte mit Komma standen nur bis zum ersten Komma da (z. B. „Standesamt“ statt „Standesamt, Gericht oder Pfarramt“) – jetzt ganz.

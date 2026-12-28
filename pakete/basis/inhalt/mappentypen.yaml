@@ -195,18 +195,9 @@
       beschriftungen: { en: { name: "Address" } }
       art: felder
       felder: [strasse, hausnummer, plz, ort, land]
-    # Ab 1.1.0: Niederlassungen und Ansprechpartner, die auf diese Organisation verweisen.
-    - key: niederlassungen
-      name: Niederlassungen
-      beschriftungen: { en: { name: "Branches" } }
-      art: verknuepfungen
-      quellen: [{ typ: niederlassung, feld: organisation }]
-    - key: ansprechpartner
-      name: Ansprechpartner
-      beschriftungen: { en: { name: "Contacts" } }
-      art: verknuepfungen
-      quellen: [{ typ: person, feld: organisation }]
     # Ab 1.7.0 im Hinweis: AGB und Preislisten mit Stand im Namen ablegen (dms-registry #158).
+    # Alles, was auf diese Mappe zeigt (dms-registry #460).
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - key: dokumente
       name: Dokumente
       beschriftungen: { en: { name: "Documents" } }
@@ -285,11 +276,6 @@
     - { key: allgemein, name: Allgemein, art: felder, felder: [organisation, name, art, nummer, oeffnungszeiten, beschreibung], beschriftungen: { en: { name: "General" } }  }
     - { key: kontakt, name: Kontakt, art: felder, felder: [telefon, fax, email, internet], beschriftungen: { en: { name: "Contact" } }  }
     - { key: anschrift, name: Anschrift, art: felder, felder: [strasse, hausnummer, plz, ort, land], beschriftungen: { en: { name: "Address" } }  }
-    - key: ansprechpartner
-      name: Ansprechpartner
-      beschriftungen: { en: { name: "Contacts" } }
-      art: verknuepfungen
-      quellen: [{ typ: person, feld: niederlassung }]
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
@@ -377,8 +363,7 @@
     - { key: beschreibung, label: Beschreibung, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Description" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [name, liegt_in, archivnummern, beschreibung], beschriftungen: { en: { name: "General" } }  }
-    - { key: enthaelt, name: Enthält, art: verknuepfungen, quellen: [{ typ: ablageort, feld: liegt_in }], beschriftungen: { en: { name: "Contains" } }  }
-    # Alle Mappen, die auf diesen Ort verweisen (z. B. über „Verbleib Originaldokumente“).
-    - { key: liegt_hier, name: Liegt hier, art: verknuepfungen, beschriftungen: { en: { name: "Kept here" } }  }
+    # Alles, was auf diese Mappe zeigt (dms-registry #460).
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: fotos, name: Fotos, art: dokumente, beschriftungen: { en: { name: "Photos" } }  }
   trefferliste: [_titel, beschreibung]

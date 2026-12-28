@@ -14,7 +14,7 @@ Das Paket **Finanzen** bringt Konten, Kontoauszüge, Freistellungsaufträge und 
 | Steuerjahr | die Steuern eines Jahres | Jahr (eindeutig), abgegeben am, Steuerberater | – |
 | Steuernachweis | Jahresbescheinigung für die Steuer, die nicht von der Bank kommt | Art, Steuerjahr (Pflicht, Vorschlag aus „Zeitraum bis“), Person, ausgestellt von, betrifft, Zeitraum von/bis, Betrag bzw. Bruttoarbeitslohn, ausgestellt am | – |
 
-**Konto:** Der Titel lautet „{Bank} von {Inhaber} ({Art})“, z. B. „Sparkasse Musterstadt von Lena Muster, Tom Muster (Girokonto)“. Bei PayPal und ähnlichen Diensten ist der Dienst die Bank, als Art wählst du das Konto oder die Karte dahinter. Unter *Kontoauszüge* stehen die Auszüge des Kontos, unter **Was läuft über dieses Konto?** alles, was darauf zeigt: Verträge mit *Abbuchung von Konto* (Paket Verträge), Rechnungen mit *Konto* (Paket Rechnungen und Bestellungen), Mietverträge mit *Kautionskonto* und die Auszüge. Das hilft beim Kontowechsel. Mit **Standard für Überweisungen** schlägt Ablago das Konto bei Rechnungen vor, die per Überweisung bezahlt werden (Paket Rechnungen und Bestellungen) – das Konto der Person, an die der Brief geht, sonst das des Haushalts. Je Person und für den Haushalt gibt es einen Standard: Setzt du ihn an einem Konto, nimmt Ablago ihn den anderen Konten mit denselben Inhabern.
+**Konto:** Der Titel lautet „{Bank} von {Inhaber} ({Art})“, z. B. „Sparkasse Musterstadt von Lena Muster, Tom Muster (Girokonto)“. Bei PayPal und ähnlichen Diensten ist der Dienst die Bank, als Art wählst du das Konto oder die Karte dahinter. Unter **Verknüpfungen** steht alles, was über das Konto läuft: die Kontoauszüge, Verträge mit *Abbuchung von Konto* (Paket Verträge), Rechnungen mit *Konto* (Paket Rechnungen und Bestellungen), Mietverträge mit *Kautionskonto*. Das hilft beim Kontowechsel. Mit **Standard für Überweisungen** schlägt Ablago das Konto bei Rechnungen vor, die per Überweisung bezahlt werden (Paket Rechnungen und Bestellungen) – das Konto der Person, an die der Brief geht, sonst das des Haushalts. Je Person und für den Haushalt gibt es einen Standard: Setzt du ihn an einem Konto, nimmt Ablago ihn den anderen Konten mit denselben Inhabern.
 
 **Steuerjahr:** Unter *Belege* steht alles, was auf das Steuerjahr zeigt – auch der Steuerbescheid (ein **Bescheid** aus dem Paket „Ämter & Papiere“ mit *Betrifft* = Steuerjahr, dort mit Einspruchsfrist und Erinnerung), dazu Rechnungen, Anschaffungen, Arztkosten, Fortbildungen, Arbeitsverhältnisse, Nebenkostenabrechnungen, je nachdem, welche Pakete installiert sind. Ist die Ablage als „beruflich genutzt“ eingerichtet, hat das Steuerjahr zusätzlich die Abschnitte **Umsatzsteuer**, **Gewerbesteuer** und **Jahresabschluss** (Einnahmenüberschussrechnung oder Bilanz). Ein eigenes Geschäftsjahr gibt es nicht. Im Menü „Mappe“ lädt **Für die Steuer herunterladen** alle Belege des Jahrs als eine ZIP-Datei herunter, je Art ein Ordner und vorn eine Übersicht (Tabelle und PDF) – für den Steuerberater oder die eigene Steuererklärung. Dafür braucht die Person das Recht, aus der Mappe etwas herauszugeben; Belege ohne dieses Recht fehlen, und Ablago sagt, wie viele.
 
@@ -45,13 +45,13 @@ Monatsabrechnungen mit Rechnungsnummer und Umsatzsteuer (z. B. Tankkarte, Maut, 
 
 **Ansichten:** *Finanzen* mit allem, darunter *Konten*, *Kontoauszüge*, *Freistellungsaufträge*, *Steuerjahre* und *Steuernachweise*.
 
-**Tipps:** Zwei kurze Tipps führen zu *Belege* am Steuerjahr und zu den *Kontoauszügen* am Konto – auf Deutsch und Englisch, je nach Sprache der Person.
+**Tipps:** Zwei kurze Tipps führen zu *Belege* am Steuerjahr und zu den *Verknüpfungen* am Konto – auf Deutsch und Englisch, je nach Sprache der Person.
 
 **Beispiele:** Das Paket bringt selbst keine mit. Mit dem Paket Haushalt kommen Konten, ein Kontoauszug, ein Freistellungsauftrag und das Steuerjahr 2025 der erfundenen Familie Muster; den Steuerbescheid dazu bringt „Ämter & Papiere“ mit.
 
 ## Voraussetzungen
 
-- Ablago ab 0.293.2 (Tipps in mehreren Sprachen)
+- Ablago ab 0.359.0
 - Paket **Basis** ab 1.7.0 (Organisation für Bank und Steuerberater, Person für Inhaber) – kommt bei der Installation aus dem Katalog mit
 
 ## Rechte und Netz

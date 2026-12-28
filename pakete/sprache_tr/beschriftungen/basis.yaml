@@ -25,8 +25,7 @@ mappentypen:
       stammdaten: { name: "Temel bilgiler" }
       kontakt: { name: "İletişim" }
       anschrift: { name: "Adres" }
-      niederlassungen: { name: "Şubeler" }
-      ansprechpartner: { name: "İlgili kişiler" }
+      verknuepfungen: { name: "Bağlantılar" }
       dokumente: { name: "Belgeler" }
       protokoll: { name: "Geçmiş" }
   niederlassung:
@@ -52,7 +51,6 @@ mappentypen:
       allgemein: { name: "Genel" }
       kontakt: { name: "İletişim" }
       anschrift: { name: "Adres" }
-      ansprechpartner: { name: "İlgili kişiler" }
       verknuepfungen: { name: "Bağlantılar" }
       dokumente: { name: "Belgeler" }
       historie: { name: "Geçmiş" }

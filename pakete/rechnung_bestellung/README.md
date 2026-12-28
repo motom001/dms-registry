@@ -35,7 +35,7 @@ Register: *Rechnung*, *Dokumente*, *Verknüpfungen* (dort auch Lieferscheine), *
 
 Ein Projekt ist die Klammer um ein Vorhaben. Eigene Mappentypen für Angebot, Aufmaß oder Abnahme gibt es nicht: Ein **Angebot** ist eine Bestellung im Stand „angeboten“ und wird mit der Zusage „bestellt“; **Aufmaß, Pläne, Fotos und Abnahmeprotokoll** hängen als Dokumente am Projekt.
 
-**Beispiel zu Hause:** Markus will eine neue Heizung und holt drei Angebote ein. Er legt das Projekt „Neue Heizung“ an und wählt es an jedem Angebot unter „Gehört zu Projekt“. Im Register *Angebote und Bestellungen* sieht er Preise und Fristen nebeneinander. Eins nimmt er an („bestellt“), die anderen lehnt er ab. Auch die Rechnungen wählen das Projekt.
+**Beispiel zu Hause:** Markus will eine neue Heizung und holt drei Angebote ein. Er legt das Projekt „Neue Heizung“ an und wählt es an jedem Angebot unter „Gehört zu Projekt“. Im Register *Verknüpfungen* sieht er Preise und Fristen nebeneinander. Eins nimmt er an („bestellt“), die anderen lehnt er ab. Auch die Rechnungen wählen das Projekt.
 
 **Beispiel im Betrieb:** Die Tischlerei Brandt baut eine Küche für Frau Seidel. Am Projekt „Küche Seidel“ stehen Kundin, Aufmaß und Abnahme; das eigene Angebot, die Materialbestellungen und alle Rechnungen zeigen darauf.
 
@@ -95,7 +95,7 @@ Ablago prüft nur, ob die Angaben da sind, nicht ob sie stimmen. **Das ist keine
 
 ## Voraussetzungen
 
-- Ablago ab 0.357.0 (Leistungsdatum erkennen, Text und E-Rechnung für das Auslesen; dazu Aktionen im Menü „Mappe“, Anzeige-Bedingungen, mehrere Ziele, berechnete Felder, Hinweise, Tabelle, „gehört immer zu“, eigene Organisation, Vorbelegen).
+- Ablago ab 0.359.0
 - Pakete Basis ab 1.7.0, Verträge ab 1.0.0 und Finanzen ab 1.0.0 (Steuerjahr und Konto). Fahrzeuge, Haus, Vermietung, Haushalt und Kontierung sind nicht nötig – sind sie installiert, bieten *Betrifft*, *Kontierung* und *Steuerschlüssel* ihre Mappen an.
 
 ## Rechte und Netzwerkzugriff

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.13.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Die Immobilie hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Wartungen“ und „Zählerstände“ entfallen.
+- Auch der Zählerstand hat jetzt ein Register „Verknüpfungen“.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 1.12.2
 
 - **Die Erinnerung an die Wartung ist vorausgewählt** (dms-registry #452). Wer das Paket schon hat, behält seine Einstellung.

@@ -2,7 +2,7 @@
 # Konto und Steuerjahr standen bis Haushalt 2.x im Paket Haushalt – gleiche Kennungen, ohne Umzug (Ablago neu aufsetzen).
 # Kennungen nach REGELN.md, „Gleiche Kennungen“: art, bank, person_verweis, betrag, jahr, nummer, verbleib_original …
 # Andere Pakete zeigen mit „steuerjahr“ auf das Steuerjahr und mit „konto“ bzw. „abbuchung_konto“ auf ein Konto.
-# Finanzen hängt von keinem davon ab; deshalb sammeln „Belege“ und „Was läuft über dieses Konto?“ alles, was auf
+# Finanzen hängt von keinem davon ab; deshalb sammeln „Belege“ und „Verknüpfungen“ alles, was auf
 # die Mappe zeigt, ohne Liste der Typen.
 
 - schluessel: konto
@@ -45,9 +45,8 @@
     - { key: notiz, label: Notiz, typ: langtext, maxLen: 2000, beschriftungen: { en: { label: "Note" } } }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bank, art, inhaber_verweis, standard_ueberweisung, iban, kontonummer, online_zugang, eroeffnet_am, gekuendigt_am, verbleib_original, notiz], beschriftungen: { en: { name: "General" } } }
-    - { key: kontoauszuege, name: Kontoauszüge, art: verknuepfungen, quellen: [{ typ: kontoauszug, feld: konto }], beschriftungen: { en: { name: "Bank statements" } } }
-    # #212: alles, was auf das Konto zeigt – Verträge über „Abbuchung von Konto“, Rechnungen über „Konto“, Kautionen. Hilft beim Kontowechsel.
-    - { key: laeuft_ueber, name: "Was läuft über dieses Konto?", art: verknuepfungen, beschriftungen: { en: { name: "What runs through this account?" } } }
+    # Alles, was auf diese Mappe zeigt (dms-registry #460).
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [_titel, art, bank, inhaber_verweis, iban]
@@ -81,6 +80,7 @@
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [konto, art, nummer, beginn, ende, steuerjahr, verbleib_original], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [konto, art, nummer, beginn, ende]
 
@@ -99,6 +99,7 @@
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bank, betrag, jahr, person_verweis], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [jahr, bank, person_verweis, betrag]
 
@@ -176,5 +177,6 @@
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [art, steuerjahr, person_verweis, von, betrifft, beginn, ende, betrag, bruttolohn, ausgestellt_am], beschriftungen: { en: { name: "General" } } }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } } }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } } }
   trefferliste: [art, steuerjahr, person_verweis, von, betrag]

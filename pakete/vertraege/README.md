@@ -64,7 +64,7 @@ Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist be
 
 ## Voraussetzungen
 
-- Ablago ab 0.245.3
+- Ablago ab 0.359.0
 - Paket Basis ab 1.7.0.
 
 ## Rechte und Netzwerkzugriff

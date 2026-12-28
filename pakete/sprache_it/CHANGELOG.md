@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- Beschriftungen für Basis 1.16.0: ein Register „Verknüpfungen“ statt „Niederlassungen“ und „Ansprechpartner“ (dms-registry #460).
+
 ## 1.1.0
 
 - Beschriftungen für Basis 1.8.0: neue Ansicht *Basis*, neue Beschreibung von *Organisationen*; die weggefallenen Ansichten von Basis sind entfernt.

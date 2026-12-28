@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.16.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Organisation, Niederlassung und Ablageort haben jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Niederlassungen“, „Ansprechpartner“, „Enthält“ und „Liegt hier“ entfallen.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 1.15.0
 
 - **Nummern an einem Ablageort** (Ablago #2283): Am Ablageort trägst du ein, welche Nummern dort liegen – ein ganzer Nummernkreis oder ein Bereich, z. B. A-000100 bis A-000180 im roten Ordner. Bekommt ein Dokument eine passende Archivnummer, schlägt Ablago den Ort als *Verbleib Originaldokumente* vor. Bereiche dürfen sich nicht überschneiden.

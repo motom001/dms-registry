@@ -44,16 +44,6 @@
     - { key: verbleib_original, label: Verbleib Originaldokumente, typ: referenz, ziel: "basis:ablageort", verweisart: bezug, hilfe: "Wo Grundbuchauszug, Kauf- oder Mietvertrag auf Papier liegen", beschriftungen: { en: { label: "Where the originals are", hilfe: "Where the land register extract, purchase or rental contract are kept on paper" } }  }
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [bezeichnung, art, besitz, strasse, hausnummer, plz, ort, land, baujahr, wohnflaeche, grundstueck, einheiten, eigentuemer_person, eigentuemer, verwalter, grundsteuer_az, verbleib_original], beschriftungen: { en: { name: "General" } }  }
-    - key: wartungen
-      name: Wartungen
-      beschriftungen: { en: { name: "Maintenance" } }
-      art: verknuepfungen
-      quellen: [{ typ: wartung, feld: immobilie }]
-    - key: zaehlerstaende
-      name: Zählerstände
-      beschriftungen: { en: { name: "Meter readings" } }
-      art: verknuepfungen
-      quellen: [{ typ: zaehlerstand, feld: immobilie }]
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
     - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } }  }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
@@ -119,5 +109,6 @@
   register:
     - { key: allgemein, name: Allgemein, art: felder, felder: [immobilie, zaehlerart, zaehlernummer, abgelesen_am, stand, einheit], beschriftungen: { en: { name: "General" } }  }
     - { key: dokumente, name: Dokumente, art: dokumente, beschriftungen: { en: { name: "Documents" } }  }
+    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen, beschriftungen: { en: { name: "Links" } } }
     - { key: historie, name: Historie, art: protokoll, beschriftungen: { en: { name: "History" } }  }
   trefferliste: [zaehlerart, zaehlernummer, abgelesen_am, stand, einheit]

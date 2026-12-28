@@ -1,5 +1,10 @@
 # Änderungen
 
+## 5.11.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Die Anschaffung hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Rechnungen“ entfällt.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 5.10.2
 
 - **Erinnerungen sind vorausgewählt** (dms-registry #452): Garantie, Hauptfälligkeit und arbeitsmedizinische Vorsorge. Wer das Paket schon hat, behält seine Einstellung.

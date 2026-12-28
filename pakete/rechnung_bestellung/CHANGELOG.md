@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.16.0
+
+- **Ein Register für alle Verknüpfungen** (dms-registry #460): Das Projekt hat jetzt ein Register „Verknüpfungen“ mit allem, was dazugehört, nach Art geordnet. Neue Mappen legst du dort an. „Angebote und Bestellungen“ und „Rechnungen“ entfallen.
+- Auch der Lieferschein hat jetzt ein Register „Verknüpfungen“.
+- Das Update entfernt die alten Register, solange du sie nicht geändert hast. Die Verknüpfungen selbst bleiben. Braucht Ablago 0.359.0.
+
 ## 1.15.0
 
 - **Rechnungspositionen auslesen** (dms-registry #162): Neu im Menü „Mappe“ einer Rechnung. Aus einer E-Rechnung kommen die Positionen genau, sonst liest das Paket die Zeilen des Textes, in denen Menge × Einzelpreis = Gesamtpreis aufgeht. Du siehst die Zeilen und ob sie zum Rechnungsbetrag passen, und hakst an, was angelegt wird. Unter „Ausprobieren“ testest du es mit einer eigenen Datei.

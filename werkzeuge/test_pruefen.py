@@ -550,13 +550,21 @@ class Inhalt(unittest.TestCase):
                 self.assertEqual(pruefen.veraltete_verweise(o), [], o.name)
         self.assertEqual(pruefen.veraltete_verweise(WURZEL / 'vorlage'), [])
 
+    def test_ein_register_verknuepfungen(self):
+        # Jeder Mappentyp hat höchstens ein Register mit Verknüpfungen, ohne eigene Auswahl (dms-registry #460).
+        for datei in sorted((WURZEL / 'pakete').glob('*/inhalt/mappentypen.yaml')):
+            for t in yaml.safe_load(datei.read_text(encoding='utf-8')) or []:
+                regs = [r for r in t.get('register') or [] if r.get('art') == 'verknuepfungen']
+                self.assertLessEqual(len(regs), 1, (datei.parts[-3], t['schluessel']))
+                self.assertFalse(any(r.get('quellen') for r in regs), (datei.parts[-3], t['schluessel']))
+
     def test_basis_bringt_ablageort(self):
         typen = yaml.safe_load((WURZEL / 'pakete' / 'basis' / 'inhalt' / 'mappentypen.yaml').read_text(encoding='utf-8'))
         a = next(t for t in typen if t['schluessel'] == 'ablageort')
         self.assertEqual([f['key'] for f in a['felder']], ['name', 'liegt_in', 'archivnummern', 'beschreibung'])
         self.assertTrue(a['felder'][0].get('pflicht'))
         self.assertEqual((a['felder'][1]['ziel'], a['felder'][1]['verweisart']), ('ablageort', 'zugehoerigkeit'))
-        self.assertEqual([r['key'] for r in a['register']], ['allgemein', 'enthaelt', 'liegt_hier', 'fotos'])
+        self.assertEqual([r['key'] for r in a['register']], ['allgemein', 'verknuepfungen', 'fotos'])
         self.assertEqual(a['titelVorlage'], '{liegt_in} › {name}')
         self.assertIn('en', a['beschriftungen'])
         for p in ('haushalt', 'haus', 'fahrzeuge'):
