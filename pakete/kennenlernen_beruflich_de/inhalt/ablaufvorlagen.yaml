@@ -1,0 +1,10 @@
+# „Bitte vervollständigen“ (dms #2657): Ablago wendet die Vorlage nach dem Kennenlernen einmal je Mappe an, mit allem,
+# was dort noch fehlt. Der Schlüssel ist fest. Im Menü „Mappe“ steht sie auch zum Anwenden von Hand.
+- schluessel: vervollstaendigen
+  name: Bitte vervollständigen
+  beschreibung: Jemandem unter „Zu erledigen“ sagen, was an dieser Mappe noch fehlt.
+  reihenfolge: 40
+  wann: { art: sofort }
+  fragen: [empfaenger, text]
+  karten:
+    - { art: aufgabe, als: benachrichtigung, empfaenger: [{ art: frage }], text: "Bitte vervollständigen: {eingabe}" }

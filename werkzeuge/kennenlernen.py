@@ -27,7 +27,7 @@ PERSON = 'basis:person'
 # Texte eines Eintrags mit den Platzhaltern, die dort etwas bedeuten; bei Folgen kommen alle Fragen dazu.
 IM_TITEL = {'name'}
 MIT_PERSON = {'name', 'person'}
-KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt', 'ich', 'wohin'}
+KEINE_TEXTE = {'schluessel', 'art', 'teil', 'paket', 'je', 'wen', 'genau', 'bild', 'kennt', 'ich', 'wohin', 'zu'}
 
 
 @lru_cache(maxsize=None)
@@ -70,6 +70,15 @@ def genannte_pakete(o) -> set[str]:
         return set()
     hier = {o['paket']} if isinstance(o.get('paket'), str) else {o['typ'].partition(':')[0]} if 'typ' in o and 'werte' in o else set()
     return hier | genannte_pakete(list(o.values()))
+
+
+def kennungen(o) -> set[str]:
+    """Kennungen aller Mappen, die aus den Antworten entstehen."""
+    if isinstance(o, list):
+        return {k for x in o for k in kennungen(x)}
+    if not isinstance(o, dict):
+        return set()
+    return ({o['kennung']} if 'kennung' in o and 'werte' in o else set()) | kennungen(list(o.values()))
 
 
 def ziele(feld: dict, paket: str) -> set[str]:
@@ -151,6 +160,11 @@ class Pruefung:
             self.texte(f, dort, alles)
             if 'wohin' in f and 'naechstes' not in f:
                 self.melde(dort, 'wohin geht nur mit naechstes')
+            if 'zu' in f:
+                if 'fehlt' not in f:
+                    self.melde(dort, 'zu geht nur mit fehlt')
+                elif f['zu'] not in kennungen(self.daten):
+                    self.melde(dort, f'zu: keine Mappe hat die Kennung „{f["zu"]}“')
             if 'paket' in f and mappentypen(f['paket']) is None:
                 self.melde(dort, f'das Paket „{f["paket"]}“ gibt es hier nicht')
             if 'mappe' in f:

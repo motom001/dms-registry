@@ -116,6 +116,22 @@ class Kennenlernen(unittest.TestCase):
         self.miete['folgt'] = [{'naechstes': 'Postfach verbinden', 'wohin': 'mond'}]
         self.assertTrue(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)))
 
+    def test_zu_nennt_eine_mappe(self):
+        # „Bitte vervollständigen“ (dms #2657): zu nennt die Mappe, an der etwas fehlt.
+        self.miete['folgt'] = [{'fehlt': 'Mietvertrag', 'zu': 'wohnen'}]
+        self.assertEqual(self.fehler(), '')
+        self.assertEqual(list(pruefen.inhalt_validator('kennenlernen').iter_errors(self.d)), [])
+        self.miete['folgt'] = [{'fehlt': 'Mietvertrag', 'zu': 'gibtsnicht'}, {'naechstes': 'Ablegen', 'zu': 'wohnen'}]
+        f = self.fehler()
+        for erwartet in ('keine Mappe hat die Kennung „gibtsnicht“', 'zu geht nur mit fehlt'):
+            self.assertIn(erwartet, f)
+
+    def test_pakete_bringen_die_vorlage_mit(self):
+        # Den Schlüssel kennt Ablago fest; ohne ihn bliebe alles auf der Startseite.
+        for paket in ('kennenlernen_privat_de', 'kennenlernen_beruflich_de'):
+            liste = yaml.safe_load((kennenlernen.WURZEL / 'pakete' / paket / 'inhalt/ablaufvorlagen.yaml').read_text(encoding='utf-8'))
+            self.assertEqual([v['schluessel'] for v in liste], ['vervollstaendigen'])
+
     def test_bedingungen_und_schluessel(self):
         self.d['seiten'][2]['wenn'] = {'frage': 'nerv', 'eine_von': ['steuer']}
         self.d['seiten'][3]['wenn'] = {'frage': 'wohnen', 'ab': 2}

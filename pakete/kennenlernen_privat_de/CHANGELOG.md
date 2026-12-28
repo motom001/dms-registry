@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.0
+
+- **Aufgaben statt der Liste „Fehlt noch“** (dms #2657): Was noch fehlt, steht je Mappe als „Bitte vervollständigen“ unter „Zu erledigen“. Auf der Startseite bleibt nur, was zu keiner Mappe gehört.
+- **Auch für andere** (dms #2657): Kümmert sich jemand anderes um Vertrag, Versicherung oder Fahrzeug und hat ein Konto in Ablago, bekommt diese Person die Aufgabe.
+
 ## 1.2.0
 
 - **Dein Name und deine Anschrift, einmal** (dms #2625): Am Anfang bestätigst du deinen Namen, wählst deine Anrede und gibst, wenn du magst, deine Anschrift an. Sie steht danach bei dir, bei den Menschen in deinem Haushalt und bei deinem Zuhause. Braucht Ablago 0.359.0.

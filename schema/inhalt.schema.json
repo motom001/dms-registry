@@ -57,6 +57,7 @@
           "paket": { "type": "string", "description": "Paket, das passt" },
           "mappe": { "$ref": "#/$defs/kl_mappe", "unevaluatedProperties": false },
           "fehlt": { "$ref": "#/$defs/kl_titel", "description": "Papier, das noch fehlt" },
+          "zu": { "$ref": "#/$defs/kl_schluessel", "description": "nur zu fehlt, ab 0.359.0 (dms #2657): Kennung der Mappe, an der es fehlt" },
           "naechstes": { "$ref": "#/$defs/kl_titel", "description": "Nächster Schritt" },
           "wohin": { "enum": ["postfaecher"], "description": "nur zu naechstes, ab 0.359.0 (dms #2589): Seite, die „Öffnen“ zeigt" },
           "notiz": { "$ref": "#/$defs/kl_titel" },

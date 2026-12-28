@@ -60,8 +60,8 @@ seiten:
             beschriftungen: { en: { text: Trades, sagt: Then it is about jobs and machines. } }
             folgt:
               - { paket: rechnung_bestellung }
-              - { fehlt: Handwerkskarte, beschriftungen: { en: { fehlt: Trade card (Handwerkskarte) } } }
-              - { fehlt: Betriebshaftpflicht, beschriftungen: { en: { fehlt: Business liability insurance } } }
+              - { fehlt: Handwerkskarte, zu: firma, beschriftungen: { en: { fehlt: Trade card (Handwerkskarte) } } }
+              - { fehlt: Betriebshaftpflicht, zu: firma, beschriftungen: { en: { fehlt: Business liability insurance } } }
           - schluessel: kreativ
             text: Kreatives und Beratung
             sagt: Dann geht es um Projekte und Rechte.
@@ -69,8 +69,8 @@ seiten:
             beschriftungen: { en: { text: Creative work and consulting, sagt: Then it is about projects and rights. } }
             folgt:
               - { paket: rechnung_bestellung }
-              - { fehlt: Rahmenverträge mit Kunden, beschriftungen: { en: { fehlt: Framework agreements with customers } } }
-              - { fehlt: Berufshaftpflicht, beschriftungen: { en: { fehlt: Professional liability insurance } } }
+              - { fehlt: Rahmenverträge mit Kunden, zu: firma, beschriftungen: { en: { fehlt: Framework agreements with customers } } }
+              - { fehlt: Berufshaftpflicht, zu: firma, beschriftungen: { en: { fehlt: Professional liability insurance } } }
           - schluessel: handel
             text: Handel
             sagt: Dann geht es um Lieferanten.
@@ -78,7 +78,7 @@ seiten:
             beschriftungen: { en: { text: Trade and retail, sagt: Then it is about suppliers. } }
             folgt:
               - { paket: rechnung_bestellung }
-              - { fehlt: Betriebshaftpflicht, beschriftungen: { en: { fehlt: Business liability insurance } } }
+              - { fehlt: Betriebshaftpflicht, zu: firma, beschriftungen: { en: { fehlt: Business liability insurance } } }
           - schluessel: gastronomie
             text: Gastronomie
             sagt: Dann geht es auch um Kasse und Hygiene.
@@ -86,15 +86,15 @@ seiten:
             beschriftungen: { en: { text: Food and drink, sagt: Then it is also about the till and hygiene. } }
             folgt:
               - { paket: rechnung_bestellung }
-              - { fehlt: Unterlagen zur Kasse, beschriftungen: { en: { fehlt: Documents about the till } } }
-              - { fehlt: Nachweise zur Hygiene, beschriftungen: { en: { fehlt: Hygiene certificates } } }
+              - { fehlt: Unterlagen zur Kasse, zu: firma, beschriftungen: { en: { fehlt: Documents about the till } } }
+              - { fehlt: Nachweise zur Hygiene, zu: firma, beschriftungen: { en: { fehlt: Hygiene certificates } } }
           - schluessel: gesundheit
             text: Gesundheit
             sagt: Dann bin ich besonders diskret.
             bild: koffer
             beschriftungen: { en: { text: Health, sagt: Then I am especially discreet. } }
             folgt:
-              - { fehlt: Berufshaftpflicht, beschriftungen: { en: { fehlt: Professional liability insurance } } }
+              - { fehlt: Berufshaftpflicht, zu: firma, beschriftungen: { en: { fehlt: Professional liability insurance } } }
           - schluessel: vermietung
             text: Vermietung
             sagt: Dann sortiere ich je Objekt.
@@ -102,15 +102,15 @@ seiten:
             beschriftungen: { en: { text: Letting, sagt: Then I sort by property. } }
             folgt:
               - { paket: vermietung }
-              - { fehlt: Gebäudeversicherung, beschriftungen: { en: { fehlt: Buildings insurance } } }
+              - { fehlt: Gebäudeversicherung, zu: firma, beschriftungen: { en: { fehlt: Buildings insurance } } }
           - schluessel: verein
             text: Verein
             sagt: Protokolle hebe ich gut auf.
             bild: karten
             beschriftungen: { en: { text: Club or association, sagt: I will keep your minutes safe. } }
             folgt:
-              - { fehlt: Satzung, beschriftungen: { en: { fehlt: Articles of association } } }
-              - { fehlt: Auszug aus dem Vereinsregister, beschriftungen: { en: { fehlt: Extract from the register of associations } } }
+              - { fehlt: Satzung, zu: firma, beschriftungen: { en: { fehlt: Articles of association } } }
+              - { fehlt: Auszug aus dem Vereinsregister, zu: firma, beschriftungen: { en: { fehlt: Extract from the register of associations } } }
           - { schluessel: anders, text: Etwas anderes, sagt: "Auch gut, wir finden es heraus.", bild: koffer, beschriftungen: { en: { text: Something else, sagt: "That’s fine, too. We’ll find out." } } }
 
   - schluessel: form
@@ -132,38 +132,38 @@ seiten:
             bild: schild
             beschriftungen: { en: { text: Freelance, sagt: So without a trade registration. } }
             folgt:
-              - { fehlt: Anmeldung beim Finanzamt, beschriftungen: { en: { fehlt: Registration with the tax office } } }
+              - { fehlt: Anmeldung beim Finanzamt, zu: firma, beschriftungen: { en: { fehlt: Registration with the tax office } } }
           - schluessel: einzel
             text: Einzelunternehmen
             sagt: Also mit Gewerbeanmeldung.
             bild: schild
             beschriftungen: { en: { text: Sole trader, sagt: So with a trade registration. } }
             folgt:
-              - { fehlt: Gewerbeanmeldung, beschriftungen: { en: { fehlt: Trade registration } } }
+              - { fehlt: Gewerbeanmeldung, zu: firma, beschriftungen: { en: { fehlt: Trade registration } } }
           - schluessel: gbr
             text: GbR
             sagt: Notiert.
             bild: schild
             beschriftungen: { en: { text: GbR (civil law partnership), sagt: Noted. } }
             folgt:
-              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Partnership agreement } } }
-              - { fehlt: Gewerbeanmeldung, beschriftungen: { en: { fehlt: Trade registration } } }
+              - { fehlt: Gesellschaftsvertrag, zu: firma, beschriftungen: { en: { fehlt: Partnership agreement } } }
+              - { fehlt: Gewerbeanmeldung, zu: firma, beschriftungen: { en: { fehlt: Trade registration } } }
           - schluessel: ohg
             text: OHG oder KG
             sagt: Notiert.
             bild: schild
             beschriftungen: { en: { text: OHG or KG (commercial partnership), sagt: Noted. } }
             folgt:
-              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Partnership agreement } } }
-              - { fehlt: Auszug aus dem Handelsregister, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
+              - { fehlt: Gesellschaftsvertrag, zu: firma, beschriftungen: { en: { fehlt: Partnership agreement } } }
+              - { fehlt: Auszug aus dem Handelsregister, zu: firma, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
           - schluessel: gmbh
             text: GmbH oder UG
             sagt: Dann gibt es einen Registerauszug.
             bild: schild
             beschriftungen: { en: { text: GmbH or UG (limited company), sagt: Then there is a register extract. } }
             folgt:
-              - { fehlt: Gesellschaftsvertrag, beschriftungen: { en: { fehlt: Articles of association } } }
-              - { fehlt: Auszug aus dem Handelsregister, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
+              - { fehlt: Gesellschaftsvertrag, zu: firma, beschriftungen: { en: { fehlt: Articles of association } } }
+              - { fehlt: Auszug aus dem Handelsregister, zu: firma, beschriftungen: { en: { fehlt: Extract from the commercial register } } }
 
   - schluessel: team
     teil: alle
@@ -180,8 +180,8 @@ seiten:
         text: "Wie viele seid ihr?"
         beschriftungen: { en: { text: "How many of you are there?" } }
         folgt:
-          - { fehlt: Post der Berufsgenossenschaft, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Letters from the employers’ liability insurance association } } }
-          - { fehlt: Betriebsnummer der Arbeitsagentur, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Company number from the employment agency } } }
+          - { fehlt: Post der Berufsgenossenschaft, zu: firma, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Letters from the employers’ liability insurance association } } }
+          - { fehlt: Betriebsnummer der Arbeitsagentur, zu: firma, wenn: [{ frage: anzahl, ab: 2 }, { frage: branche, keine_von: [verein] }], beschriftungen: { en: { fehlt: Company number from the employment agency } } }
           - { naechstes: "Die anderen einladen, sobald die Rechte stimmen", wenn: { frage: anzahl, ab: 2 }, beschriftungen: { en: { naechstes: Invite the others once the permissions are right } } }
       - schluessel: bereiche_handwerk
         art: auswahl
@@ -1987,42 +1987,22 @@ themen:
                 text: Betriebshaftpflicht
                 beschriftungen:
                   en: {text: Business liability}
-                folgt:
-                  - fehlt: Betriebshaftpflicht
-                    beschriftungen:
-                      en: {fehlt: Business liability insurance}
               - schluessel: inhalt
                 text: Inhaltsversicherung
                 beschriftungen:
                   en: {text: Contents insurance}
-                folgt:
-                  - fehlt: Versicherungsschein Inhaltsversicherung
-                    beschriftungen:
-                      en: {fehlt: 'Policy: contents insurance'}
               - schluessel: recht
                 text: Rechtsschutz
                 beschriftungen:
                   en: {text: Legal expenses}
-                folgt:
-                  - fehlt: Versicherungsschein Rechtsschutz
-                    beschriftungen:
-                      en: {fehlt: 'Policy: legal expenses'}
               - schluessel: cyber
                 text: Cyberversicherung
                 beschriftungen:
                   en: {text: Cyber insurance}
-                folgt:
-                  - fehlt: Versicherungsschein Cyberversicherung
-                    beschriftungen:
-                      en: {fehlt: 'Policy: cyber insurance'}
               - schluessel: gebaeude
                 text: Gebäudeversicherung
                 beschriftungen:
                   en: {text: Buildings insurance}
-                folgt:
-                  - fehlt: Gebäudeversicherung
-                    beschriftungen:
-                      en: {fehlt: Buildings insurance}
       - schluessel: schutz_wer
         teil: alle
         titel: Und bei wem seid ihr versichert?
@@ -2095,6 +2075,10 @@ themen:
                     bezeichnung: '{wert}'
                     art: {vorgabe: 'vertraege:versicherung'}
                     versicherung_art: Rechtsschutz
+              - wenn: {frage: wer, keine_von: [jemand]}
+                fehlt: 'Versicherungsschein {wert}'
+                beschriftungen:
+                  en: {fehlt: 'Policy: {wert}'}
   - schluessel: t_system
     teil: alle
     titel: Vorhandene Systeme

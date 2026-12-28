@@ -1,7 +1,8 @@
 # Kennenlernen zu Hause in Deutschland (dms-registry #436, Ablago #2518). Ablago stellt diese Fragen beim Einstieg und
 # rechnet aus den Antworten, was es vorbereitet. Angelegt wird erst, wenn die Person zustimmt.
 # „paket“ nennt ein Paket, das passt; eine „mappe“ bringt ihr Paket von selbst mit. „fehlt“ und „naechstes“ stehen
-# danach auf der Startseite, jeder Punkt lässt sich dort entfernen.
+# danach auf der Startseite. Was zu einer Mappe gehört, wird dort zu „Bitte vervollständigen“ (inhalt/ablaufvorlagen.yaml,
+# dms #2657); „zu“ nennt die Mappe, wenn sie nicht in derselben Liste entsteht.
 fuer: privat
 
 vorstellung:
@@ -102,7 +103,7 @@ seiten:
             folgt:
               - { mappe: { typ: "haus:immobilie", kennung: wohnen, gleich: [bezeichnung], name: Eigenes Haus, werte: { bezeichnung: Eigenes Haus, art: Einfamilienhaus, besitz: Eigentum, strasse: "{strasse}", hausnummer: "{hausnummer}", plz: "{plz}", ort: "{ort}" } } }
               - { paket: vertraege }
-              - { fehlt: Gebäudeversicherung, beschriftungen: { en: { fehlt: Buildings insurance } } }
+              - { wenn: { frage: p_haus, keine_von: [gebaeude] }, fehlt: Gebäudeversicherung, beschriftungen: { en: { fehlt: Buildings insurance } } }
               - { fehlt: Grundsteuerbescheid, beschriftungen: { en: { fehlt: Property tax assessment } } }
           - { schluessel: anders, text: Etwas anderes, sagt: Auch gut., bild: schluessel, beschriftungen: { en: { text: Something else, sagt: "That’s fine, too." } } }
 
@@ -124,7 +125,7 @@ seiten:
             beschriftungen: { en: { text: Car, sagt: I’ll think of the vehicle inspection. } }
             folgt:
               - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: auto, name: Auto, werte: { bezeichnung: Auto, art: Pkw } } }
-              - { wenn: { frage: auto_wer, andere: false }, fehlt: Kfz-Versicherung für das Auto, beschriftungen: { en: { fehlt: Car insurance } } }
+              - { fehlt: Kfz-Versicherung für das Auto, beschriftungen: { en: { fehlt: Car insurance } } }
           - schluessel: motorrad
             text: Motorrad
             sagt: Brumm.
@@ -132,7 +133,7 @@ seiten:
             beschriftungen: { en: { text: Motorbike, sagt: Vroom. } }
             folgt:
               - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: motorrad, name: Motorrad, werte: { bezeichnung: Motorrad, art: Motorrad } } }
-              - { wenn: { frage: motorrad_wer, andere: false }, fehlt: Kfz-Versicherung für das Motorrad, beschriftungen: { en: { fehlt: Motorbike insurance } } }
+              - { fehlt: Kfz-Versicherung für das Motorrad, beschriftungen: { en: { fehlt: Motorbike insurance } } }
           - schluessel: wohnmobil
             text: Wohnmobil
             sagt: Da möchte ich mit.
@@ -140,7 +141,7 @@ seiten:
             beschriftungen: { en: { text: Motorhome, sagt: Take me along! } }
             folgt:
               - { mappe: { typ: "fahrzeuge:fahrzeug", kennung: wohnmobil, name: Wohnmobil, werte: { bezeichnung: Wohnmobil, art: Wohnmobil } } }
-              - { wenn: { frage: wohnmobil_wer, andere: false }, fehlt: Kfz-Versicherung für das Wohnmobil, beschriftungen: { en: { fehlt: Motorhome insurance } } }
+              - { fehlt: Kfz-Versicherung für das Wohnmobil, beschriftungen: { en: { fehlt: Motorhome insurance } } }
           - schluessel: anhaenger
             text: Anhänger
             sagt: Der hat auch eine Plakette.
@@ -457,14 +458,14 @@ themen:
             beschriftungen: { en: { kurz: Heating } }
             mehrere: true
             antworten:
-              - { schluessel: gas, text: Gas, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Gas, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
-              - { schluessel: oel, text: Öl, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Oil, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
-              - { schluessel: fernwaerme, text: Fernwärme, sagt: Dann kommt eine Abrechnung., beschriftungen: { en: { text: District heating, sagt: Then there is a statement. } }, folgt: [{ fehlt: Abrechnung der Fernwärme, beschriftungen: { en: { fehlt: District heating statement } } }] }
-              - { schluessel: strom, text: Wärmepumpe oder Strom, sagt: Gemerkt., beschriftungen: { en: { text: Heat pump or electricity, sagt: Noted. } }, folgt: [{ fehlt: Wartung der Heizung, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: gas, text: Gas, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Gas, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, zu: wohnen, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: oel, text: Öl, sagt: An die Wartung denke ich., beschriftungen: { en: { text: Oil, sagt: I’ll think of the maintenance. } }, folgt: [{ fehlt: Wartung der Heizung, zu: wohnen, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
+              - { schluessel: fernwaerme, text: Fernwärme, sagt: Dann kommt eine Abrechnung., beschriftungen: { en: { text: District heating, sagt: Then there is a statement. } }, folgt: [{ fehlt: Abrechnung der Fernwärme, zu: wohnen, beschriftungen: { en: { fehlt: District heating statement } } }] }
+              - { schluessel: strom, text: Wärmepumpe oder Strom, sagt: Gemerkt., beschriftungen: { en: { text: Heat pump or electricity, sagt: Noted. } }, folgt: [{ fehlt: Wartung der Heizung, zu: wohnen, beschriftungen: { en: { fehlt: Heating maintenance } } }] }
               - { schluessel: kamin, text: Kamin oder Ofen, sagt: Gemütlich! Dann kommt der Schornsteinfeger., beschriftungen: { en: { text: Fireplace or stove, sagt: Cosy! Then the chimney sweep comes. } } }
               - { schluessel: anders, text: Etwas anderes, sagt: Auch gut., beschriftungen: { en: { text: Something else, sagt: "That’s fine, too." } } }
             folgt:
-              - { fehlt: Feuerstättenbescheid, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { fehlt: Chimney inspection notice } } }
+              - { fehlt: Feuerstättenbescheid, zu: wohnen, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { fehlt: Chimney inspection notice } } }
               - { naechstes: Termin mit dem Schornsteinfeger eintragen, wenn: { frage: heizung, eine_von: [gas, oel, kamin] }, beschriftungen: { en: { naechstes: Enter the appointment with the chimney sweep } } }
           - schluessel: feger
             art: eingabe
@@ -491,7 +492,7 @@ themen:
             beispiel: "z. B. Malerbetrieb Ahorn, Treppenhaus"
             plus: Noch ein Handwerker
             beschriftungen: { en: { kurz: Craftsmen, text: One company or keyword per line, beispiel: "e.g. Ahorn Painters, staircase", plus: One more craftsman } }
-            folgt: [{ fehlt: "Rechnung {wert}", beschriftungen: { en: { fehlt: "Invoice {wert}" } } }, { paket: haus }]
+            folgt: [{ fehlt: "Rechnung {wert}", zu: wohnen, beschriftungen: { en: { fehlt: "Invoice {wert}" } } }, { paket: haus }]
       - schluessel: zaehler
         teil: alle
         titel: Welche Zähler kannst du selbst ablesen?
@@ -537,8 +538,8 @@ themen:
                 mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", notiz: "Zählernummer {nummer}", von: { mappe: { typ: "basis:organisation", gleich: [name], name: "{anbieter}", werte: { name: "{anbieter}", art: Versorger } } } } }
               - { wenn: [{ frage: zeile, eine_von: [strom] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:strom" } } } }
               - { wenn: [{ frage: zeile, eine_von: [gas] }, { frage: wer, keine_von: [extra, jemand] }], mappe: { typ: "vertraege:vertrag", kennung: versorgung, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:gas" } } } }
-              - { wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, andere: false }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
-              - { wenn: [{ frage: zeile, eine_von: [wasser, waerme] }, { frage: wer, gefuellt: true }, { frage: wer, andere: false }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: [{ frage: zeile, eine_von: [strom, gas] }, { frage: wer, keine_von: [extra, jemand] }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: [{ frage: zeile, eine_von: [wasser, waerme] }, { frage: wer, gefuellt: true }, { frage: wer, keine_von: [extra, jemand] }], fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
               - { wenn: { frage: wer, eine_von: [extra] }, notiz: "{wert} läuft über die Nebenkosten", beschriftungen: { en: { notiz: "{wert} is part of the service charges" } } }
               - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
               - { notiz: "Zählernummer {wert}: {nummer}", beschriftungen: { en: { notiz: "Meter number {wert}: {nummer}" } } }
@@ -805,7 +806,7 @@ themen:
             aus: [ding_kueche, ding_waschen, ding_wohnen, ding_arbeit, ding_hobby]
             hinweis: "Keiner mehr da? Auch gut, die Mappe hilft trotzdem."
             beschriftungen: { en: { kurz: Receipt, hinweis: "None left? That’s fine, the folder still helps." } }
-            folgt: [{ fehlt: "Kaufbeleg {wert}", beschriftungen: { en: { fehlt: "Receipt {wert}" } } }]
+            folgt: [{ mappe: { typ: "haushalt:anschaffung", name: "{wert}", werte: { gegenstand: "{wert}" } } }, { fehlt: "Kaufbeleg {wert}", beschriftungen: { en: { fehlt: "Receipt {wert}" } } }]
 
   - schluessel: t_kinder
     teil: alle
@@ -959,7 +960,7 @@ themen:
               - { wenn: [{ frage: zeile, eine_von: [club, fitness, verein, garten] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:mitgliedschaft" } } } }
               - { wenn: [{ frage: zeile, eine_von: [stellplatz] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:miete" } } } }
               - { wenn: [{ frage: zeile, eine_von: [rundfunk, software, bahn, kita, kurs, spende, raten, kredit, garantie, wartung, leasing] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: vertrag, name: "{wert}", werte: { bezeichnung: "{wert}", art: { vorgabe: "vertraege:sonstiges" } } } }
-              - { wenn: { frage: wer, andere: false }, fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
+              - { wenn: { frage: wer, keine_von: [jemand] }, fehlt: "Vertrag {wert}", beschriftungen: { en: { fehlt: "Contract {wert}" } } }
               - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
       - schluessel: geraete
         teil: alle
@@ -1076,7 +1077,7 @@ themen:
               - { wenn: [{ frage: zeile, eine_von: [leben] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Leben } } }
               - { wenn: [{ frage: zeile, eine_von: [reise] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Reise } } }
               - { wenn: [{ frage: zeile, eine_von: [geraet, handy, rad, tier] }, { frage: wer, keine_von: [jemand] }], mappe: { typ: "vertraege:vertrag", kennung: police, name: "{wert}", werte: { bezeichnung: "{wert}", versicherung_art: Sonstige } } }
-              - { wenn: { frage: wer, andere: false }, fehlt: "Versicherungsschein {wert}", beschriftungen: { en: { fehlt: "Policy {wert}" } } }
+              - { wenn: { frage: wer, keine_von: [jemand] }, fehlt: "Versicherungsschein {wert}", beschriftungen: { en: { fehlt: "Policy {wert}" } } }
               - { wenn: { frage: wer, andere: true }, notiz: "{wert}: {wer} kümmert sich", beschriftungen: { en: { notiz: "{wert}: {wer} looks after it" } } }
       - schluessel: dazu_police
         teil: alle

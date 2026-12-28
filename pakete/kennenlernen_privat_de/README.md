@@ -24,7 +24,7 @@ Danach gibt es elf Themen, in beliebiger Reihenfolge und auch an einem anderen T
 Ablago zeigt eine Liste zum Abwählen, zum Beispiel:
 
 - **Mappen** wie „Mietwohnung“ oder „Auto“, samt den Paketen dafür (Haus, Fahrzeuge, Haushalt …). Was ein Paket darf, bestätigst du wie immer selbst.
-- **Fehlt noch:** Papiere, die es zu deinen Antworten vermutlich gibt, etwa der Mietvertrag.
+- **Fehlt noch:** Papiere, die es zu deinen Antworten vermutlich gibt, etwa der Mietvertrag. Nach dem Einrichten steht je Mappe unter „Zu erledigen“, was dort noch fehlt, bei dir oder bei der Person, die sich kümmert.
 - **Als Nächstes:** etwa das E-Mail-Postfach verbinden.
 
 Angelegt wird erst, wenn du auf „So einrichten“ tippst. Deine Antworten bleiben in deinem Ablago.
