@@ -12,8 +12,11 @@ import { loadModule } from '@basis-app/packages/module';
 /** Lädt ein Modul und prüft es gegen die DMS-Paket-ABI. */
 export const ladeModul = (pfad) => loadModule(new Uint8Array(readFileSync(pfad)), { abi: 'dms' });
 
-/** Ruft das Modul mit einem Ereignis auf. `api` antwortet mit { status, body } (Bytes oder etwas für JSON). */
-export async function ereignis(modul, eingabe, api) {
+/**
+ * Ruft das Modul mit einem Ereignis auf. `api` antwortet mit { status, body } (Bytes oder etwas für JSON).
+ * `speicher` ist der Speicher des Pakets (Schlüssel → Text); was das Modul schreibt, steht danach darin.
+ */
+export async function ereignis(modul, eingabe, api, speicher = {}) {
   const aufrufe = [];
   const protokoll = [];
   const r = await runInWorker({
@@ -21,8 +24,16 @@ export async function ereignis(modul, eingabe, api) {
     input: { kind: 'event', json: JSON.stringify(eingabe) },
     log: (stufe, text) => protokoll.push(`${stufe} ${text}`),
     host: async (anfrage) => {
-      // Netz, Dateien und Speicher braucht bisher kein Test; ein Paket, das danach fragt, fällt so auf.
-      if (anfrage.kind !== 'api') throw new Error(`Test beantwortet nur die API, nicht ${anfrage.kind}`);
+      if (anfrage.kind === 'store_read') {
+        const da = Object.hasOwn(speicher, anfrage.key);
+        return { status: da ? 200 : 404, body: new TextEncoder().encode(da ? speicher[anfrage.key] : '') };
+      }
+      if (anfrage.kind === 'store_write') {
+        speicher[anfrage.key] = new TextDecoder().decode(anfrage.value);
+        return { status: 200, body: new Uint8Array() };
+      }
+      // Netz und Dateien braucht bisher kein Test; ein Paket, das danach fragt, fällt so auf.
+      if (anfrage.kind !== 'api') throw new Error(`Test beantwortet nur API und Speicher, nicht ${anfrage.kind}`);
       const q = JSON.parse(anfrage.json);
       aufrufe.push(q);
       const { status, body } = await api(q);

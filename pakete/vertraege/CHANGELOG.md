@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.19.1
+
+- Innen aufgeräumt: Lesen und Schreiben von JSON kommt jetzt aus dem gemeinsamen Baukasten der Basis-App (basis-app #491). Die Berechnung bleibt gleich.
+
 ## 1.19.0
 
 - **Mietverträge für beide Seiten** (dms-registry #461): Bei der Vertragsart „Miete“ stehen Vermieter, Mieter und Wohnung mit diesen Namen oben. Vermietest du selbst, heißt das Konto „Miete geht auf“, und die Mandatsreferenz entfällt.

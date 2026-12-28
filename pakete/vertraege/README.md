@@ -89,7 +89,7 @@ Die mitgelieferte Automatisierung **„Vertrag rechtzeitig kündigen“** ist be
 | [`code/berechnung.h`](code/berechnung.h) | die Berechnung (Datum, Fristen, Laufzeiten, Status) – ohne Ablago testbar |
 | [`code/vertraege.cpp`](code/vertraege.cpp) | Ereignisse, Lesen und Schreiben über die API |
 | [`tests/berechnung_test.cpp`](tests/berechnung_test.cpp) | typische Verträge (Handy, Versicherung, Miete, befristet, Streaming); läuft nativ in `code/bauen.sh` |
-| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul gegen eine Nachbildung von Ablago |
+| [`tests/modul_test.mjs`](tests/modul_test.mjs) | das gebaute Modul im echten Paket-Läufer, mit nachgebildeten Antworten der API |
 
 ## Pflege
 
