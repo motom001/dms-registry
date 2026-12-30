@@ -55,10 +55,12 @@ class Stufe(unittest.TestCase):
     def test_offizielle_pakete(self):
         # Nur KI-Assistent, Sicherung (WebDAV, S3) und der Abruf beim KBA (fahrzeuge.kba, #278: nur nach Klick, nur zu
         # www.kba-online.de) nutzen das Internet, dazu Nach außen (motom001/dms#1564: „URL aufrufen“ und „E-Mail senden“
-        # an selbst freigegebene Ziele); alle anderen Helfer arbeiten nur hier.
+        # an selbst freigegebene Ziele); alle anderen Helfer des Ablago-Projekts arbeiten nur hier. Pakete anderer
+        # Herausgeber zählen nicht mit: Ihre Stufe folgt aus dem Manifest, eine Liste hier müssten sie sonst nachziehen.
         manifeste = {d.name: yaml.safe_load((d / 'manifest.yaml').read_text(encoding='utf-8'))
                      for d in (katalog.WURZEL / 'pakete').iterdir() if (d / 'manifest.yaml').exists()}
-        self.assertEqual(sorted(k for k, m in manifeste.items() if katalog.paket_stufe(m) == 'netz'), ['fahrzeuge.kba', 'kalender_caldav', 'ki_assistent', 'nach_aussen', 'sicherung_s3', 'sicherung_webdav'])
+        self.assertEqual(sorted(k for k, m in manifeste.items() if m.get('herausgeber', 'app.ablago') == 'app.ablago' and katalog.paket_stufe(m) == 'netz'),
+                         ['fahrzeuge.kba', 'kalender_caldav', 'ki_assistent', 'nach_aussen', 'sicherung_s3', 'sicherung_webdav'])
 
 
 
