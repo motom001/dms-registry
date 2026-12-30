@@ -1,0 +1,73 @@
+# Paket FacturFlow – E-Rechnung prüfen (dms-registry #431).
+# Adapter zu einem selbst gehosteten FacturFlow-Dienst (MIT-Kern: facturflow serve).
+# Schema: schema/manifest.schema.json
+schema: 1
+id: facturflow
+name: FacturFlow – E-Rechnung prüfen
+herausgeber: io.github.iix-ai
+version: 1.0.0
+beschreibung: Prüft angehängte E-Rechnungen (XRechnung 3.0, ZUGFeRD 2.3, Factur-X, EN 16931 CII und UBL) als XML oder hybrides PDF/A-3 über deinen selbst gehosteten FacturFlow-Dienst. Keine Cloud-Pflicht und kein Konto erforderlich.
+autor:
+  name: IIXLab
+  github: iix-ai
+lizenz: MIT
+kategorien: [dateiformate, anbindungen]
+symbol: clipboard-check
+dms: ">=0.359.0"
+kurzanleitung:
+  de:
+    - Starte den MIT-lizenzierten FacturFlow-Prüfdienst im eigenen Netz (z. B. per Docker oder „facturflow serve --host 0.0.0.0 --port 8090“).
+    - Trage unter Werkbank → Pakete → FacturFlow – E-Rechnung prüfen → Einstellungen die Dienst-Adresse ein und prüfe sie mit „Verbindung testen“.
+    - Öffne eine Rechnung mit angehängter XML- oder PDF/A-3-Datei und wähle im Menü „Mappe“ → „E-Rechnung prüfen (EN 16931)“.
+    - Vor dem Senden zeigt Ablago Dateiname und Zieladresse an; erst nach deinem Klick wird die Datei geprüft.
+  en:
+    - Start the MIT-licensed FacturFlow validation service on your own network (e.g. via Docker or “facturflow serve --host 0.0.0.0 --port 8090”).
+    - Under Workbench → Packages → FacturFlow – E-Rechnung prüfen → Settings, enter the service address and run “Test connection”.
+    - Open an invoice with an attached XML or PDF/A-3 file and select “Folder” → “Validate e-invoice (EN 16931)”.
+    - Before sending, Ablago shows the file name and target address; the file is only sent after you confirm.
+abhaengigkeiten:
+  rechnung_bestellung: ">=1.17.0"
+ergaenzt:
+  paket: rechnung_bestellung
+  gruppe: Weitere Funktionen
+inhalt: {}
+mappenaktionen:
+  - schluessel: erechnung_pruefen
+    name: E-Rechnung prüfen (EN 16931)
+    beschreibung: Prüft eine angehängte XRechnung-, ZUGFeRD- oder Factur-X-Datei (XML oder PDF/A-3) gegen EN 16931 über deinen eingetragenen FacturFlow-Dienst.
+    beschriftungen:
+      en:
+        name: Validate e-invoice (EN 16931)
+        beschreibung: Validates an attached XRechnung, ZUGFeRD, or Factur-X file (XML or PDF/A-3) against EN 16931 using your configured FacturFlow service.
+    mappentypen: ["rechnung_bestellung:rechnung"]
+    rechte: [lesen]
+code:
+  sprache: c
+  quelle: code/
+  ereignisse: []
+  rechte:
+    lesen: ["rechnung_bestellung:rechnung"]
+    dokumente: lesen
+  netz: []
+  einstellungen:
+    - abschnitt: FacturFlow-Dienst
+      hilfe: Adresse deines selbst gehosteten FacturFlow-Prüfdienstes (MIT-Open-Core, z. B. im selben Docker-Netz). Im eigenen Netz verlässt keine Rechnung dein Haus.
+      felder:
+        - schluessel: dienst
+          name: Dienst-Adresse
+          typ: adresse
+          pflicht: true
+          beispiel: "http://facturflow:8090"
+          hilfe: Basis-Adresse des FacturFlow-Dienstes ohne Pfad, z. B. http://facturflow:8090 im selben Docker-Netz oder http://192.168.1.20:8090 im Heimnetz.
+        - schluessel: schluessel
+          name: API-Schlüssel (optional)
+          typ: geheim
+          hilfe: Nur erforderlich, wenn dein gewählter Dienst einen X-API-Key verlangt. Der selbst gehostete MIT-Prüfdienst (facturflow serve) benötigt keinen Schlüssel. Ablago speichert ihn verschlüsselt.
+  aktionen:
+    - schluessel: verbindung_testen
+      name: Verbindung testen
+      hilfe: Prüft über /health, ob der eingetragene FacturFlow-Dienst erreichbar ist.
+      beschriftungen:
+        en:
+          name: Test connection
+          hilfe: Checks /health to verify that the configured FacturFlow service is reachable.
