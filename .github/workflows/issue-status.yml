@@ -17,4 +17,4 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: motom001/dms/.github/workflows/issue-status.yml@main
+    uses: motom001/dms/.github/workflows/issue-status.yml@f067511c7a63aa97e4e8e422f37219b3164ee495 # main, 2026-12-30
