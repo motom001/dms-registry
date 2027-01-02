@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FacturFlow – E-Rechnung prüfen – Ablago-Pakete</title>
+  <meta name="description" content="Prüft angehängte E-Rechnungen (XRechnung 3.0, ZUGFeRD 2.3, Factur-X, EN 16931 CII und UBL) als XML oder hybrides PDF/A-3 über deinen selbst gehosteten FacturFlow-Dienst. Keine Cloud-Pflicht und kein Konto erforderlich.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../rahmen.css?v=7257febc1d">
+  <link rel="stylesheet" href="../../stil.css?v=7257febc1d">
+  <script src="../../dms.js?v=7257febc1d" defer></script>
+</head>
+<body>
+<!-- Erzeugt aus motom001/dms-website (werkzeuge/rahmen.py), bitte dort ändern. -->
+<header class="ar-kopf ar-mit-unter ar-fest" lang="de">
+  <nav class="ar-innen" aria-label="Ablago-Seiten">
+    <a class="ar-marke" href="https://catalog.ablago.app/"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21"/><path d="M12 60H28c4 8 11 12 20 12s16-4 20-12H84v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6Z" fill="#FFFFFF"/><g transform="rotate(-12 48 32)"><rect x="33" y="12" width="30" height="40" rx="4" fill="#E8A33D"/></g></svg><span>Ablago <small>Katalog</small></span></a>
+    <ul class="ar-links">
+      <li><a href="https://ablago.app/">Webseite</a></li>
+      <li><a href="https://help.ablago.app/installieren/aktuell/">Installieren</a></li>
+      <li><a href="https://help.ablago.app/">Hilfe</a></li>
+      <li><a href="https://cdn.ablago.app/">Videos</a></li>
+      <li class="ar-ober"><a href="https://catalog.ablago.app/" aria-current="true">Katalog</a><ul class="ar-unter" aria-label="Katalog ansehen als"><li><a href="../../index.html" aria-current="true">Alle Pakete</a></li><li><a href="../../universum/index.html">Ablago-Universum</a></li></ul></li>
+      <li><a href="https://github.com/motom001/dms">GitHub</a></li>
+    </ul>
+    <div class="ar-sprache" role="group" aria-label="Sprache"><span aria-current="true">DE</span><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a></div>
+  </nav>
+</header>
+  <main>
+    <p class="zurueck"><a href="../../index.html">← Alle Pakete</a></p>
+    <div class="paketkopf" data-paket="facturflow" data-versionen="[[&quot;1.0.0&quot;,&quot;&gt;=0.359.0&quot;]]">
+      <span class="symbol gross bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+      <div class="titel"><h1>FacturFlow – E-Rechnung prüfen</h1>
+        <div class="wege"><button type="button" class="knopf primaer installieren" data-installieren="facturflow@1.0.0">In meinem Ablago installieren</button></div>
+        <p class="kurztext">Prüft angehängte E-Rechnungen (XRechnung 3.0, ZUGFeRD 2.3, Factur-X, EN 16931 CII und UBL) als XML oder hybrides PDF/A-3 über deinen selbst gehosteten FacturFlow-Dienst. Keine Cloud-Pflicht und kein Konto erforderlich.</p>
+        <p class="leise klein">Version 1.0.0 · von <a href="../../autor/iix-ai/">IIXLab</a></p>
+        <p class="chips plaketten" aria-label="Plaketten"><span class="chip plakette" title="Ein Paket von außerhalb des Ablago-Projekts, geprüft nach den Regeln der Registry.">von der Community gepflegt</span><span class="chip plakette warn" title="Die aktuelle Version verlangt eine andere Ablago-Version als 0.356.0, die neueste.">passt nicht zu Ablago 0.356.0</span></p>
+        <p class="chips"><a class="chip" href="../../?kategorie=dateiformate">Dateiformate</a><a class="chip" href="../../?kategorie=anbindungen">Anbindungen an andere Dienste</a></p></div>
+    </div>
+    <div id="dms-passt" class="dms-passt"></div>
+    <section class="anleitung"><h2>So nutzt du es</h2><ol><li>Starte den MIT-lizenzierten FacturFlow-Prüfdienst im eigenen Netz (z. B. per Docker oder „facturflow serve --host 0.0.0.0 --port 8090“).</li><li>Trage unter Werkbank → Pakete → FacturFlow – E-Rechnung prüfen → Einstellungen die Dienst-Adresse ein und prüfe sie mit „Verbindung testen“.</li><li>Öffne eine Rechnung mit angehängter XML- oder PDF/A-3-Datei und wähle im Menü „Mappe“ → „E-Rechnung prüfen (EN 16931)“.</li><li>Vor dem Senden zeigt Ablago Dateiname und Zieladresse an; erst nach deinem Klick wird die Datei geprüft.</li></ol></section>
+    <details class="bereich "><summary><h2>Was mitkommt</h2> <span class="leise kurz">legt nichts in der Ablage an · 1 Mappen-Aktion · 2 Einstellungen</span></summary><div class="innen"><p>Dieses Paket legt <strong>nichts</strong> in deiner Ablage an – keine Mappentypen, keine Ansichten, keine Beispielmappen. Es bringt eine Funktion mit (siehe „Was das Paket darf“).</p><h3>Mappen-Aktionen</h3><p class="leise klein">Im Menü „Mappe“. Sie laufen mit den Rechten der Person, die sie anklickt; ohne passendes Recht fehlt die Aktion.</p><ul class="autos"><li><strong>E-Rechnung prüfen (EN 16931)</strong> <span class="leise klein">an: rechnung_bestellung:rechnung</span><p>Prüft eine angehängte XRechnung-, ZUGFeRD- oder Factur-X-Datei (XML oder PDF/A-3) gegen EN 16931 über deinen eingetragenen FacturFlow-Dienst.</p><p class="ablauf"><span class="leise">Darf</span> liest die Mappe</p></li></ul><h3>Einstellungen</h3><p class="leise klein">In Ablago unter Werkbank → Pakete → FacturFlow – E-Rechnung prüfen → Einstellungen. Adresse und Zugangsdaten trägst du selbst ein.</p><details class="typ"><summary><strong>FacturFlow-Dienst</strong> <span class="leise klein">2 Einstellungen</span></summary><ul class="felder"><li><strong>Dienst-Adresse</strong><span class="art">Adresse</span><span class="leise mehr">Basis-Adresse des FacturFlow-Dienstes ohne Pfad, z. B. http://facturflow:8090 im selben Docker-Netz oder http://192.168.1.20:8090 im Heimnetz.</span></li><li><strong>API-Schlüssel (optional)</strong><span class="art">Geheim</span><span class="leise mehr">Nur erforderlich, wenn dein gewählter Dienst einen X-API-Key verlangt. Der selbst gehostete MIT-Prüfdienst (facturflow serve) benötigt keinen Schlüssel. Ablago speichert ihn verschlüsselt.</span></li></ul></details></div></details>
+    <details class="bereich "><summary><h2>Was das Paket darf</h2> <span class="leise kurz">mit Zugriff auf Netzwerk/Internet</span></summary><div class="innen"><ul class="rechte"><li>Mappen lesen: <code>rechnung_bestellung:rechnung</code> <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#recht-mappen-lesen" title="Erklärung: Mappen lesen" aria-label="Erklärung: Mappen lesen (Administratorhandbuch)">?</a></li><li>Dokumente lesen <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#recht-dokumente" title="Erklärung: Dokumente lesen" aria-label="Erklärung: Dokumente lesen (Administratorhandbuch)">?</a></li><li>Zugriff auf Netzwerk/Internet nur zu: der Adresse aus der Einstellung „Dienst-Adresse“ (trägst du ein und bestätigst sie) <a class="hilfe" href="https://help.ablago.app/admin/aktuell/pakete/#dienst-adresse" title="Erklärung: Dienst-Adresse" aria-label="Erklärung: Dienst-Adresse (Administratorhandbuch)">?</a></li></ul><p class="leise klein">Diese Rechte zeigt Ablago vor der Installation; du erlaubst sie mit einem Haken. Bei einem Update fragt Ablago nur, wenn sich die Rechte ändern.</p></div></details>
+    <details class="bereich readme"><summary><h2>Beschreibung</h2> <span class="leise kurz">ausführlich</span></summary><div class="innen"><p>Die Ergänzung zum Paket <strong>Rechnungen und Bestellungen</strong> prüft angehängte elektronische Rechnungen (<strong>XRechnung 3.0</strong>, <strong>ZUGFeRD 2.3</strong>, <strong>Factur-X</strong>, <strong>EN 16931 CII</strong> und <strong>UBL 2.1</strong>) – sowohl reine XML-Dateien als auch hybride PDF/A-3-Dateien mit eingebettetem XML – über deinen <strong>selbst gehosteten FacturFlow-Dienst</strong>.</p>
+<p>Das Paket enthält keine fest verdrahtete Cloud-Adresse und benötigt kein Konto.</p>
+<h3 id="was-das-paket-prüft">Was das Paket prüft</h3>
+<ul>
+<li><strong>Format- und Profil-Erkennung:</strong> CII (ZUGFeRD / Factur-X), UBL 2.1, XRechnung 3.0 sowie eingebettetes XML in PDF/A-3 (<code>factur-x.xml</code>, <code>zugferd-invoice.xml</code>, <code>xrechnung.xml</code>).</li>
+<li><strong>EN 16931 Geschäftsregeln:</strong> Pflichtfelder (BT-1, BT-2, BT-3, BT-5, BT-27, BT-44, BT-109, BT-110, BT-112, BT-115), Rechenregeln (BR-CO-10, BR-CO-13, BR-CO-14, BR-CO-15, BR-CO-16), Gutschriften (TypeCode 381), Rabatte/Zuschläge (BT-107, BT-136), Anzahlungen (BT-113) und deutsche XRechnung-Regeln (BR-DE-15 Leitweg-ID u. a.).</li>
+<li><strong>Sicherheitsgrenzen:</strong> Schutz vor XML-Entitäten (XXE) und Größenbegrenzung auf 5 MB pro Dokument.</li>
+</ul>
+<h3 id="selbst-gehosteten-dienst-starten-mit-lizenz">Selbst gehosteten Dienst starten (MIT-Lizenz)</h3>
+<p>Der Prüf-Kern ist unter der MIT-Lizenz frei verfügbar (<a href="https://github.com/iix-ai/facturflow-einvoice-sdk">iix-ai/facturflow-einvoice-sdk</a>) und läuft ohne externe Abhängigkeiten vollständig lokal:</p>
+<pre><code class="language-bash">## Option 1: Docker (im selben Docker-Netz wie Ablago, damit http://facturflow:8090 erreichbar ist)
+git clone https://github.com/iix-ai/facturflow-einvoice-sdk.git
+cd facturflow-einvoice-sdk
+docker build -f Dockerfile.validator -t facturflow-validator .
+docker run -d --name facturflow --network &lt;dein-ablago-netz&gt; --restart unless-stopped -p 8090:8090 facturflow-validator
+</code></pre>
+<pre><code class="language-bash">## Option 2: Python 3.9+ (keine externen Pakete)
+pip install &quot;git+https://github.com/iix-ai/facturflow-einvoice-sdk.git#subdirectory=python&quot;
+facturflow serve --host 127.0.0.1 --port 8090
+</code></pre>
+<p>Der Dienst stellt zwei Endpunkte bereit:
+- <code>GET /health</code> – Status und Engine-Version (für <strong>Verbindung testen</strong>)
+- <code>POST /api/v1/validate</code> – prüft XML oder PDF/A-3 ausschließlich im Arbeitsspeicher ohne eigene Netzverbindungen</p>
+<h3 id="einrichtung-in-ablago">Einrichtung in Ablago</h3>
+<ol>
+<li>Öffne <strong>Werkbank → Pakete → FacturFlow – E-Rechnung prüfen → Einstellungen</strong>.</li>
+<li>Trage unter <strong>Dienst-Adresse</strong> die Adresse deines Dienstes ein (z. B. <code>http://facturflow:8090</code> im selben Docker-Netz) und bestätige sie.</li>
+<li>Klicke auf <strong>Verbindung testen</strong> – das Paket ruft <code>GET /health</code> auf und meldet Erreichbarkeit und Antwortzeit.</li>
+<li>Öffne eine Rechnung mit angehängter XML- oder PDF-Datei und wähle im Menü <strong>Mappe → E-Rechnung prüfen (EN 16931)</strong>.</li>
+<li>Im ersten Schritt zeigt Ablago die ausgewählte Datei und die Zieladresse an. Erst nach Klick auf <strong>Prüfen</strong> wird die Datei gesendet.</li>
+</ol>
+<h3 id="datenschutz-rechte-und-netz">Datenschutz, Rechte und Netz</h3>
+<ul>
+<li><strong>Rechte:</strong> Das Paket liest ausschließlich Rechnungen (<code>rechnung_bestellung:rechnung</code>) und deren angehängte Dokumente (<code>dokumente: lesen</code>), um die von dir gewählte Datei an deinen konfigurierten Dienst zu übermitteln. Es ändert keine Mappen oder Dokumente und protokolliert keine Dokumentinhalte oder Schlüssel.</li>
+<li><strong>Netz:</strong> Das Paket hat keine festen Zieladressen (<code>netz: []</code>). Ablago erlaubt Netzverbindungen ausschließlich zu der Dienst-Adresse, die ein Administrator in den Einstellungen eingetragen und freigegeben hat.</li>
+<li><strong>Lokaler Betrieb:</strong> Bei Betrieb des MIT-Dienstes im eigenen Netz verlassen keine Rechnungsdaten dein Haus. Wenn du stattdessen einen eigenen oder externen HTTP-Endpunkt einträgst, gelten dessen Datenschutz- und Nutzungsbedingungen.</li>
+</ul>
+<h3 id="voraussetzungen">Voraussetzungen</h3>
+<ul>
+<li>Ablago ab Version 0.359.0</li>
+<li>Paket <strong>Rechnungen und Bestellungen</strong> ab 1.17.0</li>
+<li>Laufender FacturFlow-Prüfdienst (selbst gehostet oder kompatibler Endpunkt)</li>
+</ul>
+<h3 id="keine-gewähr">Keine Gewähr</h3>
+<p>Die technische EN 16931-Prüfung unterstützt bei der Qualitätssicherung eingehender und ausgehender E-Rechnungen, ersetzt jedoch keine steuerliche oder rechtliche Beratung.</p>
+<h3 id="pflege">Pflege</h3>
+<p>Fehler und Wünsche zu diesem Paket oder dem Prüfdienst bitte zuerst als Issue unter <a href="https://github.com/iix-ai/facturflow-einvoice-sdk/issues">iix-ai/facturflow-einvoice-sdk</a> melden.</p></div></details>
+    <details class="bereich changelog"><summary><h2>Änderungen</h2> <span class="leise kurz">Version 1.0.0</span></summary><div class="innen"><h3>1.0.0</h3>
+<ul>
+<li>Erstveröffentlichung als Ergänzung zum Paket <strong>Rechnungen und Bestellungen</strong>.</li>
+<li>Aktion <strong>E-Rechnung prüfen (EN 16931)</strong> im Menü „Mappe“ für angehängte XML- und hybride PDF/A-3-Rechnungen (XRechnung 3.0, ZUGFeRD 2.3, Factur-X, EN 16931 CII und UBL) mit vorheriger Bestätigung von Datei und Zieladresse.</li>
+<li>Aktion <strong>Verbindung testen</strong> in den Paketeinstellungen gegen <code>GET /health</code>.</li>
+<li>Vollständig selbst hostbar über den MIT-lizenzierten FacturFlow-Prüfdienst (<code>facturflow serve</code>) ohne feste Cloud-Adresse (<code>netz: []</code>).</li>
+</ul></div></details>
+    <details class="bereich klein"><summary><h2>Für Fortgeschrittene und Entwickler</h2> <span class="leise kurz">Version, Lizenz, Quellcode, Downloads</span></summary><div class="innen"><div id="dms-frage" class="dms-passt"></div><dl class="eckdaten"><dt>Version</dt><dd>1.0.0 vom 02.01.2027</dd><dt>Herausgeber</dt><dd>io.github.iix-ai <span class="leise">– nicht das Ablago-Projekt; wir haben das Paket vor der Aufnahme nach den Regeln des Katalogs geprüft</span></dd><dt>Lizenz</dt><dd>MIT</dd><dt>Nötige Ablago-Version</dt><dd>&gt;=0.359.0</dd><dt>Prüfung</dt><dd>von der Community gepflegt <span class="leise">– Ein Paket von außerhalb des Ablago-Projekts, geprüft nach den Regeln der Registry.</span><br>passt nicht zu Ablago 0.356.0 <span class="leise">– Die aktuelle Version verlangt eine andere Ablago-Version als 0.356.0, die neueste.</span></dd><dt>Abhängigkeiten</dt><dd><a href="../rechnung_bestellung/">rechnung_bestellung</a> &gt;=1.17.0</dd><dt>Quellcode</dt><dd><a href="https://github.com/motom001/dms-registry/tree/main/pakete/facturflow">auf GitHub ansehen</a></dd></dl><h3>Alle Versionen</h3><div class="tabelle"><table><thead><tr><th>Version</th><th>Datum</th><th>Ablago</th><th>Download</th><th><span class="unsichtbar">Installieren</span></th></tr></thead><tbody><tr><td>1.0.0</td><td>02.01.2027</td><td>&gt;=0.359.0</td><td><a href="https://github.com/motom001/dms-registry/releases/download/facturflow-v1.0.0/facturflow-1.0.0.zip">Archiv</a></td><td><button type="button" class="textknopf" data-installieren="facturflow@1.0.0">installieren</button></td></tr></tbody></table></div><p><a href="https://github.com/motom001/dms-registry/issues/new?template=paket-meldung.yml&amp;title=%5BFacturFlow%20%E2%80%93%20E-Rechnung%20pr%C3%BCfen%5D%20&amp;paket=FacturFlow%20%E2%80%93%20E-Rechnung%20pr%C3%BCfen%20%28facturflow%29">Fehler oder Wunsch zu diesem Paket melden</a> <span class="leise">(auf GitHub; übertragen wird nur der Paketname)</span></p></div></details>
+    <section class="passt"><h2>Passt dazu</h2><h3>Braucht</h3><div class="minis"><a class="mini" href="../../paket/rechnung_bestellung/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span><span><strong>Rechnungen und Bestellungen</strong><br><span class="leise kurzfassung">Rechnungen, Gutschriften, Angebote und Bestellungen – eingehend und ausgehend, mit Lieferscheinen, Positionen und Projekten. Zeigt, was offen, bezahlt oder überfällig ist, liest Positionen aus dem Dokument, teilt die Umsatzsteuer auf und meldet, wenn Summen nicht passen oder Pflichtangaben fehlen.</span></span></a></div><h3><a class="weiter" href="../../?kategorie=dateiformate">Ähnliche Pakete <span aria-hidden="true">›</span></a></h3><div class="minis"><a class="mini" href="../../paket/bildformate/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span><strong>Bildformate</strong><br><span class="leise kurzfassung">Macht TIFF-Scans (auch mehrseitig), WebP, GIF und BMP in Ablago sichtbar – mit Vorschaubild. Für durchsuchbaren Text bei Scans zusätzlich das Paket „Texterkennung“ installieren. Das Original bleibt unverändert.</span></span></a><a class="mini" href="../../paket/kalender_caldav/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg></span><span><strong>Kalender (CalDAV)</strong><br><span class="leise kurzfassung">Schreibt Fristen, Erinnerungen und Aufgaben in deinen eigenen Kalender – Nextcloud, iCloud, mailbox.org, Posteo und andere. Jede Person verbindet ihren Kalender selbst; ohne Titel, wenn sie es nicht anders will.</span></span></a><a class="mini" href="../../paket/office_email/"><span class="symbol klein bild" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><span><strong>Office und E-Mail</strong><br><span class="leise kurzfassung">Macht Word-, Excel-, PowerPoint- und OpenDocument-Dateien, Textdateien und E-Mails (.eml, .msg) durchsuchbar. Makros und eingebettete Inhalte führt es nie aus; es läuft abgeschottet und ohne Internet.</span></span></a></div></section>
+
+  </main>
+  <nav class="werkzeugzeile" aria-label="Ablago – Paketkatalog"><a href="../../sammeldatei.html">Pakete herunterladen</a><a href="https://github.com/motom001/dms-registry">Registry</a>
+    <button type="button" class="textknopf" data-dms-adresse>Ablago-Adresse</button></nav>
+  <dialog id="dms-dialog">
+    <form method="dialog" class="stapel">
+      <h2>Adresse deines Ablago</h2>
+      <p class="leise">Zum Beispiel <code>https://dms.example.org</code> oder <code>http://192.168.1.20:3000</code>. Die Adresse bleibt nur in diesem Browser; die Seite sendet nichts an dein Ablago.</p>
+      <input type="url" id="dms-url" required placeholder="https://…" autocomplete="url">
+      <p class="fehler" id="dms-fehler" hidden>Bitte eine Adresse mit http:// oder https:// angeben.</p>
+      <div class="knoepfe"><button value="ok" class="knopf primaer">Speichern und öffnen</button><button value="abbruch" class="textknopf" formnovalidate>Abbrechen</button></div>
+    </form>
+  </dialog>
+<!-- Erzeugt aus motom001/dms-website (werkzeuge/rahmen.py), bitte dort ändern. -->
+<footer class="ar-fuss" lang="de">
+  <div class="ar-innen">
+    <div class="ar-spalten">
+      <div><a class="ar-marke" href="https://catalog.ablago.app/"><svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21"/><path d="M12 60H28c4 8 11 12 20 12s16-4 20-12H84v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6Z" fill="#FFFFFF"/><g transform="rotate(-12 48 32)"><rect x="33" y="12" width="30" height="40" rx="4" fill="#E8A33D"/></g></svg><span>Ablago <small>Katalog</small></span></a><p>Dokumentenablage für zu Hause und kleine Betriebe.</p></div>
+      <div><h2>Ablago</h2><ul><li><a href="https://help.ablago.app/">Hilfe und Handbuch</a></li><li><a href="https://cdn.ablago.app/">Videos</a></li><li><a href="https://catalog.ablago.app/">Paketkatalog</a></li><li><a href="https://github.com/motom001/dms">Quellcode</a></li><li><a href="https://github.com/sponsors/motom001">Spenden</a></li></ul></div>
+      <div><h2>Kontakt</h2><ul><li class="ar-adresse"><a href="mailto:kontakt@ablago.app">kontakt@ablago.app</a></li><li>Sicherheitslücke melden:</li><li class="ar-adresse"><a href="mailto:security@ablago.app">security@ablago.app</a></li></ul></div>
+      <div><h2>Rechtliches</h2><ul><li><a href="https://ablago.app/impressum.html">Impressum</a></li><li><a href="https://ablago.app/datenschutz.html">Datenschutz</a></li><li><a href="https://ablago.app/code-signatur.html">Code-Signatur</a></li><li>Code: Apache-2.0</li></ul></div>
+    </div>
+    <div class="ar-zusatz">
+      <p><a href="https://github.com/motom001/dms-registry/blob/main/REGELN.md">Regeln für Pakete</a> · <a href="../../zusammenhaenge/">Wie alles zusammenhängt</a> · <a href="../../leistungen/">Wer macht was?</a> · <a href="../../katalog.json">katalog.json</a> · <a href="https://github.com/motom001/dms-registry/blob/main/werkzeuge/symbole/LICENSE">Symbole: Lucide (ISC-Lizenz)</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
