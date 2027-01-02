@@ -52,6 +52,10 @@ code:
   einstellungen:
     - abschnitt: FacturFlow-Dienst
       hilfe: Adresse deines selbst gehosteten FacturFlow-Prüfdienstes (MIT-Open-Core, z. B. im selben Docker-Netz). Im eigenen Netz verlässt keine Rechnung dein Haus.
+      beschriftungen:
+        en:
+          abschnitt: FacturFlow Service
+          hilfe: Address of your self-hosted FacturFlow validation service (MIT open-core, e.g. on the same Docker network). On your own network, no invoice leaves your premises.
       felder:
         - schluessel: dienst
           name: Dienst-Adresse
@@ -59,10 +63,18 @@ code:
           pflicht: true
           beispiel: "http://facturflow:8090"
           hilfe: Basis-Adresse des FacturFlow-Dienstes ohne Pfad, z. B. http://facturflow:8090 im selben Docker-Netz oder http://192.168.1.20:8090 im Heimnetz.
+          beschriftungen:
+            en:
+              name: Service address
+              hilfe: Base URL of the FacturFlow service without path, e.g. http://facturflow:8090 on the same Docker network or http://192.168.1.20:8090 on your local network.
         - schluessel: schluessel
           name: API-Schlüssel (optional)
           typ: geheim
           hilfe: Nur erforderlich, wenn dein gewählter Dienst einen X-API-Key verlangt. Der selbst gehostete MIT-Prüfdienst (facturflow serve) benötigt keinen Schlüssel. Ablago speichert ihn verschlüsselt.
+          beschriftungen:
+            en:
+              name: API key (optional)
+              hilfe: Only needed if your chosen service requires an X-API-Key header. The self-hosted MIT validation service (facturflow serve) needs no key. Ablago stores it encrypted.
   aktionen:
     - schluessel: verbindung_testen
       name: Verbindung testen
