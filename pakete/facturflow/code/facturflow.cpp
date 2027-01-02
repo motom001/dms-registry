@@ -5,7 +5,7 @@
 //   - verbindung_testen (Paketeinstellungen): GET <dienst>/health
 //   - dms:mappenaktion / erechnung_pruefen (Menü „Mappe“ an rechnung_bestellung:rechnung):
 //       Schritt 1: zeigt angehängte XML-/PDF-Datei(en) und die konfigurierte Dienst-Adresse (kein Netz).
-//       Schritt 2: liest GET /dokumente/{id}/inhalt, sendet multipart/form-data an POST <dienst>/api/v1/validate
+//       Schritt 2: liest GET /dokumente/{id}, sendet multipart/form-data an POST <dienst>/api/v1/validate
 //                  und meldet das EN 16931-Prüfergebnis.
 //
 // Keine feste Cloud-Adresse (netz: []); Netzverbindungen nur zu der in den Einstellungen bestätigten Dienst-Adresse.
@@ -230,7 +230,7 @@ std::string formatiere_pruefung(const std::string &dateiname, const Json &j) {
 
   std::string msg;
   if (gueltig) {
-    msg = "Gültige E-Rechnung („" + kurz(dateiname, 100) + "“)";
+    msg = "Keine Fehler gefunden („" + kurz(dateiname, 100) + "“)";
   } else {
     msg = "E-Rechnung ungültig („" + kurz(dateiname, 100) + "“)";
   }
@@ -323,7 +323,7 @@ int erechnung_pruefen(const Json &e) {
     return nur_meldung("Das gewählte Dokument gehört nicht mehr zu dieser Rechnung – bitte die Prüfung noch einmal starten.");
   }
 
-  Antwort inhalt = api_get("/dokumente/" + ziel->id + "/inhalt");
+  Antwort inhalt = api_get("/dokumente/" + ziel->id);
   if (inhalt.status != 200 || inhalt.daten.empty()) {
     return nur_meldung("Das Dokument „" + kurz(ziel->name, 100) + "“ konnte nicht gelesen werden (HTTP " +
                        std::to_string(inhalt.status) + ").");

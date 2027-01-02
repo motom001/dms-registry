@@ -156,7 +156,7 @@ const ok = (name) => { n += 1; console.log(`ok  ${name}`); };
       mappe: { id: 'm1', dokumente: [DOK_XML] },
     },
     {
-      api: (q) => (q.pfad === '/dokumente/dok-1/inhalt' ? [200, xmlBytes] : [404, '']),
+      api: (q) => (q.pfad === '/dokumente/dok-1' ? [200, xmlBytes] : [403, '']),
       netz: (q, body) => {
         const bodyText = new TextDecoder().decode(body);
         assert.equal(q.url, 'http://facturflow:8090/api/v1/validate');
@@ -178,7 +178,7 @@ const ok = (name) => { n += 1; console.log(`ok  ${name}`); };
   );
   assert.equal(r.code, 0);
   const res = JSON.parse(r.ergebnis);
-  assert.match(res.ergebnis.meldung, /^Gültige E-Rechnung \(„RE-2026-0042\.xml“\): CII \(ZUGFeRD\/Factur-X\) \(EN 16931 CII\) – 23 von 23 Regeln bestanden\.$/);
+  assert.match(res.ergebnis.meldung, /^Keine Fehler gefunden \(„RE-2026-0042\.xml“\): CII \(ZUGFeRD\/Factur-X\) \(EN 16931 CII\) – 23 von 23 Regeln bestanden\.$/);
   assert.deepEqual(r.protokoll, []);
   ok('Schritt 2: gültige XML-E-Rechnung geprüft');
 }
@@ -196,7 +196,7 @@ const ok = (name) => { n += 1; console.log(`ok  ${name}`); };
       mappe: { id: 'm1', dokumente: [DOK_PDF] },
     },
     {
-      api: () => [200, pdfBytes],
+      api: (q) => (q.pfad === '/dokumente/dok-2' ? [200, pdfBytes] : [403, '']),
       netz: () => [200, JSON.stringify({
         valid: false,
         standard_detected: 'CII (ZUGFeRD/Factur-X)',

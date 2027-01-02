@@ -15,11 +15,11 @@ Das Paket enthält keine fest verdrahtete Cloud-Adresse und benötigt kein Konto
 Der Prüf-Kern ist unter der MIT-Lizenz frei verfügbar ([iix-ai/facturflow-einvoice-sdk](https://github.com/iix-ai/facturflow-einvoice-sdk)) und läuft ohne externe Abhängigkeiten vollständig lokal:
 
 ```bash
-# Option 1: Docker (im selben Netzwerk wie Ablago)
+# Option 1: Docker (im selben Docker-Netz wie Ablago, damit http://facturflow:8090 erreichbar ist)
 git clone https://github.com/iix-ai/facturflow-einvoice-sdk.git
 cd facturflow-einvoice-sdk
 docker build -f Dockerfile.validator -t facturflow-validator .
-docker run -d --name facturflow --restart unless-stopped -p 8090:8090 facturflow-validator
+docker run -d --name facturflow --network <dein-ablago-netz> --restart unless-stopped -p 8090:8090 facturflow-validator
 ```
 
 ```bash
@@ -58,4 +58,4 @@ Die technische EN 16931-Prüfung unterstützt bei der Qualitätssicherung eingeh
 
 ## Pflege
 
-Fehler und Wünsche bitte als Issue unter [iix-ai/facturflow-einvoice-sdk](https://github.com/iix-ai/facturflow-einvoice-sdk/issues) oder in [motom001/dms-registry](https://github.com/motom001/dms-registry/issues) melden.
+Fehler und Wünsche zu diesem Paket oder dem Prüfdienst bitte zuerst als Issue unter [iix-ai/facturflow-einvoice-sdk](https://github.com/iix-ai/facturflow-einvoice-sdk/issues) melden.
