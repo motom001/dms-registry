@@ -67,7 +67,8 @@ def _unterlagen(text: str) -> list[str]:
 
 
 def sammle(pakete: list) -> dict:
-    """Pakete mit Mappentypen (und was sie brauchen), ihre Mappentypen und Ansichten, dazu die benutzten Symbole."""
+    """Pakete mit Mappentypen (und was sie brauchen), ihre Mappentypen und Ansichten, dazu die benutzten Symbole.
+    `W`: alle übrigen Pakete (Helfer, Sprachen …) – sie stehen nicht auf der Kugel, aber die Suche findet sie."""
     P, T, S = {}, {}, {}
     alle = {p['id']: p for p in pakete}
     braucht = {}
@@ -128,8 +129,10 @@ def sammle(pakete: list) -> dict:
     for pid in alle:
         if pid in dabei:
             P[pid] = {'n': alle[pid]['name'], 's': alle[pid].get('symbol') or ERSATZ, 'b': alle[pid]['beschreibung'], 'ab': braucht[pid]}
-    symbole = {x['s'] for x in (*P.values(), *T.values())} | {'boxes', 'calendar-clock', ERSATZ}
-    return {'P': sicher(P), 'T': sicher(T), 'S': sicher(S), 'FORM': {n: _form(n) for n in sorted(symbole)}}
+    mit_typen = {t['p'] for t in T.values()}
+    W = {pid: {'n': p['name'], 's': p.get('symbol') or ERSATZ, 'b': p['beschreibung']} for pid, p in alle.items() if pid not in mit_typen}
+    symbole = {x['s'] for x in (*P.values(), *T.values(), *W.values())} | {'boxes', 'calendar-clock', ERSATZ}
+    return {'P': sicher(P), 'T': sicher(T), 'S': sicher(S), 'W': sicher(W), 'FORM': {n: _form(n) for n in sorted(symbole)}}
 
 
 def daten(pakete: list) -> str:

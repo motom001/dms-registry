@@ -2,7 +2,7 @@
 const EN = document.documentElement.lang === 'en',
   tr = (de, en) => (EN ? en : de),
   DE = EN ? ' lang="de"' : '';
-const { P, T, S, FORM } = window.ABLAGO_UNIVERSUM;
+const { P, T, S, W, FORM } = window.ABLAGO_UNIVERSUM;
 const platz = document.getElementById('universum'),
   HIN = platz.dataset.wurzel;
 platz.dataset.sprache = EN ? 'en' : 'de';

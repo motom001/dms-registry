@@ -1,4 +1,5 @@
 /* Suche in der Leiste: findet Pakete und Mappentypen, auch über ihre Felder und über Unterlagen, die Ablago dafür erkennt.
+   Pakete ohne eigene Mappentypen (W) stehen nicht auf der Kugel; ihr Treffer führt auf die Paketseite.
    Das Feld kommt aus der Basis-App, die Trefferliste darunter von hier (Combobox: Pfeiltasten, Eingabetaste, Esc). */
 const glatt = s =>
   String(s || '')
@@ -10,6 +11,7 @@ const MIT_TYPEN = Object.keys(P).filter(p => Object.values(T).some(t => t.p === 
 const NUR = { mz: tr('Mehrzahl', 'Plural'), paket: tr('Paket', 'Package'), text: tr('Beschreibung', 'Description') };
 const VERZEICHNIS = [
   ...MIT_TYPEN.map(p => ({ p, name: P[p].n, orte: [[NUR.text, [P[p].b]]] })),
+  ...Object.keys(W).map(p => ({ p, seite: true, name: W[p].n, orte: [[NUR.text, [W[p].b]]] })),
   ...Object.keys(T).map(t => ({
     p: T[t].p,
     t,
@@ -50,7 +52,8 @@ function finde(eingabe) {
     });
     if (passt) aus.push({ ...x, punkte, grund });
   }
-  return aus.sort((a, b) => a.punkte - b.punkte || a.name.localeCompare(b.name, 'de'));
+  /* Bei Gleichstand das Hauptpaket vor seinen Ergänzungen (Punkt in der Id), z. B. Texterkennung vor ihren Zusatzsprachen */
+  return aus.sort((a, b) => a.punkte - b.punkte || a.p.includes('.') - b.p.includes('.') || a.name.localeCompare(b.name, 'de'));
 }
 
 /* feld(): das Eingabefeld der Leiste; gehe(treffer): dorthin wechseln; leere(): Suche beenden */
@@ -86,7 +89,7 @@ function trefferliste(kasten, { feld, gehe, leere }) {
     if (!eingabe.trim()) return zu();
     const alle = finde(eingabe);
     /* Die Gruppe mit dem besten Treffer steht oben */
-    const pakete = alle.filter(x => !x.t).slice(0, 4),
+    const pakete = alle.filter(x => !x.t).slice(0, 6),
       typen = alle.filter(x => x.t).slice(0, 12);
     const gruppen = [
       [tr('Pakete', 'Packages'), pakete],
@@ -94,7 +97,7 @@ function trefferliste(kasten, { feld, gehe, leere }) {
     ].sort((a, b) => (a[1][0]?.punkte ?? 99) - (b[1][0]?.punkte ?? 99));
     liste = gruppen.flatMap(g => g[1]);
     const zeile = (x, i) =>
-      `<li role="option" id="treffer-${i}" data-i="${i}">${sy(x.t ? T[x.t].s : P[x.p].s)}<span><b${DE}>${x.name}</b>${x.grund ? `<small${DE}>${x.grund}</small>` : ''}</span>${x.t ? paketChip(x.p) : ''}</li>`;
+      `<li role="option" id="treffer-${i}" data-i="${i}">${sy(x.t ? T[x.t].s : (x.seite ? W : P)[x.p].s)}<span><b${DE}>${x.name}</b>${x.grund ? `<small${DE}>${x.grund}</small>` : ''}</span>${x.t ? paketChip(x.p) : x.seite ? `<span class="chip">${tr('Paketseite', 'Package page')}</span>` : ''}</li>`;
     const gruppe = (name, xs, ab) =>
       xs.length
         ? `<ul role="group" aria-label="${name}"><li role="presentation" class="kopf">${name}</li>${xs.map((x, i) => zeile(x, ab + i)).join('')}</ul>`

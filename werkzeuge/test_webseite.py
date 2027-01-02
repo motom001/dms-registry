@@ -112,20 +112,25 @@ class Universum(unittest.TestCase):
     def test_alle_mappentypen_sind_dabei(self):
         self.assertEqual(set(self.daten['T']), set(w.alle_typen(self.pakete)))
 
-    def test_pakete_bringen_mit_was_sie_brauchen(self):
+    def test_suche_kennt_jedes_paket(self):
+        # Auch Helfer und Sprachen ohne eigene Mappentypen, sonst findet man sie im Universum nicht.
+        mit_typen = {t['p'] for t in self.daten['T'].values()}
+        self.assertEqual(mit_typen | set(self.daten['W']), {p['id'] for p in self.pakete})
+        self.assertFalse(mit_typen & set(self.daten['W']))
+
         for pid, p in self.daten['P'].items():
             for x in p['ab']:
                 self.assertIn(x, self.daten['P'], pid)
 
     def test_jedes_symbol_ist_gezeichnet(self):
-        for x in (*self.daten['P'].values(), *self.daten['T'].values()):
+        for x in (*self.daten['P'].values(), *self.daten['T'].values(), *self.daten['W'].values()):
             self.assertTrue(self.daten['FORM'][x['s']], x['n'])
         namen = [z.strip() for z in (w.WURZEL / 'werkzeuge' / 'ansichtsymbole.txt').read_text(encoding='utf-8').splitlines()]
         self.assertEqual(set(self.u.FORMEN), {z for z in namen if z and not z.startswith('#')})
 
     def test_kein_paket_bringt_html_in_die_seite(self):
         self.assertEqual(self.u.sicher({'n': ['<img src=x onerror="a">', 3]}), {'n': ['&lt;img src=x onerror=&quot;a&quot;&gt;', 3]})
-        for teil in 'PTS':
+        for teil in 'PTSW':
             self.assertNotIn('<', json.dumps(self.daten[teil], ensure_ascii=False))
 
     def test_seite_in_beiden_sprachen_unter_katalog(self):

@@ -9,6 +9,7 @@ const app = wurzel.querySelector('.app');
 const suche = trefferliste(wurzel.getElementById('treffer'), {
   feld: () => app.querySelector('.ba-appbar__field input'),
   gehe: x => {
+    if (x.seite) return void (location.href = `${HIN}paket/${x.p}/`);
     stand.geh({ paket: x.p, typ: x.t || '', n: 0, reg: 0, liste: false });
     if (ansicht === 'beispiel' && innerWidth <= 900) app.querySelector(x.t ? '.mappe' : '.liste').scrollIntoView();
   },
